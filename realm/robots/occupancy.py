@@ -105,7 +105,3 @@ def transformed(box_list, transform) -> list:
     return [dict(box, pose=pm.matmul(transform, box["pose"])) for box in box_list]
 
 
-def translated(box_list, offset) -> list:
-    shift = np.eye(4)
-    shift[:3, 3] = offset
-    return transformed(box_list, shift)

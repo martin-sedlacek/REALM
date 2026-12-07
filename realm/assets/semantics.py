@@ -53,14 +53,6 @@ def registry_package(key, record=None):
     return record.get("package")
 
 
-def familiar_external_category(category):
-    """Apply the expanded split to exact non-NVIDIA category names too."""
-    label = (category or "").replace("_", " ").lower()
-    label = EXTERNAL_LABEL_ALIASES.get(label, label)
-    return any(q in in_domain_codes() and row["label"].lower() == label
-               for q, row in inventory()["categories"].items())
-
-
 def object_package(obj):
     """Package behind a DROID catalogue object or registry wrapper; primitives have none."""
     if obj.asset:

@@ -260,8 +260,7 @@ def apply_thin_floor_rule(prim, *, engine: str, dt: float) -> dict | None:
         return None
     writes = colliders if AUTHORS_OFFSET.get(engine, False) else []
     for p in writes:
-        # PhysxSchema's PhysxCollisionAPI, authored without importing it (Kit only: absent on kitless Newton), as
-        # realm.sim.articulation_usd.bind_pad_material authors PhysxMaterialAPI
+        # PhysxCollisionAPI by name: PhysxSchema is Kit-only and absent on kitless Newton
         p.AddAppliedSchema("PhysxCollisionAPI")
         p.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(float(offset))
     return dict(thickness=fw["thickness"], offset=offset, colliders=len(writes))

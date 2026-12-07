@@ -177,24 +177,6 @@ def matrix_to_quat_wxyz(R):
     return tuple(float(v) for v in q / pm.norm(q))
 
 
-def xyzw_to_wxyz(q):
-    return (float(q[3]), float(q[0]), float(q[1]), float(q[2]))
-
-
-def rot6(R):
-    "The 6D rotation of a matrix: its first two columns."
-    return np.concatenate([R[:, 0], R[:, 1]])
-
-
-def from_rot6(v):
-    "Gram-Schmidt: a rotation matrix from two (possibly not orthonormal) predicted columns."
-    a, b = np.asarray(v[:3], float), np.asarray(v[3:6], float)
-    x = a / np.linalg.norm(a)
-    b = b - (b @ x) * x
-    y = b / np.linalg.norm(b)
-    return np.stack([x, y, np.cross(x, y)], axis=1)
-
-
 def transform(R, p):
     "The 4x4 homogeneous transform of rotation ``R`` and translation ``p``."
     T = np.eye(4)
@@ -202,6 +184,3 @@ def transform(R, p):
     return T
 
 
-def min_jerk(t):
-    "Minimum-jerk progress (0..1) at normalised time t."
-    return 10 * t**3 - 15 * t**4 + 6 * t**5

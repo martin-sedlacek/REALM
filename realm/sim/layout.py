@@ -375,7 +375,6 @@ def world_compositions(layout: SceneLayout) -> tuple:
     return claimed, comps, env_layout
 
 
-
 def physx_world_order(layout: SceneLayout) -> list:
     """The order in which a mixed PhysX wave's envs come out of Isaac Lab 47.2's clone (B1, Q-R26): one source env per
     combination in first-seen order, then each combination's remaining envs, by combination. Fitted on 11 GPU cells
@@ -424,12 +423,6 @@ def variant_body_at_prim(layout: SceneLayout, proto) -> bool:
     spec = proto.spec
     return (spec.kind != "primitive" and not spec.fixed_base and not spec.is_articulated
             and len(proto.env_ids) < layout.num_envs)
-
-
-def slot_body_at_prim(layout: SceneLayout, key: str) -> bool:
-    "Whether the Newton slot variant ``key`` is one rigid body at the slot prim (:func:`variant_body_at_prim`)."
-    proto = next((p for p in layout.objects if p.key == key), None)
-    return key in layout.slot_of and proto is not None and variant_body_at_prim(layout, proto)
 
 
 def merged_body(spec: ObjectSpec, body_count) -> bool:

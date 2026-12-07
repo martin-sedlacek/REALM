@@ -558,11 +558,6 @@ def rotation_quat(rows):
     return Gf.Rotation(Gf.Matrix4d(rot, Gf.Vec3d(0)).ExtractRotation()).GetQuat()
 
 
-def perm_quat(p):
-    "Proper rotation taking source axis p[i] onto axis i (a reflection is mirrored back in x, never z)."
-    return rotation_quat(axes_matrix(p))
-
-
 def _turn(orient_op, rotation):
     "Append ``rotation`` to the wrapper's orientation."
     orient_op.Set(Gf.Quatd((Gf.Rotation(orient_op.Get()) * rotation).GetQuat()))

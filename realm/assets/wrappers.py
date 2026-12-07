@@ -30,7 +30,6 @@ from pathlib import Path
 import re
 import urllib.parse
 
-from realm.config.io import load_yaml
 from realm.paths import DATA_ROOT, REPO_ROOT, simready_dirs
 
 #: The one object list.
@@ -51,10 +50,6 @@ IDENTITY_AXES = (0, 1, 2)
 #: :func:`best_axes` margins: a horizontal swap must beat the source's own axes by AXES_MARGIN_XY in summed
 #: log scale, a change of the up axis by AXES_MARGIN_UP.
 AXES_MARGIN_XY, AXES_MARGIN_UP = 0.1, 0.8
-
-
-def load_registry(path=REGISTRY_FILE) -> dict:
-    return load_yaml(Path(path).read_text())
 
 
 def logical_path(key: str) -> str:
@@ -105,8 +100,8 @@ def extent(row: dict, size=None) -> list | None:
 
 
 def axes_matrix(perm) -> list:
-    """Rows of the proper rotation taking source axis ``perm[i]`` onto axis i (``realm.sim.wrapper_usd.perm_quat``:
-    a reflection is mirrored back in x): measured data in source axes times its transpose is in wrapper axes."""
+    """Rows of the proper rotation taking source axis ``perm[i]`` onto axis i (a reflection is
+    mirrored back in x): measured data in source axes times its transpose is in wrapper axes."""
     m = [[1.0 if perm[i] == j else 0.0 for j in range(3)] for i in range(3)]
     det = (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))

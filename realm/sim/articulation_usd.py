@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from itertools import combinations
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
@@ -90,28 +89,3 @@ def add_flange_coupler(robot_prim, body, coupler: dict):
     return cyl.GetPrim()
 
 
-def bind_pad_material(root_prim, friction: float, combine: str | None = None) -> int:
-    """Bind the colliders of every ``*finger*`` link under ``root_prim`` (an arm's own fingers) to one pad material of
-    ``friction`` and PhysX friction ``combine`` (None: PhysX's average), authored under ``root_prim``; how many."""
-    material = UsdShade.Material.Define(root_prim.GetStage(), root_prim.GetPath().AppendChild("PadPhysicsMaterial"))
-    api = UsdPhysics.MaterialAPI.Apply(material.GetPrim())
-    api.CreateStaticFrictionAttr().Set(float(friction))
-    api.CreateDynamicFrictionAttr().Set(float(friction))
-    if combine:
-        material.GetPrim().AddAppliedSchema("PhysxMaterialAPI")  # PhysxSchema's, authored without importing it
-        material.GetPrim().CreateAttribute("physxMaterial:frictionCombineMode", Sdf.ValueTypeNames.Token).Set(combine)
-    colliders = [p for p in Usd.PrimRange(root_prim)
-                 if p.HasAPI(UsdPhysics.CollisionAPI) and "finger" in p.GetParent().GetName()]
-    for collider in colliders:
-        UsdShade.MaterialBindingAPI.Apply(collider).Bind(material, UsdShade.Tokens.weakerThanDescendants, "physics")
-    return len(colliders)
-
-
-def filter_within_arms(stage, robot_paths, sides) -> None:
-    "No contact between the rigid links of one arm (each side's ``<side>_*`` children); the arms still collide."
-    for path in robot_paths:
-        for side in sides:
-            links = [p for p in stage.GetPrimAtPath(path).GetChildren()
-                     if p.GetName().startswith(side + "_") and p.HasAPI(UsdPhysics.RigidBodyAPI)]
-            for a, b in combinations(links, 2):
-                UsdPhysics.FilteredPairsAPI.Apply(a).CreateFilteredPairsRel().AddTarget(b.GetPath())

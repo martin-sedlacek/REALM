@@ -153,12 +153,3 @@ def mass_note(name: str, decision: dict) -> str:
             f"estimate {decision['estimate_kg']:.4g})")
 
 
-def point_payload(mass, com, inertia, extra_mass, extra_com):
-    """Combine a link COM inertia and a point load, all expressed in link coordinates."""
-    total = mass + extra_mass
-    centre = (mass * com + extra_mass * extra_com) / total
-
-    def shift(m, r):
-        return m * (np.dot(r, r) * np.eye(3) - np.outer(r, r))
-
-    return total, centre, inertia + shift(mass, com - centre) + shift(extra_mass, extra_com - centre)

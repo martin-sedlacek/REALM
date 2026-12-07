@@ -137,9 +137,6 @@ class Inputs:
         "(N,) ``name`` held by some hand (group ``contact``)."
         self._absent("contact")
 
-    def hand_grasps(self, name=None) -> np.ndarray:
-        "(N, H) ``name`` held, per hand (group ``hands``)."
-        self._absent("hands")
 
     def finger_points(self) -> np.ndarray:
         "(N, K, 3) the points REACH measures from (group ``fingers``)."
@@ -200,9 +197,6 @@ class Inputs:
         "(N,) object ``name``'s own sensor touches its ``rubric.success`` target (group ``support``)."
         self._absent("support")
 
-    def table_height(self) -> np.ndarray:
-        "(N,) the table top under each env, in the boxes' frame (group ``table``)."
-        self._absent("table")
 
     def openness(self) -> np.ndarray:
         "(N,) the articulated object's openness, 0 closed, 1 open (group ``openness``)."
@@ -229,9 +223,6 @@ class Inputs:
         "((N,) particles in the target, (N,) in the source) (group ``fluid``)."
         self._absent("fluid")
 
-    def pour_need(self) -> float:
-        "Particles the target must hold (group ``fluid``)."
-        self._absent("fluid")
 
     def reads_openness(self) -> bool:
         "Whether :meth:`openness` reads a joint on these inputs (the reference keeps it)."
