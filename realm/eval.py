@@ -129,6 +129,8 @@ def evaluate(
         render_on_demand=True,
         n_pre_obs_renders=RenderConfig.n_pre_obs_renders,
         max_render_interval=RenderConfig.max_render_interval,
+        render_passes=None,
+        video_every=None,
         sim_preset=None,
         physics=None,
         renderer=None,
@@ -285,15 +287,18 @@ class _DroidRun:
         line = dict(run_ids=[int(r) for r in run_ids], scene=scene, reason=reason, fresh_scenes=config.fresh_scenes)
         wave_env = EnvWave(env, WARMUP_RENDERS, partial(droid_commands, inverted=gripper_is_inverted(
             config.policy.model_type)), render=config.cameras.render)
-        self.recorders = [None if not config.cameras.record or self.committed(run_id) else VideoRecorder(DROID_VIDEO_FPS)
+        video_every = config.render.video_every     # None: film every observation shown; N: every N-th step
+        fps = DROID_VIDEO_FPS if video_every is None else wave_env.control_hz / video_every
+        self.recorders = [None if not config.cameras.record or self.committed(run_id) else VideoRecorder(fps)
                           for run_id in run_ids]
         count, reads = len(run_ids), DroidReads(env)
         sinks = WaveSinks(
             EpisodeMetrics(count, CONTROL_DT, terminal_steps=TERMINAL_STEPS, release_is_not_a_drop=True),
             StageProgress(wave_env.stage_names, count), reads,
             RenderSchedule(config.render.n_pre_obs_renders,
-                           config.render.max_render_interval if config.cameras.record else None,
-                           every_step=not config.render.render_on_demand),
+                           (config.render.max_render_interval if video_every is None else video_every)
+                           if config.cameras.record else None,
+                           fixed_cadence=video_every is not None, every_step=not config.render.render_on_demand),
             self.recorders, self.timings)
         wave_started = time.perf_counter()
         chunks = PolicyChunks(self.clients, count, config.policy.horizon, batched=config.policy.batched,

@@ -78,15 +78,33 @@ class PolicyConfig:
 
 @dataclass(frozen=True)
 class RenderConfig:
-    """When and how the cameras render (realm/sim/render_schedule.py); ``full_res`` None: ``REALM_FULL_RES == "1"``."""
+    """When and how the cameras render (realm/sim/render_schedule.py); ``full_res`` None: ``REALM_FULL_RES == "1"``.
+``video_every`` None: film every observation the policy is shown (``max_render_interval`` bounds the blind steps);
+N: film every N-th control step at a fixed cadence, the video at control rate / N."""
 
     render_on_demand: bool = True
     n_pre_obs_renders: int = 2
     max_render_interval: int = 8
     full_res: Optional[bool] = None
+    video_every: Optional[int] = None
 
     def __post_init__(self):
         object.__setattr__(self, "full_res", full_res_or_env(self.full_res))
+        if self.video_every is not None and (isinstance(self.video_every, bool) or int(self.video_every) != self.video_every
+                                             or self.video_every < 1):
+            raise ValueError(f"video_every must be a positive integer or None, got {self.video_every!r}")
+
+    @classmethod
+    def from_passes(cls, passes: Optional[int], **fields) -> RenderConfig:
+        """``passes`` (``render_passes``: passes per query step, negative to render every step) is shorthand for
+        ``n_pre_obs_renders`` / ``render_on_demand``; None leaves them as given. Giving both is refused."""
+        if passes is not None:
+            if fields.get("n_pre_obs_renders", cls.n_pre_obs_renders) != cls.n_pre_obs_renders \
+                    or not fields.get("render_on_demand", True):
+                raise ValueError("render_passes is shorthand for n_pre_obs_renders / render_on_demand: give one form")
+            fields.update(render_on_demand=passes >= 0,
+                          n_pre_obs_renders=int(passes) if passes >= 0 else cls.n_pre_obs_renders)
+        return cls(**fields)
 
 
 @dataclass(frozen=True)
@@ -145,9 +163,10 @@ class RunConfig:
             renderer=flat["renderer"],
             policy=PolicyConfig(model_type=flat["model_type"], host=flat["host"], port=flat["port"],
                                 horizon=flat["horizon"], batched=flat["batched"]),
-            render=RenderConfig(
-                render_on_demand=flat["render_on_demand"], n_pre_obs_renders=flat["n_pre_obs_renders"],
-                max_render_interval=flat["max_render_interval"], full_res=flat["full_res"]),
+            render=RenderConfig.from_passes(
+                flat["render_passes"], render_on_demand=flat["render_on_demand"],
+                n_pre_obs_renders=flat["n_pre_obs_renders"], max_render_interval=flat["max_render_interval"],
+                full_res=flat["full_res"], video_every=flat["video_every"]),
             cameras=CameraSetup(multi_view=flat["multi_view"], render=not flat["no_render"],
                                 record=not flat["no_record"], depth=flat["depth"],
                                 segmentation=flat["segmentation"]),
@@ -163,7 +182,8 @@ class RunConfig:
             multi_view=self.cameras.multi_view, no_record=not self.cameras.record,
             no_render=not self.cameras.render, task_cfg_path=self.task, robot=self.robot, control=self.control,
             render_on_demand=self.render.render_on_demand, n_pre_obs_renders=self.render.n_pre_obs_renders,
-            max_render_interval=self.render.max_render_interval, sim_preset=self.sim_preset,
+            max_render_interval=self.render.max_render_interval, render_passes=None,
+            video_every=self.render.video_every, sim_preset=self.sim_preset,
             physics=self.physics, renderer=self.renderer, seed=self.seed, device=self.device,
             config_root=self.config_root, depth=self.cameras.depth, segmentation=self.cameras.segmentation,
             perf=self.perf, background=self.background, batched=self.policy.batched, full_res=self.render.full_res,
@@ -177,4 +197,6 @@ class RunConfig:
                     task_sha256=task_sha256, render_on_demand=self.render.render_on_demand,
                     n_pre_obs_renders=self.render.n_pre_obs_renders,
                     max_render_interval=self.render.max_render_interval, render_schedule=RENDER_SCHEDULE,
-                    full_res=self.render.full_res)
+                    full_res=self.render.full_res,
+                    # recorded only when set, so a default run's manifest is the 1.5.0 one
+                    **({} if self.render.video_every is None else dict(video_every=self.render.video_every)))

@@ -59,7 +59,7 @@ NEWTON_PHYSICS = ("newton_mjwarp", "newton_vbd", *SOLVER_PHYSICS)
 PHYSX_PHYSICS = ("physx", "isaacsim_physx", "ovphysx")
 PHYSICS_BACKENDS = NEWTON_PHYSICS + PHYSX_PHYSICS
 RENDERERS = ("ovrtx", "isaacsim_rtx", "newton_warp")
-RENDER_MODES = ("rt", "pt", "r", "quality")
+RENDER_MODES = ("rt", "pt", "r", "quality", "fast")
 
 #: DROID's physics tick and ticks per control step, one setting for both engines (decimation * dt == 1 / CONTROL_HZ).
 #: The impedance law updates once per tick (every 8.3 ms); Newton solves each tick in ``NEWTON_SUBSTEPS`` steps.
@@ -73,7 +73,7 @@ class SimPreset:
     renderer: str                # one of RENDERERS
     physics_dt: float
     decimation: int
-    render_mode: str = "rt"      # 1.x quality knob rt | pt | r, or quality (GI, reflections, AO)
+    render_mode: str = "rt"      # 1.x quality knob rt | pt | r, or quality (GI, reflections, AO) / fast (those off)
     device: str = "cuda:0"
     #: Whether a kept scene takes the next V-LIGHT draw in place (light writes, ``realm.sim.relight``) instead of a
     #: fresh build per wave. Measured per physics + renderer pair; see each preset's value in ``PRESETS``.

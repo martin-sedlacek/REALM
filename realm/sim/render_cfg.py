@@ -124,7 +124,7 @@ def install_ovrtx_product_settings(full_res: bool, light=None, settings: EngineS
     print(f"ovrtx: render product settings {lines} ({OVRTX_SETTINGS_ENV}); ambient follows {_ovrtx_draw}", flush=True)
 
 
-#: Kit RTX global settings per 1.x render mode; ``quality`` is the shared engine's and built there.
+#: Kit RTX global settings per 1.x render mode; ``quality`` / ``fast`` are built by :func:`render_preset`.
 RTX_RENDER_MODES = {
     # 1.x sim_config.set_rendering_mode("pt"): interactive path tracing, 8 spp, denoised.
     "pt": dict(carb_settings={
@@ -185,7 +185,8 @@ def build_renderer_cfg(preset, full_res: bool, light=None):
 
         install_ovrtx_product_settings(full_res, light)
 
-        # Mode ``r`` drops shadows; OVRTX has no path-tracing, GI or reflection switch (ovrtx_renderer_cfg.py:21-61).
+        # Mode ``r`` drops shadows; OVRTX has no path-tracing, GI or reflection switch (ovrtx_renderer_cfg.py:21-61),
+        # so ``quality`` and ``fast`` both keep shadows, like ``rt``.
         return OVRTXRendererCfg(enable_shadows=preset.render_mode != "r", colorize_semantic_segmentation=False)
     if preset.renderer == "newton_warp":
         from isaaclab_newton.renderers import NewtonWarpRendererCfg
@@ -193,10 +194,8 @@ def build_renderer_cfg(preset, full_res: bool, light=None):
         return NewtonWarpRendererCfg(enable_shadows=False, enable_textures=True,
                                      colorize_semantic_segmentation=False)
     if preset.renderer == "isaacsim_rtx":
-        if preset.render_mode == "quality":
-            # The shared engine's ``quality`` camera settings, without its BIMAN_* overrides.
-
-            return render_preset("quality", BimanualKnobs())
+        if preset.render_mode in ("quality", "fast"):
+            return render_preset(preset.render_mode, BimanualKnobs())
         from isaaclab_physx.renderers import IsaacRtxRendererCfg
         from isaaclab_physx.renderers.isaac_rtx_renderer_cfg import (
             IsaacRtxRendererGlobalSettingsCfg,

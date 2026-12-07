@@ -64,7 +64,8 @@ def test_droid_keywords_round_trip():
                   task_cfg_path="a/b.yaml", robot="DROID", control="ee_delta", render_on_demand=False,
                   n_pre_obs_renders=3, max_render_interval=5, sim_preset="newton", physics="p", renderer="r",
                   seed=11, device="cpu", config_root="/c", depth=True, segmentation=True,
-                  perf=frozenset({"profile"}), background="studio", batched=True, full_res=True, fresh_scenes=True)
+                  perf=frozenset({"profile"}), background="studio", batched=True, full_res=True, fresh_scenes=True,
+                  render_passes=None, video_every=4)
     config = RunConfig.from_evaluate_kwargs(kwargs, SUPPORTED_PERTURBATIONS)
     assert config.perturbation == "S-PROP" and config.cameras == CameraSetup(True, False, False, True, True)
     assert config.evaluate_kwargs(SUPPORTED_PERTURBATIONS) == kwargs
@@ -84,7 +85,7 @@ def _evaluate_kwargs_before_run_config(args, log_dir, preset):
         max_render_interval=args.max_render_interval, sim_preset=preset, seed=args.seed, device=args.device,
         # --full-res travels as a keyword, not through REALM_FULL_RES; without it an exported one counts (A38.2)
         full_res=full_res_or_env(args.full_res),
-        fresh_scenes=args.fresh_scenes)
+        fresh_scenes=args.fresh_scenes, render_passes=None, video_every=None)
 
 
 @pytest.mark.parametrize("vectorized", [False, True])
@@ -142,3 +143,38 @@ def test_the_episode_is_the_robots():
         args = build_evaluation_parser(entry=entry).parse_args(REQUIRED_ARGS + ["--robot", "DROID"])
         resolve_args(args, entry)
         assert (args.max_steps, args.horizon) == tuple(robot_episode("DROID").values()), entry
+
+
+def test_render_passes_is_shorthand_for_the_droid_knobs():
+    "``render_passes`` N >= 0 is ``n_pre_obs_renders`` N, negative is ``--no-render_on_demand``; None changes nothing."
+    build = lambda **kw: RunConfig.from_evaluate_kwargs(kw, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS).render
+    assert build(render_passes=None) == build() == RenderConfig()
+    assert build(render_passes=3) == RenderConfig(n_pre_obs_renders=3)
+    assert build(render_passes=0) == RenderConfig(n_pre_obs_renders=0)
+    assert build(render_passes=-1) == RenderConfig(render_on_demand=False)
+    with pytest.raises(ValueError, match="give one form"):
+        build(render_passes=1, n_pre_obs_renders=3)
+    with pytest.raises(ValueError, match="give one form"):
+        build(render_passes=1, render_on_demand=False)
+
+
+def test_video_every_defaults_to_the_shown_frame_schedule(tmp_path):
+    "None keeps the 1.5.0 schedule and manifest; N must be a positive integer and is recorded in the manifest."
+    default = RunConfig.from_evaluate_kwargs({}, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)
+    assert default.render.video_every is None
+    assert "video_every" not in default.droid_identity("1.5.0", {}, "0" * 64)
+    every = RunConfig.from_evaluate_kwargs(dict(video_every=3), SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)
+    assert every.droid_identity("1.5.0", {}, "0" * 64)["video_every"] == 3
+    for bad in (0, -2, 1.5, True):
+        with pytest.raises(ValueError, match="video_every"):
+            RenderConfig(video_every=bad)
+
+
+def test_cli_render_passes_and_video_every_reach_the_config():
+    parser = build_evaluation_parser()
+    args = parser.parse_args(REQUIRED_ARGS + ["--render_passes", "-1", "--video_every", "5"])
+    log_dir = resolve_args(args, "cli")
+    render = run_config(args, log_dir, None).render
+    assert render == RenderConfig(render_on_demand=False, video_every=5)
+    args = parser.parse_args(REQUIRED_ARGS)
+    assert run_config(args, resolve_args(args, "cli"), None).render == RenderConfig()

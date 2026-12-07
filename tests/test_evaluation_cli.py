@@ -189,7 +189,7 @@ def test_choices_are_closed():
         build_evaluation_parser().parse_args(REQUIRED_ARGS + ["--rendering_mode", "ultra"])
     with pytest.raises(SystemExit):
         build_evaluation_parser().parse_args(REQUIRED_ARGS + ["--control", "teleop"])
-    assert set(RENDERING_MODES) == {"rt", "pt", "r", "quality"}
+    assert set(RENDERING_MODES) == {"rt", "pt", "r", "quality", "fast"}
     assert set(CONTROL_MODES) == {"joint", "ee_absolute", "ee_delta"}
     # the presets this tree carries (realm/config/engines.yaml), the source resolve_preset reads: on every tree
     assert tuple(realm_eval.SIM_PRESET_NAMES) == tuple(registry.presets()) == presets.PRESET_NAMES
@@ -276,8 +276,7 @@ def test_plan_line_schema():
     assert rebuilt[0].camera("external_0").width == 320
 
 
-@pytest.mark.parametrize("name", ["rendering_mode", "head_stereo", "jpeg", "unnorm_key", "render_passes",
-                                  "video_every", "backend"])
+@pytest.mark.parametrize("name", ["rendering_mode", "head_stereo", "jpeg", "unnorm_key", "backend"])
 def test_evaluate_takes_none_of_the_shared_engines_arguments(name):
     with pytest.raises(TypeError, match="unexpected keyword"):
         realm_eval.evaluate(**{name: None})

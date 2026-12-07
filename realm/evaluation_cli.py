@@ -65,7 +65,8 @@ FLAGS = [
     (("--control",), dict(type=str, default=None, choices=CONTROL_MODES, help="robot command space")),
     (("--rendering_mode", "--render"), dict(_ENTRY, type=str, choices=RENDERING_MODES, help="render quality, mapped "
                                             "onto the preset's renderer settings (rt: ray-traced, pt: "
-                                            "path-traced, r: cheap, quality: GI/reflections/AO)")),
+                                            "path-traced, r: cheap, quality: GI/reflections/AO, fast: the quality "
+                                            "settings with GI/reflections/AO/translucency off)")),
     (("--multi-view",), dict(dest="multi_view", action="store_true", help="Enable second external camera")),
     (("--full-res",), dict(action=argparse.BooleanOptionalAction, default=None, help="render cameras at their "
                            "calibrated native resolution instead of the fixed small observation presets (default: on "
@@ -88,6 +89,12 @@ FLAGS = [
     (("--n_pre_obs_renders",), dict(type=int, default=RenderConfig.n_pre_obs_renders, help="render passes of a query "
                                     "step: each re-captures every camera on the same physics state so RTX/OVRTX "
                                     "temporal history converges on it")),
+    (("--render_passes",), dict(type=int, default=None, help="shorthand for the render passes of a query step "
+                                "(--n_pre_obs_renders N); a negative value renders every step "
+                                "(--no-render_on_demand); default: those two flags")),
+    (("--video_every",), dict(type=int, default=None, help="film every N-th control step at a fixed cadence (the "
+                              "video at control rate / N); default: film every observation the policy is shown, "
+                              "--max_render_interval bounding the gaps (no effect with --no_record)")),
     (("--max_render_interval",), dict(type=int, default=RenderConfig.max_render_interval, help="DROID, while "
                                       "recording: at most this many blind steps between two video frames (no effect "
                                       "with --no_record)")),
@@ -154,7 +161,8 @@ def evaluate_kwargs(args, log_dir, preset):
         num_envs=args.num_envs, resume=args.resume, multi_view=args.multi_view, no_record=args.no_record,
         no_render=args.no_render, task_cfg_path=args.task, robot=args.robot, control=args.control,
         render_on_demand=args.render_on_demand, n_pre_obs_renders=args.n_pre_obs_renders,
-        max_render_interval=args.max_render_interval, sim_preset=preset, seed=args.seed, device=args.device,
+        max_render_interval=args.max_render_interval, render_passes=args.render_passes,
+        video_every=args.video_every, sim_preset=preset, seed=args.seed, device=args.device,
         depth=args.depth, segmentation=args.segmentation, perf=args.perf, background=args.background,
         batched=args.batched_inference, full_res=args.full_res, fresh_scenes=args.fresh_scenes)
 

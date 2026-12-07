@@ -308,3 +308,28 @@ def test_an_env_whose_views_stay_blank_ends_blank_frames_and_the_wave_goes_on(ca
     assert "BLANK_FRAMES step 1 run_ids [21]" in capsys.readouterr().out
     assert all(np.array_equal(a[1], env.actions[1][1]) for a in env.actions[2:])    # held: its last command
     assert "grasp" not in run.progress.timestamps[1]          # nothing is recorded after it ended
+
+
+
+def _schedule_rows(schedule, steps, query_every):
+    out = []
+    for step in range(steps):
+        render, passes = schedule.schedule((step + 1) % query_every == 0)
+        out.append((render, passes, schedule.film, schedule.films_shown))
+    return out
+
+
+def test_fixed_cadence_films_every_nth_step_only():
+    "DROID's --video_every: the fixed-cadence film rule."
+    rows = _schedule_rows(RenderSchedule(2, 3, fixed_cadence=True), 12, query_every=4)
+    assert [i for i, r in enumerate(rows) if r[2]] == [0, 3, 6, 9]
+    assert not any(r[3] for r in rows)                 # no shown-frame filming on the fixed cadence
+    assert all(r[0] for r in rows if r[2])             # a film step renders
+    assert [r[1] for i, r in enumerate(rows) if (i + 1) % 4 == 0] == [2, 2, 2]   # query steps keep their passes
+
+
+def test_default_schedule_is_unchanged_by_the_fixed_rule():
+    "video_every None: DROID's 1.5.0 call (record_every = max_render_interval, shown frames filmed)."
+    rows = _schedule_rows(RenderSchedule(2, 8), 20, query_every=4)
+    assert not any(r[2] for r in rows)
+    assert [i for i, r in enumerate(rows) if r[0]] == [3, 7, 11, 15, 19]
