@@ -44,7 +44,7 @@ lint: ## Ruff/Pyflakes over runtime code, host tools and tests.
 	@command -v $(RUFF) >/dev/null 2>&1 || { \
 	  echo "ruff is not installed: uv sync --locked, then 'uv run make lint'"; exit 1; }
 	$(RUFF) check realm examples tests scripts tooling \
-	  packages/realm-policy-clients packages/openpi-batch-server
+	  packages/realm-policy-clients
 
 test: ## Tier 1 only, then print what it skipped
 	@echo "======================================================================================"

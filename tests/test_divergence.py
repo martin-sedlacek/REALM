@@ -103,6 +103,17 @@ def test_droid_driver_ends_a_diverged_env_and_the_others_score_as_without_it(mon
     assert all(r["sim_fault_reason"] is None for r in clean)
 
 
+def test_a_fault_on_the_first_step_passes_check_run(monkeypatch, tmp_path):
+    "An env that faults on its first step records 0 steps and empty trajectories: a complete, unscored rollout."
+    from realm.artifacts import check_run
+    from tests.test_driver_replay import FakeRealmEnv, droid_runner
+
+    monkeypatch.setattr(FakeRealmEnv, "DIVERGES_AT", {1: (1, DISTANCE)})
+    rows = droid_runner(monkeypatch)(tmp_path / "fault", repeats=2, num_envs=2, no_record=True)
+    assert (rows[1]["stage"], rows[1]["steps"], rows[1]["qpos"]) == (PHYSICS_DIVERGED, 0, [])
+    check_run(next(p.parent.parent for p in (tmp_path / "fault").rglob("reports/*.csv")), 2)
+
+
 def test_a_nan_verdict_wins_over_divergence_and_a_success_stands():
     from realm.wave import PHYSICS_NAN, WaveRun
 

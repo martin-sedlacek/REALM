@@ -4,6 +4,8 @@ the same files. One registry-root rule (``realm.paths.realm_asset_dir``) and one
 ``REALM_ASSET_DIR`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""
 from pathlib import Path
 
+import pytest
+
 from realm import paths as P
 from realm.assets import registry_fetch as F
 from realm.assets import wrappers as W
@@ -27,6 +29,18 @@ def test_registry_root_rule(tmp_path):
     assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == assets / "realm"
     # set: exactly as before, whatever the asset root holds
     assert P.realm_asset_dir({"REALM_ASSET_DIR": "/x/y", "REALM_ASSET_ROOT": str(assets)}) == Path("/x/y")
+
+
+def test_a_pre_1_5_asset_directory_refuses(tmp_path):
+    "A root holding only ``bimanual/`` (its pre-1.5 name) or the retired variable refuses instead of falling back."
+    assets = tmp_path / "realm_assets"
+    (assets / "bimanual/assets").mkdir(parents=True)
+    with pytest.raises(RuntimeError, match="mv .*bimanual .*realm"):
+        P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)})
+    (assets / "realm/assets").mkdir(parents=True)                         # migrated (a stale bimanual/ left beside)
+    assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == assets / "realm"
+    with pytest.raises(RuntimeError, match="REALM_BIMANUAL_ROOT is retired"):
+        P.realm_asset_dir({"REALM_BIMANUAL_ROOT": "/x", "REALM_ASSET_ROOT": str(assets)})
 
 
 def test_simready_beside_the_registry_root_is_unchanged_with_the_variable_set(tmp_path, monkeypatch):

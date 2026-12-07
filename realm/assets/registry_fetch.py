@@ -164,6 +164,8 @@ def _fetchable(row) -> bool:
 
 def auto_download() -> bool:
     "Whether a missing room or HDRI is fetched on first use: ``REALM_AUTO_DOWNLOAD`` unset, empty or ``1``."
+    if "BIMAN_AUTO_DOWNLOAD" in os.environ:
+        raise RuntimeError("BIMAN_AUTO_DOWNLOAD is retired: use REALM_AUTO_DOWNLOAD (unset, empty or 1: on; else off)")
     value = os.environ.get("REALM_AUTO_DOWNLOAD")
     return not value or value == "1"
 

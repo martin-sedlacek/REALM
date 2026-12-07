@@ -200,3 +200,6 @@ def test_auto_download_is_on_unless_disabled(monkeypatch):
         else:
             monkeypatch.setenv("REALM_AUTO_DOWNLOAD", value)
         assert auto_download() is expected
+    monkeypatch.setenv("BIMAN_AUTO_DOWNLOAD", "0")                      # the retired name refuses, never ignored
+    with pytest.raises(RuntimeError, match="BIMAN_AUTO_DOWNLOAD is retired"):
+        auto_download()

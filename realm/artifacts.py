@@ -26,13 +26,18 @@ def check_run(path, repeats, *, task=None, perturbation=None, video=False):
         raise ValueError("missing or duplicated report rows")
     from realm.stats import SIM_FAULT_STAGES
 
+    empty = set()                                    # repeats a fault ended on their first step: no samples
     for row in rows:
-        if int(row["steps"]) < 1:
-            raise ValueError("invalid progression/step result")
         if row.get("stage") in SIM_FAULT_STAGES:     # not scored (realm.stats.SIM_FAULT_STAGES): no score to check
             if row.get("binary_SR") not in (None, "") or row.get("task_progression") not in (None, ""):
                 raise ValueError(f"a {row['stage']} rollout carries a score; sim-fault rollouts are not scored")
+            if int(row["steps"]) < 0:
+                raise ValueError("invalid progression/step result")
+            if int(row["steps"]) == 0:
+                empty.add(int(row["run_id"]))
             continue
+        if int(row["steps"]) < 1:
+            raise ValueError("invalid progression/step result")
         if row.get("binary_SR") not in ("0.0", "1.0") or not 0 <= float(row["task_progression"]) <= 1:
             raise ValueError("invalid progression/step result")
         if row.get("unsupported") not in (None, "", "[]") or row.get("placeholders") not in (None, "", "[]"):
@@ -47,10 +52,13 @@ def check_run(path, repeats, *, task=None, perturbation=None, video=False):
             batch_size=1, batch_readahead=1, fragment_readahead=1)
         ids = []
         for batch in batches:
-            ids.extend(batch.column("repeat").to_pylist())
+            repeats = batch.column("repeat").to_pylist()
+            ids.extend(repeats)
             if folder == "videos":
                 continue
-            for trajectory in batch.column("data"):
+            for repeat, trajectory in zip(repeats, batch.column("data")):
+                if repeat in empty and not len(trajectory.values):
+                    continue
                 try:
                     data = trajectory_array(trajectory)
                 except (AttributeError, TypeError, ValueError) as exc:

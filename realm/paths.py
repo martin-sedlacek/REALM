@@ -17,6 +17,8 @@ HOST_ASSET_ROOT_ENV = "REALM_ASSET_ROOT_HOST"
 #: The host data roots of the cluster this checkout is developed on (``null``: none); the release cut writes nulls.
 HOST_PATHS = REPO_ROOT / "realm/config/host_paths.yaml"
 ASSET_DIR_ENV = "REALM_ASSET_DIR"
+#: The pre-1.5 name of ASSET_DIR_ENV: naming it is an error, never silently ignored.
+RETIRED_ASSET_DIR_ENV = "REALM_BIMANUAL_ROOT"
 #: The SimReady catalogue's folder under the asset root (``setup.sh --assets``, ``realm.assets.fetch``).
 SIMREADY_SUBDIR = "simready"
 
@@ -44,9 +46,17 @@ def realm_asset_dir(environ: Mapping[str, str]) -> Path:
     ``scripts/run_apptainer.sh`` points the container at it by the same test); else the checkout's
     ``custom_assets/realm``. One rule for host tools and the runtime, so ``realm validate --assets`` checks the
     files a scene build loads."""
+    if RETIRED_ASSET_DIR_ENV in environ:
+        raise RuntimeError(f"{RETIRED_ASSET_DIR_ENV} is retired: unset it (set {ASSET_DIR_ENV} only to override "
+                           "$REALM_ASSET_ROOT/realm)")
     if ASSET_DIR_ENV in environ:
         return Path(environ[ASSET_DIR_ENV])
-    candidate = asset_root_of(environ) / "realm"
+    root = asset_root_of(environ)
+    if (root / "bimanual" / "assets").is_dir() and not (root / "realm" / "assets").is_dir():
+        raise RuntimeError(f"{root}/bimanual is REALM's asset directory under its pre-1.5 name: run "
+                           f"mv {root}/bimanual {root}/realm, then python -m tooling.twins.prepare --asset-root {root} "
+                           "(wiki/Release-Notes.md, Changes from 1.x)")
+    candidate = root / "realm"
     if (candidate / "assets").is_dir():
         return candidate
     return REPO_ROOT / "custom_assets/realm"
