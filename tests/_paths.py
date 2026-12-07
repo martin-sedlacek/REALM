@@ -168,6 +168,17 @@ def summarize(cell_results):
     return ok, ", ".join(f"{k}: {v}" for k, v in cell_results.items())
 
 
+def extra_eval_args():
+    """Extra eval-CLI arguments from REALM_TEST_EXTRA_EVAL_ARGS, appended to every child eval.
+
+    Lets the integrity drivers sweep a mode without a flag per driver, e.g.
+    ``REALM_TEST_EXTRA_EVAL_ARGS=--hdri_background python tests/run_suite.py ...``. Unset or empty
+    adds nothing. Apptainer passes the host environment through, so it reaches the container.
+    """
+    import shlex
+    return shlex.split(os.environ.get("REALM_TEST_EXTRA_EVAL_ARGS", ""))
+
+
 def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name,
                   repeats, max_steps, experiment_name, robot, no_render,
                   run_id="test_run", model_name="debug", model_type="debug", port=8000):
@@ -202,6 +213,7 @@ def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name
     ]
     if no_render:
         cmd.append("--no_render")
+    cmd += extra_eval_args()
 
     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(PROJECT_ROOT))
     child_log = os.path.join(base_log_dir, f"{label}.log")

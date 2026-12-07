@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
 # Parse constants without booting Isaac in the driver process.
-from tests._paths import check_artifacts, eval_const_list, scratch_log_base
+from tests._paths import check_artifacts, eval_const_list, extra_eval_args, scratch_log_base
 
 SUPPORTED_TASKS = eval_const_list("SUPPORTED_TASKS")
 SUPPORTED_PERTURBATIONS = eval_const_list("SUPPORTED_PERTURBATIONS")
@@ -99,7 +99,7 @@ def run_cell(task_id, pert, args, log_root):
         "--log_dir", str(args.log_dir),
         "--robot", args.robot,
         "--rendering_mode", "rt",
-    ]
+    ] + extra_eval_args()
 
     with open(log_path, "w") as fh:
         proc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT,
