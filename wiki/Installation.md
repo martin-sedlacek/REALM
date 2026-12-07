@@ -13,8 +13,8 @@ pip-installed: the simulator comes from one image built on `nvcr.io/nvidia/isaac
 ## Host tools
 
 ```sh
-git clone https://github.com/martin-sedlacek/REALM_v2.git
-cd REALM_v2
+git clone https://github.com/martin-sedlacek/REALM.git
+cd REALM
 uv sync --locked
 uv run make check          # lint + host tests; no GPU needed
 ```
