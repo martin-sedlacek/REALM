@@ -34,22 +34,26 @@ def _finite_float(value):
 
 #: Report stages of an env the simulator, not the policy, ended: the world went non-finite or a read was unusable
 #: (PHYSICS_NAN), its views stayed blank (``realm.wave.BLANK_FRAMES``), or it left what physics allows
-#: (``realm.wave.PHYSICS_DIVERGED``). One treatment for the three: the row is a rollout that did not succeed, as
-#: PHYSICS_NAN always was, and is also tallied under ``sim_faults`` (decided by the maintainer 2026-11-22).
+#: (``realm.wave.PHYSICS_DIVERGED``). One treatment for the three: the rollout is not scored (its ``binary_SR`` and
+#: ``task_progression`` are None) and counts in no statistic; it is tallied under ``sim_faults`` only (maintainer,
+#: 2026-12-07; before, such a row counted as a rollout that did not succeed). A success reached before the fault
+#: stands (``realm.wave.WaveRun.sim_fault``).
 SIM_FAULT_STAGES = ("PHYSICS_NAN", "BLANK_FRAMES", "PHYSICS_DIVERGED")
 
 
 def summarize(rows):
     """Cell summary: rollouts, successes, rate with its 95 % credible interval, progression, ``score_fail``, means.
 
-    A row whose stage is in SIM_FAULT_STAGES counts as any rollout that did not succeed, and is also tallied per
-    stage under ``sim_faults`` (a key only a cell with such rows has)."""
+    A row whose stage is in SIM_FAULT_STAGES is left out of every number here (``rollouts`` counts the scored rows
+    only) and tallied per stage under ``sim_faults`` (a key only a cell with such rows has): the rollouts run are
+    ``rollouts`` + the ``sim_faults`` counts."""
     sim_faults = {}
     for row in rows:
         if row.get("stage") in SIM_FAULT_STAGES:
             sim_faults[row["stage"]] = sim_faults.get(row["stage"], 0) + 1
-    # episodes MuJoCo-Warp stepped with constraint rows or contacts dropped (realm/sim/solver_overflow.py)
+    # episodes MuJoCo-Warp stepped with constraint rows or contacts dropped (realm/sim/solver_overflow.py), scored or not
     dropped = sum(1 for row in rows if row.get("constraint_rows_dropped") in (True, "True", 1))
+    rows = [row for row in rows if row.get("stage") not in SIM_FAULT_STAGES]
     n = len(rows)
     success = np.array([float(r["binary_SR"]) for r in rows]) if n else np.zeros(0)
     progression = np.array([float(r["task_progression"]) for r in rows]) if n else np.zeros(0)

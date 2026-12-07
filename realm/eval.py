@@ -223,10 +223,14 @@ def _evaluate_droid(config):
 
     save_results(results, run.reports_dir, task, perturbation)
     if results:
-        sr = float(np.mean([float(r["binary_SR"]) for r in results]))
-        tp = float(np.mean([float(r["task_progression"]) for r in results]))
+        from realm.stats import summarize
+
+        summary = summarize(results)
+        sr, tp = summary["success_rate"], summary["task_progression_mean"]
         log.info(f"[eval] DONE {len(results)} rollouts in {time.perf_counter() - started:.1f}s "
-                 f"-- SR={sr:.3f} TP={tp:.3f}")
+                 f"-- SR={'-' if sr is None else f'{sr:.3f}'} TP={'-' if tp is None else f'{tp:.3f}'} "
+                 f"over {summary['rollouts']} scored" + (f", sim faults {summary['sim_faults']}"
+                                                       if "sim_faults" in summary else ""))
     log.info("Done!")
     return results
 

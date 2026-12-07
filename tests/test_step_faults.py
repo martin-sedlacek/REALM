@@ -362,7 +362,7 @@ def test_an_env_that_never_stepped_has_empty_trajectories_of_the_channel_s_width
 def test_a_droid_env_blown_at_step_0_gets_a_physics_nan_row_with_empty_trajectories(monkeypatch, tmp_path):
     rows = _faulted_run(monkeypatch, tmp_path, {1: 1})
     assert [row["run_id"] for row in rows] == [0, 1]
-    assert rows[1]["stage"] == "PHYSICS_NAN" and rows[1]["steps"] == 0 and rows[1]["binary_SR"] == 0.0
+    assert rows[1]["stage"] == "PHYSICS_NAN" and rows[1]["steps"] == 0 and rows[1]["binary_SR"] is None   # not scored
     assert rows[1]["qpos"] == [] and rows[1]["actions"] == []
     for channel in ("qpos", "actions"):
         stored = pd.read_parquet(tmp_path / channel / "put_green_block_into_bowl.parquet")
@@ -490,6 +490,6 @@ def test_one_blank_env_of_four_ends_blank_frames_and_the_others_score_as_without
     rows = run(tmp_path / "blank", repeats=4, num_envs=4, no_record=True)
     assert "BLANK_FRAMES step 2 run_ids [1]" in capsys.readouterr().out
     assert [row["stage"] for row in rows].count("BLANK_FRAMES") == 1 and rows[1]["stage"] == "BLANK_FRAMES"
-    assert rows[1]["steps"] == 2 and rows[1]["binary_SR"] == 0.0
+    assert rows[1]["steps"] == 2 and rows[1]["binary_SR"] is None   # not scored (realm.stats.SIM_FAULT_STAGES)
     for i in (0, 2, 3):
         assert rows[i] == clean[i]

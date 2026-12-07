@@ -260,6 +260,10 @@ def _ranking_findings(df: pd.DataFrame) -> list:
 def run_all_analytics(df: pd.DataFrame, min_cell_size: int = 10) -> list:
     if df is None or df.empty or not {"task", "perturbation", "binary_SR", "stage"}.issubset(df.columns):
         return []
+    # rollouts the simulator ended carry no score (realm.stats.SIM_FAULT_STAGES) and count in no finding
+    df = df[pd.to_numeric(df["binary_SR"], errors="coerce").notna()]
+    if df.empty:
+        return []
     df = df.assign(pert_clean=df["perturbation"].apply(clean_perturbation))
     findings = (_stage_deviation_findings(df, min_cell_size) + _success_rate_findings(df, min_cell_size)
                 + _metric_anomaly_findings(df, min_cell_size) + _ranking_findings(df))

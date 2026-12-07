@@ -32,7 +32,9 @@ def load_report(run_dir):
         with open(os.path.join(rep_dir, fn)) as f:
             for row in csv.DictReader(f):
                 try:
-                    out[int(row["run_id"])] = (float(row["task_progression"]), row["stage"])
+                    # a rollout the simulator ended has no task_progression (not scored): named by its stage alone
+                    tp = row["task_progression"]
+                    out[int(row["run_id"])] = (float(tp) if tp not in (None, "") else None, row["stage"])
                 except (KeyError, ValueError):
                     pass
     return out
@@ -66,7 +68,7 @@ def main():
                 continue
             idx = int(row.get("repeat", written))
             tp, stage = report.get(idx, (None, None))
-            tag = f"_TP{tp:.2f}_{stage}" if tp is not None else ""
+            tag = f"_TP{tp:.2f}_{stage}" if tp is not None else (f"_{stage}" if stage else "")
             name = f"{args.prefix}{row['task']}_{row['perturbation']}_run{idx:03d}{tag}.mp4"
             with open(os.path.join(outdir, name), "wb") as f:
                 f.write(blob)

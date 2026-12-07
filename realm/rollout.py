@@ -187,13 +187,15 @@ def droid_row(env, run, i, run_id, model_type, task, perturbation):
     succeeded = list(flags)[-1] in reached
     spec, metrics = env.plan.env_specs[i], run.metrics
     fault, reason = run.sim_fault(i, succeeded)
+    # A rollout the simulator ended (realm.stats.SIM_FAULT_STAGES) is not scored: binary_SR and task_progression
+    # are None, and realm.stats.summarize leaves it out of every statistic (tallied under ``sim_faults`` only).
     return result_row(
         run_id=run_id, task=task, perturbation=perturbation, instruction=spec.instruction,
         model=model_type, robot=env.definition.name,
-        task_progression=len(reached) / len(flags),
+        task_progression=None if fault else len(reached) / len(flags),
         task_progression_timestamps=reached,
         stage=fault or failing_stage(flags, succeeded), sim_fault_reason=reason,
-        binary_SR=1.0 if succeeded else 0.0,
+        binary_SR=None if fault else (1.0 if succeeded else 0.0),
         steps=int(run.lengths[i]),
         **motion_fields(qpos[:, :DROID_ARM_DOF], actions[:, :DROID_ARM_DOF], ee, CONTROL_DT,
                         track=not env.ee_control),

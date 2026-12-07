@@ -24,8 +24,16 @@ def check_run(path, repeats, *, task=None, perturbation=None, video=False):
     expected = list(range(repeats))
     if sorted(int(row["run_id"]) for row in rows) != expected:
         raise ValueError("missing or duplicated report rows")
+    from realm.stats import SIM_FAULT_STAGES
+
     for row in rows:
-        if not 0 <= float(row["task_progression"]) <= 1 or int(row["steps"]) < 1:
+        if int(row["steps"]) < 1:
+            raise ValueError("invalid progression/step result")
+        if row.get("stage") in SIM_FAULT_STAGES:     # not scored (realm.stats.SIM_FAULT_STAGES): no score to check
+            if row.get("binary_SR") not in (None, "") or row.get("task_progression") not in (None, ""):
+                raise ValueError(f"a {row['stage']} rollout carries a score; sim-fault rollouts are not scored")
+            continue
+        if row.get("binary_SR") not in ("0.0", "1.0") or not 0 <= float(row["task_progression"]) <= 1:
             raise ValueError("invalid progression/step result")
         if row.get("unsupported") not in (None, "", "[]") or row.get("placeholders") not in (None, "", "[]"):
             raise ValueError("placeholder object or unimplemented scoring stage in a completed run")

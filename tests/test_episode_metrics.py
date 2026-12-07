@@ -226,4 +226,6 @@ def test_droid_row_names_an_env_ended_by_blank_frames(blown, blanked, stage):
                           instruction="pick", robot_name="DROID", ee_control=False, task_type="pick",
                           task_progression={"reach": True, "grasp": False})
     row = droid_row(ViewEnv(env), run, 0, 0, "debug", "t", "Default")
-    assert row["stage"] == stage and row["binary_SR"] == 0.0 and row["task_progression"] == 0.5
+    assert row["stage"] == stage
+    # a rollout the simulator ended is not scored (realm.stats.SIM_FAULT_STAGES); the policy's failure is
+    assert (row["binary_SR"], row["task_progression"]) == ((0.0, 0.5) if stage == "grasp" else (None, None))

@@ -45,23 +45,27 @@ def test_a_summary_without_simulator_faults_is_byte_identical_to_before():
 
 
 @pytest.mark.parametrize("fault", ["PHYSICS_NAN", "BLANK_FRAMES", "PHYSICS_DIVERGED"])
-def test_the_three_simulator_faults_are_treated_identically(fault):
-    """A row ended by the simulator counts as a rollout that did not succeed (as PHYSICS_NAN always did) and is
-    tallied under ``sim_faults``; the three verdicts give the same summary but for the key's name."""
+def test_simulator_fault_rollouts_are_not_scored(fault):
+    """A row ended by the simulator carries no score (binary_SR / task_progression None, or "" read back from the
+    CSV) and counts in no statistic: the summary equals the one of the scored rows alone, plus ``sim_faults``. The
+    three verdicts are treated identically (maintainer, 2026-12-07)."""
     from realm.stats import SIM_FAULT_STAGES
     from realm.wave import BLANK_FRAMES, PHYSICS_DIVERGED, PHYSICS_NAN
 
     assert SIM_FAULT_STAGES == (PHYSICS_NAN, BLANK_FRAMES, PHYSICS_DIVERGED)
-    rows = [dict(run_id=i, binary_SR=float(i == 0), task_progression=[1.0, 0.5, 0.0, 0.25][i], joint_jerk=1.0 + i,
-                 stage=["SUCCESS", "GRASP", fault, fault][i]) for i in range(4)]
-    s = summarize(rows)
-    assert (s["rollouts"], s["successes"], s["sim_faults"]) == (4, 1, {fault: 2})
-    plain = summarize([dict(row, stage="TOUCH" if row["stage"] == fault else row["stage"]) for row in rows])
-    assert {k: v for k, v in s.items() if k != "sim_faults"} == plain and list(s)[1] == "sim_faults"
-    assert s["success_rate"] == 0.25 and s["score_fail"] == 0.25 and s["metric_means"]["joint_jerk"] == 2.5
-    mixed = summarize([dict(row, stage=stage) for row, stage in zip(rows, ["SUCCESS", *SIM_FAULT_STAGES])])
+    scored = [dict(run_id=0, binary_SR=1.0, task_progression=1.0, joint_jerk=1.0, stage="SUCCESS"),
+              dict(run_id=1, binary_SR=0.0, task_progression=0.5, joint_jerk=2.0, stage="GRASP")]
+    faulted = [dict(run_id=2, binary_SR=None, task_progression=None, joint_jerk=30.0, stage=fault),
+               dict(run_id=3, binary_SR="", task_progression="", joint_jerk=40.0, stage=fault)]
+    s = summarize(scored + faulted)
+    assert (s["rollouts"], s["successes"], s["sim_faults"]) == (2, 1, {fault: 2})
+    assert {k: v for k, v in s.items() if k != "sim_faults"} == summarize(scored) and list(s)[1] == "sim_faults"
+    assert s["success_rate"] == 0.5 and s["score_fail"] == 0.5 and s["metric_means"]["joint_jerk"] == 1.5
+    mixed = summarize(scored + [dict(faulted[0], run_id=2 + k, stage=stage) for k, stage in enumerate(SIM_FAULT_STAGES)])
     assert mixed["sim_faults"] == {"PHYSICS_NAN": 1, "BLANK_FRAMES": 1, "PHYSICS_DIVERGED": 1}
-    assert {k: v for k, v in mixed.items() if k != "sim_faults"} == plain
+    assert {k: v for k, v in mixed.items() if k != "sim_faults"} == summarize(scored)
+    only = summarize(faulted)
+    assert (only["rollouts"], only["successes"], only["success_rate"], only["success_ci95"]) == (0, 0, None, None)
 
 
 def test_summary_handles_resumed_booleans_and_partially_available_metrics():

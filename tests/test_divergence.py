@@ -88,6 +88,16 @@ def test_droid_driver_ends_a_diverged_env_and_the_others_score_as_without_it(mon
     rows = droid_runner(monkeypatch)(tmp_path / "fault", repeats=4, num_envs=4, no_record=True)
     assert [(r["stage"], r["sim_fault_reason"], r["steps"]) for r in rows[1:3]] == [
         (PHYSICS_DIVERGED, "joint_speed", 2), (PHYSICS_DIVERGED, "distance", 4)]   # recorded: the steps before
+    assert all(r["binary_SR"] is None and r["task_progression"] is None for r in rows[1:3])   # not scored
+    # the cell's artifacts pass check-run with the unscored rows, and its summary leaves them out
+    import json
+
+    from realm.artifacts import check_run
+
+    cell = next(p.parent.parent for p in (tmp_path / "fault").rglob("reports/*.csv"))
+    check_run(cell, 4)
+    summary = json.loads(next(cell.glob("reports/*.summary.json")).read_text())
+    assert summary["rollouts"] == 2 and summary["sim_faults"] == {PHYSICS_DIVERGED: 2}
     for i in (0, 3):
         assert {k: v for k, v in rows[i].items() if k != "video"} == {k: v for k, v in clean[i].items() if k != "video"}
     assert all(r["sim_fault_reason"] is None for r in clean)
