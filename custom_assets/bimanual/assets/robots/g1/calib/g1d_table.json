@@ -1,6 +1,0 @@
-{
- "_about": "Table surface relative to the G1-D torso_link, from FK of the 150 g1d-sort-cubes-cylinders-dex1-150ep episodes at grasp onset (gripper state falling through 0.85, +12 frames; 634 grasps). Lowest fingertip-plate corner: per-session 10th percentile -0.095..-0.103 m, minimum -0.109..-0.124 m; left-arm cube grasps (44 mm cubes, finger plates 29 mm tall) median -0.091 m, i.e. 7.5 mm above the table at -0.0985 m. Grasp positions: x 0.19..0.40 m (5-95%), y -0.16..0.16 m.",
- "table_z_in_torso": -0.10,
- "grasp_x_range": [0.19, 0.40],
- "grasp_y_range": [-0.16, 0.16]
-}

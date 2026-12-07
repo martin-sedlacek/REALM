@@ -18,7 +18,7 @@ export REALM_SIF=/path/to/realm.sif
 ## Mounts
 
 | Host path | Container path | Wrapper |
-|---|---|---|
+| --- | --- | --- |
 | The checkout | `/app` | both (the image's copy is shadowed, so edits need no rebuild) |
 | `$REALM_ASSET_ROOT` (default `$REALM_DATA_PATH/realm_assets`) | `/data/realm_assets` | both |
 | `$REALM_LOG_DIR` (default `<repo>/logs`) | `/logs` | both |
@@ -29,7 +29,7 @@ export REALM_SIF=/path/to/realm.sif
 ## Variables
 
 | Variable | Wrapper | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `REALM_DATA_PATH` | both, required | Parent of `realm_assets/` and the `isaac-sim/` caches |
 | `REALM_SIF` | Apptainer, required | The image built by `./setup.sh --apptainer` |
 | `REALM_IMAGE` | Docker | Image tag (default `realm:latest`) |
@@ -40,7 +40,7 @@ export REALM_SIF=/path/to/realm.sif
 | `REALM_OVERLAY_DIR` | Apptainer | Parent of a node-local writable overlay per container (default in a Slurm job: `/tmp/<user>-overlay-<jobid>`); `tmpfs` uses Apptainer's small in-memory overlay |
 | `REALM_APPTAINER_ARGS` | Apptainer | Extra flags, e.g. `--bind /scratch` |
 
-All variables, including the simulator knobs, are listed in [Environment variables](Environment-Variables.md).
+All variables, including the simulator knobs, are listed in Environment variables.
 
 ## Rules
 
@@ -54,11 +54,11 @@ All variables, including the simulator knobs, are listed in [Environment variabl
   job ends:
 
 ```sh
-source scripts/slurm_job_cleanup.sh
+source scripts/slurm_job_cleanup.sh  # runs in the full repository
 trap realm_job_cleanup EXIT
 ```
 
-`scripts/cluster_evals/run_single_eval.sh` does this already. It removes only the current job's directories.
+`scripts/cluster_evals/run_single_eval.sh` (runs in the full repository) does this already. It removes only the current job's directories.
 
 ## Render caches
 
@@ -73,16 +73,12 @@ A cold V-BG room compiles for 13-15 minutes on the CPU before its first frame (a
 ## Collider cache
 
 The importer writes collider metrics and Newton's convex pieces to `~/.cache/realm/colliders`
-(`REALM_COLLIDER_CACHE` overrides it; [Environment variables](Environment-Variables.md)). A cold cache makes a
+(`REALM_COLLIDER_CACHE` overrides it; Environment variables). A cold cache makes a
 Newton build decompose every object that is not shipped pre-fitted again (P5c-D's build timing, 2026-11-18: Newton
 60.5 s cold against 28.1 s cached).
 
 - Apptainer binds the host `$HOME`, so the cache is the host's `~/.cache/realm/colliders`, shared by every run of
   that user.
-- `run_docker.sh` mounts `$REALM_DATA_PATH/isaac-sim/cache/realm` over `$CONTAINER_HOME/.cache/realm` (default
-  `/root`, the home of the image's `isaaclab` user) and creates it on the host first, so the cache outlives the
-  `--rm` container. Host-tested by `tests/test_cluster_launchers.py` with a stub `docker`; a real Docker run is
-  not done on Clara.
 
 To start from a cold cache (for example to time a cold build), point `REALM_COLLIDER_CACHE` at an empty directory
 for that run rather than deleting the shared one. Apptainer passes the host's value through; `run_docker.sh` does
@@ -129,10 +125,9 @@ scripts/run_apptainer.sh python -m tooling.physics.coacd_pins --census --rebuild
 ## Troubleshooting
 
 | Symptom | Action |
-|---|---|
+| --- | --- |
 | `isaaclab` not found | Launch through the wrapper with plain `python` or `bash -c`, not `bash -lc` |
 | Apptainer temporary-space error | Set a real per-job `REALM_TMP_DIR` |
-| Fakeroot build fails on Lustre | Build on local disk, then copy the SIF |
 | A V-BG cell sits in its first render for 30+ minutes, the log full of `Should not store into a bucket that has been deleted` / `Failed to load OVTex ... rebuilding` | The OVRTX cache has no disk: `REALM_OVERLAY_DIR=tmpfs`, or `OVRTX_DATASTORE_CACHE_PATH` on a full disk |
 | A V-BG cell is silent for 15-40 minutes after `CUDA graph took`, CPU busy, GPU idle | Cold material compile; warm the cache first or allow more time |
 | Kit dies at start with `Failed to create shared memory named carb-RStringInternals-<pid>` | A stale `/dev/shm` file from another user's process with a reused pid; rerun |

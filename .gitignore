@@ -16,8 +16,6 @@ downloads/
 eggs/
 .eggs/
 lib/
-!scripts/clara/lib/
-!scripts/clara/lib/*.sh
 lib64/
 parts/
 sdist/

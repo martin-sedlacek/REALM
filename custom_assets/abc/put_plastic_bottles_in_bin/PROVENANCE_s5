@@ -1,9 +1,0 @@
-put_plastic_bottles_in_bin: amazon-far/abc d0832d1 abc_sim (Apache-2.0, as versor-tech/versor-abc-sim
-  redistributes them), layout of abc_sim.make_env(task='put_bottles').reset(seed=5, randomize=True)
-
-abc_put_plastic_bottles_in_bin_s5_bin_container.usd: body bin_container, 12 colliders, 0.1500 kg, sha256 774b555fe82d9634ec293119ad58e50a074b2a26fac0644330e44b86f186381f
-abc_put_plastic_bottles_in_bin_s5_bottle_0_bottle_15.usd: body bottle_0_bottle_15_object, 4 colliders, 0.0500 kg, sha256 9dbafc94edae25f474e959658a8ae961a723d181f5f96ba7add5ac723387e1da
-abc_put_plastic_bottles_in_bin_s5_bottle_1_bottle_0.usd: body bottle_1_bottle_0_object, 16 colliders, 0.0500 kg, sha256 d7a6e86b92db2e59f5577d21ef7f7e25c8a9ab80f956e1e963c445c935a197f6
-abc_put_plastic_bottles_in_bin_s5_bottle_2_bottle_15.usd: body bottle_2_bottle_15_object, 4 colliders, 0.0500 kg, sha256 39b5929f3a61717e284eec6f0fe4cd2cdbd405f8604a7438c229f622636d58f3
-abc_put_plastic_bottles_in_bin_s5_bottle_3_bottle_8.usd: body bottle_3_bottle_8_object, 3 colliders, 0.0500 kg, sha256 4e8d1f0545e678aef0e017a6161024a71f61ce74c4be7abbea8848476f9cbde7
-abc_put_plastic_bottles_in_bin_s5_bottle_4_bottle_9.usd: body bottle_4_bottle_9_object, 9 colliders, 0.0500 kg, sha256 d5f0e2daeaa36d2d51acd70d65b446f8dff6f1e7af9edaeebb85f4a3a575a191

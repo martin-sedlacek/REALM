@@ -1,6 +1,0 @@
-turn_mug_right_side_up: amazon-far/abc d0832d1 abc_sim (Apache-2.0, as versor-tech/versor-abc-sim
-  redistributes them), layout of abc_sim.make_env(task='mug_flip').reset(seed=0, randomize=True)
-
-abc_turn_mug_right_side_up_mug_0_mug_12.usd: body mug_0_mug_12_object, 16 colliders, 0.0500 kg, sha256 94780899ef9bce56f7ece6e97e5ed2222d38cf7e973a8664f2ddee29042755b9
-abc_turn_mug_right_side_up_mug_1_mug_9.usd: body mug_1_mug_9_object, 16 colliders, 0.0500 kg, sha256 f76138c518498decb65426c311a0d90829255148903f32fd6ea1504ea778edaf
-abc_turn_mug_right_side_up_tray.usd: body tray, 19 colliders, 1.3003 kg, sha256 d617bc7962c836cebbdce9ba5072a1604b3d11195a799f3f6f64c24aca7d7574

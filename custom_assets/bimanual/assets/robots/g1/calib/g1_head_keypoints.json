@@ -1,9 +1,0 @@
-{
- "_about": "Dex1 finger-plate end centres in Unitree G1_Dex1 head (cam_left_high) frames of the camera cluster fx 282.4 / cx 311.5 / cy 256.6, read by eye off 3x zoomed crops at FK-predicted positions (tmp/g1_calib/g1_cluster282 from tooling/g1/extract_frames.py; keys <dataset>/<stem>). Grippers holding objects or occluded are left out.",
- "G1_Dex1_Put_Fruit_On_Plate/ep400_f0026": {"left": [[120, 247], [168, 248]], "right": [[411, 206], [455, 196]]},
- "G1_Dex1_Put_Fruit_On_Plate/ep150_f0029": {"left": [[141, 219], [187, 229]], "right": [[430, 202], [474, 190]]},
- "G1_Dex1_Organize_Desk/ep400_f0563": {"right": [[425, 229], [401, 267]]},
- "G1_Dex1_FruitCollection/ep400_f0050": {"right": [[387, 225], [365, 281]]},
- "G1_Dex1_ArrangePlates/ep400_f0086": {"left": [[318, 296]], "right": [[407, 268]]},
- "G1_Dex1_Organize_Desk/ep003_f0155": {"left": [[261, 250], [271, 297]]}
-}

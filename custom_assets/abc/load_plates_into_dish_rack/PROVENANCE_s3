@@ -1,8 +1,0 @@
-load_plates_into_dish_rack: amazon-far/abc d0832d1 abc_sim (Apache-2.0, as versor-tech/versor-abc-sim
-  redistributes them), layout of abc_sim.make_env(task='dishrack').reset(seed=3, randomize=True)
-
-abc_load_plates_into_dish_rack_s3_dish_rack_0_dish_rack_1.usd: body dish_rack_0_dish_rack_1_object, 109 colliders, 0.5000 kg, sha256 58da34138a61117656ef6497a3e46b697d71c3adf97cb3b8b96c6e7babeb6292
-abc_load_plates_into_dish_rack_s3_plate_0_plate_4.usd: body plate_0_plate_4_object, 13 colliders, 0.0750 kg, sha256 b190b3a2c6b138a1c4aac8c2149d334cfce72d7a12083598f6f4108283c870f5
-abc_load_plates_into_dish_rack_s3_plate_1_plate_3.usd: body plate_1_plate_3_object, 16 colliders, 0.0750 kg, sha256 cfed98d3deb8cc964576ecae3b193900370ebfe425e94a7e0f10f86b402c408e
-abc_load_plates_into_dish_rack_s3_plate_2_plate_16.usd: body plate_2_plate_16_object, 16 colliders, 0.0750 kg, sha256 136cbc3c80fec6d16b3b0a5ed27a97335ce81c01294521081a0b213f1447db50
-abc_load_plates_into_dish_rack_s3_plate_3_plate_18.usd: body plate_3_plate_18_object, 14 colliders, 0.0750 kg, sha256 2136d599bbc0f8f360e2d8f49e4b0cccef27961671d500fff47fbb1afe9515f5

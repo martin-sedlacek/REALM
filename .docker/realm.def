@@ -126,11 +126,11 @@ From: nvcr.io/nvidia/isaac-sim:6.2.0
     /app/.docker/realm-entrypoint.sh python - <<'PY'
 import importlib.metadata as m
 import numpy, torch, yaml, pandas, pyarrow, moviepy, imageio_ffmpeg, huggingface_hub, openpi_client, casadi
-import realm_policy_clients.airoa0, realm_policy_clients.unifolm, realm_policy_clients.dreamzero
+import realm_policy_clients.dreamzero
 import isaaclab, isaaclab_newton, isaaclab_physx, isaaclab_ov
 import newton, mujoco_warp
 import realm.environments.spec, realm.rollout, realm.eval, realm.evaluation_cli
-import realm.robots.manipulators, realm.environments.shared_planner
+import realm.environments.shared_planner
 assert torch.__version__.startswith("2.11"), torch.__version__
 assert int(numpy.__version__.split(".")[0]) >= 2, numpy.__version__
 assert m.version("newton").startswith("1.9"), m.version("newton")
@@ -138,7 +138,6 @@ print("isaaclab", m.version("isaaclab"), "| newton", m.version("newton"), "| muj
       "| torch", torch.__version__, "| numpy", numpy.__version__, "| ffmpeg", imageio_ffmpeg.get_ffmpeg_exe())
 PY
     /app/.docker/realm-entrypoint.sh python -m pytest -q \
-        /app/tests/test_manipulator_usd.py /app/tests/test_yam_usd.py /app/tests/test_unitree_usd.py \
         /app/tests/test_prepared_assets.py /app/tests/test_droid_torch.py /app/tests/test_sim_snapshots.py \
         /app/tests/test_fluid_usd.py \
         /app/tests/test_droid_mujoco.py::test_droid_reference_model_has_seven_joints_and_correct_coriolis_properties \

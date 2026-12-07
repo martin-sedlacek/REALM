@@ -5,7 +5,7 @@ pip-installed: the simulator comes from one image built on `nvcr.io/nvidia/isaac
 85362ac33d (Newton 1.9 kitless, PhysX through Isaac Sim 6.2's Kit, OVRTX 0.7), and REALM runs inside it with the repository mounted at `/app`.
 
 | Requirement | Needed for |
-|---|---|
+| --- | --- |
 | Linux, NVIDIA GPU, Docker or Apptainer | Simulation |
 | [uv](https://docs.astral.sh/uv/) | Host tools: tests, planning, asset download, results viewer |
 | Network access to `nvcr.io` and Hugging Face | Building the image, downloading assets (once) |
@@ -41,7 +41,6 @@ REALM_CONTROL_PYTHON=$PWD/.control-venv/bin/python python3 tests/check_control_e
 DM Robotics control environment (`/opt/realm-control-venv`) to Isaac Lab's.
 
 - `nvcr.io` may require `docker login nvcr.io`.
-- Build Apptainer images on local disk; fakeroot builds can fail on Lustre. Copy the SIF afterwards.
 - Recheck an existing SIF without a GPU: `apptainer test /path/to/realm.sif`.
 - A 1.x image cannot run this version.
 
@@ -57,20 +56,12 @@ export REALM_SIF=/path/to/realm.sif
 scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus   # DROID robot USD closure
 ```
 
-The shared-engine robots also need their object sources, rooms and HDRIs (needs the image):
-
-```sh
-scripts/prepare_assets.sh --data-path "$REALM_DATA_PATH"  # shared-engine objects, rooms, HDRIs
-```
-
 | Source | Contents |
-|---|---|
+| --- | --- |
 | SimReady catalogue (`setup.sh --assets`) | DROID twin objects and every perturbation candidate, verified against each package's BOM |
 | Object-list sources, rooms and HDRIs (`setup.sh --assets`, its second step `realm.assets.registry_fetch`) | The Hugging Face meshes the plans draw outside the catalogue (Palatial, ForgeCAD), the V-BG rooms with the files they reference, and the default HDRIs, under `$REALM_DATA_PATH/realm_assets` |
-| `scripts/prepare_assets.sh` | Shared-engine object sources, robots, rooms and HDRIs (object wrappers are built from the registry at scene build) |
 | Twin prepare step (`tooling.twins.prepare`) | The ten DROID twins' panoramas (Poly Haven, CC0), room proxies and furniture (dressed in SimReady tile textures, CC-BY-4.0), built from public sources pinned by SHA-256 |
 | Nucleus mirror (`realm.assets.nucleus`) | The DROID robot USD and its referenced USD, MDL and texture files, for offline nodes |
-| Repository (`custom_assets/`, `realm/robots/`) | Robot profiles, YAM and Unitree assets, REALM's drawer cabinet and switch |
 
 `setup.sh --assets` fetches the full pinned catalogue; a task-only download does not cover the settings that
 draw new objects. It then copies the checkout's committed object sources and the rooms' dependency list next to the catalogue
@@ -112,7 +103,7 @@ REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.f
 ```
 
 | `realm.assets.fetch` flag | Effect |
-|---|---|
+| --- | --- |
 | `--catalog` / `--tasks` / `--packages ID ...` | Every catalogue package / the packages the task and stage configs reference / named packages |
 | `--verify-only` | Check what is on disk; download nothing |
 | `--dry-run` | List what would be downloaded |
@@ -126,9 +117,6 @@ REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.f
 REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm validate --assets
 ```
 
-This plans every DROID cell and every shared task on the host and checks that each robot's USD is installed; it
-prints a JSON report and exits non-zero on an error.
-
 Then run the [Quickstart](Quick-Start.md) rollout on a GPU node. A debug rollout checks the plumbing, not task
 success or physical fidelity; the maintainer's acceptance gates are in the
-[verification protocol](Verification-Protocol.md).
+verification protocol.

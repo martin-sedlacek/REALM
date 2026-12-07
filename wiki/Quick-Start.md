@@ -45,18 +45,6 @@ python -m realm check-run /logs/smoke/debug/first --repeats 1 --video
 Extract the video with `python tooling/realm_viewer/videos_parquet_to_mp4.py /logs/smoke/debug/first`. The holding policy makes
 no task progress; a complete artifact set only shows that the run finished.
 
-## Use the default engine and another robot
-
-Drop `--sim_preset smoke` to run the default engine, Isaac Sim PhysX with Kit RTX rendering
-([Engines and presets](Engines.md)). Shared-engine robots take a task by `SUITE/name` from the
-[catalogue](Tasks.md):
-
-```sh
-python -u examples/02_evaluate.py --viz none --robot G1D --task G1/put_fruit_on_plate \
-  --model_type debug --model_name debug --port 0 --repeats 1 --max_steps 20 \
-  --experiment_name g1_smoke --log_dir /logs
-```
-
 ## Connect a policy
 
 Start a policy server outside the container, for example an [openpi](https://github.com/Physical-Intelligence/openpi)
@@ -87,10 +75,10 @@ On the host:
 REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
 ```
 
-Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts ([Results and artifacts](Logging.md)).
+Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts (Results and artifacts).
 
 ## Next
 
-- [Evaluating policies](Running-Evaluations.md): adapters, full-benchmark runs, resume.
-- [How an episode runs](Simulation-101.md): what the rollout did, step by step.
-- [Cluster runs](Cluster-and-Parallel-Runs.md): one Slurm job per cell.
+- Evaluating policies: adapters, full-benchmark runs, resume.
+- How an episode runs: what the rollout did, step by step.
+- Cluster runs: one Slurm job per cell.

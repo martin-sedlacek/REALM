@@ -2,9 +2,9 @@
 # container sees /data/realm_assets). null: none on this host. The DROID release cut writes every root null.
 #
 # asset_root: the asset root (realm_assets/) when $REALM_ASSET_ROOT_HOST is unset; null: <checkout>/data/realm_assets.
-asset_root: /mnt/home_lustre/sedlam56/projects/REALM_v2_shared/data/realm_assets
+asset_root: null
 # simready_mirror: a second SimReady package mirror (the twin generator takes its tile textures from the
 #   packages pinned in tooling/twins/sources.yaml instead).
-simready_mirror: /mnt/datasets/simready_central
+simready_mirror: null
 # droid_dataset: the DROID 1.0.1 LeRobot dataset tooling/physics/value_census.py replays.
-droid_dataset: /mnt/datasets/lerobot/droid_1.0.1
+droid_dataset: null

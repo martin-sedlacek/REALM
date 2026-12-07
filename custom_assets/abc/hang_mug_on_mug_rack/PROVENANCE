@@ -1,7 +1,0 @@
-hang_mug_on_mug_rack: amazon-far/abc d0832d1 abc_sim (Apache-2.0, as versor-tech/versor-abc-sim
-  redistributes them), layout of abc_sim.make_env(task='mug_tree').reset(seed=0, randomize=True)
-
-abc_hang_mug_on_mug_rack_mug_0_mug_12.usd: body mug_0_mug_12_object, 16 colliders, 0.0500 kg, sha256 c14f8aaa94e84e9dcf9b8359cb3a509ffbbcc5bb47fe21cda77d2e42fd2ca016
-abc_hang_mug_on_mug_rack_mug_1_mug_9.usd: body mug_1_mug_9_object, 16 colliders, 0.0500 kg, sha256 4339919038aa93cedb82565a8c2aec066d2025a1a9b46674af1f86720614af4a
-abc_hang_mug_on_mug_rack_mug_2_mug_5.usd: body mug_2_mug_5_object, 16 colliders, 0.0500 kg, sha256 d15a2f3db2c38d4c94eebe5b7e6fbeadb0fddbb4978fc0f91fb8937bf370c457
-abc_hang_mug_on_mug_rack_mug_tree.usd: body mug_tree, 11 colliders, 1.5687 kg, sha256 2949839ba94c38cd5e38708731d43533f8b73b6e687badd3c296303a0d9c2457

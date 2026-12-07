@@ -6,30 +6,18 @@ themselves are in the [task catalogue](Tasks.md).
 
 ## Select a cell
 
-```sh
---task_id 4 --perturbation_id 15                            # DROID task and setting by ID
---task_id 4 --perturbation VSB-NOBJ                         # setting by name
---task_cfg_path REALM_DROID10_TWIN/pick_spoon/default.yaml  # DROID task by config path
---robot G1D --task G1/put_fruit_on_plate                    # shared-engine task by SUITE/name
-```
-
 `--perturbation` overrides `--perturbation_id`; `--task_cfg_path` (relative to `realm/config/tasks/` or absolute)
 overrides `--task_id`. The ordered lists `SUPPORTED_TASKS` and `SUPPORTED_PERTURBATIONS` in `realm/eval.py` define
 the IDs. One setting applies per cell.
-
-DROID has 8 runnable tasks x 17 settings = 136 cells, of which 134 run and 2 are refused. The two drawer tasks
-(IDs 8 and 9) are parked: they plan, but execution raises `NotImplementedError` on every preset. The shared engine
-uses the same setting names on its 76 task specifications, with its own refusals
-(`python -m realm validate --matrix`).
 
 ## Settings
 
 IDs 0-15 follow the paper's order; `V-BG` was added as 16.
 
 | ID | Name | Category | Change |
-|---:|---|---|---|
+| ---: | --- | --- | --- |
 | 0 | `Default` | - | Unperturbed scene and instruction; no perturbation draws |
-| 1 | `V-AUG` | Visual | Rendered views blurred or sharpened (\|sigma\| 1.0-2.5 px) and brightened or darkened (gain 1.2-1.6x, log-uniform), each direction equally likely |
+| 1 | `V-AUG` | Visual | Rendered views blurred or sharpened (\ |
 | 2 | `V-VIEW` | Visual | The external cameras take the calibrated camera pair of one real DROID episode (episodes in `config/env/camera_extrinsics.yaml` whose two cameras are level to within 21 deg of roll). Under `--multi-view` both views must show the task, so the cell may draw a different episode than its single-view plan (1 of 10 twins at seed 1234) |
 | 3 | `V-SC` | Visual | Add 3 distractors, swap every distractor's model across categories (0.12 m cap), place them collision-free on the support; main and target stay fixed |
 | 4 | `V-LIGHT` | Visual | One log-uniform scale (0.25-2x) and one colour temperature (3500-12000 K) on every light of the scene, including the background dome and Kit RTX's ambient term |
@@ -45,9 +33,6 @@ IDs 0-15 follow the paper's order; `V-BG` was added as 16.
 | 14 | `VB-MOBJ` | Visual + behavioural | Anisotropic main-object scaling with volume and axis caps |
 | 15 | `VSB-NOBJ` | Visual + semantic + behavioural | Replace the main object with one of a category the DROID data does not contain (largest extent <= 0.15 m) and rewrite its noun |
 | 16 | `V-BG` | Visual | One of four Isaac Sim rooms; a room that leaves the table dim gets a work light over it |
-
-Semantic settings change only the instruction. DROID takes the reviewed variants cached in each task YAML; the
-shared engine prefers its cached variants over generated templates.
 
 **Random streams.** One generator is seeded from `--seed`. Every rollout draws from its own stream, derived from
 that generator and the task's `task_uuid` (`<suite>/<task>`; `realm/environments/seeding.py`), so the same seed
@@ -76,7 +61,7 @@ and a clashing VSB-NOBJ replacement or SB-VRB receiver is drawn again once. V-SC
 shares the main or target noun.
 
 **Single-variant settings, in line with 1.x** (maintainer, 2026-11-28; R4.3,
-[layout diversity](r15/layout-diversity.md)). Two DROID cells draw one variant on purpose:
+layout diversity). Two DROID cells draw one variant on purpose:
 - `SB-NOUN` on `put_banana_into_box` and `stack_cubes` is one layout: each scene has one promotable distractor (the
   orange stands in the box; the two dice share "white block", ambiguous under the noun rule), so the setting always
   promotes the same object. Adding a candidate would need a twin edit or another noun rule; 1.x behaves the same.
@@ -95,26 +80,19 @@ shares the main or target noun.
 `UNSUPPORTED_BY_PERTURBATION` in `realm/config/shared.py` declares the DROID refusals by task type:
 
 | Setting | Refused DROID tasks | Reason |
-|---|---|---|
+| --- | --- | --- |
 | `SB-NOUN` | 7 `push_switch` | No distractor to promote |
 | `SB-VRB` | 7 `push_switch` | No compatible skill for push (the cell would be Default under another name) |
 | `SB-VRB` | 8, 9 (drawers) | No placeable receiver on the cabinet tasks |
 | `VB-MOBJ` | 8, 9 | Cabinet resize not supported |
 | `VSB-NOBJ` | 7, 8, 9 | No alternative switch or cabinet asset |
 
-On the shared engine an inapplicable cell raises
-`UnsupportedCell` with a reason (for example V-SC without replaceable distractors); the catalogue lists the
-refusals per task. A refusal is never counted as a pass.
-
 ## Backgrounds
 
 | `--background` | Effect |
-|---|---|
-| unset | DROID twins: the task's own room panorama (`hdri:twin__<task>`); shared engine: `studio` |
-| `studio` | The shared engine's studio dome and key light |
+| --- | --- |
 | `room:NAME` | An Isaac Sim room: `simple_room`, `warehouse`, `office`, `hospital` (V-BG draws among these) |
 | `hdri:NAME` | A Poly Haven map or an installed panorama on a dome light |
-| `bimanual_studio` | DROID only: the shared engine's studio lights, a flat grey floor and the studio table material; refuses V-LIGHT and V-BG |
 
 `python -m realm.assets.install_hdri hdri.zip` installs the per-task kitchen panoramas as `base__<task>` and `wrist__<task>`
 (e.g. `--background hdri:base__stack_cubes`). Under `hdri:` and `room:` the stage floor and desk backdrop are
@@ -124,10 +102,10 @@ dome only. A background changes the policy's images: record it and do not compar
 ## DROID stages
 
 Each twin has its own stage, `realm/config/stages/twin_<task>.yaml`: the 1.x support, the furniture around the
-robot and a photographed room ([REALM10 twins](REALM10-Twins.md)).
+robot and a photographed room (REALM10 twins).
 
 | ID | Task | Support (top height) | Main object / target |
-|---:|---|---|---|
+| ---: | --- | --- | --- |
 | 0 | `put_green_block_into_bowl` | breakfast table (0.797 m) | green cube / bowl |
 | 1 | `put_banana_into_box` | coffee table (0.780 m) | banana / open cardboard box |
 | 2 | `rotate_marker` | kitchen counter (0.899 m) | marker laid flat |
@@ -147,32 +125,18 @@ stages reached. Thresholds live in `realm/config/shared.py` and `realm/environme
 
 ### One set of predicates for both engines
 
-Both engines score with one ladder, `realm/environments/ladder.py`, over the predicates in
-`realm/environments/predicates.py`. Only the inputs differ per robot: DROID's gripper is read by
-`scoring.DroidInputs`, the G1 / YAM / Unitree hands by `shared_scoring.LinkContactInputs`.
-`tests/test_predicate_parity.py` feeds identical scenes to both and requires every common stage to agree.
-
-| Stage | Predicate | Shared-engine difference |
-|---|---|---|
-| REACH | A finger point within 0.10 m of the object, or touching it (touch only for drawers and lids) | - |
-| TOUCH / GRASP | Every finger touching; GRASP also needs normalised closure >= 0.25 | No closure gate (the hands report no drive closure); contact at 0.05 N per link instead of 1e-3 N per object |
-| LIFT_* | `lift_and_distance` | LIFT also needs the grasp (`rubric.lift_requires_grasp`, default on) |
-| ROTATED | Table-plane heading change > 1.1 rad | - |
-| MOVE_CLOSE | Within 0.125 m of the target centre | `rubric.move_close_to: aabb` measures to the target's box |
-| PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame ([Simulation truth](Simulation-Truth.md)) | `rubric.place_check` selects `on`, `inside` or `seated_strict` |
-| Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold | - |
-| MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range | - |
-| POUR | The held object's z axis more than 90 deg from up, its centre within 0.125 m of the target's in the table plane | - |
-| ARRANGED | Every `rubric.placements` entry holds, released | Shared engine only |
-
-Two rules still differ by engine: the shared engine holds each stage for `rubric.stage_hold_steps` (15 for the
-last stage) where DROID completes a stage on its first true step, and the LIFT grasp gate. DROID object positions
-are bounding-box centres; the shared engine uses root poses (placement uses box centres on both).
-
-A task can declare its own success test, `rubric.success` (`ladder.TaskSuccess`, [Adding a task](Adding-a-Task.md)):
-it replaces the last stage's check, is evaluated on every control step of every env, and its first pass completes
-the ladder (`binary_SR` 1, `task_progression` 1, the episode ends) with no release and no hold. Only the ABC suite
-declares one, abc_sim's own evaluators ([YAM](YAM.md#abc-dit-and-abc-vla)).
+| Stage | Predicate |
+| --- | --- |
+| REACH | A finger point within 0.10 m of the object, or touching it (touch only for drawers and lids) |
+| TOUCH / GRASP | Every finger touching; GRASP also needs normalised closure >= 0.25 |
+| LIFT_* | `lift_and_distance` |
+| ROTATED | Table-plane heading change > 1.1 rad |
+| MOVE_CLOSE | Within 0.125 m of the target centre |
+| PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame (Simulation truth) |
+| Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold |
+| MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |
+| POUR | The held object's z axis more than 90 deg from up, its centre within 0.125 m of the target's in the table plane |
+| ARRANGED | Every `rubric.placements` entry holds, released |
 
 ## Parallel waves (`--num_envs > 1`)
 
@@ -180,10 +144,9 @@ Most cells run as one wave of N environments. These run one environment per wave
 logged when `--num_envs` asked for more (`realm.environments.waves`):
 
 | Cells | Engines | Why |
-|---|---|---|
+| --- | --- | --- |
 | V-BG and any `--background room:NAME` | both | Every Isaac Sim room carries infinite lights that would light every environment of the wave |
 | V-LIGHT | both | The draw scales global lights (the dome, Kit RTX's ambient term, the studio key light) |
-| SB-NOUN, SB-VRB, VB-MOBJ, VSB-NOBJ | shared engine | Structural changes |
 | Per-env fixed-base or articulated variants (`push_switch` VB-POSE / VB-MOBJ, drawer SB-NOUN / VB-POSE) | DROID on Newton | A Newton world cannot hold them |
 
 The other structural DROID cells (V-SC, SB-VRB, VB-MOBJ, VSB-NOBJ) run as one wave because every per-env variant of
@@ -207,14 +170,14 @@ Layout legality is one ordered pipeline without random draws (`realm/environment
   that is the container's measured floor plus 2 mm (`realm/config/objects/top_profiles.yaml`).
 - **Spawn height (the delivered collider, 2026-11-29).** What rests is the delivered collider, not the extent box:
   a planned box's bottom and top are the bound, under the planned rotation, of the measured hull of the colliders
-  both engines spawn (`realm/config/objects/rest_poses.yaml`, generated by `tooling/placement/rest_poses.py`,
+  both engines spawn (`realm/config/objects/rest_poses.yaml`, generated by `tooling/placement/rest_poses.py` (runs in the full repository),
   scaled to the planned size), wherever that differs from the turned extent box by more than 1 mm
   (`COLLIDER_BOUND_TOL_M`, `realm/environments/collider_hull.py`); the twin's authored layout is rested on it
   first (layout rule `collider_rest`). An unmeasured object keeps its extent box, with a counted warning.
   Change list: spawn heights now rest the delivered collider; 1.x and earlier 2.0 trees dropped rest-turned objects
-  by up to 51 mm (99 of the 340 DROID twin cells move, z only; [REALM 1.5](REALM-1.5-Release.md)).
+  by up to 51 mm (99 of the 340 DROID twin cells move, z only; REALM 1.5).
 
-History of each rule: [archive](archive/Tasks-and-Perturbations-2026.md#placement-on-the-support-2026-11-10).
+History of each rule: archive.
 
 ## Object sampling
 <a id="shipped-categories-droid-domains-and-object-sampling-2026-11-12"></a>
@@ -232,18 +195,8 @@ packages to Wikidata categories, and `simready_droid_split.yaml` maps the 1.x DR
 
 Adding a package or correcting an extent changes later draws and needs benchmark review.
 
-## Semantic caches
-
-`realm/config/twins/semantic_variants.yaml` holds three reviewed alternatives per semantic setting for each DROID
-twin (150 prompts), copied into the task YAMLs by `tooling/twins/build_twins.py`. Relations avoid camera-dependent
-left/right claims. `tooling/gallery/semantic_review.py --gallery DIR --out DIR` pairs prompts with rendered images.
-Known gaps in semantic coverage are listed in [Benchmark parity](Benchmark-Parity.md).
-
 ## Validate the matrix
 
 ```sh
 uv run python -m realm validate --matrix --out tmp/verification/matrix.json
 ```
-
-This compiles every DROID cell and every shared task x setting x profile with its rubric, on the host. Ready means
-the plan and rubric compile, not that the task is physically solvable.

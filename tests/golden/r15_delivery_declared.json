@@ -199,7 +199,7 @@
   ]
  },
  "cells": {
-  "DROID/close_drawer/B-HOBJ/seed_1234/newton": {"plan_sha256": "88d65c07e913cdb3ef8516e92bc8947f6330ae0af469de5bfdb1b7d109f5ac54", "declared": [
+  "DROID/close_drawer/B-HOBJ/seed_1234/newton": {"plan_sha256": "8e4b0892058e8a067adc3715fe0fc7fe35f9632d6824424c28d681183b6b0a79", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -244,7 +244,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/close_drawer/B-HOBJ/seed_1234/physx": {"plan_sha256": "88d65c07e913cdb3ef8516e92bc8947f6330ae0af469de5bfdb1b7d109f5ac54", "declared": [
+  "DROID/close_drawer/B-HOBJ/seed_1234/physx": {"plan_sha256": "8e4b0892058e8a067adc3715fe0fc7fe35f9632d6824424c28d681183b6b0a79", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -289,7 +289,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/close_drawer/Default/seed_1234/newton": {"plan_sha256": "e66b9239d7573f423d6c903c473c77a31023061bec6264aeb8341febd2e8c829", "declared": [
+  "DROID/close_drawer/Default/seed_1234/newton": {"plan_sha256": "5d4e7c91b5d92456acbedcc70062d479fbeba8d100b4c3641e89386580dd0233", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -334,7 +334,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/close_drawer/Default/seed_1234/physx": {"plan_sha256": "e66b9239d7573f423d6c903c473c77a31023061bec6264aeb8341febd2e8c829", "declared": [
+  "DROID/close_drawer/Default/seed_1234/physx": {"plan_sha256": "5d4e7c91b5d92456acbedcc70062d479fbeba8d100b4c3641e89386580dd0233", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -379,7 +379,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/open_drawer/B-HOBJ/seed_1234/newton": {"plan_sha256": "f9152b43afa5c4e1cea1883906649ead03e650fff280b86906b65b54fbe68e7e", "declared": [
+  "DROID/open_drawer/B-HOBJ/seed_1234/newton": {"plan_sha256": "e44332320a31916ba74a8ad3b069baf728e1b16619d12580fc083761d57bb774", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -424,7 +424,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/open_drawer/B-HOBJ/seed_1234/physx": {"plan_sha256": "f9152b43afa5c4e1cea1883906649ead03e650fff280b86906b65b54fbe68e7e", "declared": [
+  "DROID/open_drawer/B-HOBJ/seed_1234/physx": {"plan_sha256": "e44332320a31916ba74a8ad3b069baf728e1b16619d12580fc083761d57bb774", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -469,7 +469,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/open_drawer/Default/seed_1234/newton": {"plan_sha256": "d7380be61ef0f43d8ce42859c8b043b9d2635dd4d007fb9f9d9eaeac21c5c2c0", "declared": [
+  "DROID/open_drawer/Default/seed_1234/newton": {"plan_sha256": "7b244563312a7223444a3286d9210e99d9a42527530993f2aa72b1627717de5f", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -514,7 +514,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/open_drawer/Default/seed_1234/physx": {"plan_sha256": "d7380be61ef0f43d8ce42859c8b043b9d2635dd4d007fb9f9d9eaeac21c5c2c0", "declared": [
+  "DROID/open_drawer/Default/seed_1234/physx": {"plan_sha256": "7b244563312a7223444a3286d9210e99d9a42527530993f2aa72b1627717de5f", "declared": [
    ["object:breakfast_table_support", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_support", "shapes", ".*", "restitution", 0.0, 9],
@@ -559,7 +559,7 @@
    ["object:drawer", "joints", "drawer_joint_04", "stiffness", 2000.0, 87],
    ["object:drawer", "joints", "drawer_joint_04", "damping", 100.0, 88]
   ]},
-  "DROID/pick_spoon/B-HOBJ/seed_1234/newton": {"plan_sha256": "2d676368fdca60b9b5eafc01838b26d671730e3fa8a1344ee7ab47586448e0d7", "declared": [
+  "DROID/pick_spoon/B-HOBJ/seed_1234/newton": {"plan_sha256": "cf274574513ecf04c398249ae5d4457e4188e16deeb7a826ea430b94e61919fc", "declared": [
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -609,7 +609,7 @@
    ["object:tray", "shapes", ".*", "restitution", 0.0, 35],
    ["object:tray", "shapes", ".*", "friction_combine", "max", 35]
   ]},
-  "DROID/pick_spoon/B-HOBJ/seed_1234/physx": {"plan_sha256": "2d676368fdca60b9b5eafc01838b26d671730e3fa8a1344ee7ab47586448e0d7", "declared": [
+  "DROID/pick_spoon/B-HOBJ/seed_1234/physx": {"plan_sha256": "cf274574513ecf04c398249ae5d4457e4188e16deeb7a826ea430b94e61919fc", "declared": [
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -659,7 +659,7 @@
    ["object:tray", "shapes", ".*", "restitution", 0.0, 35],
    ["object:tray", "shapes", ".*", "friction_combine", "max", 35]
   ]},
-  "DROID/pick_spoon/Default/seed_1234/newton": {"plan_sha256": "0144a12ed0d4f8cc5d3faee36aaf2462bda4c6df039e689fd2a180ce1334762e", "declared": [
+  "DROID/pick_spoon/Default/seed_1234/newton": {"plan_sha256": "cc955b5f818f232943e2ab8ba5592722c238cb1189cfb099ee08da81f3498650", "declared": [
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -709,7 +709,7 @@
    ["object:tray", "shapes", ".*", "restitution", 0.0, 35],
    ["object:tray", "shapes", ".*", "friction_combine", "max", 35]
   ]},
-  "DROID/pick_spoon/Default/seed_1234/physx": {"plan_sha256": "0144a12ed0d4f8cc5d3faee36aaf2462bda4c6df039e689fd2a180ce1334762e", "declared": [
+  "DROID/pick_spoon/Default/seed_1234/physx": {"plan_sha256": "cc955b5f818f232943e2ab8ba5592722c238cb1189cfb099ee08da81f3498650", "declared": [
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_skczfi_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -759,7 +759,7 @@
    ["object:tray", "shapes", ".*", "restitution", 0.0, 35],
    ["object:tray", "shapes", ".*", "friction_combine", "max", 35]
   ]},
-  "DROID/pick_water_bottle/B-HOBJ/seed_1234/newton": {"plan_sha256": "908053711401de3a6200657ee194e0860c366faacc73bde736e76c0d7781e081", "declared": [
+  "DROID/pick_water_bottle/B-HOBJ/seed_1234/newton": {"plan_sha256": "0b05cdda90c0d58a6783dc71d4fe8e6822910f8cc49c5a3417a148fe8263dfe2", "declared": [
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -813,7 +813,7 @@
    ["object:frying_pan", "shapes", ".*", "restitution", 0.0, 17],
    ["object:frying_pan", "shapes", ".*", "friction_combine", "max", 17]
   ]},
-  "DROID/pick_water_bottle/B-HOBJ/seed_1234/physx": {"plan_sha256": "908053711401de3a6200657ee194e0860c366faacc73bde736e76c0d7781e081", "declared": [
+  "DROID/pick_water_bottle/B-HOBJ/seed_1234/physx": {"plan_sha256": "0b05cdda90c0d58a6783dc71d4fe8e6822910f8cc49c5a3417a148fe8263dfe2", "declared": [
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -867,7 +867,7 @@
    ["object:frying_pan", "shapes", ".*", "restitution", 0.0, 17],
    ["object:frying_pan", "shapes", ".*", "friction_combine", "max", 17]
   ]},
-  "DROID/pick_water_bottle/Default/seed_1234/newton": {"plan_sha256": "01de6a29edec8b7eb94ad29034e91f020a437457c1a4ab6ec1901cd4b683f71c", "declared": [
+  "DROID/pick_water_bottle/Default/seed_1234/newton": {"plan_sha256": "35563a2aad735b92460bcb1c3d6cfcc4bbf779c98be6e856ed4427c324543acc", "declared": [
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -921,7 +921,7 @@
    ["object:frying_pan", "shapes", ".*", "restitution", 0.0, 17],
    ["object:frying_pan", "shapes", ".*", "friction_combine", "max", 17]
   ]},
-  "DROID/pick_water_bottle/Default/seed_1234/physx": {"plan_sha256": "01de6a29edec8b7eb94ad29034e91f020a437457c1a4ab6ec1901cd4b683f71c", "declared": [
+  "DROID/pick_water_bottle/Default/seed_1234/physx": {"plan_sha256": "35563a2aad735b92460bcb1c3d6cfcc4bbf779c98be6e856ed4427c324543acc", "declared": [
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_zypvuv_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -975,7 +975,7 @@
    ["object:frying_pan", "shapes", ".*", "restitution", 0.0, 17],
    ["object:frying_pan", "shapes", ".*", "friction_combine", "max", 17]
   ]},
-  "DROID/push_switch/B-HOBJ/seed_1234/newton": {"plan_sha256": "ad2cf9c717bd5292f9be2638553478fee84c0e451fb48c38885146df6c60c4e3", "declared": [
+  "DROID/push_switch/B-HOBJ/seed_1234/newton": {"plan_sha256": "bfc49b37760efefd3fa0bf2240f9f1815d9255252910caec569cbb488262f1e8", "declared": [
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -999,7 +999,7 @@
    ["object:light_switch", "joints", "rocker_joint", "friction", null, 77],
    ["object:light_switch", "joints", "rocker_joint", "armature", null, 77]
   ]},
-  "DROID/push_switch/B-HOBJ/seed_1234/physx": {"plan_sha256": "ad2cf9c717bd5292f9be2638553478fee84c0e451fb48c38885146df6c60c4e3", "declared": [
+  "DROID/push_switch/B-HOBJ/seed_1234/physx": {"plan_sha256": "bfc49b37760efefd3fa0bf2240f9f1815d9255252910caec569cbb488262f1e8", "declared": [
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1023,7 +1023,7 @@
    ["object:light_switch", "joints", "rocker_joint", "friction", null, 77],
    ["object:light_switch", "joints", "rocker_joint", "armature", null, 77]
   ]},
-  "DROID/push_switch/Default/seed_1234/newton": {"plan_sha256": "62a6c9bad45757213ea14903c510aa5195e78b6010450b09fd5ada0eeb34654f", "declared": [
+  "DROID/push_switch/Default/seed_1234/newton": {"plan_sha256": "6c618dcd5dfcaad709a3cf3104a4bbef5436a4c94bee5b83a741b9342166ad06", "declared": [
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1047,7 +1047,7 @@
    ["object:light_switch", "joints", "rocker_joint", "friction", null, 77],
    ["object:light_switch", "joints", "rocker_joint", "armature", null, 77]
   ]},
-  "DROID/push_switch/Default/seed_1234/physx": {"plan_sha256": "62a6c9bad45757213ea14903c510aa5195e78b6010450b09fd5ada0eeb34654f", "declared": [
+  "DROID/push_switch/Default/seed_1234/physx": {"plan_sha256": "6c618dcd5dfcaad709a3cf3104a4bbef5436a4c94bee5b83a741b9342166ad06", "declared": [
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:bottom_cabinet_no_top_vdedzt_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1071,7 +1071,7 @@
    ["object:light_switch", "joints", "rocker_joint", "friction", null, 77],
    ["object:light_switch", "joints", "rocker_joint", "armature", null, 77]
   ]},
-  "DROID/put_banana_into_box/B-HOBJ/seed_1234/newton": {"plan_sha256": "8de7ab55d254f7ccea4add61f007e4f219746bd93176a73249f0ea635026d31c", "declared": [
+  "DROID/put_banana_into_box/B-HOBJ/seed_1234/newton": {"plan_sha256": "54be8eafd2c2c07862f454b757e9fc27747f7495f66c6c5943a2724b89c75dd6", "declared": [
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1115,7 +1115,7 @@
    ["object:toy_dice2", "bodies", ".*", "inertia_diag", [3.645833333333335e-05, 3.645833333333335e-05, 3.645833333333335e-05], 12],
    ["object:toy_dice2", "shapes", ".*", "collider", "cube", 13]
   ]},
-  "DROID/put_banana_into_box/B-HOBJ/seed_1234/physx": {"plan_sha256": "8de7ab55d254f7ccea4add61f007e4f219746bd93176a73249f0ea635026d31c", "declared": [
+  "DROID/put_banana_into_box/B-HOBJ/seed_1234/physx": {"plan_sha256": "54be8eafd2c2c07862f454b757e9fc27747f7495f66c6c5943a2724b89c75dd6", "declared": [
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1159,7 +1159,7 @@
    ["object:toy_dice2", "bodies", ".*", "inertia_diag", [3.645833333333335e-05, 3.645833333333335e-05, 3.645833333333335e-05], 12],
    ["object:toy_dice2", "shapes", ".*", "collider", "cube", 13]
   ]},
-  "DROID/put_banana_into_box/Default/seed_1234/newton": {"plan_sha256": "b4309cf8043332f9268e26ea7dfb915b5e9a40e5e407f6ee5174b05b94011977", "declared": [
+  "DROID/put_banana_into_box/Default/seed_1234/newton": {"plan_sha256": "1a8e88b91656aa8ec0586bb3407562ef340ae46f215ebe0fb15ecad5147e3f9f", "declared": [
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1203,7 +1203,7 @@
    ["object:toy_dice2", "bodies", ".*", "inertia_diag", [3.645833333333335e-05, 3.645833333333335e-05, 3.645833333333335e-05], 12],
    ["object:toy_dice2", "shapes", ".*", "collider", "cube", 13]
   ]},
-  "DROID/put_banana_into_box/Default/seed_1234/physx": {"plan_sha256": "b4309cf8043332f9268e26ea7dfb915b5e9a40e5e407f6ee5174b05b94011977", "declared": [
+  "DROID/put_banana_into_box/Default/seed_1234/physx": {"plan_sha256": "1a8e88b91656aa8ec0586bb3407562ef340ae46f215ebe0fb15ecad5147e3f9f", "declared": [
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:coffee_table_mtchfd_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1247,7 +1247,7 @@
    ["object:toy_dice2", "bodies", ".*", "inertia_diag", [3.645833333333335e-05, 3.645833333333335e-05, 3.645833333333335e-05], 12],
    ["object:toy_dice2", "shapes", ".*", "collider", "cube", 13]
   ]},
-  "DROID/put_green_block_into_bowl/B-HOBJ/seed_1234/newton": {"plan_sha256": "db746bb2d4901fc79ca17264ceaf8933c9fa04fd8a2ffb7e474d842fe5194c7a", "declared": [
+  "DROID/put_green_block_into_bowl/B-HOBJ/seed_1234/newton": {"plan_sha256": "43e0bcdc8b96e73773cf4f82b5ab776a16cc344775aaffba0ff9614440a49f45", "declared": [
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1300,7 +1300,7 @@
    ["object:bottle_of_wine", "entity", ".*", "mass_total", 0.51, 22],
    ["object:bottle_of_wine", "shapes", ".*", "collider", "convexHull", 28]
   ]},
-  "DROID/put_green_block_into_bowl/B-HOBJ/seed_1234/physx": {"plan_sha256": "db746bb2d4901fc79ca17264ceaf8933c9fa04fd8a2ffb7e474d842fe5194c7a", "declared": [
+  "DROID/put_green_block_into_bowl/B-HOBJ/seed_1234/physx": {"plan_sha256": "43e0bcdc8b96e73773cf4f82b5ab776a16cc344775aaffba0ff9614440a49f45", "declared": [
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1353,7 +1353,7 @@
    ["object:bottle_of_wine", "entity", ".*", "mass_total", 0.51, 15],
    ["object:bottle_of_wine", "shapes", ".*", "collider", null, 16]
   ]},
-  "DROID/put_green_block_into_bowl/Default/seed_1234/newton": {"plan_sha256": "b480fb70bf202ff32449d266fb9b12083668b830d61f659bc280714de55441bd", "declared": [
+  "DROID/put_green_block_into_bowl/Default/seed_1234/newton": {"plan_sha256": "e2dcb06157d58637619bd6f75118739135a33d09beabf5797b92be7519baf9a1", "declared": [
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1406,7 +1406,7 @@
    ["object:bottle_of_wine", "entity", ".*", "mass_total", 0.51, 22],
    ["object:bottle_of_wine", "shapes", ".*", "collider", "convexHull", 28]
   ]},
-  "DROID/put_green_block_into_bowl/Default/seed_1234/physx": {"plan_sha256": "b480fb70bf202ff32449d266fb9b12083668b830d61f659bc280714de55441bd", "declared": [
+  "DROID/put_green_block_into_bowl/Default/seed_1234/physx": {"plan_sha256": "e2dcb06157d58637619bd6f75118739135a33d09beabf5797b92be7519baf9a1", "declared": [
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_uhrsex_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1459,7 +1459,7 @@
    ["object:bottle_of_wine", "entity", ".*", "mass_total", 0.51, 15],
    ["object:bottle_of_wine", "shapes", ".*", "collider", null, 16]
   ]},
-  "DROID/rotate_marker/B-HOBJ/seed_1234/newton": {"plan_sha256": "5cccd7ad1af82b11a2b0f800e0ab08cb7d046450569985330925bf89debe253a", "declared": [
+  "DROID/rotate_marker/B-HOBJ/seed_1234/newton": {"plan_sha256": "1da15d2df5506776bf564798cfb89e877512c644ec3e5e02d537fd1582bb48b8", "declared": [
    ["object:kitchen_counter", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "restitution", 0.0, 9],
@@ -1500,7 +1500,7 @@
    ["object:plate", "shapes", ".*", "restitution", 0.0, 34],
    ["object:plate", "shapes", ".*", "friction_combine", "max", 34]
   ]},
-  "DROID/rotate_marker/B-HOBJ/seed_1234/physx": {"plan_sha256": "5cccd7ad1af82b11a2b0f800e0ab08cb7d046450569985330925bf89debe253a", "declared": [
+  "DROID/rotate_marker/B-HOBJ/seed_1234/physx": {"plan_sha256": "1da15d2df5506776bf564798cfb89e877512c644ec3e5e02d537fd1582bb48b8", "declared": [
    ["object:kitchen_counter", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "restitution", 0.0, 9],
@@ -1541,7 +1541,7 @@
    ["object:plate", "shapes", ".*", "restitution", 0.0, 34],
    ["object:plate", "shapes", ".*", "friction_combine", "max", 34]
   ]},
-  "DROID/rotate_marker/Default/seed_1234/newton": {"plan_sha256": "3ddd499d36498b0fcdb01210fccbcb2dde5b5aaf58a3ae608cca5dc3cdc37a9b", "declared": [
+  "DROID/rotate_marker/Default/seed_1234/newton": {"plan_sha256": "e63166cfce36a11039cdef5ec4d884dbb3fee70090a01244c210490e53012bc5", "declared": [
    ["object:kitchen_counter", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "restitution", 0.0, 9],
@@ -1582,7 +1582,7 @@
    ["object:plate", "shapes", ".*", "restitution", 0.0, 34],
    ["object:plate", "shapes", ".*", "friction_combine", "max", 34]
   ]},
-  "DROID/rotate_marker/Default/seed_1234/physx": {"plan_sha256": "3ddd499d36498b0fcdb01210fccbcb2dde5b5aaf58a3ae608cca5dc3cdc37a9b", "declared": [
+  "DROID/rotate_marker/Default/seed_1234/physx": {"plan_sha256": "e63166cfce36a11039cdef5ec4d884dbb3fee70090a01244c210490e53012bc5", "declared": [
    ["object:kitchen_counter", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:kitchen_counter", "shapes", ".*", "restitution", 0.0, 9],
@@ -1623,7 +1623,7 @@
    ["object:plate", "shapes", ".*", "restitution", 0.0, 34],
    ["object:plate", "shapes", ".*", "friction_combine", "max", 34]
   ]},
-  "DROID/rotate_mug/B-HOBJ/seed_1234/newton": {"plan_sha256": "021a972fb876150ca4b7a0c919ae0b42ef21163f76917eafd404c5e97055c03e", "declared": [
+  "DROID/rotate_mug/B-HOBJ/seed_1234/newton": {"plan_sha256": "a81682f665f440a72786cd0959c373f8f2a2ace58e9b6ca0d86bdc42993b5b95", "declared": [
    ["object:countertop_qfhqhy_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1658,7 +1658,7 @@
    ["object:bag_of_cookies", "entity", ".*", "mass_total", 0.09316286, 22],
    ["object:bag_of_cookies", "shapes", ".*", "collider", "convexHull", 67]
   ]},
-  "DROID/rotate_mug/B-HOBJ/seed_1234/physx": {"plan_sha256": "021a972fb876150ca4b7a0c919ae0b42ef21163f76917eafd404c5e97055c03e", "declared": [
+  "DROID/rotate_mug/B-HOBJ/seed_1234/physx": {"plan_sha256": "a81682f665f440a72786cd0959c373f8f2a2ace58e9b6ca0d86bdc42993b5b95", "declared": [
    ["object:countertop_qfhqhy_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1693,7 +1693,7 @@
    ["object:bag_of_cookies", "entity", ".*", "mass_total", 0.09316286, 15],
    ["object:bag_of_cookies", "shapes", ".*", "collider", null, 16]
   ]},
-  "DROID/rotate_mug/Default/seed_1234/newton": {"plan_sha256": "8d2aff0200162fa395efccb923c7b68a09d913dd4daec63365852cca718078a9", "declared": [
+  "DROID/rotate_mug/Default/seed_1234/newton": {"plan_sha256": "f9022c202dd25e9ec535ef26d40cca263e023269ceb49f4ebe7ce6d2099bcb28", "declared": [
    ["object:countertop_qfhqhy_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1728,7 +1728,7 @@
    ["object:bag_of_cookies", "entity", ".*", "mass_total", 0.09316286, 22],
    ["object:bag_of_cookies", "shapes", ".*", "collider", "convexHull", 67]
   ]},
-  "DROID/rotate_mug/Default/seed_1234/physx": {"plan_sha256": "8d2aff0200162fa395efccb923c7b68a09d913dd4daec63365852cca718078a9", "declared": [
+  "DROID/rotate_mug/Default/seed_1234/physx": {"plan_sha256": "f9022c202dd25e9ec535ef26d40cca263e023269ceb49f4ebe7ce6d2099bcb28", "declared": [
    ["object:countertop_qfhqhy_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:countertop_qfhqhy_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1763,7 +1763,7 @@
    ["object:bag_of_cookies", "entity", ".*", "mass_total", 0.09316286, 15],
    ["object:bag_of_cookies", "shapes", ".*", "collider", null, 16]
   ]},
-  "DROID/stack_cubes/B-HOBJ/seed_1234/newton": {"plan_sha256": "ea886178ed4aa49d50f2646cc2a3a7a7a96bb2bed4c82785357aeec34cd9e10a", "declared": [
+  "DROID/stack_cubes/B-HOBJ/seed_1234/newton": {"plan_sha256": "fd1d98441d96ac86458ea8aaeb4bdef7fdfa70bd271db63d4d0d3250c5856c3b", "declared": [
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1817,7 +1817,7 @@
    ["object:cube3", "shapes", ".*", "restitution", 0.0, 10],
    ["object:cube3", "shapes", ".*", "friction_combine", "max", 10]
   ]},
-  "DROID/stack_cubes/B-HOBJ/seed_1234/physx": {"plan_sha256": "ea886178ed4aa49d50f2646cc2a3a7a7a96bb2bed4c82785357aeec34cd9e10a", "declared": [
+  "DROID/stack_cubes/B-HOBJ/seed_1234/physx": {"plan_sha256": "fd1d98441d96ac86458ea8aaeb4bdef7fdfa70bd271db63d4d0d3250c5856c3b", "declared": [
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1871,7 +1871,7 @@
    ["object:cube3", "shapes", ".*", "restitution", 0.0, 10],
    ["object:cube3", "shapes", ".*", "friction_combine", "max", 10]
   ]},
-  "DROID/stack_cubes/Default/seed_1234/newton": {"plan_sha256": "83272556110c1528167547ba086d2b6859d7e2a99e1fd7c5dc3933d120f248d8", "declared": [
+  "DROID/stack_cubes/Default/seed_1234/newton": {"plan_sha256": "d38cfe528a95164da696d7202a8c12680905acc8b60fc6222274e85d9548cebe", "declared": [
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "restitution", 0.0, 9],
@@ -1925,7 +1925,7 @@
    ["object:cube3", "shapes", ".*", "restitution", 0.0, 10],
    ["object:cube3", "shapes", ".*", "friction_combine", "max", 10]
   ]},
-  "DROID/stack_cubes/Default/seed_1234/physx": {"plan_sha256": "83272556110c1528167547ba086d2b6859d7e2a99e1fd7c5dc3933d120f248d8", "declared": [
+  "DROID/stack_cubes/Default/seed_1234/physx": {"plan_sha256": "d38cfe528a95164da696d7202a8c12680905acc8b60fc6222274e85d9548cebe", "declared": [
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "static_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "dynamic_friction", 0.4, 9],
    ["object:breakfast_table_idnnmz_0", "shapes", ".*", "restitution", 0.0, 9],
