@@ -16,6 +16,19 @@ Run every combination of the 10 tasks and 16 perturbation settings with:
 This is 4,000 rollouts per model. Each table entry is the mean over the 10 tasks for that
 perturbation.
 
+## Benchmark versions and scenes
+
+Compare numbers only when they come from the same benchmark version **and** the same scene:
+
+| Version | Default scene | Same as |
+|---|---|---|
+| 1.1.0+ | HDRI (`--hdri_background`) | — new condition |
+| 1.1.0+ with `--no-hdri_background` | house | 1.0.6, byte for byte |
+| 1.0.x | house | — |
+
+The HDRI scene changes geometry, lighting and backgrounds, so 1.1.0 default results are a new
+condition. They are not comparable with 1.0.x results, or with the paper's `v0.1.1` results.
+
 The GR00T N1.5 result uses our custom fine-tuned checkpoint. It is not the result of running the
 public base GR00T N1.5 model without fine-tuning.
 

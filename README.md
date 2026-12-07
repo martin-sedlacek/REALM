@@ -101,6 +101,7 @@ examples/02_evaluate.py \
     --model_type openpi \
     --port 8000 \
     --experiment_name my_full_eval
+# HDRI scenes are the default; add --no-hdri_background for the 1.0.x house scenes.
 ```
 
 # Tasks and Perturbations

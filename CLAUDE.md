@@ -8,7 +8,9 @@ directory is the maintained operator documentation — prefer pointing at it ove
 
 A simulation benchmark for evaluating generalization of robotic manipulation policies (VLA models
 such as Pi0/Pi0.5 via openpi, and DreamZero). Ten manipulation tasks are evaluated against 16
-perturbation types (visual, semantic, behavioral) on OmniGibson **3.9.1** / IsaacSim. Everything
+perturbation types (visual, semantic, behavioral) on OmniGibson **3.9.1** / IsaacSim. Since **1.1.0**
+the default scene is **HDRI** (task objects + nearby furniture in front of a photo-sphere of the house,
+`realm/environments/hdri.py`); `--no-hdri_background` gives the 1.0.x house. Everything
 sim-side runs inside a container (`.docker/realm.Dockerfile` / `.docker/realm.def`); nothing
 here is pip-installable — code runs with the repo on `PYTHONPATH`.
 
@@ -28,7 +30,10 @@ wrong.** Concretely:
   behind a `VERSION` bump. The 1.0.0 batch (2026-08-19) shipped the last
   gated set — `b_hobj`'s discarded scale factors, `vb_pose`'s compounding `init_poses` drift, the
   V-AUG range disagreement — so B-HOBJ / push-task VB-POSE / V-AUG numbers recorded before 1.0.0
-  are not comparable and are being recomputed.
+  are not comparable and are being recomputed. **1.1.0** (2026-12-07) is a gated change too: HDRI
+  became the default scene, so default results from 1.1.0 on are not comparable with 1.0.x, while
+  `--no-hdri_background` stays byte-identical to 1.0.6. Change the default only with a VERSION bump,
+  through `hdri.DEFAULT_HDRI_BACKGROUND`. Every entry point reads that one constant.
 - Repeats deliberately share one seed stream (`sim_config.set_sim_config`, seed 1234); they are
   not reseeded per rollout.
 
@@ -59,6 +64,7 @@ realm/
 │   ├── scene_setup.py         post-load scene/robot fixes (SceneSetupMixin)
 │   ├── env_dynamic.py         RealmEnvironmentDynamic: construction + reset + step
 │   ├── env_vector.py          RealmVectorEnvironment: N scenes, global sim ops done ONCE
+│   ├── hdri.py                HDRI scene (default since 1.1.0): assets -> dome light + objects (host-importable)
 │   ├── vec_init_queue.py      init-queue repair for object-replacing perturbations
 │   └── perturbations/         one module per perturbation + registry.py + _helpers.py
 ├── robots/
@@ -143,16 +149,16 @@ uv run python tests/run_suite.py --only local --strict \
 uv run python -m pytest -q tests/test_perturbation_task_types.py \
     tests/test_cell_classification.py tests/test_robot_base_column.py \
     tests/test_robot_definition_parity.py tests/test_evaluation_cli.py \
-    tests/test_frame_mode.py tests/test_stage_hold.py
+    tests/test_frame_mode.py tests/test_stage_hold.py tests/test_hdri.py
 ```
 
 Tier 2 needs the container/GPU and is the same driver against a RUNNING Slurm allocation:
 `python tests/run_suite.py --jobid <id> --mode stock --level smoke|suite --strict --out … --junit-xml …`.
 The tests are
 **script-style with printed verdicts** — do NOT run `pytest tests/` (collection boots Isaac); the
-seven real pytest modules (`test_perturbation_task_types`, `test_cell_classification`,
+eight real pytest modules (`test_perturbation_task_types`, `test_cell_classification`,
 `test_robot_base_column`, `test_robot_definition_parity`, `test_evaluation_cli`, `test_frame_mode`,
-`test_stage_hold`
+`test_stage_hold`, `test_hdri`
 — all host-safe: ast/yaml based, or with the simulator modules stubbed) are run
 directly by filename. Exit codes are never
 trusted: Isaac exits 0 on unhandled exceptions and segfaults at teardown on passing runs.

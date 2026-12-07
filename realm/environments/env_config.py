@@ -15,6 +15,7 @@ from realm.environments.constants import (
     DROID_DEFAULT_DOF,
 )
 from realm.config.shared import env_flag, env_value
+from realm.environments.hdri import hdri_scene_objects
 from realm.environments.perturbations.object_sampling import sample_objects
 from realm.placement import place_within
 
@@ -53,6 +54,15 @@ def _apply_scene_cfg(env, cfg, task_cfg):
     scene_cfg = None
     if os.path.exists(scene_cfg_path):
         scene_cfg = yaml.load(open(scene_cfg_path, "r"), Loader=yaml.FullLoader)
+
+    if env.hdri_background:
+        # A bare Scene: the house is replaced by the dome light and the objects hdri.py adds.
+        cfg["scene"] = {
+            "type": "Scene",
+            "use_floor_plane": False,
+            "use_skybox": False,
+        }
+    elif scene_cfg is not None:
         cfg["scene"] = copy.deepcopy(scene_cfg["scene"])
     else:
         cfg["scene"] = {
@@ -173,6 +183,15 @@ def _apply_object_cfg(env, cfg, task_cfg, scene_cfg, scene_data):
 
     for obj in cfg["objects"]:
         assert "position" in obj
+
+    if env.hdri_background:
+        # The house's furniture and lights are not part of a plain Scene: add them as objects and
+        # keep every perturbation off them (V-SC / VB-POSE also set env.hdri_names aside).
+        extra, lights = hdri_scene_objects(env.task, [o["name"] for o in cfg["objects"] or []], env.task_set)
+        cfg["objects"] = (cfg["objects"] or []) + extra + lights
+        env.hdri_names = [o["name"] for o in extra + lights]
+        env.immutable_names += env.hdri_names
+
     return distractors
 
 

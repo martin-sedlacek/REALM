@@ -8,6 +8,7 @@ import numpy as np
 import yaml
 
 import omnigibson as og
+import omnigibson.lazy as lazy
 from omnigibson.controllers.controller_view import ControllerView
 from scipy.spatial.transform import Rotation as R
 
@@ -16,6 +17,7 @@ from realm.environments.constants import DEFAULT_RESET_JOINTPOS, DROID_BASE_HEIG
 from realm.config.shared import UNSUPPORTED_BY_PERTURBATION
 from realm.environments.env_base import RealmEnvironmentBase
 from realm.environments.env_config import build_environment_config
+from realm.environments.hdri import DEFAULT_HDRI_BACKGROUND, hdri_dome
 from realm.environments.foam_ball_reset import FoamBallMixin, foam_ball_cfgs
 from realm.environments.perturbations.registry import PERTURBATION_FNS
 from realm.environments.perturbations.v_aug import ALPHA_RANGE, SIGMA_RANGE, apply_blur_and_contrast
@@ -47,17 +49,22 @@ class RealmEnvironmentDynamic(SceneSetupMixin, FoamBallMixin, RealmEnvironmentBa
         robot: str = "DROID",
         in_vec_env: bool = False,
         wait_idle: bool = False,
+        hdri_background: bool = DEFAULT_HDRI_BACKGROUND,
     ) -> None:
         if in_vec_env and wait_idle:
             raise ValueError("wait_idle is set for the whole simulator by RealmVectorEnvironment(wait_idle=...), "
                              "not per member")
         assert not (multi_view and no_rendering), f"Multi-view rendering was enabled during no_rendering mode. Either one is likely a mistake."
         self.task_cfg_path = "/".join(task_cfg_path.split("/")[-3:])
+        cfg_parts = task_cfg_path.split("/")
+        self.task = cfg_parts[-2]
+        self.task_set = cfg_parts[-3] if len(cfg_parts) >= 3 else ""   # e.g. REALM_DROID10; HDRI keys on it
         self.use_droid_with_base = robot.startswith("DROID")
         self.robot_name = robot
         self.multi_view = multi_view
         self.no_rendering = no_rendering
         self.rendering_mode = rendering_mode
+        self.hdri_background = hdri_background
         self.config_path = config_path
         self.scene_model = scene_model
         self.scene_part = scene_part
@@ -174,6 +181,15 @@ class RealmEnvironmentDynamic(SceneSetupMixin, FoamBallMixin, RealmEnvironmentBa
         self.disable_visual_toggles()
         set_rendering_mode(self.rendering_mode)
         self.place_foam_balls()
+
+        if self.hdri_background:
+            texture, intensity, color = hdri_dome(self.task, self.task_set)
+            with og.sim.editing_usd():
+                dome = lazy.pxr.UsdLux.DomeLight.Define(og.sim.stage, "/World/hdri_dome")
+                dome.CreateTextureFileAttr(texture)
+                dome.CreateTextureFormatAttr("latlong")
+                dome.CreateIntensityAttr(intensity)
+                dome.CreateColorAttr(color)
 
         super().__init__(
             main_objects=self.main_objects,

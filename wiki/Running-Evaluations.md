@@ -63,6 +63,7 @@ Relevant optional environment variables are:
 | `--resume` | flag | off |
 | `--no_record` | flag | off |
 | `--no_render` | flag | off |
+| `--hdri_background` / `--no-hdri_background` | flag | **on** since 1.1.0 — HDRI scene; `--no-hdri_background` for the 1.0.x house scene. See "HDRI background" below. Also on `04_vector_evaluate.py`. |
 | `--render_on_demand` / `--no-render_on_demand` | flag | **on** |
 | `--stage_hold_steps` | int | `5` — a rubric stage counts only after its condition held this many consecutive control steps; REACH, TOUCH and TOUCH_AND_MOVE_JOINT always count on the first true step; `1` counts every stage on its first true step. Also on `04_vector_evaluate.py`. |
 
@@ -146,6 +147,44 @@ environment creation. Older documentation claiming it is on for some modes is wr
 
 `--no_render` disables rendering entirely and zeroes the camera observations. It cannot be combined
 with `--multi-view`; the environment asserts on it.
+
+## HDRI background (default since 1.1.0)
+
+Since 1.1.0 every task runs in an **HDRI scene** by default. The house is replaced by a bare scene
+lit by a dome light, textured with an HDRI photo-sphere of that house taken from the wrist-camera
+position. The furniture and lamps the task actually sees are spawned as ordinary objects, fixed in
+place, and protected from every perturbation. Pass `--no-hdri_background` (or
+`hdri_background=False` to `evaluate()` / `evaluate_vectorized()` / the environment classes) for
+the 1.0.x house scene.
+
+**Why it is the default.** The house no longer has to be loaded or simulated. On one L40S, task 0:
+
+| | HDRI | house |
+|---|---|---|
+| 2-env vector scene build | 103 s | 260 s |
+| 40 control steps, 2 envs | 7.1 s | 8.6–9.5 s |
+| single-env cell incl. container start | 2.5–3.1 min | 3.9–4.5 min |
+
+**Results are not comparable across the two scenes.** Geometry, lighting and backgrounds all
+differ, so 1.1.0 default results cannot be compared with 1.0.x results. Report the scene with every
+number. With `--no-hdri_background`, 1.1.0 is identical to 1.0.6: joint positions, actions and
+reports match byte for byte.
+
+**What HDRI changes for perturbations.** All 16 run in HDRI mode. Three behave differently:
+
+- `V-SC` and `VB-POSE` place only the task's own objects. The HDRI furniture and lamps stay put.
+- `V-LIGHT` randomises the spawned lamps, not the dome light, which is the main source. Its
+  lighting change is therefore smaller than in the house.
+- `V-VIEW` moves the camera, but the background is a photo-sphere taken from one position. It
+  carries no parallax, so it does not shift relative to the real objects the way walls would.
+
+**Which tasks have assets.** HDRI assets exist for the ten `REALM_DROID10` tasks, one directory
+each in `custom_assets/hdri_dataset/<task>/`: `hdri_wc.exr` (4096x2048, half-float,
+DWAB-compressed), `dome_light.yaml`, `light_objects.yaml` and `objects.yaml`. Any other config
+(`pour_from_bottle`, `IMPACT/`, `other/`) fails at environment construction with a message to pass
+`--no-hdri_background`. It never silently falls back to the house, because that would mix the two
+scenes in one results table. Loading lives in `realm/environments/hdri.py`.
+`tests/test_hdri.py` keeps every map at that format and under 8 MB.
 
 ## Frequencies
 
