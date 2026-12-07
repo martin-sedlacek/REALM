@@ -1,9 +1,4 @@
-"""Which engine runs a robot, and which simulation presets this tree carries: ``realm/config/engines.yaml``.
-
-A ``--robot`` name among the shared engine's profiles (``engines.yaml`` ``shared.profiles``: its ``ROBOTS``) runs on
-the shared engine (``shared.driver``); every other name is a DROID settings file and runs on ``realm.eval``. The
-shared engine's modules are imported by name on first use, so a DROID-only tree (the release cut, which writes
-``shared: null``) carries none of them and every robot is DROID's.
+"""The simulation presets this tree carries: ``realm/config/engines.yaml``.
 
 ``presets`` names the simulation presets the tree carries. A preset that adds a Newton solver Isaac Lab does not
 build itself (:func:`solver_presets`) names its physics selector, renderer and modules: the solver's host module
@@ -12,55 +7,12 @@ build itself (:func:`solver_presets`) names its physics selector, renderer and m
 """
 from __future__ import annotations
 
-import functools
 import importlib
 from pathlib import Path
 
 from realm.config.io import load_yaml
 
 ENGINES = Path(__file__).resolve().parents[1] / "config" / "engines.yaml"
-
-
-@functools.lru_cache(maxsize=1)
-def _shared() -> dict:
-    data = load_yaml(ENGINES.read_text()) or {}
-    shared = data.get("shared")
-    if shared is not None and set(shared) != {"profiles", "driver"}:
-        raise ValueError(f"{ENGINES}: shared names its 'profiles' and 'driver' modules, got {sorted(shared)}")
-    return dict(shared or {})
-
-
-def has_shared_engine() -> bool:
-    "Whether this tree carries the shared engine."
-    return bool(_shared())
-
-
-def _profiles_module():
-    return importlib.import_module(_shared()["profiles"]) if has_shared_engine() else None
-
-
-def shared_profiles() -> dict:
-    "The shared engine's robot profiles (``name -> factory``); empty without it."
-    module = _profiles_module()
-    return {} if module is None else module.ROBOTS
-
-
-def is_shared_robot(robot) -> bool:
-    "Whether ``robot`` (a ``--robot`` name) runs on the shared engine."
-    return robot in shared_profiles()
-
-
-def shared_embodiments() -> tuple:
-    "(supported embodiment families, parked profiles) the shared engine declares; empty without it."
-    module = _profiles_module()
-    return ((), ()) if module is None else (tuple(module.SUPPORTED_EMBODIMENTS), tuple(module.PARKED_PROFILES))
-
-
-def shared_driver():
-    "The shared engine's driver module (``run(config)``)."
-    if not has_shared_engine():
-        raise ValueError(f"this tree carries no shared engine ({ENGINES}: shared is null)")
-    return importlib.import_module(_shared()["driver"])
 
 
 def presets() -> dict:

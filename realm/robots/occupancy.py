@@ -14,10 +14,6 @@ from realm import plan_math as pm
 DIRECTORY = Path(__file__).resolve().parent / "occupancy"
 
 
-def shared_occupancy_name(robot) -> str:
-    return Path(str(robot.usd_path)).stem
-
-
 def droid_occupancy_name(definition) -> str:
     stem = Path(str(definition.usd_path)).stem
     return "__".join([stem, *(str(value) for _, value in sorted(dict(definition.variants).items()))])

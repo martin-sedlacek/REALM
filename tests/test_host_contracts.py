@@ -1,13 +1,16 @@
-"""Host validation, policy units and isolated shared-engine configuration."""
+"""Host validation, policy units and isolated engine configuration."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
 from realm.config.knobs import BimanualKnobs
 from realm.policy_conventions import policy_convention
 from realm.rollout import gripper_is_inverted
-from tests._registered import ROOT
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_policy_conventions_preserve_gripper_direction_and_wire_units():

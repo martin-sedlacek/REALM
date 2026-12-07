@@ -39,13 +39,8 @@ def executes(robot: str, task: str) -> bool:
 
 def twin_tasks(robot: str, tasks=TWIN_TASKS) -> list:
     """The twins of ``tasks`` (in their order) that ``robot``'s audits plan. DROID's planner plans every twin, a
-    parked one included (execution refuses it, the plan is still pinned and audited); a shared-engine robot plans
-    through ``twin_transfer``, which refuses a twin the robot does not execute, so it gets only those."""
-    from realm.robots.registry import shared_profiles
-
-    ROBOTS = shared_profiles()
-
-    return [task for task in tasks if robot not in ROBOTS or executes(robot, task)]
+    parked one included (execution refuses it, the plan is still pinned and audited)."""
+    return list(tasks)
 
 
 def twin_background(task: str) -> str:

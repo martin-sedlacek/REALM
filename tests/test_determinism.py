@@ -24,7 +24,6 @@ import pandas as pd
 
 from realm.config.perf import parse_perf  # noqa: E402
 from realm.realm_logging import read_plan_lines  # noqa: E402
-from realm.robots.registry import is_shared_robot  # noqa: E402
 from realm.sim.presets import PRESETS  # noqa: E402
 from realm.stats import compare_runs, continuous_report_columns  # noqa: E402
 
@@ -50,7 +49,7 @@ NEWTON_DROID = dict(
 
 def comparison_rule(robot, sim_preset, atol):
     """(pass ``--deterministic``, ``compare_runs`` keywords) for one robot and preset."""
-    if not is_shared_robot(robot) and PRESETS[sim_preset].physics_family == "newton":
+    if PRESETS[sim_preset].physics_family == "newton":
         return False, dict(NEWTON_DROID)
     return True, dict(atol=atol)
 

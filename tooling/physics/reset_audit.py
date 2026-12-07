@@ -71,25 +71,6 @@ def droid_robot(spec):
     return fingers, boxes, definition
 
 
-def shared_robot(spec):
-    "(finger points (K, 3), robot boxes, finger link names) of a shared robot at its plan's start, DROID env frame."
-    from realm.environments import view_setup
-    from realm.robots import occupancy
-    from realm.robots.registry import shared_profiles
-
-    PROFILES = shared_profiles()
-
-    transfer = spec.transfer
-    robot = PROFILES[transfer.robot]()
-    start = None if transfer.start is None else np.asarray(transfer.start, float)
-    poses, _ = view_setup.shared_link_poses(robot, start)
-    shift = -np.asarray(transfer.translation, float)
-    links = [link for side in robot.hand_links.values() for link in side[:2]]
-    fingers = np.array([poses[link][:3, 3] + shift for link in links])
-    boxes = occupancy.translated(view_setup.shared_robot_boxes(robot, start), shift)
-    return fingers, boxes, links
-
-
 def box_clearance(points, cell, lower, upper):
     "Smallest distance (m) from robot surface ``points`` (cubes of side ``cell``) to the box; <= 0: overlap possible."
     if not len(points):
@@ -120,12 +101,9 @@ def reset_state(plan: dict) -> dict:
     main, target = spec.main_object(), spec.target_object()
     shared = spec.transfer is not None
     if shared:
-        fingers, boxes, finger_links = shared_robot(spec)
-        # the shared engine's hands: every tracked finger link (two per hand); a grasp is one hand's two
-        hands = [finger_links[k:k + 2] for k in range(0, len(finger_links), 2)]
-    else:
-        fingers, boxes, definition = droid_robot(spec)
-        hands = [list(definition.finger_links)]
+        raise ValueError(f"robot {spec.transfer.robot!r}: this tree audits DROID plans only")
+    fingers, boxes, definition = droid_robot(spec)
+    hands = [list(definition.finger_links)]
     lower, upper, centre = _box(main)
     state = dict(task_type=spec.task_type, shared=shared, fingers=fingers, main=main.name,
                  main_lower=lower, main_upper=upper, main_centre=centre, main_origin=_origin(main),

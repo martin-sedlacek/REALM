@@ -75,11 +75,8 @@ def _gpu(argv, note, timeout=1800, tier="medium", cells=CELL_LINES, needs_server
 
 SUITE = {
     "test_solid_overlap": _pytest("tests/test_solid_overlap.py", "no plan writes one solid inside another; an authored overlap moves to the nearest free spot without a draw."),
-    "test_solid_overlap_yam": _pytest("tests/test_solid_overlap_yam.py", "a transferred twin plans no object inside the YAM rig standing there."),
     "test_newton_matrix": _pytest("tests/test_newton_matrix.py", "Newton matrix source identities, complete evidence and explicit exclusions."),
-    "test_env_private_reads": _pytest("tests/test_env_private_reads.py", "tooling/, tests/ and packages/ read only private env names an env class defines (F5: a removed name fails on the host, not the GPU)."),
-    "test_view_rules": _pytest("tests/test_view_rules.py", "Plan-time view rules shared by DROID and the shared embodiments: frustum, measured robot occupancy, line of sight, V-VIEW redraws and the measured visibility refusal."),
-    "test_view_rules_shared": _pytest("tests/test_view_rules_shared.py", "Measured robot occupancy (every robot and gripper) matches the checked-in robot assets."),
+    "test_view_rules": _pytest("tests/test_view_rules.py", "Plan-time view rules of DROID's cameras: frustum, measured robot occupancy, line of sight, V-VIEW redraws and the measured visibility refusal."),
     "test_twin_checks": _pytest("tests/test_twin_checks.py", "Newton matrix application rules: plan effect per setting, spawned-scene verdicts, policy-camera frustum visibility, light response."),
     "test_twin_engines": _pytest("tests/test_twin_engines.py", "Twin cell engine read-backs: PhysX collider bounds from USD primitives, tilt, the host monitor's near-spawn rule, saved-plan reuse across engines."),
     "test_newton_monitor": _asset("tests/test_newton_monitor.py", "graph-safe read-only solver reductions accumulate state/speed failures."),
@@ -92,24 +89,16 @@ SUITE = {
     "test_camera_resolution": _pytest("tests/test_camera_resolution.py", "fixed camera presets and calibrated projection across every supported view."),
     "test_viewer": _pytest("tests/test_viewer.py", "viewer filters, legacy report names and dashboard selection across reruns."),
     "test_parallel_smoothness": _pytest("tests/test_parallel_smoothness.py", "bit-identical threaded SPARC columns, NumPy error settings and worker cleanup."),
-    "test_task_templates": _pytest("tests/test_task_templates.py", "exact task normalization, content freshness and independent cached templates."),
     "test_knobs": _pytest("tests/test_knobs.py", "knob groups, plan-knob task edits, stand-in shapes and the registry import boundary."),
     "test_placement_sampling": _pytest("tests/test_placement_sampling.py", "placement candidate, collision-boundary and RNG parity."),
     "test_resting": _pytest("tests/test_resting.py", "objects planned on a container rest on the measured surface under their footprint."),
     "test_rest_poses": _pytest("tests/test_rest_poses.py", "free objects are planned on a measured stable rest of their collision hull, at their planned size, without a draw."),
     "test_observation_preparation": _pytest("tests/test_observation_preparation.py", "ordered image preparation and byte-identical NumPy msgpack buffers."),
-    "test_observation_preparation_shared": _pytest("tests/test_observation_preparation_shared.py", "the G1 / YAM clients' ordered image preparation and caller-owned batch transport."),
-    "test_arm_ik": _pytest("tests/test_arm_ik.py", "bit-identical NumPy G1 arm IK iterates against the scalar loop."),
-    "test_inference_contracts": _pytest("tests/test_inference_contracts.py", "active policy wire formats and per-client connection/queue ownership."),
     "test_inference_contracts_droid": _pytest("tests/test_inference_contracts_droid.py", "DROID's debug / openpi wire formats, observation extraction and client settings."),
     "test_policy_clients": _pytest("tests/test_policy_clients.py", "packages/ wire clients against dummy servers and the batch server's ordered, capacity-sized passes."),
-    "test_policy_clients_airoa_unifolm": _pytest("tests/test_policy_clients_airoa_unifolm.py", "the AIRoA-0 and UnifoLM wire clients against dummy servers."),
     "test_suite_protocol": _pytest("tests/test_suite_protocol.py", "fresh verification evidence, Slurm admission and untrusted child exit codes."),
     "test_control_protocol": _pytest("tests/test_control_protocol.py", "signed joint/EE GPU-probe coverage and angular frame conventions."),
-    "test_cluster_launchers": _pytest("tests/test_cluster_launchers.py", "Slurm submission metadata, cell output isolation and artifact failure propagation."),
     "test_run_state": _pytest("tests/test_run_state.py", "cell restart isolation, resume identity and committed artifact consistency."),
-    "test_benchmark_protocol": _pytest("tests/test_benchmark_protocol.py",
-                                      "cross-embodiment coverage, real rubrics and complete-artifact gate."),
     "test_droid_controller": _pytest("tests/test_droid_controller.py",
                                      "DROID original impedance law, limits and EE command units."),
     "test_droid_coriolis": _pytest("tests/test_droid_coriolis.py",
@@ -118,54 +107,6 @@ SUITE = {
                                      "DROID IK model vs Franka's DH table, EE frames, joint/effort limits, EE error law."),
     "test_droid_actuation": _pytest("tests/test_droid_actuation.py",
                                     "DROID impedance properties, per-engine actuator cfg, Robotiq command / slew / stroke time."),
-    "test_shared_control": _pytest("tests/test_shared_control.py",
-                                   "G1D / YAM / official G1: action -> joint targets, actuator cfg, Newton finger edits, strokes."),
-    "test_g1_ik": _pytest("tests/test_g1_ik.py",
-                          "G1 arm IK vs URDF FK: round trips, limits, out of reach; with casadi, the dual-arm IK."),
-    "test_unitree": _pytest("tests/test_unitree.py", "official G1 controller, joint layout, segmented fingers and provenance."),
-    "test_unitree_usd": _asset(
-        "tests/test_unitree_usd.py",
-        "official G1 reset geometry, fixed base, contact topology and friction coefficients."),
-    "test_yam": _pytest("tests/test_yam.py", "YAM profiles, named joint mapping, cameras and policy contracts."),
-    "test_yubi_real2sim": _pytest("tests/test_yubi_real2sim.py",
-                                  "YUBI-Real2Sim client: policy images, state, start poses and action integration."),
-    "test_yam_usd": _asset(
-        "tests/test_yam_usd.py",
-        "YAM USD provenance, finger limits, planning geometry and collision filtering."),
-    "test_grippers": _pytest("tests/test_grippers.py", "swappable gripper parameters, mirrored finger mapping, mounts and refusals."),
-    "test_handheld_spec": _pytest("tests/test_handheld_spec.py",
-                                  "handheld device specs: the fake example and every device spec load; each rule refuses its key."),
-    "test_handheld_frames": _pytest("tests/test_handheld_frames.py",
-                                    "handheld chain pose <-> joints (continuity, singularity) and dataset frame adapters (mirrored left hand)."),
-    "test_handheld_lens": _pytest("tests/test_handheld_lens.py",
-                                  "handheld wrist lenses: OpenCV fisheye / pinhole models, the f-theta gate and the exact remap fallback."),
-    "test_handheld_controller": _pytest("tests/test_handheld_controller.py",
-                                        "handheld pose controller on a fake point-mass hand: limits, no overshoot, critical damping, contact."),
-    "test_handheld_jaw": _pytest("tests/test_handheld_jaw.py",
-                                 "handheld jaw: opening <-> fingers (rack, linkage), squeeze offset, force limit and finger gains."),
-    "test_handheld_embodiment": _pytest("tests/test_handheld_embodiment.py",
-                                        "handheld pair (fake spec): plugin contract, planning, twin plans, registration, cut, pose drive in the env."),
-    "test_handheld_usd": _asset("tests/test_handheld_usd.py",
-                                "handheld pair USD from the fake spec: articulation, body / joint frames, masses, filters, mimic."),
-    "test_handheld_device_shapes": _pytest("tests/test_handheld_device_shapes.py",
-                                           "handheld schema on XTac / Daimon shaped specs: per-side models and TCPs, missing values, units, angle maps, 6D wire, worlds per hand, jump filter, placement."),
-    "test_handheld_trajectory": _pytest("tests/test_handheld_trajectory.py",
-                                        "handheld replay hook (host half): a recording loads, resamples and becomes canonical actions."),
-    "test_handheld_client": _pytest("tests/test_handheld_client.py",
-                                    "handheld policy client: wire format, dataset round trip (both quaternion orders, mirrored hand), env query."),
-    "test_handheld_daimon": _pytest("tests/test_handheld_daimon.py",
-                                    "DM-DataClaw tools on synthetic sessions: state layout, 9930 mask, IMU mount, frames, envelopes, start poses."),
-    "test_handheld_daimon_spec": _pytest("tests/test_handheld_daimon_spec.py",
-                                         "DM-DataClaw realm.handheld/1 spec: loads with its units, every number cited, jaw map = CAD TCP gap, fisheye mount."),
-    "test_handheld_daimon_export": _pytest("tests/test_handheld_daimon_export.py",
-                                           "DM-DataClaw placement-replay export: replay keys, REALM TCP, per-unit angle map, video clock, placed by the profile."),
-    "test_camera_photometry": _pytest("tests/test_camera_photometry.py", "fisheye module falloff and auto-exposure (YUBI, measured on real frames)."),
-    "test_gripper_usd": _asset(
-        "tests/test_gripper_usd.py",
-        "gripper module provenance, bodies, hinges and colliders; embodiment layers on every arm."),
-    "test_shared_robots": _pytest("tests/test_shared_robots.py", "shared robots: robot, task, policy and deterministic plan contracts."),
-    "test_shared_robot_backend": _pytest("tests/test_shared_robot_backend.py",
-                                     "shared-engine physics/renderer selection, refusals and Newton contact columns."),
     "test_colliders": _pytest("tests/test_colliders.py",
                               "REALM's collider default: sphere / box, else hull, else capped pieces, for every object."),
     "test_support_hulls": _pytest("tests/test_support_hulls.py",
@@ -179,8 +120,6 @@ SUITE = {
                              "mass rule stage side on plain inputs: body facts, per-collider split, notes."),
     "test_hidden_physics": _pytest("tests/test_hidden_physics.py",
                                    "B-HOBJ on the simulator: recompute-then-scale from the built baseline, no compounding."),
-    "test_spawn_drop": _pytest("tests/test_spawn_drop.py",
-                               "DROID reset drop: movable objects start SPAWN_DROP_M above their (lifted) support."),
     "test_physx_worlds": _pytest("tests/test_physx_worlds.py",
                                  "PhysX heterogeneous waves: a single-env variant is not replicated onto itself."),
     "test_shipped_assets": _pytest("tests/test_shipped_assets.py",
@@ -194,36 +133,21 @@ SUITE = {
                                   "collider gate file: per-engine verdicts merged, failures listed, geometry hash."),
     "test_gallery": _pytest("tests/test_gallery.py",
                             "perturbation gallery: every cell listed, examples are evaluation rollouts, plan diffs, pages."),
-    "test_tooling_common": _pytest("tests/test_tooling_common.py",
-                                   "tooling helpers: atomic JSON evidence, container commands, timed cell runs."),
     "test_install_hdri": _pytest("tests/test_install_hdri.py",
                                  "realm.assets.install_hdri: hdri.zip image members renamed into droid_hdri, the rest skipped."),
     "test_video_extract": _pytest("tests/test_video_extract.py",
                                   "videos_parquet_to_mp4: MP4 blobs copied byte for byte, named from the reports CSV."),
-    "test_moved_entry_points": _pytest("tests/test_moved_entry_points.py",
-                                       "tools moved out of scripts/ and tooling/bimanual/: --help starts, parserless ones import."),
-    "test_twin_reach": _pytest("tests/test_twin_reach.py",
-                               "twin builder: scored objects within the arm's reach, moved with their container."),
-    "test_twin_layout": _pytest("tests/test_twin_layout.py",
-                                "twin builder: two objects dropped on one 1.x spot get separate supported spots."),
     "test_twin_prepare": _pytest("tests/test_twin_prepare.py",
                                  "twin prepare step: pinned downloads, recipe covers the stages, per-file equal / within bound / differs."),
     "test_twin_assets": _pytest("tests/test_twin_assets.py",
                                 "run-start guard: a plan's stale derived twin file is refused by name; order-only passes; no plan change."),
-    "test_twin_recipe": _pytest("tests/test_twin_recipe.py",
-                                "the committed twin asset recipe is what the twin builder derives from the specs."),
-    "test_twin_recipe_usd": _asset("tests/test_twin_recipe.py",
-                                   "the twin asset recipe of the drawer twins too (their support is sized under the cabinet USD, pxr)."),
     "test_twin_prepare_assets": _asset(
         "tests/test_twin_prepare_assets.py",
         "a twin rebuilt from its pinned public sources (pxr; network unless the sources are local) equals the validated files; "
         "so do the twins in $REALM_ASSET_ROOT.", timeout=1800),
-    "test_manipulator_usd": _asset(
-        "tests/test_manipulator_usd.py",
-        "robot USD structure through container pxr; no simulation or GPU required."),
     "test_simready_newton_usd": _asset(
         "tests/test_simready_newton_usd.py",
-        "SimReady catalogue and shared-engine registry: Newton variants keep every body and collider."),
+        "SimReady catalogue and object registry: Newton variants keep every body and collider."),
     "test_droid_finger_usd": _asset(
         "tests/test_droid_finger_usd.py",
         "DROID finger points: franka.usd Robotiq links sit on the base; the premise of droid.yaml finger_offsets."),
@@ -273,24 +197,9 @@ SUITE = {
     "test_droid_coupler_usd": _asset(
         "tests/test_droid_coupler_usd.py",
         "DROID flange coupler on franka.usd: on the hand, flange to gripper base, no new body or mass."),
-    "test_inertial_compare": _pytest("tests/test_inertial_compare.py",
-                                     "R3.7: controller Panda model vs franka.usd's inertials on fixture values (welds, "
-                                     "frames, gravity / inertia vs finite differences, the chain probe override)."),
-    "test_droid_replay": _pytest("tests/test_droid_replay.py",
-                                 "R3.2 DROID replay driver on a dummy episode: export, commands per mode, lag, compare; "
-                                 "the frozen episode list; the --trace close-edge summary (R3.3)."),
-    "test_replay_alignment": _pytest("tests/test_replay_alignment.py",
-                                     "R3.2 sim-vs-real alignment on synthetic replays: index offset, real-arm delay, "
-                                     "joint offset, panda_hand EE error and motion gain recovered; DROID log timing."),
-    "test_contact_split": _pytest("tests/test_contact_split.py",
-                                  "R3.2 bare replays split by contact (main / support from the --trace rows): the three "
-                                  "sets, the NOTE 116 headline rule, the hosted side-by-side."),
     "test_r31_synthetic": _pytest("tests/test_r31_synthetic.py",
                                   "R3.1 synthetic DROID episodes (step, chirp, hold, limits, unreachable EE, gripper) in the "
                                   "replay format, the flange FK, and the response analysis on ideal and broken runs."),
-    "test_inertial_compare_usd": _asset(
-        "tests/test_inertial_compare_usd.py",
-        "R3.7 with pxr: franka.usd's inertials equal the host fixture; Franka links are point masses at the origin."),
     "test_droid_linkage_limits_usd": _asset(
         "tests/test_droid_linkage_limits_usd.py",
         "DROID Robotiq linkage limits on franka.usd: the unlimited inner finger / knuckle joints get droid.yaml's range."),
@@ -307,12 +216,8 @@ SUITE = {
                             "planner determinism and perturbation draw-order pins."),
     "test_object_nouns": _pytest("tests/test_object_nouns.py",
                                  "instruction nouns describe the spawned asset; SB-NOUN / SB-VRB / VSB-NOBJ name one object."),
-    "test_out_of_domain": _pytest("tests/test_out_of_domain.py",
-                                  "VSB-NOBJ shipped categories, DROID domain crosswalk, measured pools and loud failure."),
     "test_sampling_rules": _pytest("tests/test_sampling_rules.py",
                                    "wrapper-aware clutter exclusions, suitable receivers and reviewed semantic caches."),
-    "test_twin_embodiments": _pytest("tests/test_twin_embodiments.py",
-                                    "DROID twin embodiment transfer preserves assets, geometry and sampled poses."),
     "test_catalog": _pytest("tests/test_catalog.py",
                             "SimReady catalogue integrity: every task's packages exist with extents."),
     "test_custom_assets": _pytest("tests/test_custom_assets.py",
@@ -329,9 +234,6 @@ SUITE = {
     "test_rollout_camera_selection": _pytest(
         "tests/test_rollout_camera_selection.py",
         "rollout units: second-camera selection, gripper binarisation, RenderSchedule."),
-    "test_task_type_literals": _script_local(
-        "tests/test_task_type_literals.py",
-        "task_type literals in realm/ vs what the task configs declare."),
     "test_perturbation_task_types": _pytest("tests/test_perturbation_task_types.py",
                                             "SB-VRB matrix / verb tables agree with the configs."),
     "test_task_progression_rubrics": _script_local(
@@ -349,24 +251,18 @@ SUITE = {
                                 "one room pose, wall layout and room-prim drop for both engines."),
     "test_wave_rules": _pytest("tests/test_wave_rules.py",
                                "serial cells per engine, wave-size-free plans, DROID V-BG per-env rooms."),
-    "test_plan_journal": _pytest("tests/test_plan_journal.py",
-                                 "one plan record per rollout for both engines; old shared wave journals still read."),
     "test_chunk_client": _pytest("tests/test_chunk_client.py",
                                  "one chunk client for both engines replays the old queues and debug policies."),
     "test_video_tiles": _pytest("tests/test_video_tiles.py",
                                 "one video tiler for both engines reproduces each engine's frames."),
     "test_episode_metrics": _pytest("tests/test_episode_metrics.py",
-                                    "one episode bookkeeping replays both engines' old counts, drops and endings."),
+                                    "one episode bookkeeping replays the old counts, drops and endings."),
     "test_engine_settings": _pytest("tests/test_engine_settings.py",
-                                    "backend rules, PhysX settings, reset settle and seeds shared by both engines."),
+                                    "backend rules, PhysX settings, reset settle and seeds."),
     "test_perf": _pytest("tests/test_perf.py",
                          "performance switches: parsing, scene reusability, parquet modes, command fan-out, render decision."),
     "test_host_contracts": _pytest("tests/test_host_contracts.py",
                                   "host validation, policy units and configuration isolation."),
-    "test_host_contracts_g1": _pytest("tests/test_host_contracts_g1.py",
-                                     "the G1 rigs' dynamics opt-in, knob isolation and Dex1 direction."),
-    "test_cpu_status": _pytest("tests/test_cpu_status.py",
-                               "metadata-only artifact counts and grouped viewer cell status."),
     "test_object_snapshot": _pytest("tests/test_object_snapshot.py",
                                     "batched DROID object geometry, rebinds and owned frame storage."),
     "test_trajectory_buffer": _pytest("tests/test_trajectory_buffer.py",
@@ -388,30 +284,22 @@ SUITE = {
                                "install_newton_patches and finish_spawn step order, recorded."),
     "test_newton_setup": _pytest("tests/test_newton_setup.py",
                                  "Newton setup around sim.reset(), both builders: tuning decisions, write order, log lines."),
-    "test_newton_dense_limit": _pytest("tests/test_newton_dense_limit.py",
-                                       "Newton --deterministic limits: nv over 60 and the int32 overflow refused by name; nv_census --check."),
     "test_builder_decisions": _pytest("tests/test_builder_decisions.py",
-                                      "Builder host decisions: object frames, instance map, root poses, shared-engine rules."),
+                                      "Builder host decisions: object frames, instance map, root poses."),
     "test_engine_knobs": _pytest("tests/test_engine_knobs.py",
                                  "EngineSettings knobs/defaults/record, engine cfg field dicts, shared preset resolver."),
-    "test_engine_knobs_grippers": _pytest("tests/test_engine_knobs_grippers.py",
-                                          "the swappable grippers' servo variants and PhysX jaw modes."),
     "test_newton_math": _pytest("tests/test_newton_math.py",
                                 "NumPy references of the Newton kernels and decisions; with Warp, kernels compared."),
     # ---- code-quality tracks (wiki/Code-Quality-Plan.md): each track appends only inside its own block ----
     # >>> T0
-    "test_quality_ratchet": _pytest("tests/test_quality_ratchet.py",
-                                    "per-file design-rule counts never rise above tests/golden/quality_baseline.json."),
     "test_fakes": _pytest("tests/test_fakes.py",
                           "shared host fakes: Isaac Lab data arrays, recorded writes, cameras, scripted wave env."),
     # <<< T0
     # >>> T1a
     "test_driver_replay": _pytest("tests/test_driver_replay.py",
-                                  "both drivers end to end on scripted envs: report, plan journal, manifest, trajectories, videos and env calls pinned."),
+                                  "the driver end to end on scripted envs: report, plan journal, manifest, trajectories, videos and env calls pinned."),
     "test_run_config": _pytest("tests/test_run_config.py",
-                               "RunConfig defaults equal both engines' signatures, keyword round trips, CLI kwargs and run-manifest identities."),
-    "test_entry_surface": _pytest("tests/test_entry_surface.py",
-                                  "every entry point (both CLIs, evaluate(), eval_policy, the recorded campaign recipes): resolved RunConfig and first-wave plan hash pinned; entry defaults, launcher seed, unseeded plans."),
+                               "RunConfig defaults equal evaluate()'s signature, keyword round trips, CLI kwargs and the run-manifest identity."),
     "test_result_rows": _pytest("tests/test_result_rows.py",
                                 "the one motion-column and plan-line builders equal what each driver computed before."),
     # <<< T1a
@@ -419,50 +307,39 @@ SUITE = {
     "test_wave": _pytest("tests/test_wave.py",
                          "the one wave loop on a scripted env: holds, skips, non-finite worlds, read timing, filming; DROID adapters."),
     "test_driver_reads": _pytest("tests/test_driver_reads.py",
-                                 "per-step environment reads of both drivers equal main 91ca724's; render_passes journalled as given."),
+                                 "per-step environment reads of the driver equal main 91ca724's."),
     # <<< T1b
     # >>> T2
     "test_scoring_loaders": _pytest("tests/test_scoring_loaders.py",
                                     "ladder YAML read lazily once, same values as the module constants."),
     "test_scoring_equivalence": _pytest("tests/test_scoring_equivalence.py",
-                                        "StageLadder and both engines' scorers equal the legacy scorers, exactly."),
+                                        "StageLadder and DROID's scorer equal the legacy scorer, exactly."),
     "test_scoring_snapshot": _pytest("tests/test_scoring_snapshot.py",
                                      "ObjectStateReader arrays build the DROID Snapshot; batch equals per-env ladders."),
     "test_scoring_env": _pytest("tests/test_scoring_env.py",
                                 "DROID env scoring on faked sim data equals legacy per env, every ready DROID e2e cell's plan."),
     # <<< T2
     # >>> T3
-    "test_shared_env_core": _pytest("tests/test_shared_env_core.py",
-                                    "shared engine on plain inputs: settings, typed plan reads, scene decisions, scene objects, snapshot, image post."),
     # <<< T3
     # >>> T4
     "test_sim_settings": _pytest("tests/test_sim_settings.py",
-                                 "camera, collider-ladder and shared-engine settings parse as before and reach the readers."),
+                                 "camera and collider-ladder settings parse as before and reach the readers."),
     # <<< T4
     # >>> T5
     "test_planning_layer": _pytest("tests/test_planning_layer.py",
                                    "planning layer on plain inputs: footprints, legalize, object specs, nouns, rotations."),
-    "test_shared_plan": _pytest("tests/test_shared_plan.py",
-                                "shared-engine plan types: to_dict(from_dict(plan)) byte-identical for every task and kind."),
     # <<< T5
     # >>> T6
     "test_paths": _pytest("tests/test_paths.py",
                           "one Paths record for REALM_REPO / REALM_ASSET_ROOT / REALM_NUCLEUS_DIR; both readers' rules."),
-    "test_robot_factories": _pytest("tests/test_robot_factories.py",
-                                    "robot plugins are constructed with keywords only: a positional arg would be knobs."),
     # <<< T6
     # >>> T8
     "test_parked_tasks": _pytest("tests/test_parked_tasks.py",
                                  "every DROID task availability refuses is skipped by name by the simulator suites."),
-    "test_sweeps": _pytest("tests/test_sweeps.py",
-                           "the sweep marks keep every case in make check and a fast subset in make test-fast."),
     # <<< T8
     # >>> T9
     # <<< T9
     # >>> T3b
-    "test_shared_env_order": _pytest("tests/test_shared_env_order.py",
-                                     "shared env on recording fakes: every simulator read and write of reset and step, in order; "
-                                     "the written values pinned by digest (tests/shared_env_values.json)."),
     "test_droid_env_order": _pytest("tests/test_droid_env_order.py",
                                     "DROID env on recording fakes, both engines x joint / ee_absolute: every simulator read and "
                                     "write and timer scope of construction, reset, warm-up, steps, parking, rebind and close, in "
@@ -474,40 +351,23 @@ SUITE = {
                                   "R3.4: 15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
                                   "(no dropped, repeated or reordered row, first horizon rows kept); renders only on "
                                   "query-feeding steps; each query handed the frame of the step before it."),
-    "test_render_count": _pytest("tests/test_render_count.py",
-                                 "render on demand counted: renders / captures of a chunked-policy episode on both envs pinned; "
-                                 "no render on a step without a query (A47.1); R3.4: the decimation's physics steps per "
-                                 "policy step, none rendering, and renders / queries at horizons 8, 16 and 32 on both presets."),
     "test_rod_shim": _pytest("tests/test_rod_shim.py",
                              "R3.4 GPU fidelity shim (tooling/render/rod_shim.py): importing it patches nothing; queries at "
                              "the horizon (8 / 16 / 32), first horizon rows kept; physics state on rendered steps; the "
                              "noise-floor and physics comparison."),
     # <<< T3b
     # >>> P6s2c2
-    "test_shared_application_point": _pytest(
-        "tests/test_shared_application_point.py",
-        "shared reset: the plan applied at one point before the one settle (moved poses, B-HOBJ task joint, V-VIEW, V-LIGHT)."),
     # <<< P6s2c2
     "test_vlight_in_place": _pytest(
         "tests/test_vlight_in_place.py",
         "V-LIGHT in place: a kept scene takes the next draw as light writes (stage, OVRTX, ambient), one build per cell."),
     # >>> seams
-    "test_patch_seams": _pytest("tests/test_patch_seams.py",
-                                "no test patches m.name that a realm module binds by a module-scope from-import, unless listed as not exercised."),
     # <<< seams
     # >>> P4
-    "test_packed_scoring": _pytest("tests/test_packed_scoring.py",
-                                   "shared engine's packed scoring read equals a verbatim copy of the scalar read, every task with real plans."),
     # <<< P4
     # >>> P6s2a
-    "test_one_ladder": _pytest("tests/test_one_ladder.py",
-                               "one scoring ladder for both engines equals the two frozen scorers; ARRANGED, POUR, MOVE_JOINT_* pinned."),
-    "test_task_success": _pytest("tests/test_task_success.py",
-                                 "a task's own success test (rubric.success): regions, tilt, rise, contact; ABC's evaluators and rollouts."),
     # <<< P6s2a
     # >>> P8 host lane B
-    "test_reset_audit": _pytest("tests/test_reset_audit.py",
-                                "P8.4.2: reset-audit margins agree with the predicates; no twin plan is credited at reset."),
     "test_reset_geometry": _pytest("tests/test_reset_geometry.py",
                                    "A51: V-SC/VB-POSE placement rules; reset-geometry audit sample at 0 violations."),
     "test_drawer_audit": _pytest("tests/test_drawer_audit.py",
@@ -524,9 +384,6 @@ SUITE = {
                                "A-R43: the thin-floor receiver contact offset and its thickness reading, pure."),
     "test_drawer_probe": _pytest("tests/test_drawer_probe.py",
                                  "R1.3-R1.6: the drawer probe's host logic; its gate override stays in its process."),
-    "test_drop_series": _pytest("tests/test_drop_series.py",
-                                "A-R41.3: the drop series' receivers on the ten twins (targets and rider carriers), the "
-                                "probe's plan, support heights, per-env metrics on synthetic drops and the verdict."),
     "test_contact_geometry": _pytest("tests/test_contact_geometry.py",
                                      "NOTE 114: drawer probe contact rows: finger-vs-drawer signed distance and "
                                      "penetration on synthetic boxes, handle roles, step rows unchanged with the flags off."),
@@ -545,13 +402,6 @@ SUITE = {
     "test_policy_inputs": _pytest("tests/test_policy_inputs.py",
                                   "R3.5: a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
                                   "order, cameras vs their config, proprioception, the instruction per S-* setting."),
-    "test_droid_manifest": _pytest("tests/test_droid_manifest.py",
-                                   "R7.1: the DROID cut's census: static import resolution, lazy edges, the committed "
-                                   "manifest's files exist and each shared module says why."),
-    "test_cut_droid": _pytest("tests/test_cut_droid.py",
-                              "R7.2/R7.3: the robot registry, the DROID cut tool on a tree it writes under tmp/ "
-                              "(DROID only, 1.5.0, same commit same tree hash) and the import / grep / legacy / licence gates.",
-                              timeout=900),
     "test_asset_install": _pytest("tests/test_asset_install.py",
                                   "R7.4: setup.sh --assets runs the registry fetch; the asset check and the scene build "
                                   "resolve the registry root and SimReady by one rule each (REALM_BIMANUAL_ROOT set: "
@@ -559,10 +409,6 @@ SUITE = {
     "test_multi_view_plan": _pytest("tests/test_multi_view_plan.py",
                                     "external_1 is opt-in: a multi-view DROID twin plan changes only the camera list "
                                     "(and, in V-VIEW, the drawn episode with a redraw note); default plan hashes kept."),
-    "test_release_table": _pytest("tests/test_release_table.py",
-                                  "R8: the release table on a fake output tree (refused, inherited through R4.2, "
-                                  "failed and missing cells; missing is never pass or blank; not_applicable in every family; the no-skill probe "
-                                  "family with invalid push rows; a reference accepted below the bar is a known issue)."),
     "test_delivery_compare": _pytest("tests/test_delivery_compare.py",
                                      "P8.1.2-3: declared side and comparison rule on dummy dumps, three planted defects."),
     "test_delivery_reference": _pytest("tests/test_delivery_reference.py",
@@ -571,8 +417,6 @@ SUITE = {
     "test_authored_attributes": _pytest("tests/test_authored_attributes.py",
                                         "R2.7 input: the rule per authored physics attribute, wrapper strip and "
                                         "unapplied schemas not read; generated pages keep their notes."),
-    "test_audit_summaries": _pytest("tests/test_audit_summaries.py",
-                                    "P8 GPU audit tools, host halves: census units, delivery triage, credit rule, probe maths."),
     "test_census_pairing": _pytest("tests/test_census_pairing.py",
                                    "A-R32.3: PhysX view slots pair with ALL collider prims (disabled too) in prim-path "
                                    "order; a collision-disabled shape is set aside, counted, never a mismatch row."),
@@ -582,16 +426,11 @@ SUITE = {
                              "One object list, data-only rows, wrappers built from a row at a size (no shipped files); "
                              "with pxr and the asset root every row rebuilds to the fields it records."),
     "test_stream_preflight": _pytest("tests/test_stream_preflight.py",
-                                     "A46.2: both drivers plan the whole stream first; unplannable cells are their own outcome; plans unchanged."),
-    "test_stream_census": _pytest("tests/test_stream_census.py",
-                                  "A41.5: a cell's evaluation stream (25 rollouts) is ok, refused or fails at a named rollout; "
-                                  "the full census (python -m tooling.physics.stream_census, ~5 min) is a tier-2 row."),
+                                     "A46.2: the driver plans the whole stream first; unplannable cells are their own outcome; plans unchanged."),
     # <<< P8 host lane B
     # >>> P1
     "test_step_faults": _pytest("tests/test_step_faults.py",
                                 "an unusable finger / EE pose ends that env alone as PHYSICS_NAN (DROID); a step-0 blow-up still gets its row."),
-    "test_rotation_sites": _pytest("tests/test_rotation_sites.py",
-                                   "every rotation conversion under realm/ is classified once; a simulator read's names its guard."),
     "test_divergence": _pytest("tests/test_divergence.py",
                                "PHYSICS_DIVERGED (25 m / 5x the joint limit) ends one env on both engines, parks it, and reads no new simulator data."),
     "test_solver_overflow": _pytest("tests/test_solver_overflow.py",
@@ -599,7 +438,7 @@ SUITE = {
     "test_driver_timings": _pytest("tests/test_driver_timings.py",
                                    "the driver's Timings is passed to both envs at construction: control_* / score_* buckets reach performance.json."),
     "test_resume_identity": _pytest("tests/test_resume_identity.py",
-                                    "full_res is in both engines' resume identity: same arguments resume, another full_res is refused by name."),
+                                    "full_res is in the resume identity: same arguments resume, another full_res is refused by name."),
     "test_support_hulls_container": dict(_asset("tests/test_support_hulls.py",
                                                 "every shipped robot support regenerated as a build composes it; it "
                                                 "reproduces the shipped derived file, whose asset is the shipped one."),
@@ -612,12 +451,12 @@ SUITE = {
     "test_coacd_pins_container": _asset("tests/test_coacd_pins.py",
                                         "CoACD pins inside the image: the installed CoACD is the pinned version."),
     "test_colliders_usd": _asset("tests/test_colliders_usd.py",
-                                 "precise colliders on the installed shared-engine registry (REALM_BIMANUAL_ROOT)."),
+                                 "precise colliders on the installed object registry (REALM_BIMANUAL_ROOT)."),
     "test_mass_rule_usd": _asset("tests/test_mass_rule_usd.py",
-                                 "plan mass equals spawn mass on the installed shared-engine registry (asset root)."),
+                                 "plan mass equals spawn mass on the installed object registry (asset root)."),
     # Host files whose pxr / torch / warp / msgpack cases skip on the host: the whole file, inside the container.
     **{f"{name}_container": _asset(f"tests/{name}.py", f"{name}'s cases that skip on the host, inside the container.")
-       for name in ("test_shared_robot_backend", "test_collider_gate", "test_collider_snapshot", "test_colliders",
+       for name in ("test_collider_gate", "test_collider_snapshot", "test_colliders",
                     "test_custom_assets", "test_hidden_physics", "test_mass_rule",
                     "test_newton_depth_cap", "test_newton_math", "test_observation_preparation", "test_wrappers",
                     "test_authored_attributes")},
@@ -633,24 +472,15 @@ SUITE = {
     # <<< P3
     # >>> P6
     "test_engine_layout": _pytest("tests/test_engine_layout.py",
-                                  "the policy factory reads no BIMAN_* knob; each cross-engine merge equals its retired "
-                                  "bodies bit for bit."),
-    "test_engine_layout_shared": _pytest("tests/test_engine_layout_shared.py",
-                                         "the shared policy factory reads no BIMAN_* knob; its clients' merges equal "
-                                         "their retired bodies bit for bit."),
+                                  "each merged function equals its retired body bit for bit."),
     "test_scene_build_order": _pytest("tests/test_scene_build_order.py",
-                                      "both scene builders' calls pinned (tests/scene_build_order.json): DROID's every "
-                                      "call in order over every twin x perturbation x engine; the shared entity order "
-                                      "and arguments; case counts pinned.", timeout=900),
+                                      "the scene builder's calls pinned (tests/scene_build_order.json): DROID's every "
+                                      "call in order over every twin x perturbation x engine; case counts pinned.",
+                                      timeout=900),
     # <<< P6
     # >>> HANDHELD-XTAC
-    "test_handheld_xtac": _pytest("tests/test_handheld_xtac.py",
-                                  "the XTac-UMI-G1 device spec keeps its schema and frame identities; the TacVerse "
-                                  "convention checks, envelopes, CAD jaw curve and wrist-view masks on fixtures."),
     # <<< HANDHELD-XTAC
     # >>> DOCS
-    "test_doc_reference": _pytest("tests/test_doc_reference.py",
-                                  "the generated CLI, environment-variable and result-column tables in wiki/ match the code."),
     "test_doc_links": _pytest("tests/test_doc_links.py",
                               "every relative link and anchor in README.md, AGENTS.md, CLAUDE.md and wiki/ resolves."),
     # <<< DOCS
@@ -660,14 +490,6 @@ SUITE = {
         "The DROID env builds one scene, resets, warms up, steps (SIM agent's smoke).",
         tier="fast",
         cells=r"^\[\d+\] .*"),
-    "test_shared_robot_smoke": _gpu(
-        ["tests/test_shared_robot_smoke.py", "--viz", "none"],
-        "G1D with two environments and four cameras.",
-        cells=r"^BIMANUAL .*"),
-    "test_shared_robot_waist": _gpu(
-        ["tests/test_shared_robot_smoke.py", "--robot", "G1D_waist", "--viz", "none"],
-        "G1D 17-value action/state layout with movable waist.",
-        cells=r"^BIMANUAL .*"),
     "test_single_task": _gpu(
         ["tests/test_single_task.py", "--task_id", "0"],
         "one task, 1 step, 1 repeat, debug client, --sim_preset smoke, --no_render."),
@@ -706,52 +528,16 @@ SUITE = {
         verdict=[(r"^SKIP: preconditions not met", "SKIP")] + SCRIPT_VERDICT),
 }
 
-for label, robot, task in (
-    ("unitree", "G1_unitree", "G1/put_fruit_on_plate"),
-    ("unitree_native", "G1_unitree_native", "G1/put_fruit_on_plate"),
-    ("g1", "G1", "G1/put_fruit_on_plate"),
-    ("sort", "G1D_g1dsort", "G1D_DATA/sort_cubes_cylinders"),
-    ("conveyor", "G1D_waist", "G1D_DATA/conveyor_klt"),
-    ("fluid", "G1D", "DROID10/pour_from_bottle__g1_yellow"),
-    ("articulated", "G1D", "G1_B/close_toolbox"),
-    ("pills", "G1D", "G1_ST/pour_pills_into_box"),
-    ("hanging", "G1D", "G1_B/hang_mug_on_tree"),
-    ("drawer", "G1D", "DROID10/open_drawer"),
-):
-    SUITE[f"test_shared_robot_{label}"] = dict(
-        SUITE["test_shared_robot_smoke"],
-        argv=["tests/test_shared_robot_smoke.py", "--robot", robot, "--task", task, "--viz", "none"],
-        note=f"Bimanual scene: {robot}, {task}.")
-
 LOCAL = [n for n, s in SUITE.items() if s.get("local")]
-GRIPPER_ROBOTS = [f"{arm}_{gripper}" for arm in ("YAM", "YAM_crank_bimanual", "G1D", "G1") for gripper in ("specialist", "yubi")]
-for robot in GRIPPER_ROBOTS:
-    SUITE[f"test_gripper_smoke_{robot}"] = dict(
-        SUITE["test_shared_robot_smoke"], cells=r"^GRIPPER .*",
-        argv=["tests/test_gripper_smoke.py", "--robot", robot, "--viz", "none"],
-        note=f"{robot}: arm hold, mirrored jaws, jaw contact at the closed stop, opening travel and wrist views.")
-SUITE["test_shared_robot_hdri"] = dict(
-    SUITE["test_shared_robot_smoke"],
-    argv=["tests/test_shared_robot_smoke.py", "--robot", "G1D", "--background", "hdri:empty_workshop", "--viz", "none"],
-    note="HDRI dome constructor, cameras and scoring without a room payload")
-for robot in ("YAM", "YAM_base_pd_control", "YAM_crank_bimanual_aligned_pd_control", "YAM_default_bimanual_aligned_pd_control"):
-    SUITE[f"test_yam_smoke_{robot}"] = dict(
-        SUITE["test_shared_robot_smoke"],
-        argv=["tests/test_yam_smoke.py", "--robot", robot, "--viz", "none"],
-        note=f"{robot}: every action column, measured gripper opening and camera layout.")
 
-SUITE["test_determinism_DROID_drawer"] = dict(
-    SUITE["test_shared_robot_smoke"], tier="determinism", timeout=4000, cells=r"^DETERMINISM .*",
-    argv=["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10_TWIN/open_drawer/default.yaml"],
-    note="DROID open_drawer (an articulated main): two fresh seeded processes, two waves, full reports / trajectories.")
-for robot, task in (("DROID", None), ("G1D", "G1/put_fruit_on_plate"),
-                    ("YAM_crank_bimanual_aligned_pd_control", "G1/put_fruit_on_plate"),
-                    ("G1_unitree", "G1/put_fruit_on_plate")):
-    SUITE[f"test_determinism_{robot}"] = dict(
-        SUITE["test_shared_robot_smoke"], tier="determinism", timeout=4000,
-        cells=r"^DETERMINISM .*",
-        argv=["tests/test_determinism.py", "--robot", robot] + (["--task", task] if task else []),
-        note=f"{robot}: two fresh seeded processes, two waves, full reports / trajectories.")
+SUITE["test_determinism_DROID_drawer"] = _gpu(
+    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10_TWIN/open_drawer/default.yaml"],
+    "DROID open_drawer (an articulated main): two fresh seeded processes, two waves, full reports / trajectories.",
+    timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
+SUITE["test_determinism_DROID"] = _gpu(
+    ["tests/test_determinism.py", "--robot", "DROID"],
+    "DROID: two fresh seeded processes, two waves, full reports / trajectories.",
+    timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
 
 SUITE["test_prepared_assets"] = _asset(
     "tests/test_prepared_assets.py",
@@ -778,18 +564,15 @@ SUITE["test_droid_coriolis_cuda"] = dict(
 SUITE["test_droid_ik"] = dict(
     SUITE["test_droid_torch"], argv=["tests/test_droid_ik.py"],
     note="Coriolis model vs the mass-matrix identity, wrist site vs Franka DH (DM tests run in test_control_cpu)")
-SUITE["test_g1_ik_casadi"] = dict(
-    SUITE["test_droid_torch"], argv=["tests/test_g1_ik.py"],
-    note="G1 arm IK with the container's casadi: Unitree dual-arm IK round trips and filter")
 SUITE["test_droid_actuation_torch"] = dict(
     SUITE["test_droid_torch"], argv=["tests/test_droid_actuation.py"],
     note="DROID actuation with torch: Newton slew_step equals its NumPy reference")
 SUITE["test_sim_snapshots"] = dict(
     SUITE["test_droid_torch"], argv=["tests/test_sim_snapshots.py"],
     note="CPU tensor snapshots, AABB equivalence and cache invalidation")
-SUITE["test_throughput"] = dict(
-    SUITE["test_shared_robot_smoke"], argv=["tests/test_throughput.py"], timeout=86400, tier="performance",
-    cells=r"^THROUGHPUT .*", note="cluster scaling sweep; speedups require identical plans/results/trajectories")
+SUITE["test_throughput"] = _gpu(
+    ["tests/test_throughput.py"], "cluster scaling sweep; speedups require identical plans/results/trajectories",
+    timeout=86400, tier="performance", cells=r"^THROUGHPUT .*")
 # Tests without --sim_preset run the default engine (realm.sim.presets.DEFAULT_PRESET: PhysX + Kit RTX);
 # the *_newton entries run the same test on the selectable Newton + OVRTX engine.
 SUITE["test_throughput_newton"] = dict(
@@ -828,16 +611,10 @@ for name, task, kind, envs in [(f"test_b1_touch_{t}", t, k, 8) for t, k in B1_TO
               "--require_contact", "--sim_preset", "physx", "--num_envs", str(envs), "--seed", "1234", "--out",
               "tmp/suite/touch", *(["--allow-gated"] if "drawer" in task else [])],
         note=f"B1: {task} {kind}, {envs} envs on PhysX: the robot meets the support and the main in every env")
-from realm.robots.registry import shared_profiles
-for robot in shared_profiles():
-    SUITE[f"test_step_response_{robot}"] = dict(
-        SUITE["test_shared_robot_smoke"], timeout=3600, cells=r"^RESPONSE .*",
-        argv=["tooling/robots/controller_response.py", "step", "--robot", robot, "--viz", "none"],
-        note=f"{robot}: every arm/finger column, measured gains, friction and step response")
-SUITE["test_benchmark_e2e"] = dict(
-    SUITE["test_shared_robot_smoke"], timeout=172800, cells=r"^E2E .*",
-    argv=["tests/test_benchmark_e2e.py", "--scope", "smoke"],
-    note="one supported task per robot/perturbation and DROID control mode, complete artifacts")
+SUITE["test_benchmark_e2e"] = _gpu(
+    ["tests/test_benchmark_e2e.py", "--scope", "smoke"],
+    "one supported task per perturbation and DROID control mode, complete artifacts",
+    timeout=172800, cells=r"^E2E .*")
 SUITE["test_benchmark_e2e_newton"] = dict(
     SUITE["test_benchmark_e2e"], argv=["tests/test_benchmark_e2e.py", "--scope", "smoke", "--sim_preset", "newton"],
     note="the end-to-end smoke matrix on Newton + OVRTX")
@@ -846,35 +623,17 @@ LEVELS = {
     "scenes": ["test_droid_scene_hold", *(f"test_b1_touch_{task}" for task, _kind in B1_TOUCH_CELLS),
                *(name for name, *_cell in B1_TOUCH_WIDE_CELLS)],
     "scenes_newton": ["test_droid_scene_hold_newton"],
-    "preflight": ["test_newton_velocity_limit", "test_newton_joint_limits", "test_control_cpu", "test_droid_dynamics", "test_droid_torch", "test_droid_ik", "test_g1_ik_casadi", "test_droid_actuation_torch", "test_sim_snapshots", "test_fluid_usd", "test_prepared_assets", "test_twin_prepare_assets", "test_manipulator_usd", "test_yam_usd", "test_unitree_usd", "test_gripper_usd", "test_spawn_normalize_usd"],
+    "preflight": ["test_newton_velocity_limit", "test_newton_joint_limits", "test_control_cpu", "test_droid_dynamics", "test_droid_torch", "test_droid_ik", "test_droid_actuation_torch", "test_sim_snapshots", "test_prepared_assets", "test_twin_prepare_assets", "test_spawn_normalize_usd"],
     "performance": ["test_throughput", "test_throughput_newton"],
-    "controls": [name for name in SUITE if name.startswith(("test_droid_control_", "test_step_response_"))],
+    "controls": [name for name in SUITE if name.startswith("test_droid_control_")],
     "e2e": ["test_benchmark_e2e"],
     "e2e_newton": ["test_benchmark_e2e_newton"],
     "determinism": [name for name in SUITE if name.startswith("test_determinism_")],
-    "unitree": ["test_unitree", "test_unitree_usd", "test_shared_robot_unitree", "test_shared_robot_unitree_native",
-                "test_step_response_G1_unitree", "test_step_response_G1_unitree_native"],
-    "yam": [n for n in SUITE if n.startswith("test_yam")],
-    "grippers": ["test_grippers", "test_camera_photometry", "test_gripper_usd", *(f"test_gripper_smoke_{robot}" for robot in GRIPPER_ROBOTS)],
-    "shared_robots": [n for n in SUITE if n.startswith("test_shared_robot")],
     "smoke": LOCAL + ["test_env_smoke", "test_single_task"],
     "suite": LOCAL + ["test_env_smoke", "test_single_task", "test_single_task_switch",
                       "test_all_tasks", "test_vector_integrity", "test_perturbations_integrity"],
     "matrix": ["test_vector_integrity", "test_vector_integrity_perturbations"],
 }
-LEVELS["suite"] += [n for n in LEVELS["shared_robots"] if n not in LOCAL]
-LEVELS["suite"] += [n for n in LEVELS["yam"] if n not in LOCAL]
-LEVELS["suite"] += [n for n in LEVELS["unitree"] if n not in LOCAL and n not in LEVELS["suite"]]
-
-#: A release cut's narrowing, written into the cut tree only (tooling/release/cut_droid.py; never in the source
-#: tree, tests/test_cut_droid.py): the suite entries whose files the cut does not carry leave SUITE, LOCAL, LEVELS.
-CUT_MANIFEST = PROJECT_ROOT / "CUT_MANIFEST.json"
-if CUT_MANIFEST.is_file():
-    _CUT_DROPPED = set(json.loads(CUT_MANIFEST.read_text())["dropped_suite_entries"])
-    SUITE = {name: spec for name, spec in SUITE.items() if name not in _CUT_DROPPED}
-    LOCAL = [name for name in LOCAL if name not in _CUT_DROPPED]
-    LEVELS = {level: [name for name in names if name not in _CUT_DROPPED] for level, names in LEVELS.items()}
-
 
 # Log signatures of cluster failures that are not simulator results: the test is rerun once
 # and the retry is recorded. A stale /dev/shm segment from another user's process collides with a
@@ -1130,7 +889,7 @@ def main():
     p.add_argument("--strict", action="store_true",
                    help="exit 1 if any test did not end PASS or SKIP. What CI gates on.")
     p.add_argument("--level", default=None, choices=sorted(LEVELS),
-                   help="which gate to run: smoke, suite, matrix, shared_robots, yam, unitree or grippers. Alternative to --only.")
+                   help="which gate to run: smoke, suite, matrix, ... (LEVELS). Alternative to --only.")
     p.add_argument("--list", action="store_true")
     p.add_argument("--report", action="store_true",
                    help="print the table from an existing --out JSON and exit, running nothing.")

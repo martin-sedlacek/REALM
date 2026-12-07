@@ -301,7 +301,6 @@
   "setup.sh": "build, container, CI, package metadata, DROID repo asset or asset manifest",
   "tests/__init__.py": "runtime: tests/run_suite.py -> tests/__init__.py",
   "tests/_paths.py": "tests: tests/test_benchmark_e2e.py -> tests/_paths.py",
-  "tests/_registered.py": "tests: tests/test_camera_resolution.py -> tests/_registered.py",
   "tests/_sweeps.py": "runtime: tests/conftest.py -> tests/_sweeps.py",
   "tests/check_control_env.py": "tests: tests/check_control_env.py",
   "tests/conftest.py": "runtime: tests/conftest.py",

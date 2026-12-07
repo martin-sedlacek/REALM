@@ -1,4 +1,4 @@
-"""DROID and shared-embodiment plans as ``view_rules`` inputs: task boxes, obstacle boxes, cameras (host-only)."""
+"""DROID plans as ``view_rules`` inputs: task boxes, obstacle boxes, cameras (host-only)."""
 from __future__ import annotations
 
 import numpy as np
@@ -85,22 +85,6 @@ def droid_views(spec, full_res):
     """{camera name: view_rules camera} for every policy camera of a DROID plan."""
     poses, model, _ = droid_link_poses(spec.robot)
     return {cam.name: droid_camera(cam, full_res, poses, model) for cam in spec.cameras}
-
-
-def shared_link_poses(robot, start=None):
-    """({link: 4x4 pose, robot world frame}, occupancy model) at the reset posture (``start``: canonical vector)."""
-    # a robot authored from data at spawn states its boxes itself; the others are measured
-    occupancy_model = getattr(robot, "occupancy_model", None)
-    model = occupancy_model() if occupancy_model else occupancy.load(occupancy.shared_occupancy_name(robot))
-    start = robot.start_canonical() if start is None else np.asarray(start, float)
-    joints = {**robot.canonical_to_joint_targets(start), **getattr(robot, "held_joint_positions", {})}
-    position, orientation = robot.reset_root_pose()
-    return occupancy.link_poses(model, joints, occupancy.pose_matrix(position, orientation)), model
-
-
-def shared_robot_boxes(robot, start=None):
-    poses, model = shared_link_poses(robot, start)
-    return occupancy.boxes(model, poses)
 
 
 def posed(rig_camera, position, orientation):

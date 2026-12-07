@@ -263,7 +263,7 @@ def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
 
     from realm.environments.resting import container_top, is_round
     from realm.environments.collider_hull import planned_z
-    from tooling.physics.reset_audit import droid_robot, shared_robot
+    from tooling.physics.reset_audit import droid_robot
 
     spec = _env_spec(env_spec)
     out = []
@@ -281,7 +281,7 @@ def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
         out.append(body(obj.name, "static" if static else "dynamic", parts, container=container_top(obj) is not None,
                         round_=is_round(obj), surface=obj.role == "surface", aabb=aabb))
         out[-1]["bound"] = static   # twin scenery: its extent bounds a built furniture model
-    _, boxes, _ = (shared_robot if spec.transfer is not None else droid_robot)(spec)
+    _, boxes, _ = droid_robot(spec)
     return out + robot_bodies(boxes, _twin_rooted(spec))
 
 
@@ -326,13 +326,6 @@ def bound_rows(env_spec: dict) -> list:
 def _twin_rooted(spec) -> frozenset:
     "The welded links of a twin ``EnvSpec``'s robot (:func:`rooted_links`); DROID's base column too."
     from realm.environments import view_setup
-    from realm.robots import occupancy
-    from realm.robots.registry import shared_profiles
-
-    PROFILES = shared_profiles()
-
-    if spec.transfer is not None:
-        return rooted_links(occupancy.load(occupancy.shared_occupancy_name(PROFILES[spec.transfer.robot]())))
     _, model, _ = view_setup.droid_link_poses(spec.robot)
     return rooted_links(model) | {"base_column"}
 

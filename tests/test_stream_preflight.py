@@ -14,7 +14,6 @@ import pytest
 from realm.environments.capabilities import UnsupportedCell
 from realm.environments.stream_preflight import UnplannableCell, plan_stream, waves
 from realm.placement import PlacementError
-from tests._registered import shared_driver
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
@@ -37,9 +36,9 @@ def test_a_placement_error_is_its_own_outcome():
         return ids
 
     with pytest.raises(UnplannableCell) as err:
-        plan_stream(plan, waves(25, 1), cell="G1D/put_banana_into_box/VB-POSE", seed=1234, repeats=25)
+        plan_stream(plan, waves(25, 1), cell="DROID/put_banana_into_box/VB-POSE", seed=1234, repeats=25)
     assert not isinstance(err.value, (UnsupportedCell, NotImplementedError))
-    assert str(err.value).startswith("G1D/put_banana_into_box/VB-POSE: cannot plan 25 rollouts at seed 1234: "
+    assert str(err.value).startswith("DROID/put_banana_into_box/VB-POSE: cannot plan 25 rollouts at seed 1234: "
                                      "rollout 9 raises PlacementError: no free spot for 'banana'")
     assert plan_stream(lambda ids: ids, waves(4, 2), cell="c", seed=0, repeats=4) == [[0, 1], [2, 3]]
 
@@ -62,14 +61,8 @@ def test_droid_preflight_leaves_the_runs_plans_unchanged(kind):
     assert [_digest(p) for p in run_waves(rng)] == reference          # and consumed none of the run's draws
 
 
-def test_both_drivers_plan_the_full_stream_before_any_scene():
+def test_the_driver_plans_the_full_stream_before_any_scene():
     eval_src = (ROOT / "realm/eval.py").read_text()
     droid = eval_src[eval_src.index("def _evaluate_droid("):]
     assert droid.index("plan_stream(") < droid.index("prepare_cell(") < droid.index("_replay_completed_waves(")
     assert "rng=copy.deepcopy(rng)" in droid and "wave_partition(config.repeats, config.num_envs)" in droid
-    driver = shared_driver()            # the shared engine's driver, when this tree carries it
-    if driver is not None:
-        shared = Path(driver.__file__).read_text()
-        body = shared[shared.index("def _evaluate("):]
-        assert body.index("plan_stream(") < body.index("prepare_cell(")
-        assert "wave_partition(config.repeats, config.num_envs)" in body

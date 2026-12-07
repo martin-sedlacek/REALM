@@ -8,7 +8,6 @@ from realm.config.shared import DRAWER_TASK_TYPES
 from realm.environments.availability import require_droid_task_execution
 from realm.environments.planner import load_task_config
 from tests._paths import droid_scene_cells, droid_task_available, droid_task_built, droid_task_cfg, eval_const_list
-from tests._registered import profiles, registered
 
 TASKS = eval_const_list("SUPPORTED_TASKS")
 
@@ -47,7 +46,7 @@ def test_robot_task_lists_are_data_and_park_the_drawers_for_every_robot_but_droi
     from realm.environments.availability import accepted_task_types, droid_robot
     from tooling.physics.twin_matrix import ROBOTS as MATRIX_ROBOTS
 
-    for robot in registered(*MATRIX_ROBOTS, *profiles()):
+    for robot in (*MATRIX_ROBOTS, "UNLISTED_ROBOT"):     # a robot the robot data does not list runs `default`
         accepted = accepted_task_types(robot)
         if robot == "DROID":
             assert set(accepted) == set(TASK_TYPES), robot

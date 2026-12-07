@@ -32,7 +32,6 @@ def view_body_offset(spec: ObjectSpec, catalog, preset: SimPreset):
     return body_offset_of(usd_path_of(spec, catalog), variants)
 
 
-
 def _rigid_body_props(kinematic: bool):
 
     # schemas_cfg.py:123 UsdPhysicsRigidBodyCfg(kinematic_enabled): applied to every RigidBodyAPI carrier below.
@@ -194,22 +193,6 @@ def collider_rules_spawner(base, precise: bool, newton: bool, grasped: bool = Fa
                         hints=hints, support=support, material=material, receiver_dt=receiver_dt)
     func._realm_collider_rules = ColliderRulesSpawn(base, precise, newton, grasped, hints, material)
     return func
-
-
-def with_support_material(spawn, material: dict):
-    """A support surface's spawner binding its declared ``material`` (``RigidBodyMaterialCfg`` keywords) in place
-    of its class's at build time: a shape through its ``physics_material``, a USD asset on every collider after
-    REALM's collider rules. Rule: every support surface steps with a REALM-declared material
-    (tooling/physics/delivery_compare.py checks it)."""
-    # Isaac Lab 3.0.0 sim/spawners/materials/physics_materials_cfg.py (RigidBodyMaterialCfg);
-    # VERIFY-IN-CONTAINER: Newton's USD import reads the physics-purpose binding on the static surface.
-    if not isinstance(spawn, sim_utils.UsdFileCfg):
-        return spawn.replace(physics_material=sim_utils.RigidBodyMaterialCfg(**material))
-    rules = getattr(spawn.func, "_realm_collider_rules", None)
-    if rules is None:
-        raise NotImplementedError("a support material on a USD surface spawned without REALM's collider rules")
-    return spawn.replace(func=collider_rules_spawner(rules.base, precise=rules.precise, newton=rules.newton,
-                                                     grasped=rules.grasped, hints=rules.hints, material=material))
 
 
 def articulated_object_cfg(spec: ObjectSpec, usd_path: str, preset: SimPreset, prim_path: str,

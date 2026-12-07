@@ -25,9 +25,9 @@ def spec(robot, task, kind, seed=0):
     return plan["env_specs"][0]          # every robot's twin plan is a ScenePlan
 
 
-@pytest.mark.parametrize("robot", ["DROID", "YAM"])
+@pytest.mark.parametrize("robot", ["DROID"])
 @pytest.mark.parametrize("task", TASKS)
-@pytest.mark.sweep(*cases(robot=["DROID"], task=TYPE_TASKS), dict(robot="YAM", task="put_green_block_into_bowl"))
+@pytest.mark.sweep(*cases(robot=["DROID"], task=TYPE_TASKS))
 def test_every_runnable_setting_changes_the_field_it_owns_and_default_changes_nothing(robot, task):
     from tooling.gallery.cells import kinds
 

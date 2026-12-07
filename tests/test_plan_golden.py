@@ -2,7 +2,7 @@
 
 The safety net for pure restructurings: a refactor that changes no plan leaves every cell's hash alone.
 Cells are exactly the twin matrix's (``tooling.physics.twin_matrix.prepare``): every robot (``twin_matrix.ROBOTS``) x
-the DROID twins it plans (``tooling.common.twin_tasks``: DROID all ten, the shared robots the twins they execute) x
+the DROID twins it plans (``tooling.common.twin_tasks``: all ten) x
 every perturbation kind (``cells.kinds``) x seed, planned by ``twin_matrix.plan_cell`` -- the function ``prepare`` calls, without its
 clean-tree / manifest guards -- and hashed the same way (``twin_matrix.digest`` of the plan dict).
 
@@ -42,10 +42,9 @@ def universe():
     "(robots, {robot: tasks}, kinds, seeds) of the twin matrix, as ``prepare`` takes them by default."
     from tooling.common import twin_tasks
     from tooling.gallery.cells import kinds, tasks
-    from realm.robots.registry import is_shared_robot
     from tooling.physics.twin_matrix import ROBOTS, SEEDS
 
-    robots = [r for r in ROBOTS if r == "DROID" or is_shared_robot(r)]   # a DROID-only tree has no shared profile
+    robots = list(ROBOTS)
     return robots, {r: twin_tasks(r, tasks(parked=())[0]) for r in robots}, list(kinds()), list(SEEDS)
 
 

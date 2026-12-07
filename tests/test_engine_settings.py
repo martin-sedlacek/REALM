@@ -11,7 +11,6 @@ from realm.config.engine import NEWTON_SUBSTEPS
 from realm.config.shared import CONTROL_HZ, DEFAULT_SEED, SETTLE_S, settle_steps
 from realm.sim import presets
 from realm.sim import shared_backend as backend
-from tests._registered import profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,11 +75,6 @@ def test_newton_contacts_refresh_at_one_rate_in_both_engines():
     assert droid == 2
     limit = 1.0 / presets.NEWTON_COLLIDE_HZ
     assert _contact_refresh_s(droid_hz, NEWTON_SUBSTEPS, droid) == pytest.approx(limit)
-    for key, profile in profiles().items():
-        robot = profile()
-        decimation = presets.newton_collision_decimation(robot.physics_hz, NEWTON_SUBSTEPS)
-        assert _contact_refresh_s(robot.physics_hz, NEWTON_SUBSTEPS, decimation) <= limit + 1e-12, key
-        assert 0 <= decimation < NEWTON_SUBSTEPS, key      # Isaac Lab ignores a value >= num_substeps
     assert presets.newton_collision_decimation(120, 4) == 2         # the 120 Hz rigs: every 2nd of 4 substeps
     assert presets.newton_collision_decimation(60, 8) == 2
     assert presets.newton_collision_decimation(480, 1) == 0
