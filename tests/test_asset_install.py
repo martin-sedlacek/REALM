@@ -103,7 +103,8 @@ def test_main_fetches_the_isaac_defaults_and_a_release_tree_what_its_plans_draw(
     from realm.assets.isaac import DEFAULT_ASSETS, KLT_BIN
     from realm.robots import registry as R
 
-    assert F.isaac_in_scope() == tuple(DEFAULT_ASSETS)                       # this tree (the shared engine): unchanged
+    monkeypatch.setattr(R, "has_shared_engine", lambda: True)                # a tree with the shared engine (the full tree)
+    assert F.isaac_in_scope() == tuple(DEFAULT_ASSETS)                       # unchanged
     assert F.isaac_in_scope(rooms=False) == (KLT_BIN,)                        # --no-rooms, as before
     room = "Isaac/Environments/Office/office.usd"
     (tmp_path / "rows.json").write_text('{"rows": [], "isaac": ["%s"]}' % room)
