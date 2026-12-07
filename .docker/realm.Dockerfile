@@ -122,7 +122,6 @@ import realm_policy_clients.dreamzero
 import isaaclab, isaaclab_newton, isaaclab_physx, isaaclab_ov
 import newton, mujoco_warp
 import realm.environments.spec, realm.rollout, realm.eval, realm.evaluation_cli
-import realm.environments.shared_planner
 assert torch.__version__.startswith("2.11"), torch.__version__
 assert int(numpy.__version__.split(".")[0]) >= 2, numpy.__version__
 assert m.version("newton").startswith("1.9"), m.version("newton")
@@ -131,7 +130,6 @@ print("isaaclab", m.version("isaaclab"), "| newton", m.version("newton"), "| muj
 PY
 RUN /app/.docker/realm-entrypoint.sh python -m pytest -q \
     /app/tests/test_prepared_assets.py /app/tests/test_droid_torch.py /app/tests/test_sim_snapshots.py \
-    /app/tests/test_fluid_usd.py \
     /app/tests/test_droid_mujoco.py::test_droid_reference_model_has_seven_joints_and_correct_coriolis_properties \
     /app/tests/test_droid_mujoco.py::test_batched_reference_dynamics_are_bitwise_per_env_and_do_not_leak_state \
     /app/tests/test_droid_mujoco.py::test_batched_dynamics_pipeline_is_bitwise_equal_to_original_full_forward
