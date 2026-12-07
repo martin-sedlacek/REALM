@@ -140,42 +140,6 @@ class BimanualKnobs(DebugKnobs, RenderKnobs, RobotKnobs, PlanKnobs):
         return self._group(DebugKnobs)
 
 
-@dataclass(frozen=True)
-class ClientSettings:
-    "Policy-client diagnostics and A/B overrides; not part of a plan's ``configuration``."
-    a0_ready_x: Optional[float] = None  # REALM_A0_READY_X [m]: AIRoA-0's ready pose ahead of the root (None: READY_X)
-    a0_ready_y: Optional[float] = None  # REALM_A0_READY_Y [m]: its tips' |y| (None: READY_TIP_Y)
-    a0_trace: bool = False  # REALM_A0_TRACE: print each AIRoA-0 chunk's request and IK error
-    unifolm_dump: str = ""  # UNIFOLM_DUMP: path env 0's UnifoLM queries are saved to ("": none)
-    yubi_contrast: Optional[float] = None  # REALM_YUBI_CONTRAST: YUBI-Real2Sim image contrast (None: per checkpoint)
-    yubi_ik_step: Optional[float] = None  # REALM_YUBI_IK_STEP [rad]: joint motion cap per 10 Hz row (None: none)
-    yubi_position_first: bool = True  # REALM_YUBI_IK_POSITION_FIRST=0: no position-first IK fallback
-    yubi_ready_x: Optional[float] = None  # REALM_YUBI_READY_X [m]: the start ahead of the torso (None: the task's)
-    yubi_dump: str = ""  # REALM_YUBI_DUMP: directory the first queries' policy images and state go to ("": none)
-    yubi_trace: bool = False  # REALM_YUBI_TRACE: one line per query (hands, targets, IK error, jaws)
-    # REALM_ABC_PROMPT: the prompt ABC-DiT is sent instead of each episode's ("": the episode's). ABC's single-task
-    # sim finetunes train under a prompt of their own (abc_sim/README.md: ``sim put the plastic bottles in the bin``).
-    abc_prompt: str = ""
-    abc_dump: str = ""  # REALM_ABC_DUMP: directory env 0's first ABC-DiT query views are saved to ("": none)
-
-    @classmethod
-    def from_env(cls, environ=None):
-        "The settings from their environment variables (``os.environ`` by default)."
-        environ = os.environ if environ is None else environ
-        x, y = environ.get("REALM_A0_READY_X"), environ.get("REALM_A0_READY_Y")
-        def number(name):
-            value = environ.get(name)
-            return None if value in (None, "") else float(value)
-
-        return cls(a0_ready_x=None if x is None else float(x), a0_ready_y=None if y is None else float(y),
-                   a0_trace=bool(environ.get("REALM_A0_TRACE")), unifolm_dump=environ.get("UNIFOLM_DUMP", ""),
-                   yubi_contrast=number("REALM_YUBI_CONTRAST"), yubi_ik_step=number("REALM_YUBI_IK_STEP"),
-                   yubi_position_first=environ.get("REALM_YUBI_IK_POSITION_FIRST", "1") != "0",
-                   yubi_ready_x=number("REALM_YUBI_READY_X"), yubi_dump=environ.get("REALM_YUBI_DUMP", ""),
-                   yubi_trace=bool(environ.get("REALM_YUBI_TRACE")),
-                   abc_prompt=environ.get("REALM_ABC_PROMPT", ""), abc_dump=environ.get("REALM_ABC_DUMP", ""))
-
-
 #: Scene overrides the command line takes as flags and exports as ``BIMAN_<NAME>`` (plan-affecting: a plan records
 #: them in its ``configuration``).
 SCENE_OVERRIDES = ("table_z", "torso_pitch", "block_size", "object_scale", "head_k")

@@ -10,7 +10,6 @@ import time
 import copy
 from dataclasses import dataclass, field, replace
 from functools import partial
-from operator import attrgetter
 from typing import Any, Optional
 
 import numpy as np
@@ -36,14 +35,10 @@ from realm.realm_logging import (
     scenes_path,
     write_plan_line,
 )
-from realm.robots.registry import is_shared_robot, shared_driver
 from realm.rollout import DroidPolicy, DroidReads, droid_commands, droid_row, gripper_is_inverted, resolve_task
-from realm.policy_conventions import DEFAULT_UNNORM_KEY
 from realm.run_config import RenderConfig, RunConfig
 from realm.run_state import prepare_cell
-from realm.sim import launcher
 from realm.sim.background_plan import STUDIO_LOOK, validate_background
-from realm.sim.shared_backend import resolve
 from realm.sim.presets import PRESET_NAMES
 from realm.sim.layout import reusable
 from realm.sim.render_products import RebindRefused
@@ -112,41 +107,6 @@ def _import_stack():
     return Catalog, droid_env, build_plan, resolve_preset, _body_count_factory
 
 
-#: Arguments one engine does not read, as (RunConfig attribute path, the value it must keep): refused when given,
-#: never dropped. "droid": what only DROID reads (the shared engine refuses it), "shared" the reverse.
-ENGINE_ONLY = {
-    "droid": {"multi_view": ("cameras.multi_view", False), "max_render_interval": ("render.max_render_interval", RenderConfig.max_render_interval),
-              "config_root": ("config_root", None), "fresh_scenes": ("fresh_scenes", False)},
-    "shared": {"rendering_mode": ("render.quality", RenderConfig.quality), "head_stereo": ("render.head_stereo", False),
-               "jpeg": ("policy.jpeg", True), "unnorm_key": ("policy.unnorm_key", DEFAULT_UNNORM_KEY),
-               "render_passes": ("render.shared_passes", None), "video_every": ("render.video_every", RenderConfig.video_every),
-               "backend": ("backend", None)},
-}
-
-
-def _refuse(config, only, engine):
-    "Raise for an argument of ``only`` (an ``ENGINE_ONLY`` entry) that ``config`` changed from its value."
-    for name, (path, value) in only.items():
-        if attrgetter(path)(config) != value:
-            raise ValueError(f"{name} is not an argument of the {engine} engine (robot {config.robot})")
-
-
-def _evaluate_shared_engine(config):
-    """The one hand-off to the shared engine's driver (``realm.shared_eval``): arguments it does not honour are
-    refused, never dropped."""
-    if config.control not in (None, "joint"):
-        raise ValueError("bimanual policies use absolute joint targets; UnifoLM performs its own IK")
-    _refuse(config, ENGINE_ONLY["droid"], "shared")
-    sim_preset = config.sim_preset
-    preset_name = sim_preset if sim_preset is None or isinstance(sim_preset, str) else sim_preset.name
-    requested, launched = resolve(preset_name, config.physics, config.renderer), launcher.active_backend()
-    if (requested.physics, requested.renderer) != (launched.physics, launched.renderer):
-        raise ValueError(f"the shared engine runs the launched backend {launched.physics} + {launched.renderer}, "
-                         f"not the requested {requested.physics} + {requested.renderer}; select it at launch "
-                         "(realm.sim.launcher.start / --sim_preset --physics --renderer)")
-    return shared_driver().run(config)
-
-
 def evaluate(
         task_id=0,
         perturbation_id=0,
@@ -183,22 +143,11 @@ def evaluate(
         full_res=None,
         fresh_scenes=False,
         perturbation=None,
-        rendering_mode=None,
-        head_stereo=False,
-        jpeg=True,
-        unnorm_key=DEFAULT_UNNORM_KEY,
-        render_passes=None,
-        video_every=RenderConfig.video_every,
-        backend=None,
 ):
     """Evaluate one policy on one (task, perturbation): `repeats` rollouts, `num_envs` at a time; the result rows.
-    The robot picks the engine (DROID's, or the shared one for a shared profile, ``realm.robots.registry``); an argument
-    left None takes ``realm.run_config.entry_defaults("api", robot)``; one the engine does not read is refused."""
-    # Runs inside realm.sim.launcher.launch(...) (shared robots: .start); `model_type` is taken verbatim.
+    An argument left None takes ``realm.run_config.entry_defaults("api", robot)``."""
+    # Runs inside realm.sim.launcher.launch(...); `model_type` is taken verbatim.
     config = RunConfig.from_evaluate_kwargs(locals(), SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)
-    if is_shared_robot(config.robot):
-        return _evaluate_shared_engine(config)
-    _refuse(config, ENGINE_ONLY["shared"], "DROID")
     return _evaluate_droid(config)
 
 

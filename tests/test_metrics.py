@@ -20,7 +20,7 @@ from realm.metrics import (
     sparc,
     tracking_rmse,
 )
-from tests._registered import needs_shared, profiles, shared_driver
+from tests._registered import needs_shared, profiles
 from tests.fakes.droid_progression import ViewEnv
 from realm.rollout import droid_row
 
@@ -201,39 +201,6 @@ def test_failing_stage_is_the_first_stage_never_passed(passed, succeeded, expect
     from realm.metrics import failing_stage
 
     assert failing_stage({s: s in passed for s in STAGE_LADDER}, succeeded) == expected
-
-
-def _shared_row(reached, done):
-    "realm.shared_eval._row over plain stand-ins: one env, a 4-step trajectory, ``reached`` stages timestamped."
-    _row = shared_driver()._row
-    T, pose = 4, ((0.0, 0.0, 0.8), (0.0, 0.0, 0.0, 1.0))
-    trajectories = {"qpos": np.zeros((T, 3)), "hands": np.zeros((T, 3)), "actions": np.zeros((T, 3))}
-    env = SimpleNamespace(robot=SimpleNamespace(action_dim=3, gripper_indices=[2]), stage_names=list(STAGE_LADDER),
-                          collisions=None, prompts=["turn the marker"], plan={"robot": "G1D"},
-                          spec={"objects": [{"name": "marker", "role": "main"}]}, table_top_z=0.75,
-                          scene=SimpleNamespace(env_origins=np.zeros((1, 3))), placeholders=None,
-                          scorer=SimpleNamespace(unsupported=None))
-    metrics = SimpleNamespace(dt=1 / 30, object_drops=lambda i: 0, initial_poses=[{"marker": pose}],
-                              final_poses=[{"marker": pose}],
-                              contact_force_fields=lambda i: dict(env_contact_force_peak=None, env_contact_impulse=None))
-    run = SimpleNamespace(trajectory=lambda channel, i: trajectories[channel], lengths=np.array([T]),
-                          progress=SimpleNamespace(timestamps=[{s: k for k, s in enumerate(reached)}]),
-                          metrics=metrics, sim_fault=lambda i, ok: (None, None), done=np.array([done]),
-                          placed_at_end=np.array([0.0]), overflow_fields=lambda i: {})
-    config = SimpleNamespace(perturbation="V-SC", policy=SimpleNamespace(model_type="debug"))
-    return _row(env, run, 0, 0, config, "rotate_marker")
-
-
-@pytest.mark.parametrize("reached, done, stage, progression", [
-    (("REACH", "GRASP", "ROTATED"), False, "ROTATED", 1.0),   # was an IndexError (stages[len(reached)])
-    (("ROTATED", "REACH"), False, "GRASP", 2 / 3),             # was "ROTATED" (stages[2])
-    (("REACH",), False, "GRASP", 1 / 3),
-    (("REACH", "GRASP", "ROTATED"), True, "SUCCESS", 1.0),
-])
-@needs_shared
-def test_shared_row_names_the_failing_stage(reached, done, stage, progression):
-    row = _shared_row(reached, done)
-    assert row["stage"] == stage and row["task_progression"] == pytest.approx(progression)
 
 
 def test_episode_metrics_keep_each_active_env_s_environment_force_peak_and_impulse():

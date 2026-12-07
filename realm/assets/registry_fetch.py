@@ -220,37 +220,28 @@ def ensure_hdri_asset(name):
     return out
 
 
-#: The object-list rows a release tree's plans can draw, written by the cut (``tooling/release/cut_droid.py``);
-#: a tree with the shared engine has no such file and checks every row.
+#: The object-list rows a release tree's plans can draw, written by the cut (``tooling/release/cut_droid.py``).
 DRAWABLE_ROWS = Path(__file__).resolve().parents[1] / "config/objects/drawable_rows.json"
 
 
 def drawable_rows() -> frozenset:
     "The object-list keys this release tree's plans can draw (:data:`DRAWABLE_ROWS`)."
     if not DRAWABLE_ROWS.is_file():
-        raise FileNotFoundError(f"{DRAWABLE_ROWS}: a tree without the shared engine lists its drawable rows here")
+        raise FileNotFoundError(f"{DRAWABLE_ROWS}: the release tree lists its drawable rows here")
     return frozenset(json.loads(DRAWABLE_ROWS.read_text())["rows"])
 
 
 def rows_in_scope() -> dict:
-    """The object-list rows this tree fetches and checks: every row, or on a release tree (no shared engine) the rows
-    its plans can draw (:data:`DRAWABLE_ROWS`, written by the cut)."""
-    from realm.robots.registry import has_shared_engine
-
-    rows = registry()
-    if not has_shared_engine():
-        rows = {key: entry for key, entry in rows.items() if key in drawable_rows()}
-    return rows
+    """The object-list rows this tree fetches and checks: the rows its plans can draw (:data:`DRAWABLE_ROWS`, written
+    by the cut)."""
+    return {key: entry for key, entry in registry().items() if key in drawable_rows()}
 
 
 def isaac_in_scope(rooms=True) -> tuple:
-    """The Isaac release assets this tree fetches and checks (each with the files it references): on a tree with the
-    shared engine :data:`realm.assets.isaac.DEFAULT_ASSETS` (unchanged); on a release tree the ones its plans can draw,
-    the ``isaac`` list of :data:`DRAWABLE_ROWS` (written by the cut from the V-BG rooms and the drawable rows'
+    """The Isaac release assets this tree fetches and checks (each with the files it references): the ones its plans
+    can draw, the ``isaac`` list of :data:`DRAWABLE_ROWS` (written by the cut from the V-BG rooms and the drawable rows'
     sources). ``rooms=False``: without the V-BG rooms (``--no-rooms``)."""
-    from realm.robots.registry import has_shared_engine
-
-    scope = tuple(DEFAULT_ASSETS) if has_shared_engine() else tuple(json.loads(DRAWABLE_ROWS.read_text())["isaac"])
+    scope = tuple(json.loads(DRAWABLE_ROWS.read_text())["isaac"])
     return scope if rooms else tuple(rel for rel in scope if not rel.startswith("Isaac/Environments/"))
 
 
@@ -284,7 +275,6 @@ def verify_offline_assets(check_rooms=True, check_hdri=True):
 
     missing = []
     from realm.robots.definition import expand_asset_path
-    from realm.robots.registry import has_shared_engine, shared_profiles
 
     rows = rows_in_scope()
     for key, entry in rows.items():
@@ -297,24 +287,10 @@ def verify_offline_assets(check_rooms=True, check_hdri=True):
             missing.append(f"{key}: {path}")
         elif entry.get("sha256") and hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
             missing.append(f"{key}: SHA-256 mismatch")
-    for name, factory in (shared_profiles() if has_shared_engine() else {}).items():
-        if not Path(factory().usd_path).is_file():
-            missing.append(f"{name}: missing robot USD")
     if check_rooms:
         from realm.sim.rooms import ROOMS
 
         missing.extend(str(room["usd"]) for room in ROOMS.values() if not room["usd"].is_file())
-    if has_shared_engine():  # the G1 robot files are the shared engine's; a DROID-only tree carries neither
-        for rob in ("assets/robots/g1/g1d.usd", "assets/robots/g1/g1s.usd"):
-            if not (ROOT / rob).exists():
-                missing.append(rob)
-        unitree = ROOT / "assets/robots/unitree"
-        source = json.loads((unitree / "SOURCE.json").read_text())
-        official = unitree / source["member"].rsplit("/", 1)[-1]
-        if not official.exists():
-            missing.append(str(official.relative_to(ROOT)))
-        elif hashlib.sha256(official.read_bytes()).hexdigest() != source["sha256"]:
-            missing.append(f"{official.relative_to(ROOT)} (sha256 differs from SOURCE.json)")
     for dst in PEN_TEXTURE_MAP.values() if pen_textures_apply() else ():
         p = ROOT / PEN_DIR / "Textures" / dst
         if not p.exists():
@@ -323,8 +299,7 @@ def verify_offline_assets(check_rooms=True, check_hdri=True):
     if manifest_gz.exists():
         manifest = json.loads(gzip.decompress(manifest_gz.read_bytes()).decode("utf-8"))
         keys = list(manifest.keys()) if check_rooms else [KLT_BIN]
-        if not has_shared_engine():  # a release tree checks the Isaac assets its plans can draw
-            keys = [k for k in keys if k in isaac_in_scope(check_rooms)]
+        keys = [k for k in keys if k in isaac_in_scope(check_rooms)]   # the Isaac assets the plans can draw
         for k in keys:
             for rel in manifest.get(k, ()):
                 p = ROOT / "assets/third_party/isaac" / rel

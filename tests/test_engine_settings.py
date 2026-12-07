@@ -12,7 +12,7 @@ from realm.config.engine import NEWTON_SUBSTEPS
 from realm.config.shared import CONTROL_HZ, DEFAULT_SEED, SETTLE_S, settle_steps
 from realm.sim import presets
 from realm.sim import shared_backend as backend
-from tests._registered import SHARED, needs_shared, profiles, registered
+from tests._registered import SHARED, needs_shared, profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -190,7 +190,7 @@ def test_both_engines_hand_the_collide_rate_to_newton(monkeypatch):
 
 
 def test_one_default_seed_everywhere():
-    "D7: 1234 at every entry, robot and request, and for a launch without --seed (DROID or shared)."
+    "D7: 1234 at every entry and request, and for a launch without --seed."
     import inspect
 
     from realm.environments.planner import PlanRequest
@@ -199,8 +199,7 @@ def test_one_default_seed_everywhere():
 
     assert DEFAULT_SEED == 1234 and RunConfig().seed == DEFAULT_SEED
     assert not any("seed" in row for row in ENTRY_DEFAULTS.values())
-    assert {entry_defaults(entry, robot)["seed"] for entry in DEFAULT_ROBOT for robot in registered("DROID", "G1D", "YAM")
-            if entry != "campaign" or robot != "DROID"} == {DEFAULT_SEED}
+    assert {entry_defaults(entry, "DROID")["seed"] for entry in DEFAULT_ROBOT} == {DEFAULT_SEED}
     assert PlanRequest.__dataclass_fields__["seed"].default == DEFAULT_SEED
     assert inspect.signature(launcher.seed_from_args).parameters["default"].default == DEFAULT_SEED
     assert not hasattr(launcher, "LAUNCH_SEED")

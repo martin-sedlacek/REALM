@@ -27,20 +27,3 @@ def extract_from_obs(obs, robot_name: str = "DROID", enable_depth: bool = False)
     robot_state = np.asarray(obs.joint_pos, dtype=np.float64).reshape(-1)[:DROID_ARM_DOF]
     gripper_state = float(np.clip(float(np.asarray(obs.gripper, dtype=np.float64).reshape(-1)[0]), 0.0, 1.0))
     return base_im, None, base_im_second, None, wrist_im, robot_state, gripper_state
-
-
-def bimanual_policy_state(arms, closure, arm_dof):
-    "[left arm, left opening, right arm, right opening] in float32 from both arms' joints and closures (1 = closed)."
-    opening = 1.0 - np.clip(closure, 0.0, 1.0)
-    return np.concatenate([arms[:arm_dof], opening[:1], arms[arm_dof:], opening[1:]]).astype(np.float32)
-
-
-def clip_grippers(actions, gripper_idx):
-    "``actions`` with its gripper columns ``gripper_idx`` clipped to [0, 1], in place."
-    actions[..., gripper_idx] = np.clip(actions[..., gripper_idx], 0.0, 1.0)
-    return actions
-
-
-def split_bimanual_state(state, arm_dof):
-    "(arm joints, gripper columns), each [left, right], of a state laid out [left arm, grip, right arm, grip]."
-    return np.r_[state[:arm_dof], state[arm_dof + 1:2 * arm_dof + 1]], state[[arm_dof, 2 * arm_dof + 1]]

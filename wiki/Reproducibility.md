@@ -72,13 +72,11 @@ episode journals; it does not replace them.
 
 ```sh
 uv run python -m realm audit --out tmp/verification/audit.json
-uv run python -m realm validate --matrix --out tmp/verification/matrix.json
+uv run python -m realm validate --out tmp/verification/validate.json
 ```
 
 Host validation compiles 162 DROID plan cells (all 10 twins x 17 settings minus the 8 declared gates; the
-parked drawer twins plan but do not execute) and all 76 shared specs.
-The shared matrix compiles every task/setting/profile with its rubric, distinguishing ready,
-refused and error. `--assets` additionally checks installed references.
+parked drawer twins plan but do not execute). `--assets` additionally checks installed references.
 Compilation does not establish physical success or instruction grounding.
 
 ### Wave composition on PhysX

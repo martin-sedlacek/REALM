@@ -19,7 +19,6 @@ from realm.evaluation_cli import (
 from realm.robots import registry
 from realm.sim import presets
 from realm.sim.launcher import HOST_LAUNCHER_FLAGS
-from tests._registered import needs_shared, shared_driver
 
 REQUIRED_ARGS = [
     "--model_type", "openpi",
@@ -79,7 +78,7 @@ def test_droid_executes_the_drawers_after_r17(task_type):
                                                        robot=SimpleNamespace(definition="droid"))])
     require_droid_plan_execution(plan)
     with pytest.raises(NotImplementedError, match="parked and not implemented"):
-        require_droid_task_execution(task_type=task_type, robot="YAM")
+        require_droid_task_execution(task_type=task_type, robot="ANOTHER_ROBOT")
 
 
 @pytest.mark.parametrize("task_type", ["open_drawer", "close_drawer"])
@@ -104,29 +103,6 @@ def test_direct_drawer_plan_and_scene_reuse_refuse_even_with_a_renamed_task(park
         body = next(n for n in scope if isinstance(n, ast.FunctionDef) and n.name == method).body
         first = body[1] if isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) else body[0]
         assert ast.unparse(first) == "require_droid_plan_execution(plan)", method
-
-
-@needs_shared
-def test_drawer_parking_does_not_block_shared_engine_tasks(monkeypatch):
-    "The shared engine's own port DROID10/open_drawer runs; --task_id 8 is the parked twin (d4c, D8)."
-    calls = _capture_shared_engine(monkeypatch)
-    assert realm_eval.evaluate(task_cfg_path="DROID10/open_drawer", robot="G1D", model_type="debug") == ["row"]
-    assert calls[0][0] == "DROID10/open_drawer"
-    realm_eval.evaluate(task_id=8, robot="G1D", model_type="debug")
-    assert calls[1][0] == "REALM_DROID10_TWIN/open_drawer/default.yaml"   # refused by the twin planner
-
-
-@needs_shared
-def test_a_shared_drawer_twin_is_refused_before_the_runtime_starts(monkeypatch):
-    import sys
-
-    import realm.sim.launcher as launcher
-    from realm.evaluation_cli import run_evaluation_cli
-
-    monkeypatch.setattr(launcher, "start", lambda *a, **k: pytest.fail("the runtime started"))
-    monkeypatch.setattr(sys, "argv", ["evaluate"] + REQUIRED_ARGS + ["--robot", "G1D", "--task_id", "9"])
-    with pytest.raises(NotImplementedError, match="close_drawer is parked"):
-        run_evaluation_cli()
 
 
 def test_single_evaluation_defaults():
@@ -213,7 +189,7 @@ def test_choices_are_closed():
         build_evaluation_parser().parse_args(REQUIRED_ARGS + ["--rendering_mode", "ultra"])
     with pytest.raises(SystemExit):
         build_evaluation_parser().parse_args(REQUIRED_ARGS + ["--control", "teleop"])
-    assert set(RENDERING_MODES) == {"rt", "pt", "r", "quality", "fast"}   # fast: the shared engine's
+    assert set(RENDERING_MODES) == {"rt", "pt", "r", "quality"}
     assert set(CONTROL_MODES) == {"joint", "ee_absolute", "ee_delta"}
     # the presets this tree carries (realm/config/engines.yaml), the source resolve_preset reads: on every tree
     assert tuple(realm_eval.SIM_PRESET_NAMES) == tuple(registry.presets()) == presets.PRESET_NAMES
@@ -244,11 +220,10 @@ def test_evaluate_kwargs_match_engine_signature():
 
     unknown = set(kwargs) - set(params)
     assert not unknown, f"evaluate_kwargs passes keywords evaluate() does not take: {unknown}"
-    # What the CLI does not set: what the preset object already carries (a shared robot's run adds physics and
-    # renderer), the config root and the launched backend, which only the API form overrides, and the perturbation
-    # name, which the CLI hands over as its id.
+    # What the CLI does not set: what the preset object already carries (physics and renderer), the config root, which
+    # only the API form overrides, and the perturbation name, which the CLI hands over as its id.
     unset = set(params) - set(kwargs)
-    assert unset == {"physics", "renderer", "config_root", "backend", "perturbation"}
+    assert unset == {"physics", "renderer", "config_root", "perturbation"}
     assert kwargs["log_dir"] == "/tmp/run"
     assert kwargs["num_envs"] == 1
 
@@ -301,122 +276,11 @@ def test_plan_line_schema():
     assert rebuilt[0].camera("external_0").width == 320
 
 
-# ------------------------------------------------------------------------------------------------
-# the one hand-off to the shared engine (realm.eval._evaluate_shared_engine)
-# ------------------------------------------------------------------------------------------------
-def _capture_shared_engine(monkeypatch):
-    "Record (task, config) of each shared-engine call (realm.shared_eval.run)."
-    shared_eval = shared_driver()
-    calls = []
-    monkeypatch.setattr(shared_eval, "run", lambda config: calls.append((config.task, config)) or ["row"])
-    return calls
-
-
-@needs_shared
-def test_shared_engine_api_defaults_the_background_to_studio(monkeypatch):
-    """evaluate(robot="G1D") with only task_id runs the twin with its stage's background (d4c, D8); a native task
-    without a background gets studio."""
-    calls = _capture_shared_engine(monkeypatch)
-    assert realm_eval.evaluate(task_id=2, perturbation_id=16, robot="G1D", model_type="debug", seed=5,
-                               n_pre_obs_renders=3) == ["row"]
-    (task, config), = calls
-    assert task == f"REALM_DROID10_TWIN/{realm_eval.SUPPORTED_TASKS[2]}/default.yaml"
-    assert config.background is None and config.perturbation == "V-BG"
-    realm_eval.evaluate(robot="G1D", task_cfg_path="G1/x")
-    assert calls[-1][1].background == "studio"
-    assert config.robot == "G1D" and config.seed == 5 and config.render.render_passes == 3
-    realm_eval.evaluate(robot="G1D", background="room:office", render_on_demand=False, task_cfg_path="G1/x")
-    assert calls[-1][0] == "G1/x" and calls[-1][1].background == "room:office"
-    assert calls[-1][1].render.render_passes == -1
-
-
-@pytest.mark.parametrize("override", [dict(multi_view=True), dict(max_render_interval=4), dict(config_root="/x"),
-                                      dict(control="ee_delta"), dict(sim_preset="newton"),
-                                      dict(physics="newton_mjwarp"), dict(sim_preset="smoke")])
-@needs_shared
-def test_shared_engine_refuses_arguments_it_would_ignore(monkeypatch, override):
-    calls = _capture_shared_engine(monkeypatch)
-    with pytest.raises(ValueError):
-        realm_eval.evaluate(robot="G1D", **override)
-    assert not calls
-
-
-@pytest.mark.parametrize("override", [dict(rendering_mode="fast"), dict(head_stereo=True), dict(jpeg=False),
-                                      dict(unnorm_key="k"), dict(render_passes=-1), dict(video_every=2),
-                                      dict(backend=object())])
-def test_droid_engine_refuses_the_shared_engines_arguments(monkeypatch, override):
-    started = []
-    monkeypatch.setattr(realm_eval, "_evaluate_droid", started.append)
-    with pytest.raises(ValueError, match="not an argument of the DROID engine"):
-        realm_eval.evaluate(**override)
-    assert not started
-
-
-@needs_shared
-def test_shared_engine_takes_the_launched_backend(monkeypatch):
-    import realm.sim.launcher as launcher
-    from realm.sim.shared_backend import resolve
-
-    calls = _capture_shared_engine(monkeypatch)
-    monkeypatch.setattr(launcher, "_BACKEND", resolve("newton"))
-    with pytest.raises(ValueError, match="launched backend"):
-        realm_eval.evaluate(robot="G1D")  # evaluate's default sim_preset is presets.DEFAULT_PRESET (physx)
-    realm_eval.evaluate(robot="G1D", sim_preset="newton")
-    realm_eval.evaluate(robot="G1D", physics="newton_mjwarp")
-    monkeypatch.setattr(launcher, "_BACKEND", resolve("physx"))
-    with pytest.raises(ValueError, match="launched backend"):
-        realm_eval.evaluate(robot="G1D", sim_preset="newton")
-    realm_eval.evaluate(robot="G1D")
-    realm_eval.evaluate(robot="G1D", sim_preset="physx")
-    realm_eval.evaluate(robot="G1D", sim_preset=None, physics="isaacsim_physx")
-    assert len(calls) == 5
-
-
-@needs_shared
-def test_cli_hands_the_shared_engine_to_evaluate(monkeypatch):
-    """The CLI's shared-engine branch starts the runtime once and goes through realm.eval.evaluate."""
-    import sys
-
-    import realm.evaluation_cli as evaluation_cli
-    import realm.sim.launcher as launcher
-    from realm.evaluation_cli import run_evaluation_cli
-    from realm.sim.shared_backend import resolve_from_args
-
-    calls = _capture_shared_engine(monkeypatch)
-    launched = []
-
-    def fake_start(args, cameras=None, full_res=None):
-        launched.append(vars(args).copy())
-        monkeypatch.setattr(launcher, "_BACKEND", resolve_from_args(args))
-
-    class Done(Exception):
-        pass
-
-    def fake_done(code=0):
-        raise Done(code)
-
-    monkeypatch.setattr(launcher, "start", fake_start)
-    monkeypatch.setattr(launcher, "done", fake_done)
-    monkeypatch.setattr(evaluation_cli, "ffmpeg_executable", lambda: "ffmpeg")  # recording; this host may have none
-    argv = ["x", "--model_type", "debug", "--model_name", "dbg", "--port", "1", "--experiment_name", "e",
-            "--robot", "G1D", "--task", "G1/put_fruit_on_plate", "--perturbation", "V-AUG", "--log_dir", "/tmp/r",
-            "--sim_preset", "physx", "--repeats", "2", "--no-render_on_demand"]
-    monkeypatch.setattr(sys, "argv", argv)
-    with pytest.raises(Done):
-        run_evaluation_cli()
-    (task, config), = calls
-    assert task == "G1/put_fruit_on_plate" and config.perturbation == "V-AUG" and config.background == "studio"
-    assert config.log_dir == "/tmp/r/e/dbg" and config.repeats == 2 and config.render.render_passes == -1
-    assert config.policy.model_type == "debug" and config.policy.batched is False and len(launched) == 1
-    assert launched[0]["seed"] == config.seed == 1234
-
-    monkeypatch.setattr(sys, "argv", argv + ["--multi-view"])
-    with pytest.raises(ValueError, match="multi_view"):
-        run_evaluation_cli()
-    monkeypatch.setattr(sys, "argv", argv + ["--rendering_mode", "fast"])     # the shared engine's quality knob
-    with pytest.raises(Done):
-        run_evaluation_cli()
-    assert calls[-1][1].render.quality == "fast"
+@pytest.mark.parametrize("name", ["rendering_mode", "head_stereo", "jpeg", "unnorm_key", "render_passes",
+                                  "video_every", "backend"])
+def test_evaluate_takes_none_of_the_shared_engines_arguments(name):
+    with pytest.raises(TypeError, match="unexpected keyword"):
+        realm_eval.evaluate(**{name: None})
 
 
 def _no_ffmpeg(monkeypatch):
@@ -472,31 +336,6 @@ class _NullLaunch:
         return False
 
 
-@needs_shared
-def test_shared_cli_without_ffmpeg_refuses_a_recording_run_before_launch(monkeypatch):
-    import sys
-
-    import realm.sim.launcher as launcher
-    from realm.evaluation_cli import run_evaluation_cli
-
-    _no_ffmpeg(monkeypatch)
-    started = []
-    monkeypatch.setattr(launcher, "start", lambda args, **kwargs: started.append("launch"))
-    calls = _capture_shared_engine(monkeypatch)
-    argv = ["x", "--model_type", "debug", "--model_name", "dbg", "--port", "1", "--experiment_name", "e",
-            "--robot", "G1D", "--task", "G1/put_fruit_on_plate", "--log_dir", "/tmp/r"]
-    monkeypatch.setattr(sys, "argv", argv)
-    with pytest.raises(RuntimeError, match="needs an ffmpeg binary"):
-        run_evaluation_cli()
-    assert started == [] and calls == []
-    # --no_render films nothing on the shared engine, so it needs no ffmpeg either.
-    monkeypatch.setattr(launcher, "done", lambda code=0: None)
-    for flag in ("--no_record", "--no_render"):
-        monkeypatch.setattr(sys, "argv", argv + [flag])
-        run_evaluation_cli()
-    assert started == ["launch", "launch"] and len(calls) == 2
-
-
 def test_droid_evaluate_without_ffmpeg_refuses_a_recording_run_before_the_stack(monkeypatch):
     class Stack(Exception):
         pass
@@ -510,33 +349,3 @@ def test_droid_evaluate_without_ffmpeg_refuses_a_recording_run_before_the_stack(
         realm_eval.evaluate(task_id=0)
     with pytest.raises(Stack):     # not recording: past the check, at the simulator stack
         realm_eval.evaluate(task_id=0, no_record=True)
-
-
-@needs_shared
-def test_shared_evaluate_without_ffmpeg_refuses_a_recording_run_before_the_plans(monkeypatch):
-    import sys
-    from types import ModuleType
-
-    import realm.sim.launcher as launcher
-    from realm.sim.shared_backend import DEFAULT
-
-    driver = shared_driver()
-
-    class Plans(Exception):
-        pass
-
-    def load_spec(task):
-        raise Plans
-
-    _no_ffmpeg(monkeypatch)
-    module = ModuleType("realm.environments.env")
-    module.shared_env = None
-    monkeypatch.setitem(sys.modules, module.__name__, module)
-    monkeypatch.setattr(launcher, "active_backend", lambda: DEFAULT)
-    monkeypatch.setattr(driver, "load_spec", load_spec)
-    native = "G1/put_fruit_on_plate"
-    with pytest.raises(RuntimeError, match="needs an ffmpeg binary"):
-        realm_eval.evaluate(robot="G1D", model_type="debug", task_cfg_path=native)
-    for flag in ("no_record", "no_render"):
-        with pytest.raises(Plans):
-            realm_eval.evaluate(robot="G1D", model_type="debug", task_cfg_path=native, **{flag: True})

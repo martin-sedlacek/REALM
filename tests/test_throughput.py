@@ -33,7 +33,6 @@ def rule(args):
 
 
 def command(args, root, envs, mode, trial):
-    shared = not args.robot.startswith("DROID")
     flags = args.perf if args.perf is not None else "parallel_inference"
     selected = parse_perf(flags)
     instrument = {"profile"} | (selected & {"nvtx"})
@@ -51,9 +50,7 @@ def command(args, root, envs, mode, trial):
         cmd += ["--no_record"]
     if mode == "blind":
         cmd += ["--no_render"]
-    if shared:
-        cmd += ["--task", args.task or "G1/put_fruit_on_plate"]
-    elif args.task:
+    if args.task:
         cmd += ["--task_cfg_path", args.task]
     return cmd
 
@@ -118,7 +115,7 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--robot", default="G1D")
+    parser.add_argument("--robot", default="DROID")
     parser.add_argument("--task")
     parser.add_argument("--envs", type=lambda s: [int(n) for n in s.split(",")], default=[1,4,16])
     parser.add_argument("--modes", type=lambda s: s.split(","), default=["blind","cameras","stream"])

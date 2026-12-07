@@ -71,12 +71,12 @@ def test_the_probe_override_does_not_reach_the_shipped_gate(monkeypatch):
     from realm.environments import availability
     from tooling.physics.drawer_gate import allow_gated
 
-    parked = "YAM"                   # a robot realm/config/robot_tasks.yaml does not list: it runs `default`
+    parked = "UNLISTED_ROBOT"        # a robot realm/config/robot_tasks.yaml does not list: it runs `default`
     monkeypatch.setattr(availability, "_robot_tasks", availability._robot_tasks)
     assert "open_drawer" in allow_gated(True, robot=parked)
     availability.require_droid_task_execution(task_type="open_drawer", robot=parked)
     with pytest.raises(NotImplementedError):
-        availability.require_droid_task_execution(task_type="open_drawer", robot="G1D")
+        availability.require_droid_task_execution(task_type="open_drawer", robot="ANOTHER_UNLISTED_ROBOT")
     monkeypatch.undo()
     with pytest.raises(NotImplementedError):
         availability.require_droid_task_execution(task_type="open_drawer", robot=parked)
@@ -124,7 +124,7 @@ def test_a_parked_task_needs_the_explicit_allow_gated_flag(monkeypatch):
     from tooling.physics import drawer_gate
 
     monkeypatch.setattr(availability, "_robot_tasks", availability._robot_tasks)
-    parked = "YAM"                   # unlisted in realm/config/robot_tasks.yaml: the drawers are parked
+    parked = "UNLISTED_ROBOT"        # unlisted in realm/config/robot_tasks.yaml: the drawers are parked
     for task_type in ("open_drawer", "close_drawer", None):
         with pytest.raises(SystemExit, match="--allow-gated"):
             drawer_gate.allow_gated(False, task_type, robot=parked)

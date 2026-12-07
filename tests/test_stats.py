@@ -7,7 +7,6 @@ import pytest
 
 from realm import realm_logging
 from realm.stats import beta_credible_interval, compare_runs, summarize
-from tests._registered import registered
 
 
 def test_credible_interval_is_wide_at_small_n_and_contains_the_rate():
@@ -215,9 +214,7 @@ def test_determinism_gate_runs_droid_on_newton_against_the_fresh_spread_and_ever
 
     for preset in ("newton", "smoke"):
         assert comparison_rule("DROID", preset, 1e-6) == (False, NEWTON_DROID)
-    for robot, preset in registered(("DROID", "physx"), ("G1D", "newton"), ("G1D", "physx"),
-                                    ("YAM_crank_bimanual_aligned_pd_control", "smoke")):
-        assert comparison_rule(robot, preset, 1e-6) == (True, dict(atol=1e-6))
+    assert comparison_rule("DROID", "physx", 1e-6) == (True, dict(atol=1e-6))
     assert NEWTON_DROID["atol"] == 0.0 and set(NEWTON_DROID["continuous"]) == {*continuous_report_columns(), *solver_peak_columns()}
     assert not {"stage", "steps", "binary_SR", "task_progression", "collisions_env"} & set(continuous_report_columns())
     assert not {"ncon_overflow_substeps", "nefc_overflow_substeps", "constraint_rows_dropped"} & set(NEWTON_DROID["continuous"])

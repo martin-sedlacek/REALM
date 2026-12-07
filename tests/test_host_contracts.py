@@ -7,16 +7,13 @@ import pytest
 from realm.config.knobs import BimanualKnobs
 from realm.policy_conventions import policy_convention
 from realm.rollout import gripper_is_inverted
-from tests._registered import ROOT, SHARED
+from tests._registered import ROOT
 
 
 def test_policy_conventions_preserve_gripper_direction_and_wire_units():
     assert policy_convention("openpi").state_gripper == "closure"
     assert gripper_is_inverted("openpi") and gripper_is_inverted("dreamzero") and gripper_is_inverted("GR00T")
     assert not gripper_is_inverted("molmoact") and not gripper_is_inverted("debug")
-    assert policy_convention("openpi", "yam").image_keys == ("top", "left", "right")
-    assert policy_convention("yamlab", "yam").action_gripper == "finger_m"
-    assert policy_convention("unifolm", "g1").action_gripper == "dex1_0_to_4.5"
     with pytest.raises(NotImplementedError):
         policy_convention("unknown")
 
@@ -30,7 +27,6 @@ def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
     assert report["valid"], report["errors"]
     # the 10 REALM10 twins x 17 settings (drawer twins unparked and the desk suite removed, 2026-11-11)
     assert report["droid_cells"] + report["gated_cells"] == 170
-    assert report["shared_tasks"] == (87 if SHARED else 0)  # a tree without the shared engine has none; + SPECIALIST/pick_place, SPECIALIST/sort_lego, the 7 YUBI_REAL2SIM tasks, the four ABC scenes
 
 
 
@@ -81,7 +77,6 @@ def test_capacity_audit_exposes_language_and_legacy_task_gaps():
     assert report["capacity"]["archived_droid100_configs"] == (100 if archived else 0)
     bottle = [r for r in report["semantic_review"] if "REALM_DROID10_TWIN/pick_water_bottle" in r["task"]]
     assert not any("houseplant" in r["possible_absent_referents"] for r in bottle)  # curated twin cache
-    assert report["generated_semantic_tasks"] or not SHARED   # the shared tasks without prompt variants
 
 
 @pytest.mark.slow

@@ -1,6 +1,4 @@
-"""DROID's policy wire contracts without a server (the debug and openpi adapters, observation extraction, the client
-settings), moved out of tests/test_inference_contracts.py so the DROID release cut keeps them; that file holds the
-shared engine's policy registry and clients."""
+"""DROID's policy wire contracts without a server (the debug and openpi adapters, observation extraction)."""
 
 from __future__ import annotations
 
@@ -10,7 +8,6 @@ from types import ModuleType, SimpleNamespace
 import numpy as np
 import pytest
 
-from realm.config.knobs import ClientSettings
 from realm.inference.client import ADAPTERS, InferenceClient, PolicyChunks, _DebugAdapter
 
 
@@ -25,11 +22,9 @@ def connections(monkeypatch):
             created.append(self)
 
         def get_server_metadata(self):
-            return dict(realm_batch_size=3, action_horizon=30, yubi_real2sim=dict(config="pi05_cup"))
+            return dict(realm_batch_size=3, action_horizon=30)
 
         def infer(self, request):
-            if "observation.image.left" in request:  # YUBI-Real2Sim: per hand a zero pose delta, the jaws half open
-                return dict(actions=np.c_[np.zeros((32, 14)), np.full((32, 2), 0.39)])
             self.requests.append(request)
             return dict(actions=np.zeros((2, 8)))
 
@@ -104,12 +99,3 @@ def test_observation_extraction_keeps_legacy_tuple_pixels_and_units(kind, closur
     np.testing.assert_array_equal(result[5], np.arange(7, dtype=np.float64))
     assert result[0].flags.c_contiguous and result[5].dtype == np.float64
     assert result[6] == np.clip(closure, 0., 1.)
-
-
-def test_client_settings_come_from_their_variables_once():
-    assert ClientSettings.from_env({}) == ClientSettings()
-    settings = ClientSettings.from_env({"REALM_A0_READY_X": "0.25", "REALM_A0_READY_Y": "0.1", "REALM_A0_TRACE": "1",
-                                        "UNIFOLM_DUMP": "/tmp/dump.npy", "REALM_ABC_PROMPT": "sim put the bottles",
-                                        "REALM_ABC_DUMP": "/tmp/abc"})
-    assert settings == ClientSettings(a0_ready_x=0.25, a0_ready_y=0.1, a0_trace=True, unifolm_dump="/tmp/dump.npy",
-                                      abc_prompt="sim put the bottles", abc_dump="/tmp/abc")

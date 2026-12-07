@@ -73,7 +73,7 @@ class SimPreset:
     renderer: str                # one of RENDERERS
     physics_dt: float
     decimation: int
-    render_mode: str = "rt"      # 1.x quality knob rt | pt | r, or quality (the shared engine's)
+    render_mode: str = "rt"      # 1.x quality knob rt | pt | r, or quality (GI, reflections, AO)
     device: str = "cuda:0"
     #: Whether a kept scene takes the next V-LIGHT draw in place (light writes, ``realm.sim.relight``) instead of a
     #: fresh build per wave. Measured per physics + renderer pair; see each preset's value in ``PRESETS``.

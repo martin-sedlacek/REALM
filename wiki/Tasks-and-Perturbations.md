@@ -198,5 +198,5 @@ Adding a package or correcting an extent changes later draws and needs benchmark
 ## Validate the matrix
 
 ```sh
-uv run python -m realm validate --matrix --out tmp/verification/matrix.json
+uv run python -m realm validate --out tmp/verification/validate.json
 ```

@@ -61,9 +61,6 @@ def test_the_check_and_the_scene_build_resolve_through_one_function():
 
 
 def test_pen_textures_are_fetched_and_checked_by_one_condition(tmp_path, monkeypatch):
-    from realm.robots import registry as R
-
-    monkeypatch.setattr(R, "has_shared_engine", lambda: False)
     monkeypatch.setattr(F, "ROOT", tmp_path)
     monkeypatch.setattr(F, "rows_in_scope", lambda: {})
     assert not F.pen_textures_apply()
@@ -99,25 +96,16 @@ def test_setup_assets_runs_the_registry_fetch_after_the_catalogue():
     assert "python -m realm.assets.registry_fetch" in page and "bimanual" not in page.split("## Assets")[1].split("## ")[0]
 
 
-def test_main_fetches_the_isaac_defaults_and_a_release_tree_what_its_plans_draw(tmp_path, monkeypatch):
-    from realm.assets.isaac import DEFAULT_ASSETS, KLT_BIN
-    from realm.robots import registry as R
-
-    monkeypatch.setattr(R, "has_shared_engine", lambda: True)                # a tree with the shared engine (the full tree)
-    assert F.isaac_in_scope() == tuple(DEFAULT_ASSETS)                       # unchanged
-    assert F.isaac_in_scope(rooms=False) == (KLT_BIN,)                        # --no-rooms, as before
+def test_a_release_tree_fetches_the_isaac_assets_its_plans_draw(tmp_path, monkeypatch):
     room = "Isaac/Environments/Office/office.usd"
     (tmp_path / "rows.json").write_text('{"rows": [], "isaac": ["%s"]}' % room)
     monkeypatch.setattr(F, "DRAWABLE_ROWS", tmp_path / "rows.json")
-    monkeypatch.setattr(R, "has_shared_engine", lambda: False)
     assert F.isaac_in_scope() == (room,) and F.isaac_in_scope(rooms=False) == ()
 
 
 def test_a_release_tree_checks_only_the_isaac_files_its_plans_draw(tmp_path, monkeypatch):
     import gzip
     import json
-
-    from realm.robots import registry as R
 
     room = "Isaac/Environments/Office/office.usd"
     (tmp_path / "assets").mkdir()
@@ -127,7 +115,6 @@ def test_a_release_tree_checks_only_the_isaac_files_its_plans_draw(tmp_path, mon
     monkeypatch.setattr(F, "ROOT", tmp_path)
     monkeypatch.setattr(F, "DRAWABLE_ROWS", tmp_path / "rows.json")
     monkeypatch.setattr(F, "rows_in_scope", lambda: {})
-    monkeypatch.setattr(R, "has_shared_engine", lambda: False)
     isaac = [m for m in F.verify_offline_assets(check_rooms=True, check_hdri=False) if m.startswith("assets/third_party/isaac")]
     assert sorted(isaac) == ["assets/third_party/isaac/Isaac/Environments/Office/office.usd",
                              "assets/third_party/isaac/Isaac/x.mdl"]                # no KLT bin file

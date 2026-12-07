@@ -11,7 +11,6 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate", help="check configs, catalogue and plans on the host")
     validate.add_argument("--assets", action="store_true", help="also check installed asset paths")
-    validate.add_argument("--matrix", action="store_true", help="compile all task/perturbation/profile cells and rubrics")
     validate.add_argument("--out", help="write the full validation JSON to a file")
     audit = commands.add_parser("audit", help="inspect original-benchmark capacity and language grounding gaps")
     audit.add_argument("--out")
@@ -35,7 +34,7 @@ def main():
     else:
         from realm.validate import validate
 
-        report = validate(assets=args.assets, matrix=args.matrix)
+        report = validate(assets=args.assets)
     if args.out:
         from pathlib import Path
 
