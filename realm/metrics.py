@@ -145,6 +145,11 @@ under the surface top, or under its own start when planned below it), ``main_tip
             "distractors_moved": int(moved)}
 
 
+#: Consecutive control steps the grasp flag must read false before a grasp counts as ended (0.2 s at 15 Hz): the
+#: per-step flag flickers while an object is carried (upstream issue #52), and each flicker read as a drop.
+GRASP_RELEASE_STEPS = 3
+
+
 class EpisodeMetrics:
     """Per-env episode bookkeeping both engines share: rising-edge collisions, the robot's environment contact force
 (peak and impulse), drops, the end countdown (``terminal_steps``, success step included), pose snapshots, and
@@ -164,6 +169,7 @@ class EpisodeMetrics:
         self.final_poses = [None] * num_envs
         self._in_contact = np.zeros((num_envs, 2), bool)
         self._grasping = np.zeros(num_envs, bool)
+        self._grasp_misses = np.zeros(num_envs, int)
 
     def _mask(self, active):
         return np.ones(self.num_envs, bool) if active is None else np.asarray(active, bool)
@@ -192,13 +198,17 @@ class EpisodeMetrics:
                     env_contact_impulse=float(self.env_impulse[i]))
 
     def grasps(self, grasping, placed, active=None):
-        """Count a drop when an active grasp ends unplaced; ``placed`` is bools or ``placed(mask)``, read lazily."""
+        """Count a drop when an active grasp ends unplaced; ``placed`` is bools or ``placed(mask)``, read lazily. A grasp
+        ends once the flag has read false for GRASP_RELEASE_STEPS active steps in a row."""
         grasping = np.asarray(grasping, bool).reshape(self.num_envs)
-        released = self._mask(active) & self._grasping & ~grasping
+        missing = self._mask(active) & self._grasping & ~grasping
+        self._grasp_misses = np.where(missing, self._grasp_misses + 1, 0)
+        released = self._grasp_misses >= GRASP_RELEASE_STEPS
         if released.any():
             placed = placed(released) if callable(placed) else placed
             self.drops += released & ~np.asarray(placed, bool).reshape(self.num_envs)
-        self._grasping = grasping
+        self._grasping = grasping | (self._grasping & ~released)
+        self._grasp_misses[released] = 0
 
     def finished(self, success, active=None):
         """Advance the countdown of active succeeded envs (``success`` latched); which finish at this step."""

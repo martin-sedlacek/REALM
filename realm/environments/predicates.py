@@ -142,6 +142,15 @@ def rotated(current_quat, reference_quat, threshold: float = ROTATED_THRESHOLD):
     return _out(np.abs(heading_delta(reference_quat, current_quat)) > threshold)
 
 
+def kept_upright(reference_quat, current_quat, max_tilt_deg: float = UPRIGHT_MAX_TILT_DEG):
+    """Not tipped since the reference: world up, seen in the body frame, moved by at most ``max_tilt_deg``
+    (xyzw). A turn about the vertical keeps it; knocking the object over does not."""
+    up0 = Rotation.from_quat(_f(reference_quat).reshape(-1, 4)).inv().apply([0.0, 0.0, 1.0])
+    up1 = Rotation.from_quat(_f(current_quat).reshape(-1, 4)).inv().apply([0.0, 0.0, 1.0])
+    shape = np.broadcast_shapes(_f(reference_quat).shape[:-1], _f(current_quat).shape[:-1])
+    return _out((np.sum(up0 * up1, axis=-1) > np.cos(np.radians(max_tilt_deg))).reshape(shape))
+
+
 def upright(quat, max_tilt_deg: float = UPRIGHT_MAX_TILT_DEG):
     """UPRIGHT: the body z axis within ``max_tilt_deg`` of world up (xyzw, unit quaternions)."""
     q = _f(quat)

@@ -1,8 +1,11 @@
 """FROZEN: the DROID scorer of main 056dcf5, the reference for the equality sweeps.
 
 Copied verbatim when the one scoring ladder replaced it (track P6s2a): ``realm/environments/scoring.py`` (the
-DROID ladder: StageLadder, Snapshot, DROID_STAGES, DroidScorer, DroidWaveScorer). DO NOT EDIT: a change here changes
-what "equal to the scorer it replaced" means. Only the import block differs (the shared engine's Rubric, copied
+DROID ladder: StageLadder, Snapshot, DROID_STAGES, DroidScorer, DroidWaveScorer). Edit only for a deliberate rule
+change, listed here: a change here changes what "equal to the scorer it replaced" means.
+
+Deliberate rule changes since the copy (1.5.0, upstream issues #50 / #54): ROTATED also requires the object not tipped
+since the reset and released; LIFT_LARGE's height comes from the live LIFT_LARGE_THRESHOLDS (3 cm). Only the import block differs (the shared engine's Rubric, copied
 beside it, left with the shared engine). It calls the live ``realm.environments.predicates``, to which P6s2a only
 added functions (``tilted``, ``joint_moved``).
 
@@ -228,7 +231,9 @@ def _lift(thresholds):
 
 
 def _rotated(s, ref, o, pending):
-    return P.rotated(s.main.orientation, ref.require(pending).quat0)
+    quat0 = ref.require(pending).quat0
+    return (P.rotated(s.main.orientation, quat0) & P.kept_upright(quat0, s.main.orientation)
+            & P.released(_touching(s)))
 
 
 def _push(s, ref, o, pending):

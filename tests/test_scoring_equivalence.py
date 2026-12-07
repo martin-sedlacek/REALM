@@ -1,6 +1,8 @@
 """The stage ladder scores exactly as the scorer it replaced, on random DROID waves.
 
-``LegacyTaskProgression`` (end of file) is the scorer of ``main`` at 91ca724, verbatim apart from its name. The
+``LegacyTaskProgression`` (end of file) is the scorer of ``main`` at 91ca724, verbatim apart from its name and one
+deliberate rule change (1.5.0, upstream issue #54): ROTATED also requires the object not tipped since the reset and
+released (``check_rotated``). The
 legacy default path (``vectorized_scoring`` off: the scalar ladder for one env,
 batch status plus per-env checks for more) is the reference; every comparison is exact equality.
 Random frames drive random stage sequences: holds, stages that pass and then fail again, LIFT without
@@ -443,7 +445,9 @@ class LegacyTaskProgression:
         return predicates.is_touching(state, self.main_name)
 
     def check_rotated(self, state):
-        return predicates.rotated(state.obj(self.main_name).orientation, self.mo_rot_orig)
+        quat = state.obj(self.main_name).orientation
+        return bool(predicates.rotated(quat, self.mo_rot_orig) and predicates.kept_upright(self.mo_rot_orig, quat)
+                    and not predicates.is_touching(state, self.main_name))
 
     def _lift_and_distance(self, state, thresholds):
         return predicates.lift_and_distance(state.obj(self.main_name).position, self.mo_pos_orig,

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from realm.config.shared import PLACEMENT_TASK_TYPES, TERMINAL_STEPS
-from realm.metrics import EpisodeMetrics
+from realm.metrics import GRASP_RELEASE_STEPS, EpisodeMetrics
 from tests.fakes.droid_progression import ViewEnv
 from realm.rollout import DroidReads, droid_row
 from realm.trajectory import TrajectoryBuffer
@@ -32,14 +32,19 @@ def test_shared_engine_values_are_unchanged(seed, skip_first):
     # realm.shared_eval._run_wave before the unification
     done = np.asarray([skip_first and i == 0 for i in range(n)])
     collision_active, collision_counts = np.zeros((n, 2), bool), np.zeros((n, 2), int)
-    was_grasping, drops = np.zeros(n, bool), np.zeros(n, int)
+    was_grasping, drops, misses = np.zeros(n, bool), np.zeros(n, int), np.zeros(n, int)
     poses1 = list(poses[0])
     old_finishing = []
     for step in range(max_steps):
         active = ~done
         s = seq[step]
-        drops += active & was_grasping & ~s["grasping"] & ~s["placed"]
-        was_grasping = s["grasping"]
+        for i in range(n):          # 1.5.0 (upstream issue #52): a grasp ends after GRASP_RELEASE_STEPS misses in a row
+            misses[i] = misses[i] + 1 if active[i] and was_grasping[i] and not s["grasping"][i] else 0
+            if misses[i] >= GRASP_RELEASE_STEPS:
+                drops[i] += not s["placed"][i]
+                was_grasping[i], misses[i] = False, 0
+            else:
+                was_grasping[i] = s["grasping"][i] or was_grasping[i]
         collision_counts += s["contacts"] & ~collision_active & active[:, None]
         collision_active = s["contacts"]
         finishing = active & (s["success"] | (step == max_steps - 1))
@@ -76,11 +81,12 @@ def test_shared_engine_values_are_unchanged(seed, skip_first):
 
 
 class _OldRolloutMetrics:
-    "realm.rollout.RolloutMetrics (collisions, drops, termination) before the unification."
+    """realm.rollout.RolloutMetrics (collisions, drops, termination) before the unification, with one deliberate rule
+    change (1.5.0, upstream issue #52): a grasp ends after GRASP_RELEASE_STEPS misses in a row."""
 
     def __init__(self):
         self.task_progression, self.terminal_steps = 0.0, TERMINAL_STEPS
-        self.collisions_self = self.collisions_env = self.drops = self.steps = 0
+        self.collisions_self = self.collisions_env = self.drops = self.steps = self._misses = 0
         self._self, self._env, self._was = False, False, False
 
     def record_step(self, view):
@@ -92,9 +98,13 @@ class _OldRolloutMetrics:
             self.collisions_env += 1
         self._env = bool(e)
         g = bool(view.check_grasp_condition())
-        if self._was and not g and not (view.task_type in PLACEMENT_TASK_TYPES and view.is_placed_on_target()):
-            self.drops += 1
-        self._was = g
+        self._misses = self._misses + 1 if self._was and not g else 0
+        if self._misses >= GRASP_RELEASE_STEPS:
+            if not (view.task_type in PLACEMENT_TASK_TYPES and view.is_placed_on_target()):
+                self.drops += 1
+            self._was, self._misses = False, 0
+        else:
+            self._was = g or self._was
 
     def record_progression(self, tp):
         self.task_progression = max(self.task_progression, tp)
@@ -179,7 +189,7 @@ def test_droid_reads_the_placement_predicate_only_when_a_grasp_ends():
     view, metrics = _View("put"), _droid_metrics()
     reads = DroidReads(ViewEnv(view))
     states = [dict(contacts=np.zeros((1, 2), bool), grasping=np.array([g]), placed=np.array([True]))
-              for g in (False, True, True, False, False)]
+              for g in (False, True, True, False, False, False, False)]
     for state in states:
         view.state = state
         grasping, placed = reads.status(np.ones(1, bool))
@@ -229,3 +239,12 @@ def test_droid_row_names_an_env_ended_by_blank_frames(blown, blanked, stage):
     assert row["stage"] == stage
     # a rollout the simulator ended is not scored (realm.stats.SIM_FAULT_STAGES); the policy's failure is
     assert (row["binary_SR"], row["task_progression"]) == ((0.0, 0.5) if stage == "grasp" else (None, None))
+
+
+def test_a_grasp_flicker_is_not_a_drop():
+    "Upstream issue #52: the flag dropping out for fewer than GRASP_RELEASE_STEPS steps while carried is no drop."
+    metrics = EpisodeMetrics(1, 1 / 15)
+    flags = [True, False, True, False, False, True] + [False] * GRASP_RELEASE_STEPS
+    for g in flags:
+        metrics.grasps(np.array([g]), np.array([False]))
+    assert metrics.drops[0] == 1

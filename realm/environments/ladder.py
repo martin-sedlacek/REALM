@@ -350,8 +350,11 @@ def _lift(stage):
 
 
 def _rotated(x, ref, r, pending):
-    "ROTATED: the table-plane heading change (predicates.heading_delta)."
-    return P.rotated(x.main_quat(), ref.require(pending).quat0)
+    """ROTATED: the table-plane heading changed (predicates.heading_delta), the object not tipped since the reset
+    (predicates.kept_upright) and released (no robot link touching it), so the final hold scores a turned object
+    left standing, not one knocked over or still being turned."""
+    quat, quat0 = x.main_quat(), ref.require(pending).quat0
+    return P.rotated(quat, quat0) & P.kept_upright(quat0, quat) & P.released(x.touching())
 
 
 def _push(x, ref, r, pending):
@@ -567,7 +570,7 @@ STAGE_INPUTS: dict[str, frozenset] = {
     "GRASP": frozenset({"contact", "closure"}),      # the hand's closure: DROID's drive joint, the shared fingers
     "TOUCH": frozenset({"contact"}),
     **{stage: frozenset({"main", "boxes"}) for stage in LIFT_THRESHOLDS},
-    "ROTATED": frozenset({"main"}),
+    "ROTATED": frozenset({"main", "contact"}),
     "PUSH": frozenset({"main", "contact"}),
     "MOVE_CLOSE": frozenset({"main", "target"}),
     "PLACE_INTO": frozenset({"boxes", "contact", "frame"}),   # + "support" under place_check: on

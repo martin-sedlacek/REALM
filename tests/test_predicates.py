@@ -382,3 +382,21 @@ def test_heading_delta_hands_scipy_writable_arrays(monkeypatch):
     turned = Rotation.from_euler("z", 1.3).as_quat()
     assert P.heading_delta([0, 0, 0, 1.0], turned) == pytest.approx(1.3)
     assert P.rotated(np.tile(turned, (3, 1)), [0, 0, 0, 1.0]).tolist() == [True] * 3
+
+
+def test_kept_upright_allows_a_turn_about_vertical_not_a_tip():
+    "Upstream issue #54: a mug turned on the table stays upright; one knocked onto its side does not."
+    start = Rotation.from_euler("z", 0.3).as_quat()
+    turned = Rotation.from_euler("z", 0.3 + 1.5).as_quat()
+    tipped = (Rotation.from_euler("x", 90, degrees=True) * Rotation.from_euler("z", 1.8)).as_quat()
+    assert P.kept_upright(start, turned) and not P.kept_upright(start, tipped)
+    assert P.rotated(tipped, start)          # the heading alone would have scored the knocked-over mug
+
+
+def test_lift_large_scores_an_object_held_three_cm_up():
+    "Upstream issue #50: the pick tasks' final stage asks for the object off the table, not a carrying height."
+    from realm.config.shared import LIFT_LARGE_THRESHOLDS
+    distance, height = LIFT_LARGE_THRESHOLDS
+    pos0 = np.zeros(3)
+    assert P.lifted_off(0.035, 0.0, [0.12, 0, 0.035], pos0, distance, height)
+    assert not P.lifted_off(0.02, 0.0, [0.12, 0, 0.02], pos0, distance, height)

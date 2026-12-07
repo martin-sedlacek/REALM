@@ -36,7 +36,7 @@ of stages reached (How an episode runs).
 | `GRASP` | both fingers touch it and the gripper has closed on it |
 | `GRASP_BOTH` | both hands hold it |
 | `LIFT_SLIGHT` | lifted a few centimetres |
-| `LIFT_LARGE` | lifted clear of the table |
+| `LIFT_LARGE` | grasped and held off the table (3 cm) |
 | `LIFT_POUR` | lifted to pouring height |
 | `MOVE_CLOSE` | carried next to the target |
 | `MOVE_CLOSE_XY` | over the target |
@@ -44,7 +44,7 @@ of stages reached (How an episode runs).
 | `PLACE_ONTO` | released on top of the target (on its surface when the target is laid on its side or measured) |
 | `PLACE_ALL` | every listed object placed |
 | `POURED_PROXY` | at least one foam ball lands in the target |
-| `ROTATED` | rotated past the threshold |
+| `ROTATED` | turned past the threshold, left standing and released |
 | `TOUCH` | touched |
 | `TOGGLED_ON` | the switch or lamp is on |
 | `ON_TARGET` | pushed into the goal area |

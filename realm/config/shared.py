@@ -233,9 +233,11 @@ REACH_DISTANCE = 0.1
 #: ROTATED: |change of the object's table-plane heading since reset| above this (rad); see
 #: predicates.heading_delta (1.x used the rotation vector's z component).
 ROTATED_THRESHOLD = 1.1
-#: LIFT_*: (distance moved, height gained) thresholds (m).
+#: LIFT_*: (distance moved, height its lowest point gained) thresholds (m). LIFT_LARGE (the pick tasks' final stage,
+#: grasped and held 0.5 s) asks for the object held off the table, not for a carrying height: 1.x's 7.5 cm failed
+#: flat objects carried a few centimetres up (upstream issue #50).
 LIFT_SLIGHT_THRESHOLDS = (0.05, 0.01)
-LIFT_LARGE_THRESHOLDS = (0.1, 0.075)
+LIFT_LARGE_THRESHOLDS = (0.1, 0.03)
 #: PUSH: moved this far without rising (negative lift threshold tolerates a dip) ...
 PUSH_THRESHOLDS = (0.1, -0.05)
 #: ... and never lifted: lifted means risen by 0.05 (any distance, hence the negative distance).
