@@ -63,6 +63,7 @@ Relevant optional environment variables are:
 | `--resume` | flag | off |
 | `--no_record` | flag | off |
 | `--no_render` | flag | off |
+| `--hdri_background` | flag | off — replace the house with the task's HDRI background (1.1.0); see "HDRI background" below. Also on `04_vector_evaluate.py`. |
 | `--render_on_demand` / `--no-render_on_demand` | flag | **on** |
 | `--stage_hold_steps` | int | `5` — a rubric stage counts only after its condition held this many consecutive control steps; REACH, TOUCH and TOUCH_AND_MOVE_JOINT always count on the first true step; `1` counts every stage on its first true step. Also on `04_vector_evaluate.py`. |
 
@@ -146,6 +147,23 @@ environment creation. Older documentation claiming it is on for some modes is wr
 
 `--no_render` disables rendering entirely and zeroes the camera observations. It cannot be combined
 with `--multi-view`; the environment asserts on it.
+
+## HDRI background (1.1.0)
+
+`--hdri_background` swaps the house scene for a bare scene lit by a dome light. The dome is
+textured with an HDRI of that house, captured from the wrist-camera position. The furniture and
+lamps the task actually sees are spawned as ordinary objects, fixed in place and kept out of every
+perturbation. The background is a picture, so the house no longer has to be loaded or simulated.
+
+Assets live in `custom_assets/hdri_dataset/<task>/`, one directory per task in `SUPPORTED_TASKS`:
+`hdri_wc.exr` (4096x2048, half-float, DWAB-compressed), `dome_light.yaml`, `light_objects.yaml`
+and `objects.yaml`. A task without a directory fails at environment construction rather than
+falling back to the house. Loading lives in `realm/environments/hdri.py`, and
+`tests/test_hdri.py` keeps every map at that format and under 8 MB.
+
+**HDRI results are not comparable with house results.** The scene geometry, lighting and
+backgrounds all differ. Report the two as separate conditions. Without the flag nothing changes:
+house-scene rollouts are identical to 1.0.6.
 
 ## Frequencies
 

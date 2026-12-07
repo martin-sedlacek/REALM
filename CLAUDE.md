@@ -59,6 +59,7 @@ realm/
 │   ├── scene_setup.py         post-load scene/robot fixes (SceneSetupMixin)
 │   ├── env_dynamic.py         RealmEnvironmentDynamic: construction + reset + step
 │   ├── env_vector.py          RealmVectorEnvironment: N scenes, global sim ops done ONCE
+│   ├── hdri.py                --hdri_background assets -> dome light + scene objects (host-importable)
 │   ├── vec_init_queue.py      init-queue repair for object-replacing perturbations
 │   └── perturbations/         one module per perturbation + registry.py + _helpers.py
 ├── robots/
@@ -143,16 +144,16 @@ uv run python tests/run_suite.py --only local --strict \
 uv run python -m pytest -q tests/test_perturbation_task_types.py \
     tests/test_cell_classification.py tests/test_robot_base_column.py \
     tests/test_robot_definition_parity.py tests/test_evaluation_cli.py \
-    tests/test_frame_mode.py tests/test_stage_hold.py
+    tests/test_frame_mode.py tests/test_stage_hold.py tests/test_hdri.py
 ```
 
 Tier 2 needs the container/GPU and is the same driver against a RUNNING Slurm allocation:
 `python tests/run_suite.py --jobid <id> --mode stock --level smoke|suite --strict --out … --junit-xml …`.
 The tests are
 **script-style with printed verdicts** — do NOT run `pytest tests/` (collection boots Isaac); the
-seven real pytest modules (`test_perturbation_task_types`, `test_cell_classification`,
+eight real pytest modules (`test_perturbation_task_types`, `test_cell_classification`,
 `test_robot_base_column`, `test_robot_definition_parity`, `test_evaluation_cli`, `test_frame_mode`,
-`test_stage_hold`
+`test_stage_hold`, `test_hdri`
 — all host-safe: ast/yaml based, or with the simulator modules stubbed) are run
 directly by filename. Exit codes are never
 trusted: Isaac exits 0 on unhandled exceptions and segfaults at teardown on passing runs.

@@ -13,8 +13,9 @@ from realm.environments.perturbations._helpers import (
 )
 from realm.environments.vec_init_queue import repair_init_queue
 
-def real_scene_bbox(idx):
-    """Real bbox (min, max) of /World/scene_<idx> right now, or None if it is empty."""
+
+def _scene_bbox(idx):
+    """World-space (min, max) of /World/scene_<idx> as measured now, or None if it is empty."""
     import omni.usd
     bmin, bmax = omni.usd.get_context().compute_path_world_bounding_box(f"/World/scene_{idx}")
     bmin, bmax = [float(v) for v in bmin], [float(v) for v in bmax]
@@ -22,10 +23,15 @@ def real_scene_bbox(idx):
 
 
 @contextlib.contextmanager
-def use_template_bbox(template):
-    """While active: when OmniGibson measures a scene that is still empty during loading
-    (plain Scene, objects added later), answer with `template` (scene 0's real bbox).
-    Non-empty boxes (e.g. houses) are returned unchanged."""
+def _empty_scenes_measure_as(template):
+    """Make OmniGibson measure a still-empty scene as `template` while it lays scenes out.
+
+    OmniGibson places scene i to the right of scene i-1 using the scene's bounding box AT LOAD
+    TIME. A house scene has its geometry then; an HDRI scene is a bare `Scene` whose objects arrive
+    afterwards, so it measures as an empty (inverted) box and the layout offsets come out wrong.
+    While active, an empty box is answered with `template` (scene 0's real bbox); non-empty boxes
+    pass through unchanged. Only used for HDRI vector environments.
+    """
     import omni.usd
     real_get_context = omni.usd.get_context
     tmin, tmax = template
@@ -33,15 +39,17 @@ def use_template_bbox(template):
     class _Ctx:
         def __init__(self, ctx):
             self._ctx = ctx
+
         def __getattr__(self, name):
             return getattr(self._ctx, name)
+
         def compute_path_world_bounding_box(self, path):
             bmin, bmax = self._ctx.compute_path_world_bounding_box(path)
-            if bmin[0] > bmax[0]:                       # empty box
+            if bmin[0] > bmax[0]:
                 return tuple(tmin), tuple(tmax)
             return bmin, bmax
 
-    omni.usd.get_context = lambda *a, **k: _Ctx(real_get_context(*a, **k)) # -- monkey patching
+    omni.usd.get_context = lambda *a, **k: _Ctx(real_get_context(*a, **k))
     try:
         yield
     finally:
@@ -51,7 +59,7 @@ def use_template_bbox(template):
 class RealmVectorEnvironment:
 
 
-    def __init__(self, num_envs, on_first_env_built=None, wait_idle=False, hdri_background=False, **env_kwargs):
+    def __init__(self, num_envs, on_first_env_built=None, wait_idle=False, **env_kwargs):
 
         assert num_envs >= 1, f"num_envs must be >= 1, got {num_envs}"
         self.num_envs = num_envs
@@ -61,18 +69,27 @@ class RealmVectorEnvironment:
 
         og.log.info(f"Loading {num_envs} parallel environments...")
         self.envs = []
+        hdri = env_kwargs.get("hdri_background", False)
+        scene0_bbox = None
 
         # Isaac Sim launches with the first member (realm.frame_mode).
         with frame_mode.launch_settings():
             for i in range(num_envs):
                 og.log.info(f"  environment {i + 1}/{num_envs}")
-                if i == 0:
-                    self.envs.append(RealmEnvironmentDynamic(in_vec_env=True, hdri_background=hdri_background, **env_kwargs))
-                    size = real_scene_bbox(0)
-                    og.sim._last_scene_edge = size[1][0]
+                if not hdri:
+                    self.envs.append(RealmEnvironmentDynamic(in_vec_env=True, **env_kwargs))
+                elif i == 0:
+                    self.envs.append(RealmEnvironmentDynamic(in_vec_env=True, **env_kwargs))
+                    # Scene 0 was measured empty at load; re-measure it now that it is populated, and
+                    # place the next scene against its real right edge.
+                    scene0_bbox = _scene_bbox(0)
+                    if scene0_bbox is None:
+                        raise RuntimeError("HDRI scene 0 is still empty after loading; cannot lay out "
+                                           "the remaining vector-environment scenes")
+                    og.sim._last_scene_edge = scene0_bbox[1][0]
                 else:
-                    with use_template_bbox(size):   # -- empty scene i -> measured as scene 0's size
-                        self.envs.append(RealmEnvironmentDynamic(in_vec_env=True, hdri_background=hdri_background, **env_kwargs))
+                    with _empty_scenes_measure_as(scene0_bbox):
+                        self.envs.append(RealmEnvironmentDynamic(in_vec_env=True, **env_kwargs))
                 if i == 0 and on_first_env_built is not None:
                     on_first_env_built()
 

@@ -45,8 +45,8 @@ def v_sc(env: "RealmEnvironmentDynamic") -> None:
 
     # --------------- Translation ---------------
     obj_cfgs = copy.deepcopy(env.cfg["objects"])
-    
-    # -- HDRI objects (extra and light sources)
+
+    # HDRI mode's house furniture and lights (env.hdri_names) are set aside, never placed.
     hdri = set(getattr(env, "hdri_names", []))
     hdri_cfgs = [c for c in obj_cfgs if c["name"] in hdri]
     obj_cfgs = [c for c in obj_cfgs if c["name"] not in hdri]
@@ -67,7 +67,7 @@ def v_sc(env: "RealmEnvironmentDynamic") -> None:
     # key is what DatasetObject scales the asset by, so skipping would shrink the real fixture on
     # the next build. main_object_names only reads position and bounding_box.
     pinned_names = ([o["name"] for o in obj_cfgs[:num_mo_to]]
-                    + [n for n in env.immutable_names if n not in hdri]      # HDRI: not pinned, set aside
+                    + [n for n in env.immutable_names if n not in hdri]  # hdri ones are set aside
                     + list(env.foam_ball_names))
 
     # pour_proxy's foam balls sit INSIDE the source bottle, and pinning alone would still let
@@ -85,7 +85,6 @@ def v_sc(env: "RealmEnvironmentDynamic") -> None:
     env.distractors = [env.omnigibson_env.scene.object_registry("name", dist["name"])
                        for dist in placed[num_mo_to:]]
 
-    # -- HDRI objects are preserved
     env.cfg["objects"] = placed + hdri_cfgs
 
     # --------------- Set Position ---------------

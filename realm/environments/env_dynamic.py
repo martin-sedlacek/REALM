@@ -2,7 +2,6 @@ from realm.config.shared import WARMUP_STEPS
 
 import contextlib
 import copy
-import os
 from functools import partial
 
 import numpy as np
@@ -18,6 +17,7 @@ from realm.environments.constants import DEFAULT_RESET_JOINTPOS, DROID_BASE_HEIG
 from realm.config.shared import UNSUPPORTED_BY_PERTURBATION
 from realm.environments.env_base import RealmEnvironmentBase
 from realm.environments.env_config import build_environment_config
+from realm.environments.hdri import hdri_dome
 from realm.environments.foam_ball_reset import FoamBallMixin, foam_ball_cfgs
 from realm.environments.perturbations.registry import PERTURBATION_FNS
 from realm.environments.perturbations.v_aug import ALPHA_RANGE, SIGMA_RANGE, apply_blur_and_contrast
@@ -49,7 +49,7 @@ class RealmEnvironmentDynamic(SceneSetupMixin, FoamBallMixin, RealmEnvironmentBa
         robot: str = "DROID",
         in_vec_env: bool = False,
         wait_idle: bool = False,
-        hdri_background=False,
+        hdri_background: bool = False,
     ) -> None:
         if in_vec_env and wait_idle:
             raise ValueError("wait_idle is set for the whole simulator by RealmVectorEnvironment(wait_idle=...), "
@@ -181,27 +181,13 @@ class RealmEnvironmentDynamic(SceneSetupMixin, FoamBallMixin, RealmEnvironmentBa
         self.place_foam_balls()
 
         if self.hdri_background:
-            HDRI_INTENSITY_SCALE = 65
-            dome_path = f'/app/custom_assets/hdri_dataset/{self.task}/dome_light.yaml'
-
-            intensity, color = 1000.0, (1.0, 1.0, 1.0)
-            if os.path.exists(dome_path):
-                with open(dome_path, "r", encoding="utf-8") as f:
-                    d = yaml.safe_load(f)[0]
-                intensity, color = d["intensity"], tuple(d["color"])
-
+            texture, intensity, color = hdri_dome(self.task)
             with og.sim.editing_usd():
-                """The EXR file is reuquired for the HDRI mode.
-                EXR files can be obtained from house environment,
-                or can be created/customized according to specific requirements.
-            
-                - hdri_wc: HDRI map captured from the robot's wrist camera position
-                - hdri_rb: HDRI map captured from the robot's base position"""
                 dome = lazy.pxr.UsdLux.DomeLight.Define(og.sim.stage, "/World/hdri_dome")
-                dome.CreateTextureFileAttr(f"/app/custom_assets/hdri_dataset/{self.task}/hdri_wc.exr")
+                dome.CreateTextureFileAttr(texture)
                 dome.CreateTextureFormatAttr("latlong")
-                dome.CreateIntensityAttr(intensity * HDRI_INTENSITY_SCALE / 100)
-                dome.CreateColorAttr(tuple(color))
+                dome.CreateIntensityAttr(intensity)
+                dome.CreateColorAttr(color)
 
         super().__init__(
             main_objects=self.main_objects,

@@ -15,6 +15,7 @@ from realm.environments.constants import (
     DROID_DEFAULT_DOF,
 )
 from realm.config.shared import env_flag, env_value
+from realm.environments.hdri import hdri_scene_objects
 from realm.environments.perturbations.object_sampling import sample_objects
 from realm.placement import place_within
 
@@ -49,12 +50,13 @@ def _apply_scene_cfg(env, cfg, task_cfg):
     assert env.scene_part in task_cfg["supported_scenes"][env.scene_model]
     cfg.update(task_cfg["task"])
 
-    scene_cfg = None
     scene_cfg_path = f"{env.config_path}/scenes/{env.scene_model}/{env.scene_part}/scene_definition.yaml"
+    scene_cfg = None
     if os.path.exists(scene_cfg_path):
         scene_cfg = yaml.load(open(scene_cfg_path, "r"), Loader=yaml.FullLoader)
 
     if env.hdri_background:
+        # A bare Scene: the house is replaced by the dome light and the objects hdri.py adds.
         cfg["scene"] = {
             "type": "Scene",
             "use_floor_plane": False,
@@ -183,34 +185,12 @@ def _apply_object_cfg(env, cfg, task_cfg, scene_cfg, scene_data):
         assert "position" in obj
 
     if env.hdri_background:
-        HDRI_INTENSITY_SCALE = 65
-        HDRI_DIR = f"/app/custom_assets/hdri_dataset/{env.task}"
-        
-        light_list = yaml.safe_load(open(f"{HDRI_DIR}/light_objects.yaml"))
-        for L in light_list:
-            L["intensity"] *= HDRI_INTENSITY_SCALE / 100
-
-        saved = yaml.safe_load(open(f"{HDRI_DIR}/objects.yaml"))
-        existing = {o["name"] for o in (cfg["objects"] or [])}
-
-        extra = []
-        for o in saved:
-            if o["name"] in existing:
-                continue
-            item = {k: v for k, v in o.items() if k != "role"}
-
-            if o.get("role") == "furniture":
-                item["fixed_base"] = True
-            extra.append(item)
-
-        print(f"[HDRI] extra objects: {[o['name'] for o in extra]}  "
-            f"(skipped, already loaded: {sorted(existing & {o['name'] for o in saved})})", flush=True)
-
-        cfg["objects"] = (cfg["objects"] or []) + extra + light_list
-
-        env.hdri_names = [o["name"] for o in extra + light_list]    # -- used in v_sc and vb_pose
-        env.immutable_names += env.hdri_names                       # -- perturbations must not move them
-        print(f"[HDRI] Protected {len(env.hdri_names)} items from perturbations", flush=True)
+        # The house's furniture and lights are not part of a plain Scene: add them as objects and
+        # keep every perturbation off them (V-SC / VB-POSE also set env.hdri_names aside).
+        extra, lights = hdri_scene_objects(env.task, [o["name"] for o in cfg["objects"] or []])
+        cfg["objects"] = (cfg["objects"] or []) + extra + lights
+        env.hdri_names = [o["name"] for o in extra + lights]
+        env.immutable_names += env.hdri_names
 
     return distractors
 
