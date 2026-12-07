@@ -261,9 +261,11 @@ def test_an_articulated_link_without_an_authored_mass_takes_the_rule():
     noun ``drawer`` -> wood), not the engine's default density by omission; the switch's authored links stand."""
     from realm.assets.mass_rule import CLASSES, decide_articulated_body, object_hint
     from realm.environments.masses import load_masses, mass_key, plan_mass
-    from tooling.physics import reference_rollouts as rr
+    from realm.environments.planner import build_plan
+    from tooling.common import twin_config
 
-    drawer = rr.plan_specs("open_drawer", "Default", 1234, 1)[0].main_object()
+    plan = build_plan(twin_config("open_drawer"), "Default", 1, np.random.default_rng(1234), seed=1234, run_ids=[0])
+    drawer = plan.env_specs[0].main_object()
     bodies = load_masses()[mass_key(drawer)]["bodies"]
     decisions = [decide_articulated_body(b, object_hint(drawer)) for b in bodies]
     assert len(decisions) == 5 and all(d["decision"] == "estimate" for d in decisions)

@@ -44,6 +44,9 @@ PINS_PATH = PROJECT_ROOT / "tests" / "golden" / "coacd_pins.json"
 #: Plan seeds of the census: the matrix's.
 SEEDS = (0, 1234, 2026)
 
+#: Rollouts per DROID wave: the evaluation's (structural kinds plan one per wave).
+WAVE = 8
+
 #: What to do when a check fails; every failure message ends with it.
 REPIN = ("A CoACD build, library or parameter change moved Newton's object colliders. Review the change "
          "(wiki/Containers.md#coacd-pins), then re-pin in the simulator image: scripts/run_apptainer.sh python -m "
@@ -152,6 +155,32 @@ def _refused(plan) -> bool:
     return isinstance(plan, str) and (plan == "declared refusal" or plan.startswith("UnsupportedCell"))
 
 
+def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
+    """Yield (task, kind, seed, ScenePlan or reason) for every active twin task x kind x seed on DROID."""
+    from realm.config.shared import COMPATIBILITY_MATRIX, UNSUPPORTED_BY_PERTURBATION
+    from realm.environments.planner import build_plan, load_task_config
+    from tooling.common import twin_config
+    from tooling.gallery import cells
+
+    for task in tasks or cells.tasks()[0]:
+        cfg = twin_config(task)
+        task_type = load_task_config(cfg)["task_type"]
+        for kind in kinds or cells.kinds():
+            if task_type in UNSUPPORTED_BY_PERTURBATION.get(kind, ()) or (
+                    kind == "SB-VRB" and not COMPATIBILITY_MATRIX[task_type]):
+                yield task, kind, None, "declared refusal"
+                continue
+            for seed in seeds:
+                plan = None
+                for n in (WAVE, 1):
+                    try:
+                        plan = build_plan(cfg, kind, n, np.random.default_rng(seed), seed=seed, run_ids=list(range(n)))
+                        break
+                    except Exception as exc:  # noqa: BLE001 - recorded, never silently dropped
+                        plan = f"{type(exc).__name__}: {exc}"
+                yield task, kind, seed, plan
+
+
 def spawn_items(seeds=SEEDS) -> tuple:
     """({(usd, scale, static): asset label}, refused cells, [failures]) of every object the plans spawn: twin plans on DROID
     and every built object-list row at its native size."""
@@ -160,7 +189,6 @@ def spawn_items(seeds=SEEDS) -> tuple:
     from realm.assets.wrappers import is_built
     from realm.sim.object_usd import usd_path_of
     from realm.sim.wrapper_usd import wrapper_file
-    from tooling.physics.value_census import twin_cells
 
     items, failures, refused = {}, [], 0
     catalog, reg = Catalog.load(), registry()

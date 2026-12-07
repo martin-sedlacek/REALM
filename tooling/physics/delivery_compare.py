@@ -24,8 +24,7 @@ compared with the engine value it maps to (``maps_to``): a different value is ``
 (the Robotiq's authored 64/1 iterations when the solver runs 16/1), none at all ``authored_not_reported``.
 
 Dump format (``realm-delivery-dump/1``), one JSON file per cell and phase, written by the GPU census
-(P8.1.1, ``tooling/physics/delivery_census.py``, GPU; ``tooling/physics/delivery_summary.py`` compares a whole
-census), env 0 unless ``env`` says otherwise::
+(P8.1.1, a maintainer probe, not shipped), env 0 unless ``env`` says otherwise::
 
     {"format": "realm-delivery-dump/1",
      "cell": {"robot": "DROID", "task": "rotate_mug", "kind": "B-HOBJ", "seed": 0, "preset": "physx",
@@ -509,7 +508,7 @@ def records(dump: dict) -> list:
             if rec.get("env", 0) != 0:
                 continue
             if section == "shapes" and not colliding(rec):
-                continue     # steps no contact: never compared (delivery_census.pair_view_slots)
+                continue     # steps no contact: never compared
             for key, value in rec.items():
                 if key not in ("entity", "name", "env", "body"):
                     out.append((rec["entity"], section, rec["name"], key, value))

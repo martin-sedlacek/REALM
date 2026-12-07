@@ -1,8 +1,8 @@
 """A-R15.1: REALM's mass rule is evaluated twice for every twin object: at plan time on the stored facts
 (``realm.environments.masses.plan_mass``, the declared side and the plan journal) and at spawn on the file each
 preset spawns (``realm.sim.mass.plan_mass_rule`` on the spawned prim; PhysX: the shipped SimReady package, which
-PhysX then delivers exactly). They must agree within 0.2 % (``delivery_compare.PHYSX_MASS_TOTAL_EXPLAINED``); a
-failure prints both numbers. Asset tier: pxr and the asset root (the packages are read, nothing is written).
+PhysX then delivers exactly). They must agree within 0.2 % (:data:`TOLERANCE`); a failure prints both
+numbers. Asset tier: pxr and the asset root (the packages are read, nothing is written).
 A package with several bodies (the water bottle and its cap, welded at spawn: ``merged_body``) is skipped."""
 from __future__ import annotations
 
@@ -35,12 +35,15 @@ def _cases():
 
     if not (Path(asset_root()) / "realm").is_dir():
         return []
-    from tooling.common import TWIN_TASKS
-    from tooling.physics import reference_rollouts as rr
+    import numpy as np
+
+    from realm.environments.planner import build_plan
+    from tooling.common import TWIN_TASKS, twin_config
 
     out = []
     for task in TWIN_TASKS:
-        for o in rr.plan_specs(task, "Default", 1234, 1)[0].objects:
+        plan = build_plan(twin_config(task), "Default", 1, np.random.default_rng(1234), seed=1234, run_ids=[0])
+        for o in plan.env_specs[0].objects:
             if o.kind != "primitive" and o.usd_path and not o.fixed_base and not o.is_articulated:
                 out.append((task, o))
     return out

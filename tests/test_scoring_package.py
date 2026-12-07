@@ -1,5 +1,5 @@
-"""The scoring package (wiki/Simulation-Truth.md S1-S4, S8) on plain inputs: one rule per test, a cheat it refuses and
-an honest state it keeps (host; the per-stage tables are tests/test_predicate_audit.py)."""
+"""The scoring package (S1-S4, S8) on plain inputs: one rule per test, a cheat it refuses and an honest state it keeps
+(host; the per-stage cases are tests/test_scoring_cases.py)."""
 from __future__ import annotations
 
 import numpy as np
@@ -8,7 +8,7 @@ import pytest
 from realm.config.shared import CONTACT_FORCE_EPS, SUPPORT_TOL_MIN  # noqa: F401
 from realm.environments import interior as I
 from realm.environments import predicates as P
-from tooling.physics import predicate_audit as A
+from tests.fakes import scoring_cases as A
 
 UP = np.array([[0.0, 0.0, 0.0, 1.0]])
 

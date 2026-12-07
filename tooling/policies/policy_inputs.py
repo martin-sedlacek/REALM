@@ -1,6 +1,5 @@
-"""R3.5 what a DROID policy receives (host): a dummy policy server per adapter records every request.
-
-    uv run python -m tooling.policies.policy_inputs [--out wiki/r15/policy-inputs.md]
+"""R3.5 what a DROID policy receives (host): a dummy policy server per adapter records every request; the
+helpers of ``tests/test_policy_inputs.py``.
 
 No simulator: a twin plan (the planner, ``multi_view`` on or off), an ``Observation`` built from the plan's cameras
 (one constant pixel value per view, so the order is visible), and the driver's own request path
@@ -17,7 +16,6 @@ Lab stubbed: the keyword arguments it is given). What the renderer then draws (a
 """
 from __future__ import annotations
 
-import argparse
 import contextlib
 import importlib.util
 import sys
@@ -273,61 +271,3 @@ def renderer_configs(plan_) -> dict:
                 sys.modules.pop(name, None)
             else:
                 sys.modules[name] = module
-
-
-# ------------------------------------------------------------------------------------------------
-# the page
-# ------------------------------------------------------------------------------------------------
-def instructions(tasks, kinds=SEMANTIC, seed=SEED, repeats=25) -> dict:
-    "{(task, kind): distinct instructions in first-seen order over rollouts 0..repeats-1}."
-    from tooling.physics.layout_diversity import eval_stream
-
-    out = {}
-    for task in tasks:
-        for kind in kinds:
-            seen = []
-            for spec in eval_stream("DROID", task, kind, repeats, seed):
-                if spec["instruction"] not in seen:
-                    seen.append(spec["instruction"])
-            out[task, kind] = seen
-    return out
-
-
-def page() -> str:
-    from realm.eval import SUPPORTED_TASKS
-
-    lines = ["## What each adapter receives", "",
-             "First query of rollout 0, `put_green_block_into_bowl` Default and `open_drawer` Default (seed 1234), "
-             "`--multi-view` on; images: (H, W, C) and the constant value of the view they came from "
-             "(external_0 10, external_1 20, wrist 30).", ""]
-    for task in ("put_green_block_into_bowl", "open_drawer"):
-        p = plan(task)
-        for model in ADAPTERS:
-            got = describe(received(model, p)["payload"])
-            lines += [f"### {model}: {task}", "", "| key | received |", "|---|---|"]
-            lines += [f"| `{k}` | {v} |" for k, v in got.items()]
-            lines.append("")
-    lines += ["## Cameras", "", "Planned (and handed to `camera_cfg`) against `cameras.yaml` / `camera_extrinsics.yaml`, "
-              "every twin x Default and S-*, `--multi-view` on:", ""]
-    problems = [x for t in SUPPORTED_TASKS for k in SEMANTIC for x in camera_problems(t, plan(t, k))]
-    lines += [f"- {x}" for x in problems] or ["- no difference (60 plans, three cameras each)"]
-    lines += ["", "## Instruction per setting (seed 1234, 25 rollouts: every distinct prompt)", "",
-              "| task | " + " | ".join(SEMANTIC) + " |", "|---" * (len(SEMANTIC) + 1) + "|"]
-    table = instructions(SUPPORTED_TASKS)
-    for task in SUPPORTED_TASKS:
-        lines.append(f"| {task} | " + " | ".join("<br>".join(table[task, k]) for k in SEMANTIC) + " |")
-    return "\n".join(lines) + "\n"
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path)
-    args = parser.parse_args(argv)
-    text = page()
-    if args.out:
-        args.out.write_text(text)
-    print(text)
-
-
-if __name__ == "__main__":
-    main()

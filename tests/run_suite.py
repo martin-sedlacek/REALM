@@ -84,8 +84,6 @@ SUITE = {
     "test_newton_joint_limits": _asset("tests/test_newton_joint_limits.py",
                                        "Newton spawn authoring: task-object joint limits at the contact solref / solimp."),
     "test_newton_contact_integrity": _gpu(["tests/test_newton_contact_integrity.py", "--out", "/logs/newton_contact_integrity.json"], "seeded shallow cup/table impacts stay finite without contact ejections.", tier="fast"),
-    "test_compatibility_report": _pytest("tests/test_compatibility_report.py", "compatibility reports reject mixed settings, incomplete corpora and hidden retries."),
-    "test_physics_probe": _pytest("tests/test_physics_probe.py", "collider probes stay fully on the actual support before physics acceptance."),
     "test_camera_resolution": _pytest("tests/test_camera_resolution.py", "fixed camera presets and calibrated projection across every supported view."),
     "test_viewer": _pytest("tests/test_viewer.py", "viewer filters, legacy report names and dashboard selection across reruns."),
     "test_parallel_smoothness": _pytest("tests/test_parallel_smoothness.py", "bit-identical threaded SPARC columns, NumPy error settings and worker cleanup."),
@@ -127,8 +125,6 @@ SUITE = {
     "test_spawn_normalize_usd": _asset(
         "tests/test_spawn_normalize_usd.py",
         "spawn normaliser on synthetic USDs: disabled bodies kinematic, sheared meshes / primitives baked, file layers untouched, Newton's importer before / after."),
-    "test_collider_gate": _pytest("tests/test_collider_gate.py",
-                                  "collider gate file: per-engine verdicts merged, failures listed, geometry hash."),
     "test_gallery": _pytest("tests/test_gallery.py",
                             "perturbation gallery: every cell listed, examples are evaluation rollouts, plan diffs, pages."),
     "test_install_hdri": _pytest("tests/test_install_hdri.py",
@@ -153,16 +149,11 @@ SUITE = {
                                   "Newton slot variants: one shape layout, (type, collides, site) per position."),
     "test_mass_rule": _pytest("tests/test_mass_rule.py",
                               "one mass rule for both engines and the planner: material classes, plausible known objects, plan = spawn."),
-    "test_value_census": _pytest("tests/test_value_census.py",
-                                 "P8.2 value census rules: density / mass / fallback flags, B-HOBJ clip, limits wider "
-                                 "than real, mirrored simulator constants."),
     "test_light_body_plan": _pytest("tests/test_light_body_plan.py",
                                     "Nothing planned on or within toppling reach of a body under 1/50 of its mass."),
     "test_collider_bounds": _pytest("tests/test_collider_bounds.py",
                                     "A-R40.1: planned boxes are the delivered collider's bound under the planned "
                                     "rotation (placement and reset_geometry), on dummy hulls."),
-    "test_rider_slice": _pytest("tests/test_rider_slice.py",
-                                "A-R41.1 GPU slice summary: before / after pose differences, off support, ejections, flips."),
     "test_layout_rules": _pytest("tests/test_layout_rules.py",
                                  "plan layout rules on tiny specs: nearest-free moves, notes, and the pinned LAYOUT_RULES order."),
     "test_sb_noun_drawer_joint": _pytest("tests/test_sb_noun_drawer_joint.py",
@@ -177,27 +168,18 @@ SUITE = {
     "test_contact_material_usd": _asset(
         "tests/test_contact_material_usd.py",
         "a spawn's declared material (class or support) bound on every enabled collider (physics purpose); asset file byte-identical."),
-    "test_collider_authoring_usd": _asset(
-        "tests/test_collider_authoring_usd.py",
-        "A-R9: the USD physics parser reports no shape for a collision API on an Xform; the cabinet carcass is that case."),
     "test_mass_two_evaluations_usd": _asset(
         "tests/test_mass_two_evaluations_usd.py",
         "A-R15: the plan's mass-rule decision and the PhysX spawn's on the shipped package agree within 0.2 % per twin object."),
     "test_drawer_audit_usd": _asset(
         "tests/test_drawer_audit_usd.py",
         "R1.1: the drawer measured from the cabinet USD with pxr; drawer twin sample at 0 violations, nothing credited."),
-    "test_reference_rollouts_usd": _asset(
-        "tests/test_reference_rollouts_usd.py",
-        "R5.3: the cabinet's handle bar and the switch joint read with pxr equal the host stand-ins; drawer pull, press."),
     "test_body_offset_usd": _asset(
         "tests/test_body_offset_usd.py",
         "rigid body offset from the asset root, measured with pxr: SimReady Geometry/<package>_obj_NN, both variants."),
     "test_droid_coupler_usd": _asset(
         "tests/test_droid_coupler_usd.py",
         "DROID flange coupler on franka.usd: on the hand, flange to gripper base, no new body or mass."),
-    "test_r31_synthetic": _pytest("tests/test_r31_synthetic.py",
-                                  "R3.1 synthetic DROID episodes (step, chirp, hold, limits, unreachable EE, gripper) in the "
-                                  "replay format, the flange FK, and the response analysis on ideal and broken runs."),
     "test_droid_linkage_limits_usd": _asset(
         "tests/test_droid_linkage_limits_usd.py",
         "DROID Robotiq linkage limits on franka.usd: the unlimited inner finger / knuckle joints get droid.yaml's range."),
@@ -239,8 +221,6 @@ SUITE = {
         "rubric stages vs success_conditions."),
     "test_cell_classification": _pytest("tests/test_cell_classification.py",
                                         "refusal-vs-crash classification of a child log."),
-    "test_controller_response": _pytest("tests/test_controller_response.py",
-                                        "step / tracking metrics of the controller diagnostic."),
     "test_sensors": _pytest("tests/test_sensors.py",
                             "optional depth / mask sensors: label encoding, observation slicing, flag defaults."),
     "test_scene_layout": _pytest("tests/test_scene_layout.py",
@@ -342,9 +322,6 @@ SUITE = {
                                     "DROID env on recording fakes, both engines x joint / ee_absolute: every simulator read and "
                                     "write and timer scope of construction, reset, warm-up, steps, parking, rebind and close, in "
                                     "order, and every written value by digest (tests/droid_env_order.json)."),
-    "test_settings_readback": _pytest("tests/test_settings_readback.py",
-                                      "R4.1: each setting's read-back evidence in a twin cell's result, one planted miss "
-                                      "per setting; compare against an earlier matrix; the R4.6 frame page."),
     "test_action_timing": _pytest("tests/test_action_timing.py",
                                   "R3.4: 15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
                                   "(no dropped, repeated or reordered row, first horizon rows kept); renders only on "
@@ -371,32 +348,14 @@ SUITE = {
     "test_drawer_audit": _pytest("tests/test_drawer_audit.py",
                                  "R1.1: drawer twins' reset geometry, start-pose clearance and stage margins on a "
                                  "stand-in drawer; nothing credited at reset."),
-    "test_collider_authoring": _pytest("tests/test_collider_authoring.py",
-                                       "A-R9: a collision API on a non-gprim whose gprims carry none is flagged."),
-    "test_drawer_feasibility": _pytest("tests/test_drawer_feasibility.py",
-                                       "H6a: the drawer's closed-form resistance, grip, arm force, speed and steps; "
-                                       "a stand-in cell fits the horizon at Default."),
-    "test_credit_table_drawers": _pytest("tests/test_credit_table_drawers.py",
-                                         "A-R20: the stages a no-skill drawer probe may earn, as data."),
     "test_thin_floor": _pytest("tests/test_thin_floor.py",
                                "A-R43: the thin-floor receiver contact offset and its thickness reading, pure."),
-    "test_drawer_probe": _pytest("tests/test_drawer_probe.py",
-                                 "R1.3-R1.6: the drawer probe's host logic; its gate override stays in its process."),
-    "test_contact_geometry": _pytest("tests/test_contact_geometry.py",
-                                     "NOTE 114: drawer probe contact rows: finger-vs-drawer signed distance and "
-                                     "penetration on synthetic boxes, handle roles, step rows unchanged with the flags off."),
-    "test_reference_rollouts": _pytest("tests/test_reference_rollouts.py",
-                                       "R5.3: reference scripts of the ten twins in the horizon, reachable inside the "
-                                       "Panda limits; a dummy world walks each ladder; record schema and table."),
-    "test_predicate_audit": _pytest("tests/test_predicate_audit.py",
-                                    "P8.4.3: the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
+    "test_scoring_cases": _pytest("tests/test_scoring_cases.py",
+                                  "P8.4.3: the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
     "test_scoring_package": _pytest("tests/test_scoring_package.py",
                                     "S1-S4, S8: each scoring-package rule refuses its cheat and keeps an honest state."),
     "test_layout_diversity": _pytest("tests/test_layout_diversity.py",
                                      "P8.4.4: layout hashes and main poses per cell; one env per call equals a wave."),
-    "test_release_layouts": _pytest("tests/test_release_layouts.py",
-                                    "R4.3: object layouts per (task, setting); a layout setting never collapses, the "
-                                    "others keep Default's layout."),
     "test_policy_inputs": _pytest("tests/test_policy_inputs.py",
                                   "R3.5: a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
                                   "order, cameras vs their config, proprioception, the instruction per S-* setting."),
@@ -412,14 +371,6 @@ SUITE = {
     "test_delivery_reference": _pytest("tests/test_delivery_reference.py",
                                        "R2.1: the committed declared reference (DROID x 10 twins x Default / B-HOBJ x "
                                        "both presets) equals this checkout; silent on delivery, one row per planted defect."),
-    "test_authored_attributes": _pytest("tests/test_authored_attributes.py",
-                                        "R2.7 input: the rule per authored physics attribute, wrapper strip and "
-                                        "unapplied schemas not read; generated pages keep their notes."),
-    "test_census_pairing": _pytest("tests/test_census_pairing.py",
-                                   "A-R32.3: PhysX view slots pair with ALL collider prims (disabled too) in prim-path "
-                                   "order; a collision-disabled shape is set aside, counted, never a mismatch row."),
-    "test_probe_options": _pytest("tests/test_probe_options.py",
-                                  "A48 rows 2/4: computation-probe toggles reach their knob, tilt maths, hand aim/press/energy."),
     "test_wrappers": _pytest("tests/test_wrappers.py",
                              "One object list, data-only rows, wrappers built from a row at a size (no shipped files); "
                              "with pxr and the asset root every row rebuilds to the fields it records."),
@@ -454,10 +405,9 @@ SUITE = {
                                  "plan mass equals spawn mass on the installed object registry (asset root)."),
     # Host files whose pxr / torch / warp / msgpack cases skip on the host: the whole file, inside the container.
     **{f"{name}_container": _asset(f"tests/{name}.py", f"{name}'s cases that skip on the host, inside the container.")
-       for name in ("test_collider_gate", "test_collider_snapshot", "test_colliders",
+       for name in ("test_collider_snapshot", "test_colliders",
                     "test_custom_assets", "test_hidden_physics", "test_mass_rule",
-                    "test_newton_depth_cap", "test_newton_math", "test_wrappers",
-                    "test_authored_attributes")},
+                    "test_newton_depth_cap", "test_newton_math", "test_wrappers")},
     # <<< P1
     # >>> P3
     "test_scene_reuse": _pytest("tests/test_scene_reuse.py",
@@ -605,7 +555,7 @@ for name, task, kind, envs in [(f"test_b1_touch_{t}", t, k, 8) for t, k in B1_TO
         SUITE["test_env_smoke"], timeout=1800, cells=r"^TOUCH .*",
         argv=["tooling/physics/touch_probe.py", "--task", task, "--kind", kind, "--checks", "table,press",
               "--require_contact", "--sim_preset", "physx", "--num_envs", str(envs), "--seed", "1234", "--out",
-              "tmp/suite/touch", *(["--allow-gated"] if "drawer" in task else [])],
+              "tmp/suite/touch"],
         note=f"B1: {task} {kind}, {envs} envs on PhysX: the robot meets the support and the main in every env")
 SUITE["test_benchmark_e2e"] = _gpu(
     ["tests/test_benchmark_e2e.py", "--scope", "smoke"],

@@ -15,7 +15,7 @@ gripper's range per env, the self-contact unit's exclusion), ``census`` (per env
 colliders, collision groups and filtered-pairs targets on the stage), ``swap`` / ``swapinv`` (each env's main moved to the
 env the PhysX world-order rule of Q-R26 pairs it with, or its inverse, then pressed: which direction a robot-to-scene
 mix-up runs; the B1 diagnostic for a new image). Writes ``touch__<cell>.json``; prints
-``TOUCH <cell> ok | FAIL <check>:[envs] | error``. Tooling only; drawer cells need ``--allow-gated``.
+``TOUCH <cell> ok | FAIL <check>:[envs] | error``. Tooling only.
 """
 from __future__ import annotations
 
@@ -34,13 +34,109 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from tooling.common import TWIN_TASKS, add_preset_args, twin_config  # noqa: E402
-from tooling.physics import drawer_probe as dp  # noqa: E402
 
 TOUCH_DEPTH_M, TOUCH_STEP_M, OFF_M = 0.03, 0.003, 0.05
+STEP_M = 0.01              # free-space EE step per control step (0.15 m/s)
+GRIP_STEPS = 15            # control steps the gripper takes to close / open (1 s)
+
+
+def _np(x):
+    if hasattr(x, "torch"):
+        x = x.torch
+    if hasattr(x, "detach"):
+        return x.detach().cpu().numpy()
+    if hasattr(x, "numpy") and not isinstance(x, np.ndarray):    # a warp array (the PhysX tensor views' getters)
+        return x.numpy()
+    return np.asarray(x)
+
+
+def _json(value):
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, (np.floating, np.integer, np.bool_)):
+        return value.item()
+    return str(value)
+
+
+def pad_midpoint(run):
+    "Per env, the midpoint of the two finger pads (env frame)."
+    return np.asarray(run.env.reader._snapshot.finger_points, float).mean(axis=1)
+
+
+class Run:
+    """One wave: steps the env with EE commands (env frame) and records every control step. ``drawer``: the object read
+    every step (:class:`MainBody`: ``read()``, ``ROW`` and ``finite(state)``)."""
+
+    def __init__(self, env, drawer):
+        from scipy.spatial.transform import Rotation
+
+        self.env, self.drawer, self.n = env, drawer, env.num_envs
+        h = env.h
+        self.limits = _np(h.robot.data.joint_pos_limits)[:, h.arm_joint_ids]
+        self.rows, self.stage_rows, self.success_rows, self.tags = [], [], [], []
+        env.reset()
+        self.obs = env.warmup()
+        self.rot0 = Rotation.from_quat(np.asarray(self.obs.ee_quat, float))
+        self.pos0 = np.asarray(self.obs.ee_pos, float).copy()
+        self.cmd = self.pos0.copy()
+        self.cmd_rot = self.rot0
+        self.grip = np.ones(self.n)
+        self.state = drawer.read()
+        self.extra = None           # ``extra(run)`` -> more fields of every step row (``--contact_rows``)
+
+    def action(self):
+        from scipy.spatial.transform import Rotation
+
+        out = np.zeros((self.n, 7))
+        euler = self.cmd_rot.as_euler("xyz") if isinstance(self.cmd_rot, Rotation) else self.cmd_rot
+        for i in range(self.n):
+            out[i, :6] = self.env.to_robot_frame(i, np.r_[self.cmd[i], euler[i]])
+        out[:, 6] = self.grip
+        return out
+
+    def step(self, tag):
+        result = self.env.step(self.action())
+        self.obs = result.obs
+        self.state = self.drawer.read()
+        h = self.env.h
+        q = _np(h.robot.data.joint_pos)[:, h.arm_joint_ids]
+        margins = np.minimum(q - self.limits[..., 0], self.limits[..., 1] - q)          # (N, 7)
+        margin = margins.min(axis=1)
+        finite = np.isfinite(q).all(axis=1) & self.drawer.finite(self.state)
+        s = self.state
+        self.rows.append(dict(tag=tag, **{k: np.asarray(s[k]).tolist() for k in self.drawer.ROW},
+                              joint_margin=margin.tolist(), joint_margins=margins.tolist(),
+                              cmd=np.asarray(self.cmd, float).tolist(), ee=np.asarray(self.obs.ee_pos, float).tolist(),
+                              divergence=np.asarray(self.env.divergence).tolist(), finite=finite.tolist()))
+        if self.extra is not None:
+            self.rows[-1].update(self.extra(self))
+        self.stage_rows.append(np.asarray(result.stages, bool))
+        self.success_rows.append(np.asarray(result.success, bool))
+        self.tags.append(tag)
+        return result
+
+    def hold(self, steps, tag, grip=None):
+        if grip is not None:
+            self.grip = np.full(self.n, float(grip))
+        for _ in range(int(steps)):
+            self.step(tag)
+
+    def move(self, target, tag, step=STEP_M, tol=0.004, max_steps=80, active=None):
+        """Command the EE toward ``target`` (N, 3) in steps of at most ``step``; envs not ``active`` keep theirs."""
+        target = np.asarray(target, float)
+        active = np.ones(self.n, bool) if active is None else np.asarray(active, bool)
+        for _ in range(max_steps):
+            d = target - self.cmd
+            dist = np.linalg.norm(d, axis=1, keepdims=True)
+            self.cmd = np.where(active[:, None], self.cmd + d * np.minimum(1.0, step / np.maximum(dist, 1e-9)), self.cmd)
+            self.step(tag)
+            err = np.linalg.norm(np.asarray(self.obs.ee_pos, float) - target, axis=1)
+            if (np.linalg.norm(target - self.cmd, axis=1)[active] < 1e-9).all() and (err[active] < tol).all():
+                break
 
 
 class MainBody:
-    "The scorer's main object every step (reference_rollouts.MainBody, inlined so older trees can run this file)."
+    "The scorer's main object every step."
 
     ROW = ("position", "main_force", "finger_force", "gripper_q", "env_contact", "self_contact")
 
@@ -61,7 +157,7 @@ class MainBody:
 def press_down(run, top, read_force, read_position, name) -> dict:
     "Press the closed hand's tips from ``OFF_M`` above ``top`` (N, 3) to ``TOUCH_DEPTH_M`` below it; per-env result."
     up = np.array([0.0, 0.0, 1.0])
-    tips = dp.pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
+    tips = pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
     start = read_position().copy()
     run.move(top + up * (OFF_M + 0.08) - tips, f"{name}_above", max_steps=90)
     run.move(top + up * OFF_M - tips, f"{name}_off", step=0.006, max_steps=60)
@@ -71,7 +167,7 @@ def press_down(run, top, read_force, read_position, name) -> dict:
         run.cmd = run.cmd - up * TOUCH_STEP_M * deeper[:, None]
         run.step(name)
         peak = np.maximum(peak, read_force())
-    pads = dp.pad_midpoint(run)
+    pads = pad_midpoint(run)
     out = dict(top=top.tolist(), penetration_m=(top[:, 2] - pads[:, 2]).tolist(), peak_force_n=peak.tolist(),
                moved_m=np.linalg.norm(read_position() - start, axis=1).tolist(),
                ee_residual_m=np.linalg.norm(run.cmd - np.asarray(run.obs.ee_pos, float), axis=1).tolist())
@@ -85,7 +181,7 @@ def push_side(run, centre, half_x, read_force, read_position, step_m=0.001) -> d
     peak contact force. A collision pushes the body (moved ~ the overrun) or stops the tips; none leaves it unmoved."""
     up = np.array([0.0, 0.0, 1.0])
     ex = np.array([1.0, 0.0, 0.0])
-    tips = dp.pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
+    tips = pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
     start_pt = centre - ex * (half_x[:, None] + 0.05)
     start = read_position().copy()
     run.move(start_pt + up * 0.10 - tips, "push_above", max_steps=90)
@@ -99,7 +195,7 @@ def push_side(run, centre, half_x, read_force, read_position, step_m=0.001) -> d
         peak = np.maximum(peak, read_force())
     out = dict(moved_m=np.linalg.norm(read_position() - start, axis=1).tolist(),
                moved_x_m=(read_position() - start)[:, 0].tolist(), peak_force_n=peak.tolist(),
-               tips_x_minus_centre_m=((dp.pad_midpoint(run) - centre) @ ex).tolist(),
+               tips_x_minus_centre_m=((pad_midpoint(run) - centre) @ ex).tolist(),
                ee_residual_m=np.linalg.norm(run.cmd - np.asarray(run.obs.ee_pos, float), axis=1).tolist())
     run.move(run.cmd - ex * 0.06 + up * 0.12, "push_back", max_steps=40)
     return out
@@ -275,7 +371,7 @@ def collider_census(env, name) -> list:
                 row["view_prim"] = f"error: {type(exc).__name__}: {exc}"
         for fn in ("get_contact_offsets", "get_rest_offsets"):
             try:
-                row[fn] = np.round(dp._np(getattr(view, fn)())[hd.inst], 5).tolist()
+                row[fn] = np.round(_np(getattr(view, fn)())[hd.inst], 5).tolist()
             except Exception as exc:  # noqa: BLE001
                 row[fn] = f"error: {type(exc).__name__}: {exc}"
         rows.append(row)
@@ -401,13 +497,7 @@ def main(argv=None):
     parser.add_argument("--drop_body", default=None, help="drop: the free body to drop (default: first distractor)")
     parser.add_argument("--require_contact", action="store_true",
                         help="exit non-zero unless every env's press on the support (table) and on the main collides")
-    from tooling.physics.drawer_gate import add_allow_gated, allow_gated
-
-    add_allow_gated(parser)
     args = parser.parse_args(argv)
-    from tooling.common import twin_task_type
-
-    allow_gated(args.allow_gated, twin_task_type(args.task), who="touch_probe")
     checks = set(args.checks.split(","))
     preset = resolve_preset(args.sim_preset)
     out = Path(args.out)
@@ -437,18 +527,18 @@ def main(argv=None):
         env = droid_env(scene_plan, preset, CameraSetup(render=False, record=False), args.device)
         record["build_s"] = time.time() - started
         try:
-            run = dp.Run(env, MainBody(env))
-            run.hold(dp.GRIP_STEPS, "close_hand", grip=-1.0)
+            run = Run(env, MainBody(env))
+            run.hold(GRIP_STEPS, "close_hand", grip=-1.0)
             snap = lambda: env.reader._snapshot  # noqa: E731
             globals()["TOUCH_STEP_M"] = args.step_m
             lo, hi = snap().main.aabb_min.copy(), snap().main.aabb_max.copy()
             main_top = np.c_[(lo[:, :2] + hi[:, :2]) / 2, hi[:, 2]]
             record["main_aabb"] = dict(min=lo.tolist(), max=hi.tolist())
-            record["main_engine_root"] = [(dp._np(env.h.env_objects[i][scene_plan.env_specs[i].main_object().name]
+            record["main_engine_root"] = [(_np(env.h.env_objects[i][scene_plan.env_specs[i].main_object().name]
                                                   .asset.data.root_pos_w)[env.h.env_objects[i][
                                                       scene_plan.env_specs[i].main_object().name].inst]
                                            - np.asarray(env._origins, float)[i]).tolist() for i in range(env.num_envs)]
-            record["robot_root"] = (dp._np(env.h.robot.data.root_pos_w) - np.asarray(env._origins, float)).tolist()
+            record["robot_root"] = (_np(env.h.robot.data.root_pos_w) - np.asarray(env._origins, float)).tolist()
             record["ee_at_reset"] = np.asarray(run.obs.ee_pos, float).tolist()
             force = lambda: np.asarray(snap().main_force, float)  # noqa: E731
             position = lambda: np.asarray(snap().main.position, float)  # noqa: E731
@@ -519,7 +609,7 @@ def main(argv=None):
             record["step_s"] = (record["wall_s"] - record["build_s"]) / max(len(run.rows), 1)
         except Exception:  # noqa: BLE001
             pass
-        (out / f"{stem}.json").write_text(json.dumps(record, default=dp._json))
+        (out / f"{stem}.json").write_text(json.dumps(record, default=_json))
         status = touch_status(record, args.require_contact)
         for line in verdict_lines(stem, status):
             print(line, flush=True)

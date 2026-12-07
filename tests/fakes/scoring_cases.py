@@ -1,21 +1,16 @@
-"""P8.4.3 predicate audit (host): the cheapest state that satisfies each stage of the twin suite.
-
-    uv run python -m tooling.physics.predicate_audit          # prints the tables (wiki/Simulation-Truth.md)
+"""Scoring cases: the cheapest state that satisfies each stage of the twin suite, one synthetic snapshot per case.
 
 Every row of :data:`CASES` is a synthetic one-env snapshot built from a few numbers (object boxes, finger
 points, contact forces, the gripper joint) and scored by the one ladder (``realm.environments.ladder``) through
-DROID's real input adapter ``scoring.DroidInputs`` (Franka + Robotiq). ``credited`` applies what the ladder adds to a stage check (the LIFT
-grasp gate). ``tests/test_predicate_audit.py`` asserts every row's ``expect``, so a table row is a host test.
+DROID's real input adapter ``scoring.DroidInputs`` (Franka + Robotiq). ``credited`` applies what the ladder adds to a
+stage check (the LIFT grasp gate). ``tests/test_scoring_cases.py`` asserts every row's ``expect``; the helpers
+(boxes, snapshots, the measured interiors) serve ``tests/test_scoring_package.py`` too.
 
-The questions (P8.4.3): is contact required, must the object be supported by the target rather than above
-it, must the gripper be open at a placement, can it be met by tipping the target or the object. The placement
-targets read their measured interiors (``realm.environments.interior``: the twin bowl's top map, the stack cube's
-box), as the engine gives them (the scoring package, S1-S4 and S8). Frames:
-DROID env frame, z up, the table top at z = 0; quaternions xyzw. Only the stages the twin suite scores are
-audited (``task_progressions.yaml``: put, pick, rotate, push, stack and, R5.2, the drawers' open_drawer and
-close_drawer). :data:`THRESHOLDS` lists every threshold those stages read with its source (a 1.x literal, cited at
-1.x ``realm/environments/env_base.py``, or "chosen": REALM's own); ``--release`` prints the R5.2 page
-(``wiki/r15/predicates.md``).
+The questions: is contact required, must the object be supported by the target rather than above it, must the
+gripper be open at a placement, can it be met by tipping the target or the object. The placement targets read their
+measured interiors (``realm.environments.interior``: the twin bowl's top map, the stack cube's box), as the engine
+gives them. Frames: DROID env frame, z up, the table top at z = 0; quaternions xyzw. Only the stages the twin suite
+scores are covered (``task_progressions.yaml``: put, pick, rotate, push, stack, open_drawer and close_drawer).
 """
 from __future__ import annotations
 
@@ -402,127 +397,20 @@ CASES = (
 )
 
 
-@dataclass(frozen=True)
-class Threshold:
-    "One threshold a twin stage reads: its constant (looked up at run time), unit, stages and source."
-    name: str
-    unit: str
-    stages: str
-    source: str
-    module: str = "realm.config.shared"
-
-    def value(self):
-        import importlib
-
-        return getattr(importlib.import_module(self.module), self.name)
-
-
-ENV_BASE = "1.x `realm/environments/env_base.py`"
-#: Every threshold the ten twins' stages read, with its source: a 1.x literal (file:line of the 1.x tree) or
-#: "chosen" (REALM's own, with why), as the release notes state them.
-THRESHOLDS = (
-    Threshold("REACH_DISTANCE", "m", "REACH", f"1.x literal: either finger within 0.1 m of the main object's "
-              f"position ({ENV_BASE}:246-247)"),
-    Threshold("REACH_BY_TOUCH_TASK_TYPES", "task types", "REACH (drawers)", f"1.x rule: the drawer ladder's REACH is "
-              f"touch only ({ENV_BASE}:234-235, `open_close_drawer`); the lid types are the shared engine's"),
-    Threshold("CONTACT_FORCE_EPS", "N", "REACH, TOUCH, GRASP, TOUCH_AND_MOVE_JOINT, the placements' release",
-              "chosen (P8 S8): 1.x read OmniGibson's `Touching` state (env_base.py:196-198), no force; 0.05 N is the "
-              "one threshold of both engines, well below a resting 40 g block's 0.4 N, above the shared sensors' "
-              "noise"),
-    Threshold("FINGER_CLOSURE_FACTOR", "fraction of the stroke", "GRASP", "chosen: 1.x needed either finger joint "
-              "1e-3 off its open position, both fingers and the robot touching (env_base.py:185-193); REALM asks the "
-              "Robotiq drive joint closed past a quarter of its stroke"),
-    Threshold("LIFT_SLIGHT_THRESHOLDS", "(distance m, rise m)", "LIFT_SLIGHT", f"1.x literal ({ENV_BASE}:342-351)"),
-    Threshold("LIFT_LARGE_THRESHOLDS", "(distance m, rise m)", "LIFT_LARGE", f"1.x literal ({ENV_BASE}:353-354)"),
-    Threshold("lift grasp gate", "", "LIFT_*", "chosen: LIFT also needs the grasp (`ladder.task_rules`, "
-              "`rubric.lift_requires_grasp` default on); 1.x had no gate (env_base.py:342-348)", module=""),
-    Threshold("ROTATED_THRESHOLD", "rad", "ROTATED", f"1.x literal ({ENV_BASE}:334-340); the measure is REALM's: "
-              "the table-plane heading change (`predicates.heading_delta`), 1.x took the rotation vector's z"),
-    Threshold("MOVE_CLOSE_DISTANCE", "m", "MOVE_CLOSE", f"1.x literal ({ENV_BASE}:375, centre distance in 3D)"),
-    Threshold("ON_TOP_Z_TOL", "m", "PLACE_INTO, PLACE_ONTO", "chosen: an AABB stand-in for OmniGibson's `OnTop` "
-              "state, which 1.x read (env_base.py:377-386)"),
-    Threshold("INSIDE_XY_SHRINK", "fraction", "PLACE_INTO", "chosen: an AABB stand-in for OmniGibson's `Inside` "
-              "(env_base.py:380); the twin bowl and box are read through their measured interiors"),
-    Threshold("SUPPORT_TOL_FRACTION", "of the object's height", "PLACE_INTO, PLACE_ONTO", "chosen (P8 S2): supported "
-              "by the target's surface, not hovering"),
-    Threshold("SUPPORT_TOL_MIN", "m", "PLACE_INTO, PLACE_ONTO", "chosen (P8 S2): contact offsets and extent error"),
-    Threshold("SUPPORT_TOL_MAX", "m", "PLACE_INTO, PLACE_ONTO", "chosen (P8 S2): never more than ON_TOP_Z_TOL"),
-    Threshold("REST_SPEED_MPS", "m/s", "PLACE_INTO, PLACE_ONTO", "chosen: REALM's own, signed off by the maintainer "
-              "2026-11-22 (at rest on the target, 3.3 mm per 15 Hz step)"),
-    Threshold("SWITCH_TOGGLE_FRACTION", "of the joint range", "TOGGLED_ON", "chosen: 1.x read OmniGibson's "
-              "`ToggledOn` state (env_base.py:388-390); REALM reads the rocker joint past half its range"),
-    Threshold("JOINT_MOVE_THRESHOLD", "of the joint range", "TOUCH_AND_MOVE_JOINT", f"1.x literal and rule "
-              f"({ENV_BASE}:285-290): open_drawer needs `init - openness < 0.025` (met with no motion), "
-              f"close_drawer `> 0.025`"),
-    Threshold("OPEN_JOINT_SMALL", "of the joint range", "OPEN_JOINT_SMALL", f"1.x literal ({ENV_BASE}:306-307)"),
-    Threshold("OPEN_JOINT_LARGE", "of the joint range", "OPEN_JOINT_LARGE", f"1.x literal ({ENV_BASE}:309-310)"),
-    Threshold("OPEN_JOINT_FULL", "of the joint range", "OPEN_JOINT_FULL", f"1.x literal ({ENV_BASE}:312-313)"),
-    Threshold("CLOSE_JOINT_SMALL", "of the joint range", "CLOSE_JOINT_SMALL", f"1.x literal ({ENV_BASE}:315-316)"),
-    Threshold("CLOSE_JOINT_LARGE", "of the joint range", "CLOSE_JOINT_LARGE", f"1.x literal ({ENV_BASE}:318-319)"),
-    Threshold("CLOSE_JOINT_FULL", "of the joint range", "CLOSE_JOINT_FULL", f"1.x literal ({ENV_BASE}:321-322); "
-              "openness is the fraction over the joint limits, as 1.x (env_base.py:276-278)"),
-    Threshold("FINAL_HOLD_S", "s", "the last stage of every ladder", "chosen: the success hold, 8 control steps at "
-              "15 Hz (`ladder.hold_steps`); 1.x credited on the first true step (env_base.py:207-215)",
-              module="realm.environments.ladder"),
-)
-
-
-def threshold_rows() -> list:
-    "Every :data:`THRESHOLDS` row with its value as the code holds it."
-    return [dict(name=t.name, value=t.value() if t.module else "on", unit=t.unit, stages=t.stages, source=t.source)
-            for t in THRESHOLDS]
-
-
 def results() -> list:
     "Every case with its computed outcome."
     return [dict(stage=c.stage, engine=c.engine, question=c.question, state=c.state, expect=c.expect,
                  credited=c.run()) for c in CASES]
 
 
-def markdown(rows=None) -> str:
-    "One table per stage kind, in CASES order."
-    rows = results() if rows is None else rows
-    out, stage = [], None
-    for row in rows:
-        if row["stage"] != stage:
-            stage = row["stage"]
-            out += ["", f"#### {stage}", "", "| question | engine | state | credited |", "|---|---|---|---|"]
-        out.append(f"| {row['question']} | {row['engine']} | {row['state']} | {'yes' if row['credited'] else 'no'} |")
-    return "\n".join(out).lstrip() + "\n"
-
-
-#: Ladder of each twin task type (task_progressions.yaml), for the page's stage-kind index.
+#: The twin task types (task_progressions.yaml) whose ladders the cases cover.
 TWIN_TYPES = ("put", "pick", "rotate", "push", "stack", "open_drawer", "close_drawer")
 
 
 def cheapest(rows) -> dict:
-    "Per stage: the credited row the audit lists first, its cheapest satisfying state."
+    "Per stage: the first credited row, its cheapest satisfying state."
     out = {}
     for row in rows:
         if row["credited"] and row["stage"] not in out:
             out[row["stage"]] = row["state"]
     return out
-
-
-def release_page() -> str:
-    "The R5.2 page: per stage kind its cheapest satisfying state, the thresholds and their sources, the tables."
-    from realm.environments.ladder import stage_lists
-
-    rows = results()
-    ladders = stage_lists()
-    used = {s: [t for t in TWIN_TYPES if s in ladders[t]] for t in TWIN_TYPES for s in ladders[t]}
-    first = cheapest(rows)
-    lines = ["| stage | task types | cheapest satisfying state (the earlier stages done) |", "|---|---|---|"]
-    lines += [f"| {s} | {', '.join(types)} | {first.get(s, 'not audited')} |" for s, types in used.items()]
-    lines += ["", "## Thresholds and their sources", "", "| constant | value | unit | stages | source |",
-              "|---|---|---|---|---|"]
-    lines += [f"| `{t['name']}` | {t['value']} | {t['unit']} | {t['stages']} | {t['source']} |"
-              for t in threshold_rows()]
-    lines += ["", "## Every case", "", markdown(rows)]
-    return "\n".join(lines)
-
-
-if __name__ == "__main__":
-    import sys
-
-    print(release_page() if "--release" in sys.argv[1:] else markdown())

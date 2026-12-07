@@ -269,3 +269,17 @@ def test_ovrtx_ambient_term_follows_the_product_builder_and_settings():
     assert ovrtx_ambient_term(True, [])
     assert not ovrtx_ambient_term(False, ovrtx_product_settings(raw='token omni:rtx:post:dlss:execMode=rtxaa'))
     assert ovrtx_ambient_term(False, ovrtx_product_settings(raw='legacy_look'))
+
+
+def test_droid_views_take_external_1_when_built():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from tooling.physics import twin_cell
+
+    a, b, w = (np.full((1, 2, 2, 3), v, np.uint8) for v in (1, 2, 3))
+    assert list(twin_cell.droid_views(SimpleNamespace(base_im=a, base_im_second=None, wrist_im=w))) == \
+        ["external_0", "wrist"]
+    views = twin_cell.droid_views(SimpleNamespace(base_im=a, base_im_second=b, wrist_im=w))
+    assert list(views) == ["external_0", "external_1", "wrist"] and views["external_1"][0, 0, 0] == 2

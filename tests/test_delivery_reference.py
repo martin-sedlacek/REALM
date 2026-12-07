@@ -159,27 +159,6 @@ def test_a_cell_outside_the_reference_is_refused(ref):
         D.reference_declared(dict(ref, format="other"), DRAWER)
 
 
-def test_summary_reads_the_reference_not_the_checkout(ref, tmp_path):
-    from tooling.physics.delivery_summary import summarize
-
-    (tmp_path / "dumps").mkdir()
-    for kind in ("Default", "B-HOBJ"):
-        cell = dict(DRAWER, kind=kind, env0_equals_plan_cell=True)
-        declared = D.reference_declared(ref, cell)
-        dump = D.dummy_dump(declared, cell)
-        for joint in dump["joints"]:      # the census records its PhysX friction getter (delivery_summary.clean)
-            joint["friction_source"] = "get_dof_friction_properties"
-        (tmp_path / "dumps" / f"open_drawer__{kind}__reset2.json").write_text(json.dumps(dump))
-
-    def no_plans(cell):
-        raise AssertionError("the summary planned a cell although a reference was given")
-
-    text = summarize(tmp_path, plan_of=no_plans, reference=ref)
-    assert "dumps: 2" in text and "2/2 equal" in text
-    rows = text.split("== comparison rows")[1].split("== object mass_total")[0]
-    assert rows.strip().splitlines()[1:] == []
-
-
 def test_repinning_rewrites_only_the_plan_hashes(tmp_path):
     "What the DROID cut runs (its plans record the release version): the hashes change, every declared row stays."
     path = tmp_path / "reference.json"

@@ -69,7 +69,7 @@ DATA_ROOT = realm_asset_dir(ENVIRON)
 
 
 def host_path(name: str) -> Optional[Path]:
-    "A host data root of :data:`HOST_PATHS` (``asset_root``, ``simready_mirror``, ``droid_dataset``); None when unset."
+    "A host data root of :data:`HOST_PATHS` (``asset_root``); None when unset."
     value = (load_yaml(HOST_PATHS.read_text()) or {}).get(name) if HOST_PATHS.is_file() else None
     return None if value is None else Path(value)
 

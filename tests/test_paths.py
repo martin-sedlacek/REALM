@@ -55,10 +55,12 @@ def test_host_asset_root_is_the_variable_else_the_host_default(monkeypatch, tmp_
     assert paths.host_asset_root(dict(REALM_ASSET_ROOT_HOST="/h")) == Path("/h")
     assert paths.host_asset_root(dict(REALM_ASSET_ROOT_HOST="")) == Path("")       # as set, like os.environ.get
     assert paths.host_asset_root({}) == (paths.host_path("asset_root") or paths.REPO_ROOT / "data/realm_assets")
-    (tmp_path / "host_paths.yaml").write_text("asset_root: null\ndroid_dataset: /d\n")
+    (tmp_path / "host_paths.yaml").write_text("asset_root: null\n")
     monkeypatch.setattr(paths, "HOST_PATHS", tmp_path / "host_paths.yaml")
     assert paths.host_asset_root({}) == paths.REPO_ROOT / "data/realm_assets"
-    assert paths.host_path("droid_dataset") == Path("/d") and paths.host_path("simready_mirror") is None
+    (tmp_path / "host_paths.yaml").write_text("asset_root: /d\n")
+    assert paths.host_path("asset_root") == Path("/d") and paths.host_asset_root({}) == Path("/d")
+    assert paths.host_path("unset_root") is None
     monkeypatch.setattr(paths, "HOST_PATHS", tmp_path / "missing.yaml")
     assert paths.host_path("asset_root") is None
 
