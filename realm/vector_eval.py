@@ -23,6 +23,7 @@ import omnigibson as og
 
 from realm import frame_mode
 from realm.environments.env_vector import RealmVectorEnvironment
+from realm.environments.hdri import DEFAULT_HDRI_BACKGROUND
 from realm.eval import CONFIG_ROOT, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
 from realm.inference import InferenceClient
 from realm.realm_logging import VideoRecorder, save_results
@@ -44,7 +45,7 @@ def evaluate_vectorized(
         no_record=False, task_cfg_path=None,
         render_on_demand=True, n_pre_obs_renders=1, max_render_interval=8,
         stage_hold_steps=None,
-        hdri_background=False,
+        hdri_background=DEFAULT_HDRI_BACKGROUND,
 ):
     """Run `repeats` rollouts of one (task, perturbation) in waves of `num_envs` concurrent members.
 

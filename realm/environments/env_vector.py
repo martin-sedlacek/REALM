@@ -5,6 +5,7 @@ import omnigibson as og
 from realm import frame_mode
 from realm.environments.env_dynamic import RealmEnvironmentDynamic, WARMUP_STEPS
 from realm.environments.foam_ball_reset import run_foam_ball_placements
+from realm.environments.hdri import DEFAULT_HDRI_BACKGROUND
 from realm.environments.joint_reset import run_joint_resets
 from realm.environments.perturbations._helpers import (
     NEEDS_STOPPED_SIM,
@@ -69,7 +70,7 @@ class RealmVectorEnvironment:
 
         og.log.info(f"Loading {num_envs} parallel environments...")
         self.envs = []
-        hdri = env_kwargs.get("hdri_background", False)
+        hdri = env_kwargs.get("hdri_background", DEFAULT_HDRI_BACKGROUND)
         scene0_bbox = None
 
         # Isaac Sim launches with the first member (realm.frame_mode).

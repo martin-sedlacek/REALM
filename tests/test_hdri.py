@@ -69,7 +69,7 @@ def test_no_stray_files_in_hdri_root():
 
 
 def test_task_without_assets_fails_clearly():
-    with pytest.raises(FileNotFoundError, match="no assets for task 'pour_from_bottle'"):
+    with pytest.raises(FileNotFoundError, match="no assets for REALM_DROID10/pour_from_bottle"):
         hdri.hdri_scene_objects("pour_from_bottle", [])
 
 
@@ -106,8 +106,27 @@ def test_dome_light_matches_the_tuned_construction(task):
 
 
 @pytest.mark.parametrize("vectorized", [False, True])
-def test_hdri_flag_is_off_by_default(vectorized):
+def test_hdri_is_the_default_and_can_be_turned_off(vectorized):
     base = ["--model_type", "debug", "--model_name", "debug", "--port", "8000", "--experiment_name", "t"]
     parser = build_evaluation_parser(vectorized=vectorized)
-    assert parser.parse_args(base).hdri_background is False
+    assert hdri.DEFAULT_HDRI_BACKGROUND is True
+    assert parser.parse_args(base).hdri_background is True
     assert parser.parse_args(base + ["--hdri_background"]).hdri_background is True
+    assert parser.parse_args(base + ["--no-hdri_background"]).hdri_background is False
+
+
+@pytest.mark.parametrize("path", ["realm/eval.py", "realm/vector_eval.py",
+                                  "realm/environments/env_dynamic.py"])
+def test_every_entry_point_defaults_to_the_shared_constant(path):
+    """evaluate(), evaluate_vectorized() and RealmEnvironmentDynamic read the one constant (AST, no import)."""
+    import ast
+    from tests._paths import PROJECT_ROOT
+    tree = ast.parse((PROJECT_ROOT / path).read_text())
+    defaults = [d for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)
+                for a, d in zip(f.args.args[::-1], f.args.defaults[::-1]) if a.arg == "hdri_background"]
+    assert defaults and all(isinstance(d, ast.Name) and d.id == "DEFAULT_HDRI_BACKGROUND" for d in defaults)
+
+
+def test_other_task_sets_are_refused_not_given_droid10_rooms():
+    with pytest.raises(FileNotFoundError, match="--no-hdri_background"):
+        hdri.hdri_dome("pick_spoon", task_set="IMPACT")

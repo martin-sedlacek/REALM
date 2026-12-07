@@ -16,6 +16,7 @@ import omnigibson as og
 
 from realm import frame_mode
 from realm.environments.env_dynamic import RealmEnvironmentDynamic
+from realm.environments.hdri import DEFAULT_HDRI_BACKGROUND
 from realm.inference import InferenceClient
 from realm.realm_logging import VideoRecorder, save_results
 from realm.rollout import (
@@ -87,7 +88,7 @@ def evaluate(
         n_pre_obs_renders=1,
         max_render_interval=8,
         stage_hold_steps=None,
-        hdri_background=False,
+        hdri_background=DEFAULT_HDRI_BACKGROUND,
 ):
     """Evaluate one policy on one (task, perturbation) for `repeats` rollouts.
 

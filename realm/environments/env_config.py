@@ -187,7 +187,7 @@ def _apply_object_cfg(env, cfg, task_cfg, scene_cfg, scene_data):
     if env.hdri_background:
         # The house's furniture and lights are not part of a plain Scene: add them as objects and
         # keep every perturbation off them (V-SC / VB-POSE also set env.hdri_names aside).
-        extra, lights = hdri_scene_objects(env.task, [o["name"] for o in cfg["objects"] or []])
+        extra, lights = hdri_scene_objects(env.task, [o["name"] for o in cfg["objects"] or []], env.task_set)
         cfg["objects"] = (cfg["objects"] or []) + extra + lights
         env.hdri_names = [o["name"] for o in extra + lights]
         env.immutable_names += env.hdri_names

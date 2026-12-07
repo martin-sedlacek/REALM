@@ -2,6 +2,8 @@
 
 import argparse
 
+from realm.environments.hdri import DEFAULT_HDRI_BACKGROUND
+
 
 def _positive_int(text):
     """argparse type: an int >= 1, rejected at parse time rather than after the simulator boots."""
@@ -40,9 +42,13 @@ def build_evaluation_parser(*, vectorized=False):
     parser.add_argument("--multi-view", dest="multi_view", action="store_true",
                         help="Enable second external camera")
     parser.add_argument("--no_record", action="store_true", help="Do not record rollout videos")
-    parser.add_argument("--hdri_background", action="store_true",
-                        help="Replace the house scene with the task's HDRI background "
-                             "(assets in custom_assets/hdri_dataset/<task>)")
+    parser.add_argument(
+        "--hdri_background",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_HDRI_BACKGROUND,
+        help="Scene background (1.1.0 default: HDRI, assets in custom_assets/hdri_dataset/<task>); "
+             "pass --no-hdri_background for the house scene, as in 1.0.x.",
+    )
     parser.add_argument(
         "--render_on_demand",
         action=argparse.BooleanOptionalAction,
