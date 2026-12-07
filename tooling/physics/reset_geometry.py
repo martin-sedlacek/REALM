@@ -1,17 +1,14 @@
 """A51.5 reset-geometry audit (host): does any plan put two bodies inside one another when the episode resets?
 
-    uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry [--jobs 16] [--suites twin native]
-        [--robots DROID G1D] [--kinds V-SC] [--seeds 0 1234 2026] [--repeats 25]
+    uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry [--jobs 16] [--suites twin]
+        [--robots DROID] [--kinds V-SC] [--seeds 0 1234 2026] [--repeats 25]
 
 Companion of the stage-predicate audit (``tooling.physics.reset_audit``): that one asks whether a plan already
 credits a stage; this one asks whether it is physically placeable. It walks the stream census's cells
-(``tooling.physics.stream_census.cells``: the twin suite on every robot and the native shared suites on every shared
-robot, every kind) at each seed, plans rollouts ``0..repeats-1`` on one generator as the drivers do, and places every
-body the build spawns as oriented boxes in the env frame:
+(``tooling.physics.stream_census.cells``: the twin suite on every robot, every kind) at each seed, plans rollouts
+``0..repeats-1`` on one generator as the driver does, and places every body the build spawns as oriented boxes in the
+env frame:
 
-* native (shared planner): registry meshes as their ``bounding_box`` (the spawn scales the mesh AABB to it; a hull or
-  CoACD set lies inside it), primitives as their box, generated open boxes as their five wall plates
-  (``realm.sim.assets.open_box_usd``), the table, a ``scene.conveyor`` slab and the floor;
 * twin (``EnvSpec``): each object's planned box (extent turned by its orientation about its AABB centre, clipped to
   ``ObjectSpec.bottom`` .. ``bottom + height``: the delivered collider's vertical bound where the planner rests that,
   ``realm.environments.collider_hull.planned_z``);
@@ -51,8 +48,6 @@ EXCEPTIONS = {
                      "2026-11-21: robot joints moved 0.00 deg at reset on pick_water_bottle G1D / YAM_bimanual and "
                      "put_banana_into_box G1D / YAM, boxes 26-98 mm deep)",
 }
-#: Open-box wall thickness (m), ``realm.sim.assets.WALL`` (that module imports the simulator).
-WALL = 0.006
 _UNIT = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
 
 
@@ -222,86 +217,6 @@ def robot_bodies(boxes, rooted=frozenset()) -> list:
     return out
 
 
-def _native_container(obj, reg) -> bool:
-    from realm.assets.registry import stand_in_categories
-    from realm.environments.task_specs import asset_key
-
-    asset = obj["asset"]
-    if asset.get("source") == "generated":
-        return False   # its five walls are modelled exactly
-    entry = reg.get(asset_key(asset)) or {}
-    return bool(entry.get("vessel")) or asset.get("category") in stand_in_categories()["containers"]
-
-
-def _native_round(obj, rot) -> bool:
-    "An upright cylinder / sphere primitive, or a registry model whose plan view is round (top_profiles.yaml)."
-    from realm.environments.resting import load_profiles
-
-    asset = obj["asset"]
-    if rot[2, 2] <= 0.999 and asset.get("primitive_type") != "Sphere":
-        return False
-    if asset.get("source") == "primitive":
-        return asset.get("primitive_type") in ("Cylinder", "Sphere")
-    return f"{asset.get('category')}__{asset.get('model')}" in load_profiles()["round"]
-
-
-def _native_parts(obj, centre, rot):
-    size = np.asarray(obj.get("bounding_box") or (0.05, 0.05, 0.05), float)
-    asset = obj["asset"]
-    if asset.get("source") == "generated" and asset.get("kind", "open_box") == "open_box" and not asset.get("opening"):
-        sx, sy, sz = size
-        plates = [((0, 0, -sz / 2 + WALL / 2), (sx, sy, WALL)), ((-sx / 2 + WALL / 2, 0, 0), (WALL, sy, sz)),
-                  ((sx / 2 - WALL / 2, 0, 0), (WALL, sy, sz)), ((0, -sy / 2 + WALL / 2, 0), (sx, WALL, sz)),
-                  ((0, sy / 2 - WALL / 2, 0), (sx, WALL, sz))]
-        return [(centre + rot @ np.asarray(c, float), rot, np.asarray(s, float) / 2) for c, s in plates]
-    return [(centre, rot, size / 2)]
-
-
-def native_scene(plan, robot) -> tuple:
-    "(torso pose in base, table heights, static bodies, robot bodies) of a native shared plan."
-    from realm.environments import view_setup
-    from realm.sim.scene_constants import TABLE_FRONT_IN_TORSO, TABLE_SIZE
-    from realm.sim.step_rules import table_heights
-
-    spec = plan["task"]
-    T = np.asarray(robot.torso_in_base(), float)
-    h = table_heights(T, robot.knobs.table_z, spec.get("scene") or {}, robot.table_z_in_torso(), robot.floor_z)
-    eye = np.eye(3)
-    static = [body("table", "static", [(np.array([T[0, 3] + TABLE_FRONT_IN_TORSO + TABLE_SIZE[0] / 2, T[1, 3],
-                                                  h.table_top_z - TABLE_SIZE[2] / 2]), eye,
-                                        np.asarray(TABLE_SIZE, float) / 2)], surface=True, exact=True),
-              body("floor", "static", [(np.array([0.0, 0.0, h.floor_z - 0.5]), eye, np.array([50.0, 50.0, 0.5]))],
-                   ground=True)]
-    conv = (spec.get("scene") or {}).get("conveyor")
-    if conv:
-        cx, cy = conv["centre_xy_torso"]
-        length, width, height = conv["size"]
-        centre = (T @ np.r_[cx, cy, h.table_z_in_torso + height / 2, 1.0])[:3]
-        static.append(body("conveyor", "static", [(centre, eye, np.array([width, length, height]) / 2)], exact=True))
-    start = plan.get("robot_start")
-    poses, model = view_setup.shared_link_poses(robot, None if start is None else np.asarray(start, float)[0])
-    from realm.robots import occupancy
-
-    return T, h, static, robot_bodies(occupancy.boxes(model, poses), rooted_links(model))
-
-
-def native_bodies(plan, episode, scene, reg) -> list:
-    "Every body of one episode of a native shared plan at its reset (the scene's from :func:`native_scene`)."
-    from scipy.spatial.transform import Rotation
-
-    T, h, static, robot = scene
-    out = list(static) + list(robot)
-    for obj in plan["task"]["objects"] + plan["pool"]:
-        record = episode["poses"].get(obj["name"], obj)
-        x, y = record["xy_torso"]
-        centre = (T @ np.r_[x, y, h.table_z_in_torso + record["centre_z_above_table"], 1.0])[:3]
-        rot = T[:3, :3] @ Rotation.from_quat(record["orientation_torso_xyzw"]).as_matrix()
-        parts = _native_parts(obj, centre, rot)
-        out.append(body(obj["name"], "static" if obj.get("fixed_base") else "dynamic", parts,
-                        container=_native_container(obj, reg), round_=len(parts) == 1 and _native_round(obj, rot)))
-    return out
-
-
 def _env_spec(env_spec: dict):
     from realm.environments.spec import CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec, RobotTransfer
 
@@ -435,43 +350,6 @@ def _summarise(cell, rows, rollouts) -> dict:
                                                  f"{worst['depth'] * 1000:.1f} mm ({worst['pair']})")
 
 
-def native_cell(robot, task, kind, seed, repeats) -> dict:
-    "Audit of one native shared cell: rollouts 0..repeats-1 on one generator, as ``shared_eval`` plans them."
-    from realm.environments.capabilities import UnsupportedCell
-    from realm.environments.shared_planner import build_plan, refuse_empty_clutter
-    from realm.environments.task_specs import load_spec, registry
-    from realm.placement import PlacementError
-    from realm.robots.registry import shared_profiles
-
-    ROBOTS = shared_profiles()
-
-    cell = dict(suite="native", robot=robot, task=task, kind=kind, seed=seed)
-    profile, spec, reg = ROBOTS[robot](), load_spec(task), registry()
-    rng = np.random.default_rng(seed)
-    rows, plans, scene = [], [], None
-    try:
-        for run_id in range(repeats):
-            plan = build_plan(spec, profile, rng, [run_id], kind, "studio")
-            plans.append(plan)
-            scene = scene or native_scene(plan, profile)
-            for episode in plan["episodes"]:
-                bodies = native_bodies(plan, episode, scene, reg)
-                rows += [dict(r, run=episode["run_id"]) for r in pair_rows(bodies)]
-        refuse_empty_clutter(plans)
-    except UnsupportedCell as exc:
-        return dict(cell, status="refused", reason=str(exc)[:200])
-    except PlacementError as exc:
-        return dict(cell, status="unplannable", reason=str(exc)[:200])
-    except Exception as exc:  # noqa: BLE001 - a planning failure is a row, not a crash of the audit
-        return dict(cell, status="error", reason=f"{type(exc).__name__}: {exc}"[:300])
-    out = _summarise(cell, rows, len(plans))
-    clutter = [e["clutter"] for p in plans for e in p["episodes"] if "clutter" in e]
-    if clutter:
-        out["clutter"] = {k: sum(c[k] for c in clutter) for k in clutter[0]}
-        out["clutter_dropped_per_rollout"] = dict(Counter(c["dropped"] for c in clutter))
-    return out
-
-
 def twin_cell(robot, task, kind, seed, repeats) -> dict:
     "Audit of one twin cell: ``layout_diversity.plan_env`` per rollout on one generator."
     from realm.environments.capabilities import UnsupportedCell
@@ -505,11 +383,11 @@ def twin_cell(robot, task, kind, seed, repeats) -> dict:
 
 
 def audit_cell(args) -> dict:
-    suite, robot, task, kind, seed, repeats = args
-    return (twin_cell if suite == "twin" else native_cell)(robot, task, kind, seed, repeats)
+    _suite, robot, task, kind, seed, repeats = args
+    return twin_cell(robot, task, kind, seed, repeats)
 
 
-def cells(suites=("twin", "native"), robots=None, tasks=None, kinds=None, seeds=None, repeats=25) -> list:
+def cells(suites=("twin",), robots=None, tasks=None, kinds=None, seeds=None, repeats=25) -> list:
     "The stream census's cells at each seed: ``(suite, robot, task, kind, seed, repeats)``."
     from realm.config.shared import DEFAULT_SEED
     from tooling.physics.stream_census import cells as census_cells
@@ -577,7 +455,7 @@ def markdown(results) -> str:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--suites", nargs="+", default=["twin", "native"])
+    parser.add_argument("--suites", nargs="+", default=["twin"], choices=["twin"])
     parser.add_argument("--robots", nargs="*")
     parser.add_argument("--tasks", nargs="*")
     parser.add_argument("--kinds", nargs="*")

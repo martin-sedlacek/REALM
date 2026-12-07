@@ -86,11 +86,10 @@ def test_fast_yaml_preserves_runtime_configuration_values_and_mapping_order():
 
     import yaml
 
-    from realm.environments.task_specs import TASKS
     from realm.assets.wrappers import REGISTRY_FILE
     from realm.config.io import load_yaml
 
-    roots = [Path(__file__).resolve().parents[1] / "realm/config", TASKS]
+    roots = [Path(__file__).resolve().parents[1] / "realm/config"]
     paths = {path for root in roots for path in root.rglob("*.yaml")
              if "_legacy_1x" not in path.parts and path.name != "camera_extrinsics.yaml"}
     paths.add(REGISTRY_FILE)
@@ -166,8 +165,8 @@ def _fake_newton_manager(monkeypatch, n_eq=2):
     return model
 
 
-def test_both_engines_newton_contact_tuning_write_the_same_rows_as_before(monkeypatch):
-    """One MJWarp row writer (presets.set_mjwarp_model_rows) serves both engines with their own values
+def test_newton_contact_tuning_writes_the_same_rows_as_before(monkeypatch):
+    """One MJWarp row writer (presets.set_mjwarp_model_rows) with DROID's values
     (realm.sim.newton_setup.after_reset; the contact gap is stubbed here, tests/test_newton_setup.py pins it)."""
     import numpy as np
 
@@ -185,19 +184,6 @@ def test_both_engines_newton_contact_tuning_write_the_same_rows_as_before(monkey
                                                         "REALM_NEWTON_EQ_SOLREF": "none"}))
     assert not model.geom_solref.data.any() and not model.eq_solref.data.any()
 
-    model = _fake_newton_manager(monkeypatch)
-    newton_setup.after_reset(newton_setup.shared_tuning(BimanualKnobs.from_env({"BIMAN_NEWTON_EQ_SOLREF": "0.002"}),
-                                                        environ={}))
-    assert np.all(model.geom_solref.data == np.float32([newton_setup.NEWTON_GEOM_SOLREF, 1.0]))
-    assert np.all(model.geom_solimp.data == np.float32(newton_setup.NEWTON_GEOM_SOLIMP))
-    assert np.all(model.eq_solref.data == np.float32([0.002, 1.0]))
-
-    model = _fake_newton_manager(monkeypatch)
-    newton_setup.after_reset(newton_setup.shared_tuning(BimanualKnobs.from_env({"BIMAN_NEWTON_FINGER_MIMIC": "0"}),
-                                                        environ={}))
-    assert model.geom_solref.data.any() and not model.eq_solref.data.any()
-
     model = _fake_newton_manager(monkeypatch, n_eq=0)  # no equality rows: skipped, no error
-    newton_setup.after_reset(newton_setup.shared_tuning(BimanualKnobs(), environ={}))
     newton_setup.after_reset(newton_setup.droid_tuning({}))
     assert model.eq_solref.size == 0

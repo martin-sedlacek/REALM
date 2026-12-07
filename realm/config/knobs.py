@@ -143,11 +143,3 @@ class BimanualKnobs(DebugKnobs, RenderKnobs, RobotKnobs, PlanKnobs):
 #: Scene overrides the command line takes as flags and exports as ``BIMAN_<NAME>`` (plan-affecting: a plan records
 #: them in its ``configuration``).
 SCENE_OVERRIDES = ("table_z", "torso_pitch", "block_size", "object_scale", "head_k")
-
-
-def export_scene_overrides(values: dict, environ=None) -> None:
-    "Export each override of ``values`` that is not None as ``BIMAN_<NAME>`` (``os.environ`` by default)."
-    environ = os.environ if environ is None else environ
-    for name in SCENE_OVERRIDES:
-        if values.get(name) is not None:
-            environ["BIMAN_" + name.upper()] = str(values[name])

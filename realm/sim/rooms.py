@@ -69,20 +69,6 @@ def rooms_for_plan(plan, background):
     return [] if room is None else [room]
 
 
-def wave_background(kind: str, background: str) -> str:
-    "The background a wave shows: V-BG without a ``room:`` background shows DEFAULT_ROOM's."
-    if kind == "V-BG" and not background.startswith("room:"):
-        return "room:" + DEFAULT_ROOM
-    return background
-
-
-def room_spacing(env_spacing: float, kind: str, room_names) -> float:
-    """Env spacing (m): the room's extent plus 2 m (under V-BG the largest room, one grid), else ``env_spacing``."""
-    if not room_names:
-        return env_spacing
-    return max(env_spacing, max(room_extent(r) for r in (ROOMS if kind == "V-BG" else room_names)) + 2.0)
-
-
 def light_scale(plan, background):
     """Studio light dimming: the ``room:`` background's ``light_scale``; under V-BG always the nominal room's."""
     room = _named_room(background)

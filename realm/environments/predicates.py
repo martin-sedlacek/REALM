@@ -156,11 +156,6 @@ def tilted(quat, min_tilt_deg: float):
     return _out(up_z < np.cos(np.radians(min_tilt_deg)))
 
 
-def wxyz_to_xyzw(q):
-    """Reorder (..., 4) wxyz quaternions (the shared engine's convention) to xyzw."""
-    return _f(q)[..., [1, 2, 3, 0]]
-
-
 def in_footprint(point, t_min, t_max, margin=0.0):
     """``point``'s xy inside the target's xy extent shrunk by ``margin`` (m per side)."""
     p, lo, hi = _f(point)[..., :2], _f(t_min)[..., :2], _f(t_max)[..., :2]

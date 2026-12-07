@@ -26,10 +26,9 @@ from pathlib import Path
 from typing import NamedTuple, Optional, Sequence
 
 from realm.assets.mass_rule import (CLASSES, PRIMITIVE_DEFAULT_CLASS, PhraseTables, hint_class, normalise, object_hint,
-                                    phrase_tables, resolve_class, shared_object_hint)
+                                    phrase_tables, resolve_class)
 from realm.config.io import load_yaml
 from realm.environments.masses import load_masses, mass_key
-from realm.environments.task_specs import asset_key
 
 ETB = "Engineering ToolBox, Friction and Friction Coefficients (https://www.engineeringtoolbox.com/friction-coefficients-d_778.html)"
 MYRTLE = "Ghasemi et al., myrtle fruit on plywood, Table 6 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3550880/table/Tab6)"
@@ -181,19 +180,6 @@ def object_class(obj, catalog=None) -> tuple:
 def object_material(obj, catalog=None) -> dict:
     "``RigidBodyMaterialCfg`` keywords a DROID ``ObjectSpec`` spawns with, on every engine."
     return material(object_class(obj, catalog)[0])
-
-
-def shared_class(o: dict) -> tuple:
-    "``(class, source)`` of a shared-engine object (``mass_rule.shared_object_hint``; a registry row's facts)."
-    asset = o.get("asset") or {}
-    key = asset_key(asset) if isinstance(asset, dict) else None
-    entry = load_masses().get(f"registry/{key}") if key else None
-    return contact_class(shared_object_hint(o), entry)
-
-
-def shared_material(o: dict) -> dict:
-    "``RigidBodyMaterialCfg`` keywords a shared-engine object spawns with, on every engine."
-    return material(shared_class(o)[0])
 
 
 def rows() -> list:

@@ -5,8 +5,7 @@
     uv run python -m tooling.physics.value_census replay --episodes 0 1 3 7       # real DROID joints vs sim limits
 
 ``objects`` plans every twin task x perturbation kind x seed on the DROID engine (8 rollouts per wave, as the
-evaluation; shared robots spawn the same twin objects through the same path) and every native shared task x kind
-x seed, then lists per movable body the mass it spawns with on each preset, the volume of its collider and the
+evaluation), then lists per movable body the mass it spawns with on each preset, the volume of its collider and the
 effective density: mass over the volume the rule weighs (``material_volume``: an open mesh's walls, a closed mesh,
 or the hull of filled goods; a primitive's solid), and mass over the hull (``hull rho``, the envelope). Masses come from where the spawn takes them: REALM's mass rule
 (``realm.assets.mass_rule.decide_body``) on the facts ``realm/config/objects/plan_masses.yaml`` stores per asset
@@ -43,22 +42,6 @@ MIN_MASS_KG = 0.002
 #: Flags that list a body without failing the census (A-R7.1): an asset's own authored mass under the floor, and a
 #: rule-derived part under the floor of an object whose total mass is above it (a bottle cap, a cup lid).
 LISTED_FLAGS = ("authored_light", "light_part")
-#: Mirrors of simulator-module constants the host cannot import (Isaac Lab / pxr / torch at module scope);
-#: tests/test_value_census.py checks each against its source file.
-MIRRORED = {
-    "STAND_IN_DENSITY": ("realm/sim/assets.py", "DENSITY", 450.0),
-    "OPEN_BOX_MASS": ("realm/sim/assets.py", "OPEN_BOX_MASS", 0.25),
-    "OPEN_BOX_WALL": ("realm/sim/assets.py", "WALL", 0.006),
-    "FLANGE_LENGTH": ("realm/sim/assets.py", "FLANGE_LENGTH", 0.050),
-    "FLANGE_THICKNESS": ("realm/sim/assets.py", "FLANGE_THICKNESS", 0.010),
-    "BALL_RADIUS": ("realm/sim/solids.py", "BALL_RADIUS", 0.003),
-}
-STAND_IN_DENSITY = MIRRORED["STAND_IN_DENSITY"][2]
-OPEN_BOX_MASS = MIRRORED["OPEN_BOX_MASS"][2]
-OPEN_BOX_WALL = MIRRORED["OPEN_BOX_WALL"][2]
-FLANGE_LENGTH = MIRRORED["FLANGE_LENGTH"][2]
-FLANGE_THICKNESS = MIRRORED["FLANGE_THICKNESS"][2]
-BALL_RADIUS = MIRRORED["BALL_RADIUS"][2]
 SEEDS = (0, 1234, 2026)
 #: Rollouts per DROID wave: the evaluation's (structural kinds plan one per wave).
 WAVE = 8
@@ -182,40 +165,6 @@ def stored_body_rows(entry: dict, hints, volume_scale: float, articulated: bool 
     return rows
 
 
-def open_box_parts(size, wall=OPEN_BOX_WALL, opening=None, flanged=False) -> list:
-    """[(centre, size)] of the cuboids ``realm.sim.assets.open_box_usd`` builds (mirrored: that module needs pxr)."""
-    sx, sy, sz = (float(v) for v in size)
-    if flanged:
-        fy, ft = FLANGE_LENGTH, FLANGE_THICKNESS
-        return [((0, 0, 0), (sx, sy - 2 * fy, sz)),
-                ((0, -(sy / 2 - fy / 2), sz / 2 - ft / 2), (sx, fy, ft)),
-                ((0, sy / 2 - fy / 2, sz / 2 - ft / 2), (sx, fy, ft))]
-    parts = [((0, 0, -sz / 2 + wall / 2), (sx, sy, wall)),
-             ((-sx / 2 + wall / 2, 0, 0), (wall, sy, sz)), ((sx / 2 - wall / 2, 0, 0), (wall, sy, sz)),
-             ((0, -sy / 2 + wall / 2, 0), (sx, wall, sz)), ((0, sy / 2 - wall / 2, 0), (sx, wall, sz))]
-    if opening is not None:
-        ox, oy = (float(v) for v in opening)
-        zt = sz / 2 - wall / 2
-        parts += [((0, -(oy / 2 + (sy - oy) / 4), zt), (sx, (sy - oy) / 2, wall)),
-                  ((0, oy / 2 + (sy - oy) / 4, zt), (sx, (sy - oy) / 2, wall)),
-                  ((-(ox / 2 + (sx - ox) / 4), 0, zt), ((sx - ox) / 2, oy, wall)),
-                  ((ox / 2 + (sx - ox) / 4, 0, zt), ((sx - ox) / 2, oy, wall))]
-    return parts
-
-
-def open_box_facts(size, wall=OPEN_BOX_WALL, opening=None, flanged=False, authored_kg=OPEN_BOX_MASS) -> dict:
-    """The facts ``body_mass_facts`` measures on a generated open box: closed cuboid colliders bound to a material
-    with no material word (group ``""``), the root's authored ``OPEN_BOX_MASS`` and the hull of all parts."""
-    parts = open_box_parts(size, wall, opening, flanged)
-    vol = sum(s[0] * s[1] * s[2] for _, s in parts)
-    area = sum(2 * (s[0] * s[1] + s[1] * s[2] + s[0] * s[2]) for _, s in parts)
-    lo = np.min([np.subtract(c, np.divide(s, 2)) for c, s in parts], axis=0)
-    hi = np.max([np.add(c, np.divide(s, 2)) for c, s in parts], axis=0)
-    return dict(groups={"": dict(closed_m3=vol, closed_area_m2=area, open_area_m2=0.0, solid_m3=vol)},
-                hull_m3=float(np.prod(hi - lo)), authored_kg=authored_kg, authored_density=None,
-                convex_pieces=False, body="box")
-
-
 def wider_than_real(sim, real, tol=1e-3, rel=0.0) -> list:
     """Which ends of a simulated range lie outside the real one: ``["lower", "upper"]`` subset; ``sim`` / ``real``
     are (lower, upper) with None for unknown. A symmetric limit (effort, velocity) is passed as (None, value);
@@ -299,64 +248,6 @@ def registry_mass_key(usd: str):
     return profile_key(SimpleNamespace(kind="usd", asset=None, usd_path=str(usd)))
 
 
-def shared_object_rows(o: dict, masses: dict) -> list:
-    """Rows of one native shared-engine object (``realm.sim.assets.spawn_cfg`` then the rule on a USD spawn)."""
-    from realm.assets.registry import registry, stand_in_shape
-    from realm.assets.mass_rule import decide_body, shared_object_hint
-    from realm.assets.wrappers import extent, logical_path
-    from realm.environments.task_specs import asset_key
-
-    a = o["asset"]
-    base = dict(name=o["name"], role=o["role"], kind=a["source"], preset="both")
-    if o.get("fixed_base"):
-        return []
-    bbox = [float(v) for v in o["bounding_box"]]
-    key = asset_key(a)
-    reg = registry()
-    hints = shared_object_hint(o)
-    if key and key in reg:
-        r = reg[key]
-        mkey = registry_mass_key(logical_path(key))
-        entry = masses.get(mkey)
-        if not entry:
-            return [dict(base, asset=key, body=o["name"], mass_kg=None, solid_m3=None, hull_m3=None,
-                         decision="unmeasured on host: no plan_masses.yaml facts", fallback=None)]
-        native = extent(r, bbox)
-        scale = float(np.prod([b / n for b, n in zip(bbox, native)])) if native else 1.0
-        if a.get("mass"):      # a task's curated mass is authored on the root, the rule treats it as authored
-            entry = dict(entry, bodies=[dict(b, authored_kg=float(a["mass"])) for b in entry["bodies"]])
-        rows = stored_body_rows(entry, hints, scale, articulated=bool(r.get("articulated")))
-        for row in rows:
-            if a.get("mass") and row["decision"] == "authored":
-                row["fallback"] = "task mass"
-        return [dict(base, asset=key, scale=scale, hints=list(hints), **row) for row in rows]
-    category = a.get("category")
-    shape = stand_in_shape(a, category, bbox)
-    if shape == "OpenBox":
-        facts = open_box_facts(bbox, opening=a.get("opening"), flanged=a.get("kind") == "flanged_part")
-        d = decide_body(facts, tuple(hints), 1.0)
-        solid, hull = body_volumes(facts)
-        fallback = "OPEN_BOX_MASS" if d["decision"] == "authored" else rule_fallback(d)
-        return [dict(base, asset="generated:open_box", body=o["name"], mass_kg=d["mass_kg"], solid_m3=solid,
-                     hull_m3=hull, material_m3=material_volume(d), decision=d["decision"], estimate_kg=d["estimate_kg"], authored_kg=OPEN_BOX_MASS,
-                     classes="+".join(sorted({g["class"] for g in d["groups"]})), fallback=fallback,
-                     hints=list(hints))]
-    if shape == "Cylinder":
-        vol = primitive_volume("cylinder", [min(bbox[0], bbox[1]) / 2, bbox[2]])
-    elif shape == "Sphere":
-        vol = primitive_volume("sphere", [bbox[0] / 2])
-    else:
-        vol = primitive_volume("cube", bbox)
-    if shape not in ("Cylinder", "Sphere") and a.get("mass"):
-        mass, fallback = float(a["mass"]), "primitive's own mass"
-    else:
-        mass, fallback = STAND_IN_DENSITY * vol, "DENSITY (450 kg/m^3)"
-    placeholder = a["source"] not in ("primitive", "generated")
-    return [dict(base, asset=f"stand-in:{shape}" + (" (placeholder)" if placeholder else ""), body=o["name"],
-                 mass_kg=mass, solid_m3=vol, hull_m3=vol, material_m3=vol, decision="authored (no mass rule on primitives)",
-                 fallback=fallback, hints=list(hints))]
-
-
 def _primitive_dims(obj) -> tuple:
     "(shape, dims) of a DROID primitive as ``primitive_volume`` takes them."
     from realm.sim.object_rules import cylinder_dims
@@ -369,25 +260,6 @@ def _primitive_dims(obj) -> tuple:
         _, r, h = cylinder_dims(ext)
         return "cylinder", [r, h]
     return "cube", ext
-
-
-def foam_ball_count(spec: dict) -> int:
-    "Foam balls a pour task fills its source with: ``rubric.n_foam_balls`` (mirrors ``realm.sim.shared_physics``)."
-    return int((spec.get("rubric") or {}).get("n_foam_balls", 0))
-
-
-def foam_ball_rows(count: int, spec: dict | None = None) -> list:
-    "The pour task's balls (``realm.sim.shared_scene.foam_balls``, ``mass_rule.ball_decision``): one row for all."
-    from realm.assets.mass_rule import ball_decision
-
-    if not count:
-        return []
-    vol = primitive_volume("sphere", [BALL_RADIUS])
-    d = ball_decision(spec or {}, BALL_RADIUS)
-    return [dict(name=f"pour_particle_[0-{count - 1}]", role="particle", kind="pour ball", preset="both",
-                 asset="SphereCfg", body="pour_particle", mass_kg=d["mass_kg"], solid_m3=vol, hull_m3=vol,
-                 material_m3=vol, decision=d["decision"], classes=d["groups"][0]["class"], fallback=rule_fallback(d),
-                 count=count)]
 
 
 def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
@@ -416,26 +288,7 @@ def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
                 yield task, kind, seed, plan
 
 
-def native_cells(seeds=SEEDS, robot="YAM_crank_bimanual_aligned_pd_control", tasks=None, kinds=None):
-    "Yield (task, kind, seed, plan dict or reason) for every native shared task x kind x seed."
-    from realm.environments.shared_planner import KINDS, build_plan
-    from realm.environments.task_specs import list_tasks
-    from realm.robots.registry import shared_profiles
-
-    ROBOTS = shared_profiles()
-
-    profile = ROBOTS[robot]()
-    for task in tasks or list_tasks():
-        for kind in kinds or KINDS:
-            for seed in seeds:
-                try:
-                    plan = build_plan(task, profile, np.random.default_rng(seed), [0], kind, "studio")
-                except Exception as exc:  # noqa: BLE001
-                    plan = f"{type(exc).__name__}: {exc}"
-                yield task, kind, seed, plan
-
-
-def census(seeds=SEEDS, native=True, twin_tasks=None, kinds=None, native_tasks=None) -> dict:
+def census(seeds=SEEDS, twin_tasks=None, kinds=None) -> dict:
     """Unique spawned bodies with every cell they appear in, the B-HOBJ mass range and the refused / failed cells."""
     from realm.assets.catalog import Catalog
     from realm.environments.masses import load_masses
@@ -465,17 +318,6 @@ def census(seeds=SEEDS, native=True, twin_tasks=None, kinds=None, native_tasks=N
                             droid_object_rows(obj, preset, masses, shipped, candidates, catalog)]
                     phys = obj.physics or {}
                     add(rows, f"{task}:{kind}", phys.get("mass_scale"), phys.get("mass_clip_kg"))
-    if native:
-        for task, kind, seed, plan in native_cells(seeds, tasks=native_tasks, kinds=kinds):
-            if isinstance(plan, str):
-                skipped.append(dict(suite="native", task=task, kind=kind, seed=seed, reason=plan))
-                continue
-            physics = (plan["episodes"][0].get("physics") or {}) if plan.get("episodes") else {}
-            for o in plan["task"]["objects"] + list(plan.get("pool") or []):
-                rows = [dict(r, suite="native", task=task) for r in shared_object_rows(o, masses)]
-                add(rows, f"{task}:{kind}", physics.get("mass_scale"), physics.get("mass_clip_kg"))
-            add([dict(r, suite="native", task=task) for r in foam_ball_rows(foam_ball_count(plan["task"]), plan["task"])],
-                f"{task}:{kind}")
     from realm.config.shared import MASS_CLIP_KG
 
     out = []
@@ -714,7 +556,6 @@ def main(argv=None):
     o = sub.add_parser("objects")
     o.add_argument("--out", type=Path, required=True)
     o.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
-    o.add_argument("--no-native", action="store_true")
     r = sub.add_parser("robots")
     r.add_argument("--usd-limits", type=Path, required=True)
     r.add_argument("--out", type=Path)
@@ -724,7 +565,7 @@ def main(argv=None):
     e.add_argument("--out", type=Path)
     args = p.parse_args(argv)
     if args.cmd == "objects":
-        result = census(args.seeds, native=not args.no_native)
+        result = census(args.seeds)
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "objects.json").write_text(json.dumps(result, indent=1, default=str))
         (args.out / "objects.md").write_text(objects_markdown(result))

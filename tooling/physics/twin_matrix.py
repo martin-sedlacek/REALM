@@ -24,12 +24,11 @@ import math
 import os
 from pathlib import Path
 
-from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_background,
-                            twin_config, twin_tasks)
+from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_config, twin_tasks)
 from tooling.common import write_json as write
 from tooling.physics import twin_checks
 
-ROBOTS = ("DROID", "G1D", "YAM_crank_bimanual_aligned_pd_control", "YAM")
+ROBOTS = ("DROID",)
 SEEDS = (0, 1234, 2026)
 HOLD_STEPS = 60
 CELL_TIMEOUT_S = 1200
@@ -75,20 +74,12 @@ def plan_cell(robot, task, kind, seed, multi_view=False):
         return dict(cell, status="not_applicable", reason=f"declared verb opt-out for {task_type}")
     try:
         rng = np.random.default_rng(seed)
-        if robot == "DROID":
-            sampled = build_plan(cfg, kind, 1, rng, seed=seed, run_ids=[0], **({"multi_view": True} if multi_view else {}))
-            for spec in sampled.env_specs:
-                spec.extras.setdefault("background", default_background(cfg))
-            plan = sampled.to_dict()
-        else:
-            from realm.environments.shared_planner import build_plan as shared_plan
-            from realm.robots.registry import shared_profiles
-
-            PROFILES = shared_profiles()
-
-            if multi_view:
-                raise ValueError("--multi-view plans DROID's external_1; the shared robots have no such camera")
-            plan = shared_plan(cfg, PROFILES[robot](), rng, [0], kind, twin_background(task), seed=seed)
+        if robot not in ROBOTS:
+            raise ValueError(f"robot {robot!r}: this tree plans {ROBOTS}")
+        sampled = build_plan(cfg, kind, 1, rng, seed=seed, run_ids=[0], **({"multi_view": True} if multi_view else {}))
+        for spec in sampled.env_specs:
+            spec.extras.setdefault("background", default_background(cfg))
+        plan = sampled.to_dict()
         return dict(cell, status="ready", plan=plan, plan_sha256=digest(plan))
     except UnsupportedCell as exc:
         # A measured incompatibility of this plan with this embodiment: declared, never simulated.

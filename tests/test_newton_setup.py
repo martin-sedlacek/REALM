@@ -30,41 +30,10 @@ def test_droid_tuning_reads_its_two_knobs():
     assert ns.droid_tuning({"REALM_NEWTON_GEOM_SOLREF": "none"}).geom_timeconst is None
 
 
-def test_shared_tuning_follows_knobs_and_gripper():
-    tuning = ns.shared_tuning(BimanualKnobs(), environ={})
-    assert tuning == ns.NewtonTuning(eq_timeconst=0.004, geom_timeconst=ns.NEWTON_GEOM_SOLREF)
-    assert not tuning.log                                   # the shared engine never printed these lines
-    off = BimanualKnobs.from_env({"BIMAN_NEWTON_FINGER_MIMIC": "0"})
-    assert ns.shared_tuning(off, environ={}).eq_timeconst is None
-    assert ns.shared_tuning(BimanualKnobs.from_env({"BIMAN_NEWTON_EQ_SOLREF": "0.002"}), environ={}).eq_timeconst == 0.002
-    plain = SimpleNamespace(name="yubi", parameters={})
-    tuning = ns.shared_tuning(BimanualKnobs(), plain, {})
-    assert (tuning.gripper, tuning.pad_solref, tuning.pad_friction) == ("yubi", None, None)
-    own = SimpleNamespace(name="spec", parameters={"pad_solref": 0.003})
-    assert ns.shared_tuning(BimanualKnobs(), own, {}).pad_solref == 0.003
-    env = {"REALM_GRIPPER_PAD_SOLREF": "0.005", "REALM_GRIPPER_PAD_FRICTION": "1.5"}
-    tuning = ns.shared_tuning(BimanualKnobs(), own, env)
-    assert (tuning.pad_solref, tuning.pad_friction) == (0.005, 1.5)
-    assert ns.shared_tuning(BimanualKnobs(), None, env).pad_solref is None      # no gripper: env ignored
-
-
-def test_shared_tuning_geom_knob_keeps_authored_contacts():
-    assert ns.shared_tuning(BimanualKnobs(), environ={"REALM_NEWTON_GEOM_SOLREF": "off"}).geom_timeconst is None
-    assert ns.shared_tuning(BimanualKnobs(), environ={"REALM_NEWTON_GEOM_SOLREF": "0.01"}).geom_timeconst == 0.01
-
-
 def test_equality_labels_name_bodies_for_connect_and_weld_joints_otherwise():
     bodies, joints = ["/w/a", "/w/Robot/left_pad", "/w/Robot/right_pad"], ["/w/Robot/finger_joint"]
     assert ns.equality_labels([0, 1, 2, 9], [1, 2, 0, 0], [2, 5, 7, 0], bodies, joints) == [
         "connect(left_pad-right_pad)", "weld(right_pad-5)", "joint(finger_joint-7)", "9(finger_joint-finger_joint)"]
-
-
-def test_gripper_pad_column_tiles_one_world_mask():
-    rows = np.zeros((2, 3, 2), np.float32)
-    out = ns.gripper_pad_column(rows, np.array([False, True, True]), 0.003, 2)
-    assert out is rows
-    np.testing.assert_array_equal(rows[..., 0], np.float32([[0, 0.003, 0.003]] * 2))
-    assert not rows[..., 1].any()
 
 
 class _Arr:
@@ -119,22 +88,6 @@ def test_droid_sequence_and_lines(stand_ins, capsys):
     assert calls == ["set_newton_contact_gap"] and capsys.readouterr().out == ""
 
 
-def test_shared_sequence_and_lines(stand_ins, capsys):
-    calls, model = stand_ins
-    ns.after_reset(ns.shared_tuning(BimanualKnobs(), environ={}))
-    assert calls == [("set_mjwarp_model_rows", {"eq_solref": (0.004, 1.0)}), ("tune_newton_contacts", (0.004,)),
-                     "set_newton_contact_gap"]
-    assert capsys.readouterr().out == ""                   # the shared engine's tuning prints nothing
-    calls.clear()
-    gripper = SimpleNamespace(name="spec", parameters={"pad_solref": 0.003})
-    ns.after_reset(ns.shared_tuning(BimanualKnobs(), gripper, {"REALM_GRIPPER_PAD_FRICTION": "1.5"}))
-    assert calls[-1] == "set_newton_contact_gap"           # the gripper's pads before the gap, after the contacts
-    assert capsys.readouterr().out.splitlines() == ["newton: spec pad contacts at solref 0.003 s on 6 geoms",
-                                                    "newton: spec pad friction 1.5 on 6 geoms"]
-    np.testing.assert_allclose(model.geom_solref.data[..., 0], [[0, 0.003, 0.003, 0, 0]] * 3)
-    np.testing.assert_allclose(model.geom_friction.data[..., 0], [[1, 1.5, 1.5, 1, 1]] * 3)
-
-
 def test_constants_are_one_block(simulator):
     from realm.sim import scene_builder
     from realm.sim import shared_backend as backend
@@ -144,3 +97,19 @@ def test_constants_are_one_block(simulator):
     assert BimanualKnobs().newton_eq_solref == ns.NEWTON_EQ_SOLREF
     for name in ("NEWTON_GEOM_SOLREF", "NEWTON_EQ_SOLREF", "newton_contact_tuning", "newton_equality_tuning"):
         assert not hasattr(scene_builder, name) and not hasattr(backend, name)
+
+
+def test_one_coupling_time_constant():
+    from realm.config.engine import NEWTON_EQ_SOLREF
+
+    assert BimanualKnobs().newton_eq_solref == NEWTON_EQ_SOLREF == 0.004
+
+
+def test_colliders_authoring_their_contact_keep_it():
+    "The engine's one contact skips exactly the geoms whose asset authors a mixing weight (mjc:solmix)."
+    import numpy as np
+
+    from realm.sim.newton_cfg import asset_contact_rows
+
+    solmix = np.array([[1.0, 1000.0, 1.0, 1000.0]] * 2)
+    assert asset_contact_rows(solmix).tolist() == [[False, True, False, True]] * 2

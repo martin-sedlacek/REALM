@@ -500,15 +500,22 @@ def test_v_aug_ranges():
 
 
 def test_v_bg_room_order_is_shared_and_unchanged():
-    """The room index is an RNG draw: both planners and the runtime table use one ordered tuple."""
+    """The room index is an RNG draw: the planner and the runtime table use one ordered tuple."""
     from realm.config.shared import BACKGROUND_ROOMS
-    from realm.environments import shared_planner as shared_planner
     from realm.environments.perturbations import v_bg
     from realm.sim.rooms import ROOMS as ROOM_TABLE
 
     assert BACKGROUND_ROOMS == ("simple_room", "warehouse", "office", "hospital")
-    assert v_bg.ROOMS is BACKGROUND_ROOMS and shared_planner.draw_room is v_bg.draw_room
+    assert v_bg.ROOMS is BACKGROUND_ROOMS
     assert tuple(ROOM_TABLE) == BACKGROUND_ROOMS
+
+def test_droid_plans_serialise_without_a_transfer():
+    from realm.environments.planner import build_plan
+    from realm.environments.spec import ScenePlan
+
+    plan = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "Default", 1, np.random.default_rng(0))
+    assert "transfer" not in plan.to_dict()["env_specs"][0]
+    assert ScenePlan.from_dict(plan.to_dict()).env_specs[0].transfer is None
 
 # ------------------------------------------------------------------------------------------------
 # the real catalogue, when the ASSETS side has produced it

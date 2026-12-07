@@ -17,7 +17,7 @@ import traceback
 
 import numpy as np
 
-from tooling.common import add_launcher_args, twin_config
+from tooling.common import add_launcher_args
 from tooling.physics import twin_checks
 from tooling.physics.twin_engines import (  # noqa: F401 (collision_bounds: tests)
     ENGINES, ENV0, CapacityError, assert_readback, collision_bounds, tilt_deg, under)
@@ -717,13 +717,9 @@ def cell_findings(record, kind, problems, moved):
 
 
 def build_env(payload, args, engine_class):
-    """The cell's environment (``shared_env`` or ``droid_env``), from the saved plan."""
+    """The cell's environment (``droid_env``), from the saved plan."""
     if is_shared(payload):
-        from realm.environments.env import shared_env
-
-        return shared_env(twin_config(payload['task']), robot=payload['robot'],
-                       num_envs=1, seed=payload['seed'], cameras=True, plan=payload['plan'], depth=True,
-                       perturbation=payload['kind'], background=droid_spec(payload)['extras']['background'])
+        raise ValueError(f"robot {payload['robot']!r}: this tree builds DROID only")
     from realm.environments.env import droid_env
     from realm.environments.spec import ScenePlan
     from realm.rollout import CameraSetup

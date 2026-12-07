@@ -1,17 +1,15 @@
-"""``full_res`` is part of both engines' resume identity: a resume at the same resolution continues the cell, one at
-another resolution is refused by name. Driven through the drivers on the scripted envs of tests/test_driver_replay.py.
+"""``full_res`` is part of the resume identity: a resume at the same resolution continues the cell, one at another
+resolution is refused by name. Driven through the driver on the scripted envs of tests/test_driver_replay.py.
 """
 from __future__ import annotations
 
 import pytest
 
 import realm.eval as droid_driver
-from tests._registered import needs_shared, shared_driver
-from tests.test_driver_replay import Interrupted, _interrupt_after, droid_runner, shared_runner
+from tests.test_driver_replay import Interrupted, _interrupt_after, droid_runner
 
-DRIVERS = {"droid": (droid_runner, droid_driver, {}), "shared": (shared_runner, shared_driver(), dict(no_render=True))}
-#: The engines a resume runs on: the shared one only in a tree that carries it.
-ENGINES = [pytest.param(e, marks=needs_shared) if e == "shared" else e for e in sorted(DRIVERS)]
+DRIVERS = {"droid": (droid_runner, droid_driver, {})}
+ENGINES = sorted(DRIVERS)
 
 
 def _interrupted(engine, monkeypatch, tmp_path):

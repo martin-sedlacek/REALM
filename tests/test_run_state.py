@@ -161,18 +161,10 @@ def test_failed_parquet_write_never_replaces_existing_file(tmp_path, monkeypatch
     assert (tmp_path / "rows.parquet").read_bytes() == before
 
 
-def test_resume_and_compare_refuse_a_different_object_registry(tmp_path):
-    "A51.7: the registry sha is part of a shared run's identity; runs on two registries are not compared."
-    from realm.run_state import require_one_registry
-
+def test_resume_refuses_a_changed_identity_key(tmp_path):
+    "A resume whose identity differs from the committed run's in any key (here ``registry_sha256``) is refused."
     prepare_cell(tmp_path / "a", "task", "V-SC", dict(seed=1, registry_sha256="aaa"))
     trajectories(tmp_path / "a", "V-SC", [0])
     report(tmp_path / "a", [0], kind="V-SC")
     with pytest.raises(ValueError, match="registry_sha256"):
         prepare_cell(tmp_path / "a", "task", "V-SC", dict(seed=1, registry_sha256="bbb"), resume=True)
-    prepare_cell(tmp_path / "b", "task", "V-SC", dict(seed=1, registry_sha256="bbb"))
-    prepare_cell(tmp_path / "c", "task", "V-SC", dict(seed=1, registry_sha256="aaa"))
-    first, second, third = (tmp_path / d / "plans/task_V-SC.run.json" for d in "abc")
-    assert require_one_registry([first, third]) == "aaa"
-    with pytest.raises(ValueError, match="different object registries"):
-        require_one_registry([first, second])

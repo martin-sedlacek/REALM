@@ -34,7 +34,7 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(PROJECT_ROOT))
 
-from tooling.common import add_launcher_args, twin_background, twin_config  # noqa: E402
+from tooling.common import add_launcher_args, twin_config  # noqa: E402
 from tooling.physics.delivery_compare import FORMAT  # noqa: E402
 from tooling.physics.twin_engines import ENV0, under  # noqa: E402
 
@@ -730,16 +730,7 @@ def build(args, family):
         env = droid_env(ScenePlan.from_dict(plan), resolve_preset(args.sim_preset),
                         CameraSetup(render=False, record=False), args.device)
     else:
-        from realm.environments.env import shared_env
-        from realm.environments.shared_planner import build_plan as shared_plan
-        from realm.robots.registry import shared_profiles
-
-        PROFILES = shared_profiles()
-
-        plan = shared_plan(cfg, PROFILES[args.robot](), rng, run_ids, args.kind, twin_background(args.task),
-                           seed=args.seed)
-        env = shared_env(cfg, robot=args.robot, num_envs=args.num_envs, seed=args.seed, cameras=True, plan=plan,
-                         perturbation=args.kind, background=twin_background(args.task))
+        raise ValueError(f"robot {args.robot!r}: this tree builds DROID only")
     env0 = dict(plan, env_specs=plan["env_specs"][:1])
     same = digest(env0) == ref["plan_sha256"] if "plan_sha256" in ref else None
     if not same:

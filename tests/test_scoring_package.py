@@ -5,10 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm.config.shared import CONTACT_FORCE_EPS, FINGER_CLOSURE_FACTOR, SUPPORT_TOL_MIN  # noqa: F401
+from realm.config.shared import CONTACT_FORCE_EPS, SUPPORT_TOL_MIN  # noqa: F401
 from realm.environments import interior as I
 from realm.environments import predicates as P
-from tests._registered import needs_shared, profiles
 from tooling.physics import predicate_audit as A
 
 UP = np.array([[0.0, 0.0, 0.0, 1.0]])
@@ -146,38 +145,6 @@ def test_surface_under_a_footprint_follows_the_target_pose():
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# S3: the shared hands' GRASP needs closure, as DROID's
-# ------------------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("closure, held", [(0.0, False), (FINGER_CLOSURE_FACTOR, False), (0.5, True)])
-def test_shared_grasp_needs_both_fingers_and_closure(closure, held):
-    assert A.shared_credit("GRASP", (True, True), A._block((0.3, 0.0)), closure=closure) is held
-    assert A.shared_credit("GRASP", (True, False), A._block((0.3, 0.0)), closure=1.0) is False
-
-
-@needs_shared
-def test_every_shared_robot_gives_its_hands_closure_term():
-    "Every shared robot plugin: two finger joints per hand, open != closed, and RobotFacts carries them."
-    from realm.environments.shared_scoring import RobotFacts
-
-    for name, make in profiles().items():
-        robot = make()
-        facts = RobotFacts.of(robot)
-        for side in robot.sides:
-            opened, closed = np.asarray(facts.finger_open[side]), np.asarray(facts.finger_closed[side])
-            assert len(robot.finger_joints[side]) == len(opened) == len(closed), name
-            assert np.all(opened != closed), name
-
-
-def test_a_stand_in_robot_without_finger_joints_scores_no_grasp():
-    from realm.environments.shared_scoring import LinkContactInputs, ObjectFacts, RobotFacts, SharedSnapshot, WaveFacts
-
-    wave = WaveFacts(RobotFacts(30.0, {"right": [["a"], ["b"]]}), ObjectFacts(1, contact_cols={"main": [0]}), "main")
-    inputs = LinkContactInputs(SharedSnapshot(contact={"a": np.ones((1, 1), bool), "b": np.ones((1, 1), bool)}), wave)
-    with pytest.raises(NotImplementedError, match="finger joint positions"):
-        inputs.grasped()
-
-
-# ------------------------------------------------------------------------------------------------------------------
 # S4: LIFT_* measures the object's bottom, not its box centre
 # ------------------------------------------------------------------------------------------------------------------
 def test_lifted_off_reads_the_bottom():
@@ -208,38 +175,6 @@ def test_one_contact_threshold():
     touch = A.droid_snapshot(A._block((0.3, 0.0)), main_force=0.04)
     assert not A.droid_credit("put", "REACH", A._REACH_START, touch)
     assert A.droid_credit("put", "REACH", A._REACH_START, A.droid_snapshot(A._block((0.3, 0.0)), main_force=0.06))
-
-
-def _shared_inputs(main_pose, frames):
-    from realm.environments.shared_scoring import LinkContactInputs, ObjectFacts, RobotFacts, SharedSnapshot, WaveFacts
-
-    wave = WaveFacts(RobotFacts(30.0, {}), ObjectFacts(len(main_pose[0]), box_frames=frames), "main", "target")
-    return LinkContactInputs(SharedSnapshot(main_pose=main_pose, target_pose=main_pose), wave)
-
-
-def test_shared_positions_are_box_centres():
-    "The root pose carries the box centre offset (turned with the body), as DROID's centres are read."
-    yaw90 = np.array([[np.cos(np.pi / 4), 0.0, 0.0, np.sin(np.pi / 4)]])      # wxyz, 90 deg about z
-    pose = (np.array([[1.0, 0.0, 0.0]]), yaw90)
-    x = _shared_inputs(pose, {"main": ((0.1, 0.0, 0.05), (1.0, 0.0, 0.0, 0.0)),
-                              "target": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0))})
-    np.testing.assert_allclose(x.main_position(), [[1.0, 0.1, 0.05]], atol=1e-12)
-    np.testing.assert_allclose(x.target_position(), [[1.0, 0.0, 0.0]], atol=1e-12)
-
-
-def test_an_articulated_targets_box_frame_undoes_its_root_rotation():
-    "Root link turned in its box frame (``root_quat``): the target's frame is the box's, not the root link's."
-    root = np.array([np.cos(np.pi / 4), np.sin(np.pi / 4), 0.0, 0.0])          # 90 deg about x, wxyz
-    pose = (np.zeros((1, 3)), root[None])
-    x = _shared_inputs(pose, {"main": ((0.0, 0.0, 0.0), tuple(root)), "target": ((0.0, 0.0, 0.0), tuple(root))})
-    _, quat = x.target_frame()
-    assert P.upright(quat).tolist() == [True]
-
-
-def test_shared_inputs_without_box_frames_refuse_positions():
-    x = _shared_inputs((np.zeros((1, 3)), np.array([[1.0, 0, 0, 0]])), {})
-    with pytest.raises(NotImplementedError, match="box frame"):
-        x.main_position()
 
 
 # ------------------------------------------------------------------------------------------------------------------

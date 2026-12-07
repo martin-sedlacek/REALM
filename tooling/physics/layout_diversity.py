@@ -70,7 +70,7 @@ def plan_one(robot, task, kind, rng, run_id, seed) -> dict:
     """The one-env plan dict of the cell, run ``run_id``, drawn from ``rng`` as the robot's evaluation driver does
     (DROID: ``ScenePlan.to_dict``; the planner itself, so a parked task plans too)."""
     from realm.environments.planner import build_plan, default_background
-    from tooling.common import twin_background, twin_config
+    from tooling.common import twin_config
 
     cfg = twin_config(task)
     if robot == "DROID":
@@ -78,12 +78,7 @@ def plan_one(robot, task, kind, rng, run_id, seed) -> dict:
         for spec in plan.env_specs:
             spec.extras.setdefault("background", default_background(cfg))
         return plan.to_dict()
-    from realm.environments.shared_planner import build_plan as shared_plan
-    from realm.robots.registry import shared_profiles
-
-    PROFILES = shared_profiles()
-
-    return shared_plan(cfg, PROFILES[robot](), rng, [run_id], kind, twin_background(task), seed=seed)
+    raise ValueError(f"robot {robot!r}: this tree plans DROID only")
 
 
 def plan_env(robot, task, kind, rng, run_id, seed):

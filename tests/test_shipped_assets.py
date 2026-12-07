@@ -91,7 +91,7 @@ def test_newton_and_the_off_switch_keep_the_registry_wrappers(packages, monkeypa
 
 
 def test_one_object_follows_engine_plan_on_both_engines_and_the_off_switch(packages, monkeypatch):
-    "The shared twins take their objects through engine_object, so they honour REALM_SHIPPED_ASSETS like DROID."
+    "Every object goes through engine_object, so it honours REALM_SHIPPED_ASSETS."
     plan = packages(_plan(perturbation="Default", num_envs=1))
     objects = plan.env_specs[0].objects
     spawned = shipped.engine_plan(plan, "physx").env_specs[0].objects
@@ -99,8 +99,6 @@ def test_one_object_follows_engine_plan_on_both_engines_and_the_off_switch(packa
     assert all(shipped.engine_object(o, "newton") is o for o in objects)
     monkeypatch.setenv(shipped.SHIPPED_ENV, "off")
     assert all(shipped.engine_object(o, "physx") is o for o in objects)
-    twins = (Path(__file__).parents[1] / "realm/sim/shared_twins.py").read_text()
-    assert "engine_object(ObjectSpec(**fields), backend.family)" in twins and "shipped_object" not in twins
 
 
 def test_a_stand_in_without_a_package_or_with_another_size_is_kept(packages, monkeypatch):

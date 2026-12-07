@@ -12,8 +12,7 @@ must have its pinned pieces; the parameters that shape them must equal the pinne
 runs this in ``make check``.
 
 ``--census`` (pxr, newton, warp on CPU, the asset roots; the simulator image has them): every object the plans spawn
-on Newton (every twin task x kind x seed 0 / 1234 / 2026 on DROID, every native shared task x kind x seed, every
-built object-list row at its native size), composed as the spawners compose it, REALM's Newton collider rules
+on Newton (every twin task x kind x seed 0 / 1234 / 2026 on DROID, every built object-list row at its native size), composed as the spawners compose it, REALM's Newton collider rules
 applied, read by Newton's own USD importer with REALM's prediction of its CoACD calls
 (:func:`realm.sim.colliders.newton_coacd.importer_requests`); a component whose hull test fails in metres at its
 shape's scale is a CoACD component, under its cache key. Reports components that are not pinned or no longer used.
@@ -154,15 +153,14 @@ def _refused(plan) -> bool:
 
 
 def spawn_items(seeds=SEEDS) -> tuple:
-    """({(usd, scale, static): asset label}, refused cells, [failures]) of every object the plans spawn: twin plans on DROID, native
-    shared plans, and every built object-list row at its native size."""
+    """({(usd, scale, static): asset label}, refused cells, [failures]) of every object the plans spawn: twin plans on DROID
+    and every built object-list row at its native size."""
     from realm.assets.catalog import Catalog
     from realm.assets.registry import registry
-    from realm.assets.wrappers import extent, is_built
-    from realm.environments.task_specs import asset_key
+    from realm.assets.wrappers import is_built
     from realm.sim.object_usd import usd_path_of
     from realm.sim.wrapper_usd import wrapper_file
-    from tooling.physics.value_census import native_cells, twin_cells
+    from tooling.physics.value_census import twin_cells
 
     items, failures, refused = {}, [], 0
     catalog, reg = Catalog.load(), registry()
@@ -174,22 +172,6 @@ def spawn_items(seeds=SEEDS) -> tuple:
         else:
             for obj in (o for spec in plan.env_specs for o in spec.objects if o.kind != "primitive"):
                 _add(items, usd_path_of(obj, catalog), obj.scale, bool(obj.fixed_base and not obj.is_articulated))
-    for task, kind, seed, plan in native_cells(seeds):
-        if _refused(plan):
-            refused += 1
-            continue
-        if isinstance(plan, str):
-            failures.append(f"native {task} {kind} {seed}: {plan}")
-            continue
-        for o in plan["task"]["objects"] + list(plan.get("pool") or []):
-            key = asset_key(o["asset"])
-            if not key or key not in reg:
-                continue
-            row, bbox = reg[key], [float(v) for v in o["bounding_box"]]
-            usd = wrapper_file(key, row, bbox, o["asset"]) if is_built(row) else row["usd"]
-            native = extent(row, bbox)
-            scale = tuple(b / n for b, n in zip(bbox, native)) if native else (1.0, 1.0, 1.0)
-            _add(items, usd, scale, bool(o.get("fixed_base")))
     for key, row in sorted(reg.items()):
         if is_built(row):
             _add(items, wrapper_file(key, row), (1.0, 1.0, 1.0), False)

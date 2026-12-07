@@ -1,19 +1,13 @@
 """A41.5 evaluation-stream census (host): which cells cannot plan all the rollouts of one evaluation?
 
     uv run python -m tooling.physics.stream_census --out tmp/p8/stream_census [--jobs 16] [--repeats 25]
-    uv run python -m tooling.physics.stream_census --suite twin --robots G1D --tasks put_banana_into_box --kinds VB-POSE
+    uv run python -m tooling.physics.stream_census --tasks put_banana_into_box --kinds VB-POSE
 
 The twin matrix and the plan goldens plan rollout 0 of each cell; an evaluation plans every rollout from one
-generator seeded with ``DEFAULT_SEED`` (``realm.eval`` wave by wave, ``realm.shared_eval`` every wave up front),
-so one rollout that cannot be planned stops the whole cell. This tool plans that stream for every cell:
-
-* ``twin``: every robot of the twin matrix (``twin_matrix.ROBOTS``) x active twin task x kind, each rollout planned
-  as ``layout_diversity.plan_env`` plans it (one env per call: the same plans as a wave of any width, asserted in
-  ``tests/test_layout_diversity.py``);
-* ``native``: every shared robot of the twin matrix x native shared task (``task_specs.list_tasks``) x kind,
-  each rollout planned by ``realm.environments.shared_planner.build_plan`` with run id ``[r]`` on the one
-  generator (non-structural kinds draw one task stream per episode and nothing per call; structural kinds
-  run one env per wave), background ``studio`` as ``shared_eval`` defaults.
+generator seeded with ``DEFAULT_SEED`` (``realm.eval`` wave by wave), so one rollout that cannot be planned stops the
+whole cell. This tool plans that stream for every cell, suite ``twin``: every robot of the twin matrix
+(``twin_matrix.ROBOTS``) x active twin task x kind, each rollout planned as ``layout_diversity.plan_env`` plans it
+(one env per call: the same plans as a wave of any width, asserted in ``tests/test_layout_diversity.py``).
 
 Per cell: ``ok`` (all rollouts planned), ``refused`` (a declared refusal: the twin matrix's declared
 incompatibilities, ``UnsupportedCell`` or a ``NotImplementedError`` naming a deliberate refusal, raised by
@@ -107,63 +101,24 @@ def twin_cell(robot, task, kind, repeats=REPEATS, seed=None) -> dict:
                                f"{robot}/{task}/{kind}", seed))
 
 
-def native_cell(robot, task, kind, repeats=REPEATS, seed=None, background="studio") -> dict:
-    "Census row of one native shared cell (``shared_planner.build_plan`` per rollout on one generator)."
-    import numpy as np
-
-    from realm.config.shared import DEFAULT_SEED
-    from realm.environments.capabilities import UnsupportedCell
-    from realm.environments.shared_planner import build_plan, refuse_empty_clutter
-    from realm.environments.task_specs import load_spec
-    from realm.robots.registry import shared_profiles
-
-    ROBOTS = shared_profiles()
-
-    seed = DEFAULT_SEED if seed is None else seed
-    cell = dict(suite="native", robot=robot, task=task, kind=kind, seed=seed, repeats=repeats)
-    spec, profile = load_spec(task), ROBOTS[robot]()
-    rng = np.random.default_rng(seed)
-    plans = []
-
-    def plan_one(run_id):
-        plans.append(build_plan(spec, profile, rng, [run_id], kind, background))
-        return plans[-1]
-
-    row = stream(plan_one, repeats, f"{robot}/{task}/{kind}", seed)
-    if row["status"] == "ok":
-        try:
-            refuse_empty_clutter(plans)   # the drivers' stream-level refusal (realm.shared_eval)
-        except UnsupportedCell as exc:
-            row = dict(status="refused", planned=0, reason=f"UnsupportedCell: {exc}"[:300])
-    return dict(cell, **row)
-
-
 def _cell(args) -> dict:
-    suite, robot, task, kind, repeats, seed = args
-    return (twin_cell if suite == "twin" else native_cell)(robot, task, kind, repeats, seed)
+    _suite, robot, task, kind, repeats, seed = args
+    return twin_cell(robot, task, kind, repeats, seed)
 
 
-def cells(suites=("twin", "native"), robots=None, tasks=None, kinds=None) -> list:
+def cells(suites=("twin",), robots=None, tasks=None, kinds=None) -> list:
     "(suite, robot, task, kind) of every census cell."
-    from realm.environments.shared_planner import KINDS
-    from realm.environments.task_specs import list_tasks
+    from tooling.common import twin_tasks
     from tooling.gallery import cells as gallery
     from tooling.physics.twin_matrix import ROBOTS
 
-    out = []
-    if "twin" in suites:
-        from tooling.common import twin_tasks
-
-        out += [("twin", r, t, k) for r in robots or ROBOTS for t in twin_tasks(r, tasks or gallery.tasks(parked=())[0])
-                for k in kinds or gallery.kinds()]
-    if "native" in suites:
-        shared = [r for r in robots or ROBOTS if r != "DROID"]
-        native = [t for t in (tasks or list_tasks()) if "/" in t]
-        out += [("native", r, t, k) for r in shared for t in native for k in kinds or KINDS]
-    return out
+    if "twin" not in suites:
+        return []
+    return [("twin", r, t, k) for r in robots or ROBOTS for t in twin_tasks(r, tasks or gallery.tasks(parked=())[0])
+            for k in kinds or gallery.kinds()]
 
 
-def run(suites=("twin", "native"), robots=None, tasks=None, kinds=None, repeats=REPEATS, seed=None, jobs=1) -> list:
+def run(suites=("twin",), robots=None, tasks=None, kinds=None, repeats=REPEATS, seed=None, jobs=1) -> list:
     "Census rows of every cell, in :func:`cells` order."
     groups = [(*c, repeats, seed) for c in cells(suites, robots, tasks, kinds)]
     if jobs <= 1:
@@ -205,7 +160,7 @@ def markdown(rows) -> str:
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path)
-    p.add_argument("--suite", nargs="+", default=["twin", "native"], choices=["twin", "native"])
+    p.add_argument("--suite", nargs="+", default=["twin"], choices=["twin"])
     p.add_argument("--robots", nargs="+")
     p.add_argument("--tasks", nargs="+")
     p.add_argument("--kinds", nargs="+")

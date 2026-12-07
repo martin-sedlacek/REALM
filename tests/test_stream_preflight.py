@@ -14,7 +14,7 @@ import pytest
 from realm.environments.capabilities import UnsupportedCell
 from realm.environments.stream_preflight import UnplannableCell, plan_stream, waves
 from realm.placement import PlacementError
-from tests._registered import needs_shared, profiles, shared_driver
+from tests._registered import shared_driver
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
@@ -60,32 +60,6 @@ def test_droid_preflight_leaves_the_runs_plans_unchanged(kind):
                           cell="DROID", seed=1234, repeats=8)
     assert [_digest(p) for p in checked] == reference                 # the preflight saw the run's plans
     assert [_digest(p) for p in run_waves(rng)] == reference          # and consumed none of the run's draws
-
-
-@needs_shared
-def test_shared_preflight_is_the_drivers_up_front_plan():
-    "realm.shared_eval: plan_stream over the run's generator equals the former list of waves."
-    from realm.environments.shared_planner import build_plan
-    from realm.environments.task_specs import load_spec
-
-    spec, profile = load_spec("BIMANUAL/cap_the_pen"), profiles()["YAM_crank_bimanual_aligned_pd_control"]()
-    old = np.random.default_rng(7)
-    before = [build_plan(spec, profile, old, range(w, min(w + 2, 5)), "VB-POSE", "studio") for w in range(0, 5, 2)]
-    rng = np.random.default_rng(7)
-    after = plan_stream(lambda ids: build_plan(spec, profile, rng, ids, "VB-POSE", "studio"), waves(5, 2),
-                        cell="c", seed=7, repeats=5)
-    assert [_digest(p) for p in after] == [_digest(p) for p in before]
-
-
-@needs_shared
-def test_the_known_cell_is_unplannable_at_the_default_seed():
-    "G1D/put_banana_into_box/VB-POSE: rollout 9 of the evaluation stream at DEFAULT_SEED (A41.5 census)."
-    from realm.config.shared import DEFAULT_SEED
-    from tooling.physics.stream_census import twin_cell
-
-    row = twin_cell("G1D", "put_banana_into_box", "VB-POSE", repeats=10, seed=DEFAULT_SEED)
-    assert (row["status"], row["rollout"]) == ("unplannable", 9)
-    assert "cannot plan 10 rollouts at seed 1234" in row["reason"]
 
 
 def test_both_drivers_plan_the_full_stream_before_any_scene():

@@ -51,23 +51,6 @@ def droid_tuning(environ=None) -> NewtonTuning:
                         geom_timeconst=timeconst(NEWTON_GEOM_SOLREF if geom is None else geom), log=True)
 
 
-def shared_tuning(knobs, gripper=None, environ=None) -> NewtonTuning:
-    """The shared engine's tuning: geoms (``REALM_NEWTON_GEOM_SOLREF`` overrides; ``off`` keeps the authored contacts),
-    Dex1 equality rows with ``knobs.newton_finger_mimic``, a gripper's pads."""
-    settings = EngineSettings.from_env(environ)
-    mimic = knobs is not None and knobs.newton_finger_mimic
-    solref = friction = None
-    if gripper is not None:
-        solref = settings.gripper_pad_solref or gripper.parameters.get("pad_solref")
-        friction = settings.gripper_pad_friction
-    geom = settings.newton_geom_solref
-    return NewtonTuning(eq_timeconst=float(knobs.newton_eq_solref) if mimic else None,
-                        geom_timeconst=timeconst(NEWTON_GEOM_SOLREF if geom is None else geom),
-                        gripper=None if gripper is None else gripper.name,
-                        pad_solref=float(solref) if solref else None,
-                        pad_friction=float(friction) if friction else None)
-
-
 def equality_labels(types, obj1, obj2, bodies, joints) -> list:
     """``kind(a-b)`` per MuJoCo equality row: bodies name connect / weld ends, joints the rest (last path element)."""
     rows = []

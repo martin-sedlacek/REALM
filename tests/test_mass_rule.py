@@ -241,17 +241,6 @@ def dataclasses_replace(obj, **kw):
     return dataclasses.replace(obj, **kw)
 
 
-def test_pour_balls_are_weighed_by_the_rule():
-    from realm.assets.mass_rule import BALL_DEFAULT_CLASS, ball_decision
-
-    r = 0.003
-    default = ball_decision(dict(rubric=dict(n_foam_balls=6)), r)
-    assert default["mass_kg"] == pytest.approx(4 / 3 * np.pi * r ** 3 * CLASSES[BALL_DEFAULT_CLASS].density)
-    assert default["groups"][0]["source"] == "declared default"
-    foam = ball_decision(dict(rubric=dict(n_foam_balls=6, ball_material="foam")), r)
-    assert foam["mass_kg"] == pytest.approx(4 / 3 * np.pi * r ** 3 * 50.0)
-
-
 def test_articulated_objects_plan_the_mass_they_spawn_with():
     """The spawn keeps an articulated object's authored masses (apply_collider_rules' legacy branch, both
     engines); the planner reads the same numbers from the stored facts (A42.4: one source), not the rule."""
@@ -439,14 +428,8 @@ def test_both_engines_and_both_builders_call_the_one_rule():
     mass = _src("realm/sim/mass.py")
     assert "changed = apply_mass_rule(prim, hints" in colliders
     assert "def plan_masses(" not in colliders + mass and "MASS_RULE_MAX_FACTOR" not in colliders + mass
-    # DROID builder (both engines; the shared engine's twin objects come through it too) and the shared engine
+    # DROID builder (both engines)
     assert "hints=object_hint(spec, catalog)" in _src("realm/sim/objects.py")
-    assert "from realm.sim.objects import" in _src("realm/sim/shared_twins.py")
-    assert "hints=shared_object_hint(o)" in _src("realm/sim/shared_scene.py")
-    assert "hints=hints" in _src("realm/sim/shared_scene.py")
-    # no engine-specific density defaults left: the shared engine's 500 kg/m^3 registry override is gone
-    assets = _src("realm/sim/assets.py")
-    assert "USD_DENSITY" not in assets and "density=r.get(" not in assets
     # the planner decides with the same function the spawn step calls, on facts measured by the same function
     assert "from realm.assets.mass_rule import decide" in _src("realm/environments/masses.py")
     assert "body_mass_facts" in _src("tooling/placement/plan_masses.py")
@@ -456,12 +439,10 @@ def test_both_engines_and_both_builders_call_the_one_rule():
 def test_hints_are_the_same_for_a_stand_in_and_its_shipped_package():
     import dataclasses
 
-    from realm.assets.mass_rule import object_hint, shared_object_hint
+    from realm.assets.mass_rule import object_hint
     from realm.environments.spec import ObjectSpec
 
     wrapper = ObjectSpec(name="teaspoon", role="main", kind="usd", position=[0, 0, 0], semantic_class="teaspoon",
                          usd_path="${REALM_ASSET_ROOT}/bimanual/assets/objects/teaspoon__eilfij/model.usda")
     package = dataclasses.replace(wrapper, usd_path="${REALM_ASSET_ROOT}/simready/x/simready_usd/sm_x_01.usd")
     assert object_hint(wrapper) == object_hint(package) == ("teaspoon", "teaspoon")
-    shared = dict(name="teaspoon", asset=dict(source="droid_twin", object=dataclasses.asdict(wrapper)))
-    assert shared_object_hint(shared) == object_hint(wrapper)

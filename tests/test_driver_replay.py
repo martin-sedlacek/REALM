@@ -1,11 +1,10 @@
-"""Characterisation of both drivers end to end on the host: ``realm.eval.evaluate`` (DROID) and
-``realm.shared_eval.evaluate`` (shared engine) run with the debug policy against scripted environments
-substituted at their seams (``eval._import_stack``; ``realm.environments.env.shared_env`` and
-``launcher.active_backend``), and every artifact they write is pinned: the report CSV and summary, the
-plan journal, the run manifest, the trajectory and video parquets, and the order of the environment calls.
+"""Characterisation of the driver end to end on the host: ``realm.eval.evaluate`` (DROID) runs with the debug policy
+against scripted environments substituted at its seam (``eval._import_stack``), and every artifact it writes is
+pinned: the report CSV and summary, the plan journal, the run manifest, the trajectory and video parquets, and the
+order of the environment calls.
 
 Scenarios: one wave, two waves, a partial last wave, resume after a committed prefix, an env finishing
-early (every scenario) and, on the shared engine, an env going non-finite. Volatile provenance (git
+early (every scenario). Volatile provenance (git
 commit, source and registry hashes) is masked before hashing. A deliberate change of driver behaviour
 reprints the table with:
 
@@ -19,7 +18,7 @@ import os
 import sys
 from collections import OrderedDict
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -30,24 +29,17 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import realm.eval as droid_driver  # noqa: E402
-import realm.sim.launcher as shared_launcher  # noqa: E402
 from realm.assets.catalog import Catalog  # noqa: E402
 from realm.environments.planner import build_plan  # noqa: E402
-from realm.sim.shared_backend import DEFAULT as DEFAULT_BACKEND  # noqa: E402
 from realm.sim.presets import resolve_preset  # noqa: E402
 from tests.conftest import machine_variable  # noqa: E402
 from realm.config.shared import CONTROL_HZ  # noqa: E402
 from realm.environments.env_logic import ViewPoses  # noqa: E402
 from realm.wave import StepResult  # noqa: E402
-from tests.fakes.wave_env import TaskEnvReads  # noqa: E402
-from tests._registered import needs_shared, profiles, shared_driver as _shared_driver  # noqa: E402
 
-#: The shared engine's driver (realm.shared_eval); None in a tree without it, whose shared scenarios skip.
-shared_driver = _shared_driver()
 
 VOLATILE = frozenset({"git_commit", "source_sha256", "registry_sha256"})
 DROID_TASK = "put_green_block_into_bowl"
-SHARED_TASK = "G1/put_fruit_on_plate"
 
 
 class Interrupted(RuntimeError):
@@ -260,142 +252,6 @@ def droid_runner(monkeypatch):
     return run
 
 
-# ---- shared engine ----------------------------------------------------------------------------------
-class FakeRubric(SimpleNamespace):
-    "The scorer members the shared driver reads; ``fingers`` is the last update's, as ``WaveScorer.fingers``."
-
-    @property
-    def fingers(self):
-        return self.last_fingers
-
-
-class FakeTaskEnv(TaskEnvReads):
-    """``realm.environments.env.shared_env``: joints follow the command; the stage ladder, grasps, contacts
-    and object poses are scripted per run id (``SUCCESS_AT``; ``BLOWS_UP``: the step from which that run's
-    state and hands are non-finite; ``FAULTS_AT``: the step from which that run's object pose read is unusable)."""
-
-    SUCCESS_AT = {0: 5, 2: 3}
-    BLOWS_UP = {1: 4}
-    FAULTS_AT: dict = {}
-    BLANK_AT: dict = {}
-    DIVERGES_AT: dict = {}   # run id -> (step, realm.sim.divergence reason): Env.divergence from that step
-    VIEWS = ("head_left", "left_wrist", "right_wrist")
-    calls: list = []
-
-    def __init__(self, spec, robot, num_envs, plan, **kwargs):
-        self.spec, self.plan, self.num_envs = plan["task"], plan, num_envs
-        self.robot = profiles()[robot]()
-        self.calls.append(("build", [e["run_id"] for e in plan["episodes"]], robot,
-                           {k: v for k, v in sorted(kwargs.items()) if k not in ("backend", "perf", "full_res", "timings")}))
-        self.room_names, self.background, self.light = [], kwargs["background"], None
-        self.cameras = kwargs["cameras"]
-        self.control_hz = self.robot.control_hz
-        self.objects = {o["name"]: o for o in self.spec["objects"]}
-        self.prompts = [f"prompt {e['run_id']}" for e in plan["episodes"]]
-        self.placeholders, self.table_top_z = [], 0.75
-        self.scene = SimpleNamespace(env_origins=np.arange(num_envs)[:, None] * np.array([[2.0, 0.0, 0.0]]))
-        self.collisions = SimpleNamespace(flags=self._flags, read=self._read)
-        self.scorer = FakeRubric(stages=["reach", "grasp", "place"], unsupported=[],
-                                 grasped=self._grasped, placed=lambda: np.zeros(num_envs, bool),
-                                 placed_fraction=lambda: np.full(num_envs, 0.5), last_fingers={})
-        self.state = np.zeros((num_envs, self.robot.action_dim))
-        self.tick = 0
-        self._update_fingers()
-
-    @property
-    def run_ids(self):
-        return [e["run_id"] for e in self.plan["episodes"]]
-
-    def rebind(self, plan):
-        self.plan = plan
-
-    def _flags(self):
-        return (np.array([(self.tick + r) % 4 == 1 for r in self.run_ids]),
-                np.array([self.tick % 6 == 2 for _ in self.run_ids]))
-
-    def _read(self):
-        "CollisionMonitor.read: the flags and, behind the environment flag, a scripted force [N]."
-        self_flags, env_flags = self._flags()
-        return self_flags, env_flags, np.where(env_flags, [12.5 + r for r in self.run_ids], 0.0)
-
-    def _grasped(self):
-        return np.array([1 <= self.tick - r <= 3 for r in self.run_ids])
-
-    def _blown(self):
-        return np.array([self.tick >= self.BLOWS_UP.get(r, 10 ** 9) for r in self.run_ids])
-
-    @property
-    def pose_faults(self):
-        return np.array([self.tick >= self.FAULTS_AT.get(r, 10 ** 9) for r in self.run_ids])
-
-    @property
-    def blank_faults(self):
-        "Env.blank_faults: ``BLANK_AT`` (run id -> step) scripts the step from which that run's views are blank."
-        return np.array([self.tick >= self.BLANK_AT.get(r, 10 ** 9) for r in self.run_ids])
-
-    @property
-    def divergence(self):
-        "Env.divergence: ``DIVERGES_AT`` scripts the step and reason from which that run diverged."
-        return _diverged(self.DIVERGES_AT, self.run_ids, self.tick)
-
-    def _update_fingers(self):
-        hands = self.state[:, :3] * 0.2 + 0.01 * self.tick
-        hands[self._blown()] = np.nan
-        self.scorer.last_fingers = {side: [hands + k, hands - k] for k, side in enumerate(self.robot.sides)}
-
-    def policy_state(self):
-        state = self.state.copy()
-        state[self._blown()] = np.nan
-        return state
-
-    def _obs(self):
-        images = {view: np.full((self.num_envs, 4, 4, 3), (self.tick * 5 + k) % 256, np.uint8)
-                  for k, view in enumerate(self.VIEWS)}
-        return dict(state=self.policy_state(), prompt=self.prompts, images=images)
-
-    def reset(self):
-        self.calls.append(("reset",))
-        self.tick = 0
-        self.state = np.tile(self.robot.start_canonical(), (self.num_envs, 1)) + np.arange(self.num_envs)[:, None] * 0.01
-        self._update_fingers()
-        return self._obs()
-
-    def step(self, command, render, passes=1, ended=None):
-        self.calls.append(("step", bool(render), int(passes), np.round(np.nan_to_num(command), 6).tolist()))
-        self.tick += 1
-        self.state = 0.5 * self.state + 0.5 * np.asarray(command, float) + 0.002 * self.tick
-        self._update_fingers()
-        reached = np.array([[self.tick >= 1, self.tick >= 2 + r, self.tick >= self.SUCCESS_AT.get(r, 10 ** 9)]
-                            for r in self.run_ids])
-        return StepResult(self._obs() if render else None, reached, reached[:, -1])
-
-    def object_pose(self, name):
-        k = list(self.objects).index(name)
-        position = np.tile([0.4 + 0.1 * k, 0.0, 0.8], (self.num_envs, 1)) + 0.002 * self.tick
-        return position, np.tile([1.0, 0.0, 0.0, 0.0], (self.num_envs, 1))
-
-    def close(self):
-        self.calls.append(("close",))
-
-
-def shared_runner(monkeypatch):
-    "``evaluate`` of the shared driver over :class:`FakeTaskEnv`, with the replay's fixed arguments."
-    without_data_tree(monkeypatch)
-    FakeTaskEnv.calls = []
-    module = ModuleType("realm.environments.env")
-    module.shared_env = FakeTaskEnv
-    monkeypatch.setitem(sys.modules, module.__name__, module)
-    monkeypatch.setattr(shared_launcher, "active_backend", lambda: DEFAULT_BACKEND)
-    monkeypatch.setattr(shared_driver, "VideoRecorder", FakeRecorder)
-    monkeypatch.setattr(shared_driver, "ffmpeg_executable", lambda: "ffmpeg")  # FakeRecorder encodes nothing
-
-    def run(log_dir, **kwargs):
-        arguments = dict(robot="G1D", model_type="debug", log_dir=str(log_dir), max_steps=10, horizon=4, seed=7)
-        arguments.update(kwargs)
-        return droid_driver.evaluate(task_cfg_path=SHARED_TASK, **arguments)   # the one evaluate(); G1D: shared
-    return run
-
-
 # ---- artifacts --------------------------------------------------------------------------------------
 def _masked(value):
     if isinstance(value, dict):
@@ -482,39 +338,14 @@ def droid_resume(run, tmp_path, monkeypatch):
     return run(tmp_path, repeats=3, num_envs=2, no_record=False, resume=True)
 
 
-def shared_one_wave(run, tmp_path, monkeypatch):
-    return run(tmp_path, repeats=2, num_envs=2, no_record=True, no_render=True)
-
-
-def shared_two_waves(run, tmp_path, monkeypatch):
-    return run(tmp_path, repeats=4, num_envs=2, no_record=False)
-
-
-def shared_partial_last_wave(run, tmp_path, monkeypatch):
-    return run(tmp_path, repeats=3, num_envs=2, no_record=True, no_render=True, render_passes=-1)
-
-
-def shared_resume(run, tmp_path, monkeypatch):
-    save = _interrupt_after(monkeypatch, shared_driver, 2)
-    with pytest.raises(Interrupted):
-        run(tmp_path, repeats=3, num_envs=2, no_record=False)
-    monkeypatch.setattr(shared_driver, "save_results", save)
-    return run(tmp_path, repeats=3, num_envs=2, no_record=False, resume=True)
-
-
 SCENARIOS = {
     "droid_one_wave": ("droid", droid_one_wave),
     "droid_two_waves": ("droid", droid_two_waves),
     "droid_partial_last_wave": ("droid", droid_partial_last_wave),
     "droid_resume": ("droid", droid_resume),
-    "shared_one_wave": ("shared", shared_one_wave),
-    "shared_two_waves": ("shared", shared_two_waves),
-    "shared_partial_last_wave": ("shared", shared_partial_last_wave),
-    "shared_resume": ("shared", shared_resume),
 }
 
-#: The shared scenarios' summary.json digests changed on 2026-11-18 (NOTE 70) by the ``sim_faults``
-#: ({"PHYSICS_NAN": 1}) key alone: without it each summary hashes to its earlier pin. Every report and returned-rows
+#: Every report and returned-rows
 #: digest changed on 2026-11-18 (P1f) by the empty ``sim_fault_reason`` column alone: with RESULT_COLUMNS and the
 #: row writers patched back to the old column set, all eight scenarios reproduce their earlier pins.
 #: The four DROID scenarios' report, summary and returned-rows digests changed in d3 (A36) by DROID's status read
@@ -526,8 +357,8 @@ SCENARIOS = {
 #: Every report, summary and returned-rows digest changed on 2026-11-22 (contact-force) by the two environment
 #: contact force columns alone (env_contact_force_peak / env_contact_impulse, scripted forces in the fakes): with
 #: RESULT_COLUMNS and result_row patched back to the old column set, all eight scenarios reproduce their earlier pins.
-#: The pins, ``tests/golden/driver_replay.json`` (``python tests/test_driver_replay.py --update`` rewrites the scenarios
-#: this tree runs: the DROID release cut repins its DROID ones, whose plans record its version).
+#: The pins, ``tests/golden/driver_replay.json`` (``python tests/test_driver_replay.py --update`` rewrites them; the
+#: DROID release cut repinned them, whose plans record its version).
 GOLDEN = Path(__file__).resolve().parent / "golden" / "driver_replay.json"
 EXPECTED = json.loads(GOLDEN.read_text())
 
@@ -537,20 +368,14 @@ def droid(monkeypatch):
     return droid_runner(monkeypatch)
 
 
-@pytest.fixture
-def shared(monkeypatch):
-    return shared_runner(monkeypatch)
-
-
 def replay(name, tmp_path, monkeypatch):
     engine, scenario = SCENARIOS[name]
-    run, fake = (droid_runner, FakeRealmEnv) if engine == "droid" else (shared_runner, FakeTaskEnv)
+    run, fake = droid_runner, FakeRealmEnv
     rows = scenario(run(monkeypatch), tmp_path, monkeypatch)
     return rows, fingerprint(tmp_path, fake.calls, rows)
 
 
-@pytest.mark.parametrize("name", [pytest.param(name, marks=needs_shared) if engine == "shared" else name
-                                  for name, (engine, _) in SCENARIOS.items()])
+@pytest.mark.parametrize("name", list(SCENARIOS))
 def test_driver_artifacts_are_pinned(name, tmp_path, monkeypatch):
     _, table = replay(name, tmp_path, monkeypatch)
     assert table == EXPECTED[name]
@@ -589,17 +414,6 @@ def test_droid_requests_carry_the_ee_pose_the_env_reads_at_the_query(droid, tmp_
     assert len(checked) > 2
 
 
-@needs_shared
-def test_shared_rows_show_the_scripted_episodes(shared, tmp_path):
-    rows = shared(tmp_path, repeats=3, num_envs=3, no_record=True, no_render=True)
-    assert [r["stage"] for r in rows] == ["SUCCESS", "PHYSICS_NAN", "SUCCESS"]
-    assert [r["steps"] for r in rows] == [5, 3, 3]
-    assert np.isfinite(rows[1]["cart_path_length"])
-    # FakeTaskEnv's CollisionMonitor.read: 12.5 N + run id behind the environment flag, only while it is set
-    assert all((r["env_contact_force_peak"] > 0) == (r["collisions_env"] > 0) for r in rows)
-    assert {r["env_contact_force_peak"] for r in rows} <= {0.0, 12.5, 13.5, 14.5}
-
-
 def test_droid_waves_rebind_by_default_and_journal_each_scene(droid, tmp_path):
     def scenes(root):
         path = root / f"scenes/{DROID_TASK}_Default.jsonl"
@@ -621,10 +435,10 @@ def test_droid_waves_rebind_by_default_and_journal_each_scene(droid, tmp_path):
         assert [p.name for p in (root / "plans").glob("*.jsonl")] == [f"{DROID_TASK}_Default.jsonl"]
 
 
-@pytest.mark.parametrize("engine", ["droid", pytest.param("shared", marks=needs_shared)])
+@pytest.mark.parametrize("engine", ["droid"])
 def test_resumed_runs_write_what_an_uninterrupted_run_writes(engine, tmp_path, monkeypatch):
     _, table = replay(f"{engine}_resume", tmp_path / "resumed", monkeypatch)
-    run, fake = (droid_runner, FakeRealmEnv) if engine == "droid" else (shared_runner, FakeTaskEnv)
+    run, fake = droid_runner, FakeRealmEnv
     rows = run(monkeypatch)(tmp_path / "straight", repeats=3, num_envs=2, no_record=False)
     straight = fingerprint(tmp_path / "straight", fake.calls, rows)
     # the committed rows come back as read from the CSV; the scene journal records where the run was cut
@@ -637,9 +451,7 @@ if __name__ == "__main__":
     import tempfile
 
     tables = {}
-    for scenario, (engine, _) in SCENARIOS.items():
-        if engine == "shared" and _shared_driver() is None:
-            continue                     # a tree without the shared engine pins its DROID scenarios only
+    for scenario in SCENARIOS:
         with pytest.MonkeyPatch.context() as mp, tempfile.TemporaryDirectory() as tmp:
             _, tables[scenario] = replay(scenario, Path(tmp), mp)
     if "--update" in sys.argv[1:]:

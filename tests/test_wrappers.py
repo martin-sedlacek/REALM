@@ -98,9 +98,6 @@ def test_a_missing_source_is_refused_by_name(tmp_path):
 
 
 def test_spawn_builds_the_wrapper_from_its_row_at_its_size():
-    body = (ROOT / "realm/sim/assets.py").read_text()
-    body = body[body.index("def spawn_cfg("):]
-    assert body.index("wrapper_file(key, r, bbox, a)") < body.index("sim_utils.UsdFileCfg(")
     assert "resolve_wrapper(expand_path(spec.usd_path), spec.native_extent or spec.bounding_box)" in (
         ROOT / "realm/sim/object_usd.py").read_text()
     body = (ROOT / "realm/sim/wrapper_usd.py").read_text()

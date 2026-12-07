@@ -7,9 +7,8 @@ depends on the host: the golden plan hashes once passed on an AVX2 login node an
 - ``test_plan_math_digests``: ``realm.plan_math`` gives fixed bits (digests written on a login node, AVX2; they must hold on
   every x86-64 host -- run this file on a compute node before merging a change to plan arithmetic);
 - ``test_plan_math_values``: it computes what numpy computes (to rounding);
-- ``test_plan_code_uses_no_host_arithmetic``: plans every twin-matrix cell at seed 0 (every robot, task and kind) and
-  every native task of G1D and YAM_crank_bimanual_aligned_pd_control (every kind) with numpy's host-dependent entry points trapped and the
-  executed functions traced, then reads the source of every function that ran. It fails on ``np.linalg.*``, ``@`` /
+- ``test_plan_code_uses_no_host_arithmetic``: plans every twin-matrix cell at seed 0 (every robot, task and kind) with
+  numpy's host-dependent entry points trapped and the executed functions traced, then reads the source of every function that ran. It fails on ``np.linalg.*``, ``@`` /
   ``np.dot`` / ``np.matmul`` / ``.dot()`` (use ``pm.matmul`` / ``pm.dot`` / ``pm.norm``), ``np.exp`` / ``log`` / ``sin``
   / ``cos`` / ``tan`` / ``arcsin`` / ``arccos`` / ``arctan`` / ``arctan2`` / ``power`` and their kin, and ``x ** y`` for
   an exponent numpy does not turn into an exact square / square root (use ``pm.power``).
@@ -188,35 +187,24 @@ def _install():
 
 
 def _plan(cell):
-    "Plan one cell (a twin-matrix cell or a native task) and return what it trapped and ran."
+    "Plan one twin-matrix cell and return what it trapped and ran."
     _HITS.clear()
     _RAN.clear()
-    robot, task, kind, native = cell
+    robot, task, kind = cell
     try:
-        if native:
-            from realm.environments.shared_planner import build_plan
-            from realm.environments.task_specs import load_spec
-            from tests._registered import profiles
+        from tooling.physics.twin_matrix import plan_cell
 
-            build_plan(load_spec(task), profiles()[robot](), np.random.default_rng(0), [0], kind, "studio")
-        else:
-            from tooling.physics.twin_matrix import plan_cell
-
-            plan_cell(robot, task, kind, 0)
-    except Exception:  # noqa: BLE001 - a refused or failing native cell still ran its planning code
+        plan_cell(robot, task, kind, 0)
+    except Exception:  # noqa: BLE001 - a refused or failing cell still ran its planning code
         pass
     return set(_HITS), set(_RAN)
 
 
 def cells() -> list:
-    from realm.environments.task_specs import list_tasks
-    from tests._registered import registered
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS
 
-    twin = [(r, t, k, False) for r in ROBOTS for t in tasks()[0] for k in kinds()]
-    native = [(r, t, k, True) for r in registered("G1D", "YAM_crank_bimanual_aligned_pd_control") for t in list_tasks() for k in kinds()]
-    return twin + native
+    return [(r, t, k) for r in ROBOTS for t in tasks()[0] for k in kinds()]
 
 
 def run_audit(jobs=None) -> tuple:

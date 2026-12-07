@@ -308,9 +308,6 @@ def decide(bodies: Sequence[dict], hints: Sequence[str], volume_scale: float = 1
 #: Class of a primitive body (a DROID primitive) whose task entry names no ``material`` and whose hint names no
 #: class: declared, not the water-density ``unknown``; the value census lists every body that takes it.
 PRIMITIVE_DEFAULT_CLASS = "plastic"
-#: Class of a pour task's balls unless its rubric names one (``rubric.ball_material``): solid plastic pellets
-#: (a 3 mm ball: 0.12 g). ``foam`` (50 kg/m^3) would give 6 mg.
-BALL_DEFAULT_CLASS = "plastic"
 
 
 def solid_geometry(shape: str, dims) -> tuple:
@@ -349,14 +346,6 @@ def decide_primitive(volume_m3: float, area_m2: float, hints: Sequence[str] = ()
     return d
 
 
-def ball_decision(spec: dict, radius: float) -> dict:
-    """The rule for one pour ball of ``radius`` (m) of a shared task ``spec``: a solid sphere of the class its rubric
-    names (``rubric.ball_material``), else :data:`BALL_DEFAULT_CLASS` (``realm.sim.bimanual.scene.foam_balls``)."""
-    volume, area = solid_geometry("sphere", (radius,))
-    return decide_primitive(volume, area, (), (spec.get("rubric") or {}).get("ball_material"), None,
-                            default=BALL_DEFAULT_CLASS)
-
-
 def object_hint(obj, catalog=None) -> tuple:
     """Semantic hint (noun, catalogue category, name) of a DROID ``ObjectSpec``; a stand-in and its shipped package match."""
     category = None
@@ -370,15 +359,3 @@ def object_hint(obj, catalog=None) -> tuple:
         except Exception:  # noqa: BLE001 - an unknown package has no category
             category = None
     return tuple(h for h in (getattr(obj, "semantic_class", None), category, getattr(obj, "name", None)) if h)
-
-
-def shared_object_hint(o: dict) -> tuple:
-    """Semantic hint of a shared-engine object: its DROID source's (twins), else its asset's noun / category, then name."""
-    asset = o.get("asset") or {}
-    inner = asset.get("object") if isinstance(asset, dict) else None
-    if isinstance(inner, dict):
-        return tuple(h for h in (inner.get("semantic_class"), inner.get("name") or o.get("name")) if h)
-    if not isinstance(asset, dict):
-        return tuple(h for h in (o.get("name"),) if h)
-    return tuple(h for h in (asset.get("semantic_class") or asset.get("noun"), asset.get("category"),
-                             o.get("name")) if h)

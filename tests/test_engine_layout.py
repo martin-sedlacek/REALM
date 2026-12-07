@@ -1,13 +1,11 @@
-"""The one engine layout (wiki/Engine-Layout.md), host only: the policy factory reads no BIMAN_* knob, and every
-function P6 stage 1 merged across the engines equals both retired bodies exactly on the same inputs."""
+"""The one engine layout, host only: every function P6 stage 1 merged equals its retired body exactly on the same
+inputs."""
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import numpy as np
 
-from tests._registered import needs_shared, profiles, shared_driver
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,58 +14,12 @@ def _same(a, b):
     return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
 
 
-@needs_shared
-def test_every_registry_asset_names_a_row_of_the_object_list():
-    from realm.assets.registry import registry
-    from realm.environments.shared_planner import build_plan
-    from realm.environments.task_specs import asset_key, list_tasks, load_spec
-
-    robot = profiles()["G1D"]()
-    assets = [o["asset"] for task in list_tasks() for o in load_spec(task)["objects"]]
-    planned = 0
-    for task in list_tasks():
-        try:
-            plan = build_plan(task, robot, np.random.default_rng(0), [0, 1], "V-SC")
-        except Exception:   # tasks V-SC refuses or does not plan for this robot: their objects are listed above
-            continue
-        planned += 1
-        assets += [o["asset"] for o in plan["pool"]]
-    assert (len(list_tasks()), planned) == (87, 58)   # A51: V-SC refuses store_coins, sort_cubes_cylinders, pack_stationery;
-    # + the 7 YUBI_REAL2SIM tasks (planned) and the four ABC scenes
-    assert {a["source"] for a in assets} == {"registry", "generated", "primitive"}
-    assert all(asset_key(a) in registry() for a in assets if a["source"] == "registry")
-    assert all(asset_key(a) is None for a in assets if a["source"] != "registry")
-
-
-@needs_shared
-def test_shared_v_bg_rooms_equal_the_retired_draw():
-    "Every non-twin task's V-BG plan on two robots, seeds 0-2, four envs: the rooms of the retired inline draw."
-    from realm.config.shared import BACKGROUND_ROOMS as ROOMS
-    from realm.environments.shared_planner import build_plan
-    from realm.environments.seeding import task_stream
-    from realm.environments.task_specs import list_tasks
-
-    plans = 0
-    for name in ("G1D", "YAM_crank_bimanual_aligned_pd_control"):
-        robot = profiles()[name]()
-        for task in list_tasks():
-            for seed in range(3):
-                plan = build_plan(task, robot, np.random.default_rng(seed), [0, 1, 2, 3], "V-BG")
-                rng = np.random.default_rng(seed)
-                expected = [ROOMS[int(task_stream(rng, task).integers(len(ROOMS)))] for _ in range(4)]
-                assert [e["room"] for e in plan["episodes"]] == expected
-                plans += 1
-    assert plans == 2 * 87 * 3
-
-
-def test_shared_kinds_are_the_registry_in_public_order():
-    "KINDS is derived from the registry, whose order is --perturbation_id's (SUPPORTED_PERTURBATIONS)."
-    from realm.environments.shared_planner import KINDS
+def test_the_registry_is_in_public_order():
+    "The perturbation registry's order is --perturbation_id's (SUPPORTED_PERTURBATIONS)."
     from realm.environments.perturbations.registry import PERTURBATION_FNS
     from realm.eval import SUPPORTED_PERTURBATIONS
 
-    assert list(PERTURBATION_FNS) == SUPPORTED_PERTURBATIONS
-    assert KINDS == tuple(SUPPORTED_PERTURBATIONS) and len(set(KINDS)) == 17
+    assert list(PERTURBATION_FNS) == SUPPORTED_PERTURBATIONS and len(set(PERTURBATION_FNS)) == 17
 
 
 def _droid_render_533764e(rgb, outside, photometry, augs):
@@ -111,54 +63,6 @@ def test_droid_render_post_equals_the_retired_inline_chain(monkeypatch):
                 delivered, raw = post_process(images, outside, photometry, augs=augs)
                 want, want_raw = _droid_render_533764e(rgba[..., :3].copy(), outside, photometry, augs)
                 assert _same(delivered, want) and _same(raw, want_raw)
-
-
-def _wave_object_poses_533764e(env, num_envs):
-    "bimanual_eval.SharedWave.object_poses at 533764e."
-    poses = {name: env.object_pose(name) for name in env.objects}
-    return [{name: (pos[i], quat[i][[1, 2, 3, 0]]) for name, (pos, quat) in poses.items()}
-            for i in range(num_envs)]
-
-
-def _collision_flags_533764e(env):
-    "bimanual_eval._collision_flags at 533764e."
-    return None if env.collisions is None else np.stack(env.collisions.flags(), axis=1)
-
-
-@needs_shared
-def test_shared_driver_reads_equal_the_retired_copies(monkeypatch):
-    "EnvWave / SharedReads on the real shared env (recording stand-ins) after a step, both engines, three tasks."
-    SharedReads = shared_driver().SharedReads
-    from realm.wave import EnvWave
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    for family in ("physx", "newton"):
-        for task in ("G1/put_fruit_on_plate", "G1/collect_eggs", "BIMANUAL/cap_the_pen"):
-            env, _ = harness.build(monkeypatch, module, journal, task, family=family, run_ids=(0, 1, 2))
-            env.reset()
-            env.step(harness.actions(env), render=False, passes=1)
-            wave, reads = EnvWave(env), SharedReads(env)
-            got, want = wave.object_poses(), _wave_object_poses_533764e(env, wave.num_envs)
-            assert [list(r) for r in got] == [list(r) for r in want] and got
-            assert all(_same(g[k][j], w[k][j]) for g, w in zip(got, want) for k in g for j in (0, 1))
-            assert wave.collision_flags().shape == (3, 2)
-            assert _same(wave.collision_flags(), _collision_flags_533764e(env))
-            flags, env_force = reads.contacts(None)
-            assert _same(flags, _collision_flags_533764e(env)) and np.shape(env_force) == (3,)
-            journal.clear()
-
-
-def test_scripted_task_envs_read_like_task_env():
-    "tests/fakes/wave_env.TaskEnvReads is the shared reader's three reads verbatim."
-    def methods(path, cls):
-        tree = ast.parse((ROOT / path).read_text())
-        body = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == cls).body
-        return {n.name: ast.dump(n) for n in body if isinstance(n, ast.FunctionDef)
-                and n.name in ("object_poses", "collision_flags", "collision_read")}
-
-    assert methods("tests/fakes/wave_env.py", "TaskEnvReads") == methods("realm/environments/env.py", "SharedReader")
-    assert len(methods("tests/fakes/wave_env.py", "TaskEnvReads")) == 3
 
 
 #: config/tasks/task_progressions.yaml at 533764e (the DROID file), in its order: the DROID ladders.

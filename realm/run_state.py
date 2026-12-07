@@ -97,20 +97,3 @@ def _retain_committed(path, kind, start, *, required):
                 if filtered.num_rows:
                     writer.write_batch(filtered)
     temporary.replace(path)
-
-
-def registry_shas(manifests) -> dict:
-    """``{manifest path: registry_sha256}`` of shared-engine run manifests (``plans/<task>_<kind>.run.json``, written
-    by :func:`prepare_cell`); a DROID manifest has none (None)."""
-    return {str(path): json.loads(Path(path).read_text()).get("registry_sha256") for path in manifests}
-
-
-def require_one_registry(manifests):
-    """The one object-registry sha every run of ``manifests`` planned with; refuses a comparison across registries
-    (A51.7: a V-SC pool, and so every V-SC plan, depends on the repo's object registry, ``REGISTRY_FILE``)."""
-    shas = registry_shas(manifests)
-    distinct = sorted({sha for sha in shas.values() if sha is not None})
-    if len(distinct) > 1:
-        listing = "; ".join(f"{path}: {sha}" for path, sha in sorted(shas.items()))
-        raise ValueError(f"runs planned with different object registries ({len(distinct)}), not comparable: {listing}")
-    return distinct[0] if distinct else None

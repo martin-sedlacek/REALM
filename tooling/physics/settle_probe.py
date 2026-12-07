@@ -68,7 +68,7 @@ _RING = 32
 
 def registry_entries():
     "{registry key: entry} of the movable, non-articulated bimanual registry assets with known extents."
-    from realm.environments.task_specs import registry
+    from realm.assets.registry import registry
 
     from realm.assets.wrappers import is_built
 

@@ -1,11 +1,9 @@
-"""A step read the wave cannot use ends that env alone as PHYSICS_NAN, on both drivers.
+"""A step read the wave cannot use ends that env alone as PHYSICS_NAN.
 
 DROID: a finger or EE body pose that is non-finite or has a degenerate quaternion, while the joints stay finite
 (``env_logic._assemble_states`` masks it; ``DroidReads.faults`` hands the mask to ``realm.wave``). Driven through
-the env's host half on faked simulator data (tests/test_scoring_env.py) and through the drivers on the scripted
+the env's host half on faked simulator data (tests/test_scoring_env.py) and through the driver on the scripted
 envs of tests/test_driver_replay.py. An env blown at step 0 still gets its row, with empty trajectories.
-Shared engine: an object pose read that is non-finite or of degenerate quaternion, or a non-finite hand position
-(``ObjectPoses`` through ``geometry.checked_poses``; ``SharedReads.faults``).
 """
 from __future__ import annotations
 
@@ -25,8 +23,7 @@ import realm.eval as droid_driver
 from realm.assets.catalog import Catalog
 from realm.environments.planner import build_plan
 from realm.sim.presets import resolve_preset
-from tests._registered import needs_shared
-from tests.test_driver_replay import SHARED_TASK, FakeRealmEnv, FakeTaskEnv, droid_runner, shared_runner
+from tests.test_driver_replay import FakeRealmEnv, droid_runner
 from tests.test_scoring_env import fake_env, refresh, score_step
 
 N, FAULTY = 4, 2
@@ -372,19 +369,6 @@ def test_a_droid_env_blown_at_step_0_gets_a_physics_nan_row_with_empty_trajector
         assert stored["repeat"].tolist() == [0, 1] and len(stored["data"][1]) == 0
 
 
-@needs_shared
-def test_a_shared_env_blown_at_step_0_gets_a_physics_nan_row_with_empty_trajectories(monkeypatch, tmp_path):
-    run = shared_runner(monkeypatch)
-    monkeypatch.setattr(FakeTaskEnv, "BLOWS_UP", {1: 1})
-    rows = run(tmp_path, repeats=2, num_envs=2, no_record=True, no_render=True)
-    assert [row["run_id"] for row in rows] == [0, 1]
-    assert rows[1]["stage"] == "PHYSICS_NAN" and rows[1]["steps"] == 0 and rows[1]["binary_SR"] == 0.0
-    name = SHARED_TASK.split("/")[-1]
-    for channel in ("qpos", "actions"):
-        stored = pd.read_parquet(tmp_path / channel / f"{name}.parquet")
-        assert stored["repeat"].tolist() == [0, 1] and len(stored["data"][1]) == 0
-
-
 # ---- ended envs are not checked: blank frames --------------------------------------------------------
 def _frames(n, tick, flat=()):
     "(external_0, wrist) frames of ``n`` envs, textured, the ``flat`` envs' wrist one value."
@@ -497,90 +481,6 @@ def test_a_faulted_env_rendering_flat_ends_physics_nan_without_losing_the_wave(m
     assert [row["stage"] for row in rows].count("BLANK_FRAMES") == 1 and rows[2]["stage"] == "BLANK_FRAMES"
 
 
-# ---- shared engine: object and hand poses --------------------------------------------------------------
-SHARED_CORRUPT = {"zero": [0.0, 0.0, 0.0, 0.0], "nan": [np.nan, 0.0, 0.0, 1.0]}
-
-
-def _shared_poses(simulator, monkeypatch, corrupt=None):
-    """``ObjectPoses`` over a plain object and a twin with a body offset (``prim_pose`` converts it), Isaac Lab
-    xyzw root poses; ``corrupt`` replaces both objects' quaternion in env ``FAULTY``. (poses, uncached poses)."""
-    import realm.sim.object_poses as objects
-
-    rng = np.random.default_rng(11)
-    data = {}
-    for key in ("plain", "twin"):
-        pose = np.c_[rng.normal(0, .3, (N, 3)), Rotation.random(N, random_state=len(key)).as_quat()]
-        if corrupt is not None:
-            pose[FAULTY, 3:7] = corrupt
-        data[key] = SimpleNamespace(root_pose_w=pose, root_pos_w=pose[:, :3].copy(), root_quat_w=pose[:, 3:7].copy())
-    twin = SimpleNamespace(body_offset=((.01, -.02, .03), Rotation.from_euler("z", .4).as_quat()),
-                           spec=SimpleNamespace(scale=(1.0, 1.1, .9)))
-    scene = {key: SimpleNamespace(data=d) for key, d in data.items()}
-    specs = {"plain": SimpleNamespace(key="plain", twin=None, is_articulation=False),
-             "twin": SimpleNamespace(key="twin", twin=twin, is_articulation=False)}
-    frames = SimpleNamespace(num_envs=N, origins=np.zeros((N, 3)), T_base_torso=np.eye(4), T_torso_base=np.eye(4),
-                             table_z_in_torso=0.0, floor_z=0.0, device="cpu")
-    monkeypatch.setattr(objects, "snapshot_tensors", lambda fields: {k: np.asarray(v, float) for k, v in fields.items()})
-    cached = objects.ObjectPoses(scene, specs, frames)
-    cached.cache_object_poses({("robot", "hands"): np.zeros((N, 2, 3))})
-    return cached, objects.ObjectPoses(scene, specs, frames)
-
-
-@pytest.mark.parametrize("kind", sorted(SHARED_CORRUPT))
-def test_a_bad_shared_object_pose_faults_its_env_and_leaves_the_others_bit_for_bit(kind, simulator, monkeypatch):
-    clean, clean_uncached = _shared_poses(simulator, monkeypatch)
-    poses, uncached = _shared_poses(simulator, monkeypatch, SHARED_CORRUPT[kind])
-    keep = np.arange(N) != FAULTY
-    for name in ("plain", "twin"):              # the twin's pose went through prim_pose's scipy conversion
-        for got, want in ((poses, clean), (uncached, clean_uncached)):
-            for a, b in zip(got.object_pose(name), want.object_pose(name)):
-                np.testing.assert_array_equal(a[keep], b[keep])
-                assert np.isfinite(a[FAULTY]).all()
-    assert np.flatnonzero(poses.pose_faults).tolist() == np.flatnonzero(uncached.pose_faults).tolist() == [FAULTY]
-    assert not clean.pose_faults.any()
-
-
-@pytest.mark.parametrize("kind", sorted(SHARED_CORRUPT))
-def test_a_pour_reset_places_the_balls_from_the_checked_source_pose(kind, simulator, monkeypatch):
-    from realm.sim.solids import SolidPour
-
-    def placed(corrupt):
-        _, poses = _shared_poses(simulator, monkeypatch, corrupt)
-        writes = []
-        particles = {f"pour_particle_{i}": SimpleNamespace(
-            write_root_pose_to_sim_index=lambda root_pose: writes.append(np.asarray(root_pose.args[0])),
-            write_root_velocity_to_sim_index=lambda root_velocity: None) for i in range(5)}
-        env = SimpleNamespace(scene=particles, object_pose=poses.object_pose, num_envs=N, device="cpu",
-                              objects={"twin": SimpleNamespace(centre_offset=(0, 0, .02),
-                                                               spec={"bounding_box": (.1, .1, .2)})})
-        SolidPour(env, "twin", "plain", 5).reset()
-        return writes, poses.pose_faults
-
-    clean, _ = placed(None)
-    writes, faults = placed(SHARED_CORRUPT[kind])
-    keep = np.arange(N) != FAULTY
-    assert np.flatnonzero(faults).tolist() == [FAULTY] and len(writes) == len(clean) == 5
-    for got, want in zip(writes, clean):
-        np.testing.assert_array_equal(got[keep], want[keep])
-        assert np.isfinite(got[FAULTY]).all()
-
-
-@pytest.mark.parametrize("fault_at", [1, 3])
-@needs_shared
-def test_a_shared_pose_fault_ends_that_env_as_physics_nan_and_the_others_as_without_it(fault_at, monkeypatch,
-                                                                                         tmp_path):
-    "Shared driver, 4 envs: run 1's object pose read goes bad at step ``fault_at - 1`` (step 0: a row, no crash)."
-    run = shared_runner(monkeypatch)
-    monkeypatch.setattr(FakeTaskEnv, "BLOWS_UP", {})
-    clean = run(tmp_path / "clean", repeats=4, num_envs=4, no_record=True, no_render=True)
-    monkeypatch.setattr(FakeTaskEnv, "FAULTS_AT", {1: fault_at})
-    rows = run(tmp_path / "faulted", repeats=4, num_envs=4, no_record=True, no_render=True)
-    assert [row["stage"] == "PHYSICS_NAN" for row in rows] == [False, True, False, False]
-    assert rows[1]["steps"] == fault_at - 1
-    for i in (0, 2, 3):
-        assert rows[i] == clean[i]
-
-
 def test_one_blank_env_of_four_ends_blank_frames_and_the_others_score_as_without_it(monkeypatch, tmp_path, capsys):
     """DROID driver, 4 envs: run 1's views stay blank from step 3 (RealmEnv.blank_faults, camera_rules.check_blank).
     It ends with its own verdict, not PHYSICS_NAN; the wave goes on and the other rows equal a clean run's."""
@@ -593,100 +493,3 @@ def test_one_blank_env_of_four_ends_blank_frames_and_the_others_score_as_without
     assert rows[1]["steps"] == 2 and rows[1]["binary_SR"] == 0.0
     for i in (0, 2, 3):
         assert rows[i] == clean[i]
-
-
-@needs_shared
-def test_one_blank_env_of_four_ends_blank_frames_on_the_shared_engine(monkeypatch, tmp_path):
-    run = shared_runner(monkeypatch)
-    monkeypatch.setattr(FakeTaskEnv, "BLOWS_UP", {})
-    clean = run(tmp_path / "clean", repeats=4, num_envs=4, no_record=True, no_render=True)
-    monkeypatch.setattr(FakeTaskEnv, "BLANK_AT", {1: 3})
-    rows = run(tmp_path / "blank", repeats=4, num_envs=4, no_record=True, no_render=True)
-    assert [row["stage"] for row in rows] == [clean[0]["stage"], "BLANK_FRAMES", clean[2]["stage"], clean[3]["stage"]]
-    assert rows[1]["steps"] == 2
-    for i in (0, 2, 3):
-        assert rows[i] == clean[i]
-
-
-def test_the_shared_step_converts_object_poses_only_through_checked_poses():
-    """The shared engine converts a simulator pose to a rotation in two places, twins.prim_pose (every pose-cache
-    refresh) and SolidPour.reset; both take poses ObjectPoses passed through ``checked_poses``. The env, its shared
-    reader and ObjectPoses convert nothing with scipy."""
-    import ast
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1] / "realm"
-
-    def tree(rel):
-        return ast.parse((root / rel).read_text())
-
-    def scipy_calls(node):
-        return [n for n in ast.walk(node) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                and n.func.attr == "from_quat"]
-
-    env = [n for n in tree("environments/env.py").body if isinstance(n, ast.ClassDef) and n.name in ("Env", "SharedReader")]
-    assert len(env) == 2 and not any(map(scipy_calls, env)) and not scipy_calls(tree("sim/object_poses.py"))
-    functions = {f.name: f for f in ast.walk(tree("sim/object_poses.py")) if isinstance(f, ast.FunctionDef)}
-    callers = {name for name, f in functions.items() for n in ast.walk(f)
-               if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "prim_pose"}
-    assert callers == {"cache_object_poses", "object_pose"}
-    for name in callers:                       # every pose prim_pose receives was checked first
-        source = ast.unparse(functions[name])
-        assert "self._checked(" in source and source.index("self._checked(") < source.index("prim_pose(")
-    checked = ast.unparse(functions["_checked"])
-    assert "checked_poses(" in checked
-    reads = {name for name, f in functions.items() if any(isinstance(n, ast.Attribute) and n.attr in (
-        "root_pose_w", "root_quat_w") for n in ast.walk(f))}
-    assert reads == {"cache_object_poses", "object_pose"}
-    twins = {f.name: f for f in ast.walk(tree("sim/shared_twins.py")) if isinstance(f, ast.FunctionDef)}
-    assert {name for name, f in twins.items() if scipy_calls(f)} == {"prim_pose"}
-    solids = {f.name: f for f in ast.walk(tree("sim/solids.py")) if isinstance(f, ast.FunctionDef)}
-    assert {name for name, f in solids.items() if scipy_calls(f)} == {"reset"}
-    assert "self.env.object_pose(self.source)" in ast.unparse(solids["reset"])
-
-
-# ---- shared engine: V-VIEW head-camera nominal pose at reset ------------------------------------------
-def _view(simulator, twin, corrupt=None):
-    """``HeadRig.place`` over stand-in head cameras (left, right) of ``N`` envs; ``corrupt`` replaces both
-    cameras' nominal quaternion in env ``FAULTY``. (faults, [(positions, orientations) written per camera])."""
-    from realm.sim.head_rig import HeadRig
-
-    rng = np.random.default_rng(13)
-    written, sensors = [], {}
-    for key in ("cam_head_left", "cam_head_right"):
-        quat = Rotation.random(N, random_state=len(sensors) + 3).as_quat()
-        if corrupt is not None:
-            quat[FAULTY] = corrupt
-        data = SimpleNamespace(pos_w=rng.normal(0, .5, (N, 3)).view(FakeTensor), quat_w_world=quat.view(FakeTensor),
-                               quat_w_opengl=quat.view(FakeTensor))
-        sensors[key] = SimpleNamespace(data=data, set_world_poses=lambda p, q, convention: written.append(
-            (np.asarray(p).copy(), np.asarray(q).copy())))
-    scene = type("Scene", (), {"__getitem__": lambda self, key: sensors[key], "keys": lambda self: sensors.keys()})()
-    camera = (dict(position=[.1, 0, 1.2], orientation=list(Rotation.from_euler("y", .3).as_quat())) if twin
-              else dict(angles=(.05, -.1), translation=[.01, .02, 0.]))
-    faults = HeadRig().place(scene, rng.normal(0, 2, (N, 3)), [SimpleNamespace(camera=camera)] * N)
-    return faults, written
-
-
-@pytest.mark.parametrize("twin", [False, True])
-@pytest.mark.parametrize("kind", sorted(SHARED_CORRUPT))
-def test_a_bad_nominal_head_camera_pose_faults_its_env_at_reset(kind, twin, simulator):
-    _, clean = _view(simulator, twin)
-    faults, written = _view(simulator, twin, SHARED_CORRUPT[kind])
-    keep = np.arange(N) != FAULTY
-    assert np.flatnonzero(faults).tolist() == [FAULTY] and len(written) == len(clean) == 2
-    for (p, q), (cp, cq) in zip(written, clean):
-        np.testing.assert_array_equal(p[keep], cp[keep])
-        np.testing.assert_array_equal(q[keep], cq[keep])
-
-
-def test_a_reset_fault_joins_the_shared_env_s_faults_until_the_next_reset(simulator):
-    "``SharedReader.pose_faults`` = the object / hand reads OR the reset's camera faults: step 0 ends that env."
-    from realm.environments.env import SharedReader
-
-    env = SharedReader.__new__(SharedReader)
-    env.poses = SimpleNamespace(pose_faults=np.array([False, False, False, True]))
-    env.rig_faults = None
-    assert env.pose_faults.tolist() == [False, False, False, True]
-    env.rig_faults = np.array([False, False, True, False])
-    assert env.pose_faults.tolist() == [False, False, True, True]

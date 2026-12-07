@@ -162,17 +162,6 @@ def _fetchable(row) -> bool:
     return is_built(row) and not row.get("procedural")
 
 
-def ensure_object_asset(key, row=None):
-    "Ensure the source files object-list row ``key`` is built from are present on disk."
-    row = row or {}
-    if not DebugKnobs.from_env().auto_download or not _fetchable(row):
-        return
-    src_url = row["source"]
-    if src_url.startswith("https://") and source_usd(src_url, ROOT) is not None:
-        return
-    fetch_url_or_path(src_url)    # a local path: copies it in, fetches the KLT bin, prepares the pen textures
-
-
 def ensure_room_asset(room_usd_path):
     "Ensure an Isaac Sim room USD and its referenced materials/textures exist under assets/third_party/isaac/."
     p = Path(room_usd_path)

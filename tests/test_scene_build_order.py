@@ -1,15 +1,12 @@
-"""Both scene builders' construction, pinned call by call (plan-2 P6 stage 2 d1: Q22 §2, A25.1).
+"""The scene builder's construction, pinned call by call (plan-2 P6 stage 2 d1: Q22 §2, A25.1).
 
-What each builder hands Isaac Lab, recorded over simulator stand-ins and compared with ``tests/scene_build_order.json``:
+What the builder hands Isaac Lab, recorded over simulator stand-ins and compared with ``tests/scene_build_order.json``:
 
 - (a) DROID: every entity-function call with its arguments (object spec, prim path, ``one_body``; support; robot;
   camera and mount; lights; backdrop keywords; contact-sensor inputs), the entity keys in the scene cfg's order and
   the scene-cfg keywords, for every executable twin x 17 perturbations x both engines, every wave ``realm.eval``
   would build (4 envs, seed 1234, as ``tests/test_scene_reuse.py``);
-- (b) DROID: the calls after the cfg: clone, stage edits, the reset bracket, the handles (same journal);
-- (c) the shared engine: the entity keys in order and each entity's arguments (keyed, so a reordering shows as an
-  order change only), for G1D and YAM_crank_bimanual_aligned_pd_control twins x 17 perturbations x both engines and native tasks with the
-  conveyor, foam balls, a fluid, rooms and V-BG; and the construction sequence after the cfg (stage edits, reset).
+- (b) DROID: the calls after the cfg: clone, stage edits, the reset bracket, the handles (same journal).
 
 A journal is pinned by digest per case; the JSON keeps each distinct journal once, readable. Offline by
 construction: no registry asset is spawned or fetched (``asset_lib.spawn_cfg`` is a recorder and
@@ -31,7 +28,6 @@ import pytest
 
 from realm.eval import SUPPORTED_PERTURBATIONS
 from tests._paths import droid_task_cfg
-from tests._registered import SHARED, needs_shared, profiles
 from tests._sweeps import cases
 
 PINS = Path(__file__).with_name("scene_build_order.json")
@@ -43,19 +39,6 @@ BLIND = NS(render=False, multi_view=False, depth=False, segmentation=False)
 #: Scene-cfg keywords (not entities).
 SCENE_KEYWORDS = ("num_envs", "env_spacing", "replicate_physics", "filter_collisions", "clone_cfg",
                   "lazy_sensor_update")
-
-SHARED_ROBOTS = ("G1D", "YAM_crank_bimanual_aligned_pd_control")
-#: Shared native cases: (robot, task, background): a plain task, its room background, the conveyor, foam balls,
-#: a fluid (PhysX only; Newton refuses it), an articulated prop.
-SHARED_NATIVE = (
-    ("G1D", "G1/put_fruit_on_plate", "studio"), ("G1D", "G1/put_fruit_on_plate", "room"),
-    ("G1D", "G1D_DATA/conveyor_klt", "studio"), ("G1D", "G1_ST/pour_pills_into_box", "studio"),
-    ("G1D", "G1_ST/pour_into_goblet", "studio"), ("G1D", "G1_B/open_cabinet", "studio"),
-    ("YAM_crank_bimanual_aligned_pd_control", "BIMANUAL/cap_the_pen", "studio"),
-)
-#: The shared robot cameras the recorder hands back (the real ``camera_cfgs`` keys of G1D).
-CAMERA_KEYS = ("head_left", "left_wrist", "right_wrist")
-SHARED_NATIVE_KINDS = ("Default", "V-BG", "VB-MOBJ", "V-SC", "B-HOBJ", "V-LIGHT")
 
 
 def _canon(x):
@@ -381,216 +364,11 @@ def droid_journals(simulator_monkeypatch, kinds) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------------------------------------- shared
-
-class _Done(Exception):
-    "Raised where the shared build hands its cfg to ``InteractiveScene``."
-
-
-def _shared_cases() -> list:
-    """(robot, task, background, kind) of every shared case: runnable twins x 17 kinds, native tasks x a kind
-    per path the builder takes (rooms, V-BG, distractor swaps, scale, physics, light)."""
-
-    out = [(robot, f"REALM_DROID10_TWIN/{task}/default.yaml", "studio", kind) for robot in SHARED_ROBOTS
-           for task in _executable_tasks(robot) for kind in SUPPORTED_PERTURBATIONS]
-    out += [(robot, task, background, kind) for robot, task, background in SHARED_NATIVE
-            for kind in SHARED_NATIVE_KINDS]
-    return out
-
-
-def _put(cfg, key, value):
-    "Set an entity on a cfg object or into a slot dict (whichever the builder hands the recorder)."
-    if isinstance(cfg, dict):
-        cfg[key] = value
-    else:
-        setattr(cfg, key, value)
-
-
-def _shared_provider(scene):
-    "The shared engine's entity provider class (the per-wave object ``build_scene`` hands the one builder)."
-    return scene.SharedScene
-
-
-def _shared_stand_ins(monkeypatch, journal):
-    """``realm.environments.env`` over ``tests/fakes/task_env.py``'s stand-ins, the asset-reading leaves of the
-    shared build recording into ``journal`` (no registry asset is opened or fetched)."""
-    from tests.fakes import task_env as harness
-
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    module, _ = harness.load(monkeypatch)
-    scene = sys.modules["realm.sim.shared_scene"]
-    twins = sys.modules["realm.sim.shared_twins"]
-    provider = _shared_provider(scene)
-    C = harness.Cfg
-
-    def entity(name):
-        def make(*args, **kwargs):
-            tag = journal.call(name, *args, **kwargs)
-            return Tag(label=tag.label, spawn=Tag(label="spawn", intensity=1.0, color=None))
-        return make
-
-    def obj_cfg(fields, key, backend):
-        tag = journal.call("twins.object_cfg", f"{fields['name']}#{_sha(fields)}", key, backend)
-        if key == "BimanTable":       # the twin's surface: its spawner gets the support material
-            return Tag(label=tag.label, spawn=Tag(label=f"{tag.label}.spawn")), dict(twin=True)
-        return Tag(label=tag.label), dict(twin=True)
-
-    def support_material(spawn, material):
-        return Tag(label=journal.call("with_support_material", spawn, material).label)
-
-    def collision(cfg, robot, obstacles, ignored=()):
-        journal.call("configure_collision_sensors", robot.name, list(obstacles), list(ignored))
-        _put(cfg, "collision_arm_*", Tag(label="configure_collision_sensors"))
-        return ["collision_arm_*"], None, 0, list(obstacles) + list(ignored)
-
-    def spawn(o, knobs):
-        journal.call("asset_lib.spawn_cfg", o["name"], o["asset"])
-        return Tag(label="spawn:" + o["name"]), dict(placeholder=False)
-
-    def from_info(cls, name, o, key, fixed, info):
-        return NS(key=key, role=o.get("role"), is_articulation=bool(o.get("articulated")), twin=None,
-                  articulated=dict(links={"root": ""}), with_centre_offset=lambda offset: None)
-
-    def articulated(self, o, key, spawn_cfg, obj, pos, rot):
-        tag = journal.call("_articulated_cfg", o["name"], key, spawn_cfg, pos, rot)
-        return Tag(label=tag.label), None
-
-    def interactive_scene(cfg):
-        _scene_call(journal, cfg)
-        raise _Done
-
-    monkeypatch.setattr(scene, "object_cfg", obj_cfg)
-    monkeypatch.setattr(twins, "object_cfg", obj_cfg)
-    monkeypatch.setattr(twins, "with_support_material", support_material)
-    monkeypatch.setattr(scene, "entities", lambda background, **k: {"<panorama>": entity("twins.entities")(
-        background, **k), "light": Tag(label="twins.entities:light")})
-    monkeypatch.setattr(scene.asset_lib, "spawn_cfg", spawn)
-    monkeypatch.setattr(scene, "object_spawn_cfg", lambda backend, spawn_cfg, **k: (
-        journal.call("object_spawn_cfg", backend, spawn_cfg, **k), spawn_cfg)[1])
-    monkeypatch.setattr(scene.SceneObject, "from_info", classmethod(from_info))
-    monkeypatch.setattr(provider, "_articulated_cfg", articulated)
-    monkeypatch.setattr(scene, "configure_collision_sensors", collision)
-    for name in ("hdri_entities", "studio_lights", "room_walls"):
-        monkeypatch.setattr(scene, name, (lambda name: lambda *a, **k: {f"<{name}>": entity(name)(*a, **k)})(name))
-    monkeypatch.setattr(scene, "room_entity", entity("room_entity"))
-    monkeypatch.setattr(scene, "work_light_entity", entity("work_light_entity"))
-    monkeypatch.setattr(scene, "robot_cfg", lambda backend, robot, cfg: journal.call("robot_cfg", backend, robot.name))
-    monkeypatch.setattr(scene, "renderer_cfg", entity("renderer_cfg"))
-    monkeypatch.setattr(scene, "camera_cfg", lambda *a, **k: Tag(label=entity("camera_cfg")(*a, **k).label))
-    monkeypatch.setattr(scene, "InteractiveScene", interactive_scene)
-    monkeypatch.setattr(C, "InitialStateCfg", C, raising=False)
-    monkeypatch.setattr(C, "replace", lambda self, **k: type(self)(**{**vars(self), **k}), raising=False)
-    return module, harness
-
-
-def shared_journals(monkeypatch, selected) -> dict:
-    "{case: journal} of the shared entity build up to ``InteractiveScene``, for ``selected`` cases."
-    journal = Journal()
-    module, harness = _shared_stand_ins(monkeypatch, journal)
-
-    def camera_cfgs(robot, **kwargs):
-        journal.call("camera_cfgs", **kwargs)
-        robot.camera_crops = {}
-        return {key: Tag(label=f"camera_cfgs:{key}") for key in CAMERA_KEYS}
-
-    out = {}
-    for robot, task, background, kind in selected:
-        for family in ENGINES:
-            journal.clear()
-            monkeypatch.setattr(sys.modules["realm.sim.launcher"], "_BACKEND", harness.backend_of(family))
-            monkeypatch.setattr(harness.SimulationContext, "journal", [])
-            try:
-                plan = harness.plan_of(task, robot, (0,), kind, 0)
-                monkeypatch.setattr(type(profiles()[robot]()), "camera_cfgs", camera_cfgs)
-                module.shared_env(task, robot=robot, num_envs=1, seed=0, device="cpu", cameras=True, plan=plan,
-                               record_plan=False, background=background, backend=harness.backend_of(family))
-                journal.call("no InteractiveScene")
-            except _Done:
-                pass
-            except Exception as exc:  # noqa: BLE001 (a refusal is part of the record)
-                journal.call("raised", type(exc).__name__, str(exc)[:200])
-            out[f"{robot}/{task}/{background}/{kind}/{family}"] = list(journal)
-    return out
-
-
-def shared_construction(monkeypatch, task, family, perturbation, background="studio") -> list:
-    """The shared build's steps after its cfg, in order, over ``tests/fakes/task_env.py`` (segmentation on): the
-    two common stage edits, the shared ones, and the simulator calls the harness journals (reset bracket, reads)."""
-    from tests.fakes import task_env as harness
-
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    module, journal = harness.load(monkeypatch)
-    scene = sys.modules["realm.sim.shared_scene"]
-    physics = sys.modules["realm.sim.shared_physics"]
-
-    def step(name, base=None, keep=lambda *a, **k: ()):
-        def record(*args, **kwargs):
-            journal.append((name, *keep(*args, **kwargs)))
-            return None if base is None else base(*args, **kwargs)
-        return record
-
-    for module_name in ("realm.sim.shared_scene", "realm.sim.scene_builder"):
-        found = sys.modules.get(module_name)
-        if found is not None and hasattr(found, "drop_room_prims"):
-            monkeypatch.setattr(found, "drop_room_prims", step("drop_room_prims", keep=lambda stage, paths, rooms: (
-                len(paths), list(rooms))))
-        if found is not None and hasattr(found, "label_prims"):
-            monkeypatch.setattr(found, "label_prims", step("label_prims", keep=lambda stage, labels, *a, **k: (
-                len(labels),)))
-    provider = _shared_provider(scene)
-    monkeypatch.setattr(provider, "_apply_look", step("_apply_look", provider._apply_look))
-    for name in ("tune_pads", "belt_speed"):
-        monkeypatch.setattr(physics.PhysicsEdits, name, step(name, getattr(physics.PhysicsEdits, name)))
-    monkeypatch.setattr(scene, "make_fluid", step("make_fluid", scene.make_fluid))
-    robot = type(profiles()["G1D"]())
-    monkeypatch.setattr(robot, "configure_articulation", step("configure_articulation",
-                                                              robot.configure_articulation))
-    harness.open_env(monkeypatch, module, journal, task, family=family, perturbation=perturbation,
-                     segmentation=True, background=background)
-    return [list(entry) for entry in journal]
-
-
-#: The shared construction after the cfg, pinned (simulator reads after the reset as tests/test_shared_env_order.py).
-CONSTRUCTION = {
-    ("G1/put_fruit_on_plate", "physx", "Default"): [
-        ["label_prims", 5], ["_apply_look"], ["tune_pads"], ["belt_speed"],             # no room: nothing dropped
-        ["configure_articulation"], ["make_fluid"],
-        ["sim", "reset"], ["scene", "update", 0.0], ["apple", "data.body_mass"], ["apple", "data.body_inertia"],
-        ["collision_arm_0", "data"], ["robot", "data.joint_vel_limits"]],
-    ("REALM_DROID10_TWIN/pick_spoon/default.yaml", "newton", "V-BG"): [
-        ["drop_room_prims", 1, ["office"]], ["label_prims", 7], ["_apply_look"], ["tune_pads"], ["belt_speed"],
-        ["make_fluid"],
-        ["newton", "before_reset"], ["sim", "reset"], ["newton", "after_reset"], ["scene", "update", 0.0],
-        ["teaspoon", "data.body_mass"], ["teaspoon", "data.body_inertia"], ["collision_arm_0", "data"],
-        ["robot", "data.joint_vel_limits"]],
-}
-
-
-@pytest.mark.parametrize("task,family,perturbation", list(CONSTRUCTION))
-@needs_shared
-def test_shared_construction_steps_are_pinned(monkeypatch, task, family, perturbation):
-    assert shared_construction(monkeypatch, task, family, perturbation) == CONSTRUCTION[task, family, perturbation]
-
-
-def _shared_record(entries) -> dict:
-    """A shared case as pinned: the entity keys in order, each entity's description by key, the scene keywords, and
-    the other calls as a sorted list. A reordering of entities or calls changes ``order`` only."""
-    scene = next((e for e in entries if e[0] == "InteractiveScene(cfg)"), None)
-    calls = sorted((json.dumps(e, sort_keys=True) for e in entries if e is not scene))
-    if scene is None:
-        return {"calls": calls}
-    lines = [line.split(": ", 1) for line in scene[1][0]]
-    return {"order": [key for key, _ in lines], "entities": dict(lines), "keywords": scene[1][1], "calls": calls}
-
-
 
 # ---------------------------------------------------------------------------------------------------------- pins
 
 #: Cases kept readable in full in the pins (the structure a digest stands for).
 DROID_EXAMPLES = ("put_green_block_into_bowl/Default/physx/w0", "put_green_block_into_bowl/Default/newton/w0")
-SHARED_EXAMPLES = ("G1D/REALM_DROID10_TWIN/pick_spoon/default.yaml/studio/V-BG/physx",
-                   "G1D/G1D_DATA/conveyor_klt/studio/Default/newton",
-                   "G1D/G1_ST/pour_pills_into_box/studio/Default/physx")
 
 
 def _load() -> dict:
@@ -599,13 +377,6 @@ def _load() -> dict:
 
 def _call_digests(journal) -> list:
     return [_sha(entry)[:8] for entry in journal]
-
-
-def _shared_pin(record) -> dict:
-    """A shared case's pin: its entity order (a digest into ``shared_orders``) and one digest of everything else
-    (each entity's description by key, the scene keywords, the sorted calls)."""
-    rest = {key: value for key, value in record.items() if key != "order"}
-    return {"order": _sha(record["order"]) if "order" in record else None, "rest": _sha(rest)}
 
 
 def _dump(pins) -> str:
@@ -638,24 +409,6 @@ def test_droid_build_calls_are_pinned(monkeypatch, kind):
                         f"({len(got)} calls, pinned {len(expected[case])})")
 
 
-@pytest.mark.sweep(*cases(robot=("G1D",)))
-@pytest.mark.parametrize("robot", SHARED_ROBOTS)
-@needs_shared
-def test_shared_build_calls_are_pinned(monkeypatch, robot):
-    pins = _load()
-    selected = [c for c in _shared_cases() if c[0] == robot]
-    records = {case: _shared_record(json.loads(json.dumps(j)))
-               for case, j in shared_journals(monkeypatch, selected).items()}
-    expected = {case: pin for case, pin in pins["shared"].items() if case.split("/")[0] == robot}
-    assert len(records) == pins["shared_counts"][robot], "the sweep's case count changed (rule 8)"
-    assert set(records) == set(expected)
-    for case in sorted(expected):
-        pin, record = expected[case], records[case]
-        if pin["order"] is not None:
-            assert record.get("order") == pins["shared_orders"][pin["order"]], f"{case}: entity order"
-        assert _shared_pin(record) == pin, f"{case}: {json.dumps(record)[:3000]}"
-
-
 def _write():
     from _pytest.monkeypatch import MonkeyPatch
 
@@ -665,25 +418,14 @@ def _write():
     finally:
         mp.undo()
     calls = {case: _call_digests(j) for case, j in droid.items()}
-    mp = MonkeyPatch()
-    try:    # a tree without the shared engine pins its DROID builds only
-        shared = {case: _shared_record(json.loads(json.dumps(j)))
-                  for case, j in shared_journals(mp, _shared_cases()).items()} if SHARED else {}
-    finally:
-        mp.undo()
     pins = {
         "droid_counts": {kind: sum(case.split("/")[1] == kind for case in droid) for kind in SUPPORTED_PERTURBATIONS},
         "droid": {case: _sha(c) for case, c in calls.items()},
         "droid_calls": {_sha(c): c for c in calls.values()},
         "droid_examples": {case: droid[case] for case in DROID_EXAMPLES},
-        "shared_counts": {robot: sum(case.split("/")[0] == robot for case in shared) for robot in SHARED_ROBOTS},
-        "shared": {case: _shared_pin(r) for case, r in shared.items()},
-        "shared_orders": {_sha(r["order"]): r["order"] for r in shared.values() if "order" in r},
-        "shared_examples": {case: shared[case] for case in SHARED_EXAMPLES if SHARED},
     }
     PINS.write_text(_dump(pins))
-    print(f"wrote {PINS}: {len(droid)} DROID cases ({len(pins['droid_calls'])} distinct builds), "
-          f"{len(shared)} shared cases ({len(pins['shared_orders'])} distinct entity orders)")
+    print(f"wrote {PINS}: {len(droid)} DROID cases ({len(pins['droid_calls'])} distinct builds)")
 
 
 if __name__ == "__main__":

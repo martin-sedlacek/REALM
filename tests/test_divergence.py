@@ -4,12 +4,10 @@ the reads (no new simulator query: joint velocities ride in the packed snapshot)
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from realm.sim.divergence import (DISTANCE, DIVERGENCE_BOUND_M, JOINT_SPEED, JOINT_SPEED_FACTOR, REASONS, Parking,
                                   divergence, fast_joints, far)
 from realm.wave import PHYSICS_DIVERGED
-from tests._registered import needs_shared
 from tests.fakes.sim_data import FakeTensor
 
 N, FAULTY = 4, 2
@@ -93,26 +91,6 @@ def test_droid_driver_ends_a_diverged_env_and_the_others_score_as_without_it(mon
     for i in (0, 3):
         assert {k: v for k, v in rows[i].items() if k != "video"} == {k: v for k, v in clean[i].items() if k != "video"}
     assert all(r["sim_fault_reason"] is None for r in clean)
-
-
-@needs_shared
-def test_shared_driver_ends_a_diverged_env_and_the_others_score_as_without_it(monkeypatch, tmp_path):
-    from tests.test_driver_replay import FakeTaskEnv, shared_runner
-
-    monkeypatch.setattr(FakeTaskEnv, "BLOWS_UP", {})
-    clean = shared_runner(monkeypatch)(tmp_path / "clean", repeats=3, num_envs=3, no_record=True, no_render=True)
-    monkeypatch.setattr(FakeTaskEnv, "DIVERGES_AT", {1: (2, DISTANCE)})
-    rows = shared_runner(monkeypatch)(tmp_path / "fault", repeats=3, num_envs=3, no_record=True, no_render=True)
-    assert (rows[1]["stage"], rows[1]["sim_fault_reason"], rows[1]["steps"]) == (PHYSICS_DIVERGED, "distance", 1)
-    for i in (0, 2):
-        assert {k: v for k, v in rows[i].items() if k != "video"} == {k: v for k, v in clean[i].items() if k != "video"}
-    import pandas as pd
-
-    from realm.stats import summarize
-
-    report = pd.read_csv(tmp_path / "fault/reports" / next((tmp_path / "fault/reports").glob("*.csv")).name)
-    assert report["sim_fault_reason"].fillna("").tolist() == ["", "distance", ""]
-    assert summarize(rows)["sim_faults"] == {PHYSICS_DIVERGED: 1}
 
 
 def test_a_nan_verdict_wins_over_divergence_and_a_success_stands():
@@ -230,52 +208,6 @@ def test_droid_read_states_packs_joint_velocities_into_its_one_transfer(monkeypa
 
 # ----- the shared robots' env (recording fakes) --------------------------------------------------------------
 
-@pytest.fixture
-def shared_env(monkeypatch):
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    env, _ = harness.build(monkeypatch, module, journal, "G1/put_fruit_on_plate", family="physx", run_ids=(0, 1, 2))
-    env.reset()
-    return env, journal, harness
-
-
-@needs_shared
-def test_shared_env_diverges_parks_and_writes_only_the_parked_env(shared_env):
-    env, journal, harness = shared_env
-    env.step(harness.actions(env), render=False, passes=1)
-    assert not env.divergence.any()
-    start = env._hold_q.copy()                                           # reset's written joints
-    apple = env.scene[env.objects["apple"].key]
-    good_apple = apple.data.root_pose_w.torch.copy()
-    arm, hand = env._arm_ids[0], env._finger_ids[0]
-    env.art.data.joint_vel.torch[0, hand] = 50.0 * env._joint_vel_limits[0, hand]   # a hand joint: not judged
-    env.art.data.joint_vel.torch[1, arm] = 6.0 * env._joint_vel_limits[1, arm]
-    apple.data.root_pose_w.torch[2, 2] += 30.0
-    journal.clear()
-    env.step(harness.actions(env), render=False, passes=1)
-    assert env.divergence.tolist() == [0, JOINT_SPEED, DISTANCE]
-    # parked in the step whose read found them (DROID's order, d2b): held and forwarded after the read
-    assert ("sim", "forward") in journal
-    assert journal.index(("sim", "forward")) > journal.index(("robot", "write_joint_position_to_sim_index"))
-    journal.clear()
-    calls = len(env.art.calls)
-    env.step(harness.actions(env), render=False, passes=1)
-    robot = [(name, kwargs) for name, _, kwargs in env.art.calls[calls:]]
-    position = next(kw for name, kw in robot if name == "write_joint_position_to_sim_index")
-    assert np.asarray(position["env_ids"]).tolist() == [1, 2]
-    assert np.array_equal(position["position"], start[[1, 2]])
-    target = next(kw for name, kw in robot if name == "set_joint_position_target_index")["target"]
-    assert np.array_equal(np.asarray(target)[[1, 2]], start[[1, 2]])
-    pose = next(kw for name, _, kw in apple.calls[::-1] if name == "write_root_pose_to_sim_index")
-    assert np.asarray(pose["env_ids"]).tolist() == [1, 2]
-    assert np.array_equal(pose["root_pose"], good_apple[[1, 2]])
-    # the reset writes the scene back (the fakes' data do not follow writes): its settled read judges nothing
-    apple.data.root_pose_w.torch[:] = good_apple
-    env.art.data.joint_vel.torch[:] = 0.0
-    env.reset()
-    assert not env.divergence.any() and not env._parking.parked.any()
-
 
 def test_droid_step_parks_a_newly_faulted_env_and_syncs_poses_before_the_capture(monkeypatch, simulator):
     """The step reads the state before it renders; an env parked by that read is written back and the transforms
@@ -311,29 +243,3 @@ def test_droid_step_parks_a_newly_faulted_env_and_syncs_poses_before_the_capture
     calls.clear()
     env.step(actions, render=True)              # parked since the last step: held before physics, no sync
     assert calls == ["park", "physics", "read", "score", "render"]
-
-
-@needs_shared
-def test_shared_env_parks_an_articulated_object_at_its_last_good_joints(shared_env, monkeypatch):
-    """The parked joint write is DROID's on the shared robots too (d2b, A47.1): the packed read carries an articulated
-    object's joint positions, and parking writes the last good ones back with zero joint velocities, to the parked
-    env only."""
-    from realm.sim.scene_object import SceneObject
-    from tests.fakes.sim_data import FakeProxyArray
-
-    env, journal, harness = shared_env
-    monkeypatch.setattr(SceneObject, "is_articulation", property(lambda obj: obj.name == "plate"))
-    plate = env.scene[env.objects["plate"].key]
-    good = np.arange(6, dtype=np.float64).reshape(3, 2) * 0.1
-    plate.data.joint_pos = FakeProxyArray(good.copy())
-    env.step(harness.actions(env), render=False, passes=1)
-    assert ("plate", "data.joint_pos") in journal                                     # in the packed read
-    plate.data.joint_pos.torch[:] = 9.0                                                # moved in the faulting step
-    env.scene[env.objects["apple"].key].data.root_pose_w.torch[2, 2] += 30.0           # env 2 diverges
-    calls = len(plate.calls)
-    env.step(harness.actions(env), render=False, passes=1)
-    assert env._parking.parked.tolist() == [False, False, True]
-    writes = {name: kwargs for name, _, kwargs in plate.calls[calls:]}
-    assert np.asarray(writes["write_joint_position_to_sim_index"]["env_ids"]).tolist() == [2]
-    assert np.array_equal(writes["write_joint_position_to_sim_index"]["position"], good[[2]])
-    assert not np.asarray(writes["write_joint_velocity_to_sim_index"]["velocity"]).any()

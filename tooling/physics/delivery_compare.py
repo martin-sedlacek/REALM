@@ -8,14 +8,11 @@
         --json tests/golden/r15_delivery_declared.json --page wiki/r15/delivery-declared.md   # R2.1's reference
 
 The declared side (:func:`declared_cell`) is host-pure: the robot definition and its per-engine actuator
-groups (``realm.robots.robot_cfg.physics_actuators``), the PhysX solver iterations (``robot_cfg``), a G1
-profile's plan provenance (gains, armature, friction; the Dex1 mimic followers undriven), another shared profile's
-settings as its family's actuator data names them (``realm/config/robots/<family>/reference.yaml`` ``actuators``:
-gains, effort, finger velocity), the mass rule's decision (``realm.environments.masses``)
+groups (``realm.robots.robot_cfg.physics_actuators``), the PhysX solver iterations (``robot_cfg``), the mass
+rule's decision (``realm.environments.masses``)
 under the plan's B-HOBJ factors (``mass_scale`` clipped at ``mass_clip_kg``, inertia scaled with it), every
 object's class material (``realm.assets.contact_material``: one coefficient, restitution 0, combine ``max``, the
-same on every engine) and the shared engine's ``TABLE_MATERIAL*`` (read from the source with ``ast``: that
-module imports the simulator), the collider rung the collider snapshot records
+same on every engine), the collider rung the collider snapshot records
 (``tests/golden/collider_snapshot.json``), an articulated main's planned joint, and the preset's time step and
 substeps. A field REALM sets nowhere is declared with value ``None`` (the engine's default applies): the
 comparison lists the engine's value as ``undeclared``.
@@ -50,8 +47,7 @@ census), env 0 unless ``env`` says otherwise::
                    "attribute": "physxArticulation:solverPositionIterationCount", "value": 64,
                    "maps_to": ["actors", "solver_position_iterations"], "name": "<record name or regex>"}]}
 
-``entity`` is ``robot``, ``support:<name>`` (the robot's static support or the shared table, ``support:table``)
-or ``object:<plan object name>``. Values are what the engine reports: PhysX from the tensor views and the
+``entity`` is ``robot``, ``support:<name>`` (the robot's static support) or ``object:<plan object name>``. Values are what the engine reports: PhysX from the tensor views and the
 PhysX property queries, Newton from the model arrays and the MuJoCo-Warp model the solver steps (never the
 builder's inputs). Masses in kg, lengths in m, angles in rad, velocities in rad/s or m/s. ``authored`` lists
 every physics attribute the census found authored on the stage that names a quantity in the other sections.
@@ -128,15 +124,6 @@ def source_constant(path: str, name: str) -> tuple:
     raise KeyError(f"{name} not assigned at module level in {path}")
 
 
-def declared_materials() -> dict:
-    "name -> (values, where) of every physics material REALM authors."
-    return {name: source_constant(path, name) for path, name in (
-        ("realm/sim/shared_scene.py", "TABLE_MATERIAL"),
-        ("realm/sim/shared_scene.py", "TABLE_MATERIAL_PAD_COMBINE"),
-        ("realm/sim/shared_scene.py", "CONVEYOR_MATERIAL"),
-    )}
-
-
 # --------------------------------------------------------------------------------------------------------------
 # the declared side
 # --------------------------------------------------------------------------------------------------------------
@@ -190,113 +177,6 @@ def _default_material_rows() -> list:
     return (_material_rows("robot", default_material(), where + ", bound by realm/sim/articulation.py robot_spawner")
             + _material_rows("support:defaultGroundPlane", default_material(),
                              where + ", realm/sim/scene_builder.py ground"))
-
-
-def g1_mimic_followers(profile, configuration: dict, family: str) -> set:
-    """The Dex1 finger joints a G1 profile spawns as undriven mimic followers (``realm/robots/g1.py``
-    ``finger_followers``: stiffness and damping 0) under the plan's knobs; on Newton the followers join the
-    leaders' drive when ``newton_driven_followers`` is set or ``newton_finger_mimic`` is off
-    (``realm/sim/shared_backend.py`` ``newton_finger_actuators``)."""
-    if profile.family != "g1" or not configuration.get("finger_mimic", True):
-        return set()
-    if family == "newton" and (configuration.get("newton_driven_followers") or
-                               not configuration.get("newton_finger_mimic", True)):
-        return set()
-    return {profile.finger_joints[side][1] for side in profile.sides}
-
-
-def _g1_robot(profile, transfer, family: str) -> list:
-    "A G1 profile's gains as its plan records them (``transfer.provenance.dynamics``); mimic followers undriven."
-    dynamics = transfer.provenance["dynamics"]
-    configuration = transfer.configuration or {}
-    where = f"plan transfer.provenance.dynamics ({transfer.provenance.get('model')})"
-    followers = g1_mimic_followers(profile, configuration, family)
-    finger_kd = dynamics.get("finger_kd")
-    kd_where = where
-    if family == "newton" and configuration.get("newton_finger_kd") is not None:
-        finger_kd, kd_where = configuration["newton_finger_kd"], "plan configuration newton_finger_kd"
-    out = []
-    for side in profile.sides:
-        for k, joint in enumerate(profile.arm_joints[side]):
-            for key, field in (("arm_kp", "stiffness"), ("arm_kd", "damping"), ("arm_armature", "armature"),
-                               ("arm_friction", "friction")):
-                if key in dynamics and k < len(dynamics[key]):
-                    out.append(Declared("robot", "joints", re.escape(joint), field, float(dynamics[key][k]), where))
-        for joint in profile.finger_joints[side]:
-            if joint in followers:
-                for field in ("stiffness", "damping"):
-                    out.append(Declared("robot", "joints", re.escape(joint), field, 0.0,
-                                        "realm/robots/g1.py finger_followers: the mimic follower, undriven "
-                                        "(plan configuration finger_mimic)"))
-                continue
-            for value, field, source in ((dynamics.get("finger_kp"), "stiffness", where),
-                                         (finger_kd, "damping", kd_where)):
-                if value is not None:
-                    out.append(Declared("robot", "joints", re.escape(joint), field, float(value), source))
-    return out
-
-
-def actuator_data(family: str):
-    """How a shared robot family's profiles build their actuators from its settings, as robot data
-    (``realm/config/robots/<family>/reference.yaml`` ``actuators``); None when the family declares none."""
-    from realm.config.io import load_yaml
-
-    path = ROOT / "realm/config/robots" / family / "reference.yaml"
-    return (load_yaml(path.read_text()) or {}).get("actuators") if path.is_file() else None
-
-
-def _profile_actuators(profile, spec: dict) -> list:
-    """A shared profile's actuators from its family's actuator data (:func:`actuator_data`): per arm joint and per
-    stock finger each field from the profile's gain set or a settings key; a mounted gripper module's fingers are
-    declared as not read on the host."""
-    from realm.config.io import load_yaml
-
-    source = spec["settings"]
-    data = load_yaml((ROOT / source).read_text())
-    name = profile.profile["gains"]
-    gains = data["gains"][name]
-
-    def value(rule, k=None):
-        if "gains" in rule:
-            raw, where = gains[rule["gains"]], f"{source} gains.{name}"
-        else:
-            raw, where = data[rule["settings"]], f"{source} {rule['settings']}"
-        return raw[rule["index"] if "index" in rule else k] if isinstance(raw, list) else raw, where
-
-    out = []
-    for side in profile.sides:
-        for k, joint in enumerate(profile.arm_joints[side]):
-            for field, rule in spec["arm"].items():
-                v, where = value(rule, k)
-                out.append(Declared("robot", "joints", re.escape(joint), field, float(v), where))
-        for joint in profile.finger_joints[side]:
-            if profile.gripper:
-                out.append(Declared("robot", "joints", re.escape(joint), "stiffness", None,
-                                    f"{spec['mounted_gripper']} ({profile.gripper.name}; engine settings, "
-                                    "not read on the host)"))
-                continue
-            for field, rule in spec["fingers"].items():
-                v, where = value(rule)
-                out.append(Declared("robot", "joints", re.escape(joint), field, float(v), where))
-    return out
-
-
-def _shared_robot(spec, family: str) -> list:
-    """A shared robot's actuators: from the plan's provenance when it records the dynamics (G1), else from its
-    family's actuator data (:func:`actuator_data`); a family with neither is declared as not read on the host."""
-    from realm.robots.registry import shared_profiles
-
-    PROFILES = shared_profiles()
-
-    transfer = spec.transfer
-    profile = PROFILES[transfer.robot]()
-    if ((transfer.provenance or {}).get("dynamics")):
-        return _g1_robot(profile, transfer, family)
-    spec = actuator_data(profile.family)
-    if spec is not None:
-        return _profile_actuators(profile, spec)
-    return [Declared("robot", "joints", ".*", "stiffness", None,
-                     f"realm/robots/{profile.family}.py articulation_cfg (not read on the host)")]
 
 
 def _primitive_inertia(shape: str, extent, mass: float) -> list:
@@ -601,18 +481,6 @@ def _articulated_bodies(obj, entity) -> list:
     return out
 
 
-def _support(spec) -> list:
-    """A transferred twin's support (``support:table``): the shared table's material, ``TABLE_MATERIAL_PAD_COMBINE``
-    when ``pad_combine`` > 0; the twin's surface takes the table's place and is bound that material at build time
-    (``realm/sim/shared_twins.py`` ``configure_scenery``)."""
-    materials = declared_materials()
-    pad = float((spec.transfer.configuration or {}).get("pad_combine") or 0.0)
-    name = "TABLE_MATERIAL_PAD_COMBINE" if pad > 0 else "TABLE_MATERIAL"
-    values, where = materials[name]
-    where += " (on a twin's surface, bound by realm/sim/shared_twins.py configure_scenery)"
-    return _material_rows("support:table", values, f"{where} {name}")
-
-
 def declared_cell(plan: dict, preset: str = "physx") -> list:
     """Every field REALM declares for this plan's cell (env 0) on ``preset``: scene, robot, support, objects."""
     from realm.environments.spec import ScenePlan
@@ -620,17 +488,11 @@ def declared_cell(plan: dict, preset: str = "physx") -> list:
 
     spec = ScenePlan.from_dict(plan).env_specs[0]
     family = resolve_preset(preset).physics_family
-    shared = spec.transfer is not None
-    if shared:
-        from realm.robots.registry import shared_profiles
-
-        PROFILES = shared_profiles()
-
-        hz = float(PROFILES[spec.transfer.robot]().physics_hz)
-    out = _scene(preset, hz if shared else None)
-    out += _shared_robot(spec, family) + _support(spec) if shared else _droid_robot(spec, family)
+    if spec.transfer is not None:
+        raise ValueError(f"robot {spec.transfer.robot!r}: this tree declares DROID cells only")
+    out = _scene(preset, None) + _droid_robot(spec, family)
     for obj in spec.objects:
-        out += _object(obj, family, shared, spec.task)
+        out += _object(obj, family, False, spec.task)
     return out
 
 

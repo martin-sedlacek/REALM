@@ -1,9 +1,7 @@
-"""The Isaac Lab 3.0 environment (container only): one env class, :class:`Env`, for every robot on PhysX or Newton,
-driven by recorded episode plans. Its reset / warm-up / step / read / capture / park / close skeleton is one; what
-differs comes from the robot it drives (``realm.robots.manipulator.Manipulator``: ``DroidFranka``, ``JointDrive``),
-its reader (:class:`DroidReader` over ``scene_builder.DroidScene``'s handles, :class:`SharedReader` over
-``bimanual.scene.SharedScene``'s). One order for both (d2b, A47.1): DROID's.
-Built by :func:`droid_env` (``realm.eval``) and :func:`shared_env` (``realm.shared_eval``)."""
+"""The Isaac Lab 3.0 environment (container only): one env class, :class:`Env`, on PhysX or Newton, driven by recorded
+episode plans. Its reset / warm-up / step / read / capture / park / close skeleton is one; the robot it drives is a
+``realm.robots.manipulator.Manipulator`` (``DroidFranka``), its reader :class:`DroidReader` over
+``scene_builder.DroidScene``'s handles. Built by :func:`droid_env` (``realm.eval``)."""
 # Per step: joint targets, write_data_to_sim(), decimation x sim.step(render=False), scene.update(dt).
 # Isaac Lab 3.0.0 (SCRATCH/refs/IsaacLab/source): base_articulation.py:1641 set_joint_position_target_index;
 # interactive_scene.py:440 write_data_to_sim, :457 update; simulation_context.py:724 step, :750 render;
@@ -15,36 +13,23 @@ from __future__ import annotations
 
 import logging
 from functools import partial
-import os
 
 import numpy as np
 import torch
 
 from realm.assets.shipped import engine_plan
 from realm.assets.twin_assets import require_current_twin_assets
-from realm.config.shared import (COLLISION_FORCE_EPS, CONTACT_FORCE_EPS, CONTROL_HZ, SETTLE_S, WARMUP_RENDERS,
-                                 spawn_drop_m, settle_steps)
-from realm.environments import predicates as P
+from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, SETTLE_S, WARMUP_RENDERS,
+                                 settle_steps)
 from realm.environments.availability import require_droid_plan_execution
 from realm.environments.env_logic import FALLBACK_IMAGE_HW, DroidWaveLogic, contact_columns, own_columns
-from realm.environments.interior import box_interior, interior_of
-from realm.environments.shared_reader import LazyReads, lazy_extras, wave_facts
-from realm.environments.shared_scoring import (SUCCESS_SENSOR_KEY, ObjectFacts, PourFacts, RobotFacts, SharedSnapshot,
-                                                 shared_scorer)
-from realm.environments.ladder import WaveScorer
-from realm.environments.shared_plan import SharedPlan
 from realm.environments.spec import Observation, ScenePlan
 from realm.performance import Timings
 from realm.robots.droid_franka import DroidFranka
-from realm.robots.joint_drive import JointDrive
 from realm.sim import solvers
-from realm.sim.arrays import N, T, snapshot_tensors
-from realm.sim.shared_scene import WaveRequest, wave_setup
-from realm.sim.shared_scene import build_scene as build_shared_scene
-from realm.sim.shared_scene import lit_entities as shared_lit_entities
-from realm.sim.camera_rules import (DEPTH, SEGMENTATION, blank_envs, check_blank, check_views, mask_labels,
+from realm.sim.arrays import N, snapshot_tensors
+from realm.sim.camera_rules import (DEPTH, SEGMENTATION, blank_envs, check_blank, mask_labels,
                                     object_masks)
-from realm.sim.camera_stream import phase
 from realm.sim.contact_topology import partner_order, self_mask
 from realm.sim.divergence import ROWS_DROPPED, Parking, Watch, describe, divergence
 from realm.sim.image_post import post_process, to_uint8
@@ -54,12 +39,9 @@ from realm.sim.object_poses import geometry_points
 from realm.sim.lights import LightRefused, apply_ambient_light, light_rebinds, light_writes
 from realm.sim.relight import relight
 from realm.sim.render_products import installed_versions, reset_render_history
-from realm.sim.head_rig import HeadRig
 from realm.sim.render_schedule import RESET_PASSES, refresh_cameras
 from realm.sim.scene_handles import SceneHandles
-from realm.sim.scene_plan import spawn_lifts
-from realm.sim.step_rules import (initial_root_poses, placed_root_pose, reset_settle_s, run_substeps, start_rows,
-                                  substep_plan, wave_light)
+from realm.sim.step_rules import (run_substeps, substep_plan)
 from realm.wave import StepResult
 from realm.sim.scene_builder import (
     applied_physics,
@@ -79,9 +61,8 @@ class Env:
     """One wave of N envs on a built scene (``h``), stepped at the robot's control rate: the ``drive`` (a
     ``Manipulator``) maps commands to targets and runs the substep control, the ``reader`` reads the scene for the
     scorer and the policy. Timed per substep as ``control`` / ``physics`` (the speed gate's buckets) and per step as
-    ``score`` / ``render`` / ``observe``, both robots. The reader's names read through the env:
-    ``rebind``, ``object_poses``, ``collision_flags``, ``pose_faults``, ``scorer``, DROID's per-env reads and states, the
-    shared robots' expert surface (TaskEnv's attribute names, A19.4)."""
+    ``score`` / ``render`` / ``observe``. The reader's names read through the env:
+    ``rebind``, ``object_poses``, ``collision_flags``, ``pose_faults``, ``scorer``, DROID's per-env reads and states."""
 
     def __init__(self, h: SceneHandles, drive, reader, timings, control_hz, origins, limits):
         self.h, self.drive, self.reader, self.timings = h, drive, reader, timings
@@ -201,7 +182,7 @@ class Env:
         the control step; the reader's frames taken there, inside the ``render`` time (the observation reads them)."""
         h = self.h
         # Isaac Lab 3.0.0: sensors/sensor_base.py:214 update_batch(dt) advances the cameras' timestamps by dt; at update
-        # period 0 the data do not depend on it. VERIFY-IN-CONTAINER (A47.1): shared-robot frames identical with dt.
+        # period 0 the data do not depend on it.
         with self.timings.measure("render"):
             refresh_cameras(h.sim, h.cameras.values(), passes, self.dt)
             self.reader.frames(self._ended)
@@ -256,11 +237,11 @@ def joint_speed_limits(h: SceneHandles) -> np.ndarray:
 
 
 class Reader:
-    """What the env's skeleton asks of a robot's reader besides its reads (``DroidReader``, ``SharedReader``); the
-    defaults are the hooks one of them leaves empty."""
+    """What the env's skeleton asks of a robot's reader besides its reads (``DroidReader``); the defaults are the hooks
+    a reader may leave empty."""
 
     env: Env = None
-    #: The provider's work before each substep's control (shared: the pose cache dropped, the belt driven).
+    #: The provider's work before each substep's control (None: none).
     before_substep = None
 
     def after_physics(self):
@@ -307,9 +288,8 @@ class DroidReader(DroidWaveLogic, Reader):
         self._self_mask = self._build_self_mask()
 
     def _scored_geometry(self, plan: ScenePlan) -> dict:
-        """The main and target objects' points per env, read from each env's spawned prim (``geometry_points``, the
-        shared engine's own read; cached by prim path across rebinds, which keep the built prims). An articulated
-        object keeps its planned box, as on the shared engine."""
+        """The main and target objects' points per env, read from each env's spawned prim (``geometry_points``; cached
+        by prim path across rebinds, which keep the built prims). An articulated object keeps its planned box."""
         cache, out = self._geometry_cache, {}
         for env_id, spec in enumerate(plan.env_specs):
             for obj in (spec.main_object(), spec.target_object()):
@@ -555,413 +535,3 @@ def droid_env(plan: ScenePlan, preset, cameras, device: str = "cuda:0", perf=(),
     env = Env(h, drive, reader, timings, CONTROL_HZ, reader._origins, joint_speed_limits(h))
     reader.attach(plan, drive.ee_control)
     return env
-
-
-def target_interior(obj):
-    """A built target's ``interior.Interior``: a twin's measured map (its DROID object spec), else its own box."""
-    if obj.twin is not None and obj.twin.spec.extent is not None:
-        return interior_of(obj.twin.spec)
-    return box_interior(2 * np.asarray(obj.half_extents, float))
-
-
-def scorer_for(handles: SceneHandles) -> WaveScorer:
-    "The wave's scorer over the built scene's objects and contact columns."
-    wave = handles.wave
-    objects = handles.task_objects
-    target = next((o["name"] for o in wave.spec["objects"] if o["role"] == "target"), None)
-    interiors = (None if target not in objects else (target_interior(objects[target]),) * wave.num_envs)
-    return shared_scorer(wave.spec, wave_facts(wave.spec, RobotFacts.of(wave.robot), ObjectFacts(
-        wave.num_envs, articulated={name: obj.articulated for name, obj in objects.items()},
-        contact_cols=handles.contact_cols, main_contact_n_target=handles.main_contact_n_target,
-        table_top_z=wave.table_top_z, origin_z=handles.origins[:, 2], pour=PourFacts.of(handles.fluid),
-        box_frames={name: (tuple(obj.centre_offset), tuple((obj.articulated or {}).get("root_quat", (1., 0, 0, 0))))
-                    for name, obj in objects.items()},
-        target_interiors=interiors)), timings=wave.timings)
-
-
-class SharedReader(Reader):
-    """The shared robots' reads of a wave over ``bimanual.scene.SharedScene``'s handles: the defaults and the
-    plan's application point at reset, the tracked hand links, joints, object poses and per-link contacts the scorer
-    reads, the frames at each capture, the observation (``{"state", "images", "prompt"}``), and the expert's attribute
-    surface (A19.4)."""
-
-    def __init__(self, handles: SceneHandles, scorer: WaveScorer):
-        wave = handles.wave
-        self.robot, self.knobs = wave.robot, wave.knobs
-        self.control_hz, self.physics_hz, self.decimation = wave.control_hz, wave.physics_hz, wave.decimation
-        self.plan, self.spec, self.backend = wave.plan, wave.spec, wave.backend
-        self.start_override, self.num_envs = wave.start_override, wave.num_envs
-        self.head_rig, self.rig_faults = HeadRig(), None   # rig_faults: (N,) at this episode's reset, V-VIEW only
-        self.cameras, self.T_base_torso = wave.cameras, wave.T_base_torso
-        self.table_z_in_torso, self.table_top_z, self.floor_z = wave.table_z_in_torso, wave.table_top_z, wave.floor_z
-        self.device, self.head_stereo = wave.device, wave.head_stereo
-        self.sim, self.scene, self.origins = handles.sim, handles.scene, handles.origins
-        self.room_names, self.background = handles.room_names, handles.background
-        self.light, self._lit_entities = wave_light(self.plan), partial(shared_lit_entities, wave)
-        self._camera_sensors, self.streams, self.mask_labels = handles.cameras, handles.streams, handles.mask_labels
-        self.objects, self.placeholders = handles.task_objects, handles.placeholders
-        self.contact_cols, self.hand_links = handles.contact_cols, handles.hand_links
-        self.main_contact_n_target = handles.main_contact_n_target
-        self.poses, self.physics, self.fluid = handles.poses, handles.physics, handles.fluid
-        self.art, self.joint_names, self.joint_layout = handles.robot, handles.joint_names, handles.joint_layout
-        self._arm_ids, self._finger_ids = handles.arm_joint_ids, handles.finger_joint_ids
-        #: {side: the hand's finger joint indices, ``Manipulator.finger_joints`` order}: the scorer's closure term.
-        self.finger_ids = {side: [self.joint_names.index(j) for j in self.robot.finger_joints[side]]
-                           for side in self.robot.sides}
-        self.tracked_hand_ids = handles.tracked_hand_ids
-        self._contact_order, self._contact_forces = handles.contact_order, handles.contact_forces
-        self.collisions = handles.collisions
-        self.scorer = scorer
-        self._images, self.depth, self.masks = {}, {}, {}   # the last capture's frames (``frames``)
-
-    def object_pose(self, name):
-        return self.poses.object_pose(name)
-
-    @property
-    def pose_faults(self):
-        """(N,) envs whose last object or hand pose read was unusable (``ObjectPoses.pose_faults``), or whose
-head-camera pose was at this episode's reset (``HeadRig.place``)."""
-        reset = self.rig_faults
-        return self.poses.pose_faults if reset is None else self.poses.pose_faults | reset
-
-    def object_aabb(self, name, pose=None):
-        return self.poses.object_aabb(name, pose)
-
-    def joint_pos(self, name, joint):
-        return self.poses.joint_pos(name, joint)
-
-    def cache_object_poses(self, extra=None):
-        return self.poses.cache_object_poses(extra)
-
-    def _invalidate_object_cache(self):
-        self.poses.invalidate()
-
-    @property
-    def plan(self) -> dict:
-        "The wave's plan as journalled; ``shared_plan`` is the same plan typed."
-        return self._plan
-
-    @plan.setter
-    def plan(self, plan: dict):
-        self._plan = plan
-        self.shared_plan = SharedPlan.from_dict(plan)
-
-    def rebind(self, plan: dict):
-        """The kept scene runs the next wave's ``plan`` (same spec, size and room: ``shared_eval._run_waves``); another
-        V-LIGHT draw is written in place first (:meth:`relight`)."""
-        light = wave_light(plan)
-        if light != self.light:
-            self.relight(light)
-        self.plan = plan
-
-    def relight(self, light):
-        """The light draw ``light`` on the kept scene: the light values its build would author, written to the stage
-        and the renderer (``realm.sim.relight``), then the renderer's history restarted as a fresh build starts it.
-        Raises ``LightRefused`` / ``RebindRefused`` when it cannot: the caller builds the wave fresh."""
-        if not light_rebinds(self.light, light, self.backend.light_in_place):
-            raise LightRefused(f"light draw {self.light} -> {light} is not one a built scene takes in place "
-                               f"({self.backend.physics} + {self.backend.renderer}: "
-                               f"light_in_place={self.backend.light_in_place})")
-        writes = light_writes(self._lit_entities(self.light), self._lit_entities(light), self.num_envs)
-        relight(self.sim, self.scene.stage, self._camera_sensors, self.backend.renderer, writes, light)
-        reset_render_history(self.sim, self._camera_sensors, self.backend.renderer, installed_versions())
-        self.light = light
-
-    @property
-    def settle_s(self) -> float:
-        return reset_settle_s(self.spec.get("scene"))
-
-    def before_substep(self):
-        "The scene's own substep work: the pose cache dropped, the belt driven."
-        self._invalidate_object_cache()
-        if self.physics.belt is not None:
-            self.physics.belt_drive()
-
-    def after_physics(self):
-        self._invalidate_object_cache()
-
-    def contact_forces(self, key):
-        "A contact sensor's (N, S, F, 3) normal force matrix with partner columns in configured order."
-        return self._contact_forces(key)
-
-    def read(self):
-        "What the scorer reads this control step (judged in ``score_snapshot``)."
-        with self.scorer.timings.measure("score_snapshot"):
-            return self.score_snapshot()
-
-    def score_snapshot(self) -> SharedSnapshot:
-        "What the scorer reads this control step (``WaveScorer.update``)."
-        # Isaac Lab 3.0.0: sensors/contact_sensor/base_contact_sensor_data.py:79/104.
-        # VERIFY-IN-CONTAINER: filtered normal forces with nested articulated links.
-        r = self.scorer.facts
-        # Isaac Lab 3.0.0: base_articulation_data.py:964/1412. VERIFY-IN-CONTAINER.
-        # joint_vel: no new simulator query; Isaac Lab 3.0.0 refreshes it at every scene.update
-        # (isaaclab_physx/assets/articulation/articulation_data.py:143 -> joint_acc :1196; isaaclab_newton
-        # articulation_data.py:1074 is the simulator's own array). It rides in the one packed transfer.
-        snapshot = self.cache_object_poses({
-            ("robot", "hands"): T(self.art.data.body_pos_w)[:, self.tracked_hand_ids],
-            ("robot", "joints"): self.art.data.joint_pos,
-            ("robot", "joint_vel"): self.art.data.joint_vel,
-            **self._object_joint_fields(),
-        })
-        self.poses.joint_snapshot = snapshot["robot", "joints"]
-        self.poses.pose_faults |= ~np.isfinite(snapshot["robot", "hands"]).all(axis=(1, 2))
-        env = np.arange(self.num_envs)
-        self.env._judge(Watch(snapshot["robot", "hands"], [(snapshot[name][:, :3], env) for name in self.objects],
-                              snapshot["robot", "joint_vel"], snapshot["robot", "joints"],
-                              self._parking_arrays(snapshot)))
-        main_pose = main_box = target_pose = target_box = main_contact = None
-        if r.main:
-            main_pose = self.object_pose(r.main)
-            if r.reads_main_box:
-                main_box = self.object_aabb(r.main)
-        if r.target:
-            target_pose = self.object_pose(r.target)
-            if r.reads_target_box:
-                target_box = self.object_aabb(r.target)
-        links = [ln for side in self.hand_links.values() for ln in side]
-        forces = N(torch.stack([self.contact_forces(f"contact_{ln}") for ln in links]))
-        flags = P.contact(np.linalg.norm(forces[:, :, 0], axis=-1), CONTACT_FORCE_EPS)
-        if "contact_main" in self.scene.keys():
-            f = N(self.contact_forces("contact_main"))
-            main_contact = P.contact(np.linalg.norm(f[:, 0], axis=-1), CONTACT_FORCE_EPS)
-        fluid_counts = self.fluid.counts() if self.fluid is not None else None
-        hinge_q = self.joint_pos(r.artic, r.hinge["joint"]) if r.hinge else None
-        toggle_q = self.joint_pos(r.artic, r.toggle["joint"]) if r.toggle else None
-        body_pos = snapshot["robot", "hands"]
-        fingers, offset = {}, 0
-        for side, side_links in self.hand_links.items():
-            fingers[side] = [body_pos[:, offset+k] for k in range(len(side_links[:2]))]
-            offset += len(side_links[:2])
-        poses, boxes = lazy_extras(r, self.object_pose, self.object_aabb, main_pose, target_pose)
-        joints = snapshot["robot", "joints"]
-        return SharedSnapshot(t=self.env.t, contact={ln: flags[k] for k, ln in enumerate(links)}, fingers=fingers,
-                              main_pose=main_pose, main_box=main_box, target_pose=target_pose, target_box=target_box,
-                              main_contact=main_contact, fluid_counts=fluid_counts, hinge_q=hinge_q,
-                              toggle_q=toggle_q, poses=poses, boxes=boxes, supports=self.success_supports(),
-                              finger_q={side: joints[:, ids] for side, ids in self.finger_ids.items()})
-
-    def success_supports(self):
-        "{object: (N,) its own contact sensor touches its ``rubric.success`` target} (``WaveFacts.success_sensors``)."
-        return {name: P.contact(np.linalg.norm(N(self.contact_forces(SUCCESS_SENSOR_KEY.format(name)))[:, 0], axis=-1),
-                                CONTACT_FORCE_EPS).any(axis=-1) for name in self.scorer.facts.success_sensors}
-
-    def _object_joint_fields(self) -> dict:
-        """The articulated objects' joint positions for the packed read: ``{("joints", name): (N, J)}``."""
-        # Isaac Lab 3.0.0: base_articulation_data.py:964 joint_pos. VERIFY-IN-CONTAINER: one packed transfer.
-        return {("joints", name): self.scene[info.key].data.joint_pos
-                for name, info in self.objects.items() if info.is_articulation}
-
-    def _parking_arrays(self, snapshot) -> dict:
-        "What parking keeps of a read: every object's root pose, an articulated object's joint positions."
-        arrays = {name: snapshot[name] for name in self.objects}
-        arrays.update({key: snapshot[key] for key in self._object_joint_fields()})
-        return arrays
-
-    def park_objects(self, parking, ids, q):
-        """The parked envs' objects at their last good state at rest: root poses, and an articulated object's joint
-        positions (DROID's ``park_objects``), with zero velocities."""
-        # Isaac Lab 3.0.0: base_rigid_object.py:185/355, base_articulation.py:997/1051 with env_ids.
-        # VERIFY-IN-CONTAINER: other envs untouched.
-        for name, info in self.objects.items():
-            obj = self.scene[info.key]
-            pose = torch.as_tensor(parking.held(name)[1], dtype=q.dtype, device=q.device)
-            obj.write_root_pose_to_sim_index(root_pose=pose, env_ids=ids)
-            obj.write_root_velocity_to_sim_index(root_velocity=torch.zeros(len(ids), 6, device=q.device), env_ids=ids)
-            if info.is_articulation:
-                joints = torch.as_tensor(parking.held(("joints", name))[1], dtype=q.dtype, device=q.device)
-                obj.write_joint_position_to_sim_index(position=joints, env_ids=ids)
-                obj.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(joints), env_ids=ids)
-        self._invalidate_object_cache()
-
-    def reference(self) -> SharedSnapshot:
-        """What the scorer keeps at reset: the main object's pose, the hinge position and the pour's counts; the other
-        objects' poses are read only when kept (a ``rubric.success`` ``rise``)."""
-        r = self.scorer.facts
-        return SharedSnapshot(main_pose=self.object_pose(r.main) if r.main else None,
-                              poses=LazyReads(r.extra_poses, self.object_pose),
-                              main_box=self.object_aabb(r.main) if r.main and r.reads_main_box else None,
-                              hinge_q=self.joint_pos(r.artic, r.hinge["joint"]) if r.hinge else None,
-                              fluid_counts=self.fluid.counts() if self.fluid is not None else None)
-
-    def policy_state(self):
-        positions = self.poses.joint_snapshot if self.poses.joint_snapshot is not None else N(self.art.data.joint_pos)
-        return self.joint_layout.state(positions)
-
-    def frames(self, ended=None):
-        """Every camera's frame of the capture just made (``Env._capture``): cropped and post-processed, depth /
-        segmentation, the streams' delivery, the blank check."""
-        env = self.env
-        out, raw = {}, {}
-        self.depth, self.masks = {}, {}
-        augs = ([episode.extra["image_aug"] for episode in self.shared_plan.episodes]
-                if self.shared_plan.perturbation == "V-AUG" else ())
-        for k, sensor in self._camera_sensors.items():  # captured by refresh_cameras (step / reset)
-            data = sensor.data
-            if DEPTH in data.output:
-                self.depth[k] = N(self.robot.crop(k, T(data.output[DEPTH]))[..., 0])
-                if k in self.robot.camera_outside:  # no light outside a fisheye's circle
-                    self.depth[k] = np.where(self.robot.camera_outside[k], 0.0, self.depth[k])
-            if SEGMENTATION in data.output:
-                ids = N(self.robot.crop(k, T(data.output[SEGMENTATION]))[..., 0])
-                self.masks[k] = object_masks(ids, data.info[SEGMENTATION]["idToLabels"], self.mask_labels)
-            # Crop calibrated overscan and alpha before the owned host transfer.
-            out[k], raw[k] = post_process(
-                N(self.robot.crop(k, T(data.output["rgb"]))[..., :3]), self.robot.camera_outside.get(k),
-                self.robot.camera_photometry.get(k), self._look_gain(k), augs)
-        for k, stream in self.streams.items():  # the camera's own clock and latency
-            stream.deliver_into(env.t, k, rgb=out, depth=self.depth, masks=self.masks)
-        env.blank_faults = env.blank_faults | check_views(raw, self.backend.renderer, streaks=env._blank_streaks,
-                                                          ended=ended, t=env.t / self.control_hz)
-        self._images = out
-
-    def _look_gain(self, key):
-        "``BIMAN_LOOK=real``: camera ``key``'s per-channel exposure / white balance; None otherwise."
-        if self.knobs.look != "real":
-            return None
-        return self.knobs.look_gain_head if key.startswith("head") else self.knobs.look_gain_wrist
-
-    def observe(self, render: bool = True):
-        """``{"state", "images", "prompt"}`` (and depth / masks), the frames of the last capture; None when not
-        ``render``."""
-        if not render:
-            return None
-        out = {"state": self.policy_state(), "images": dict(self._images), "prompt": list(self.prompts)}
-        if self.depth:
-            out["depth"] = self.depth
-        if self.masks:
-            out.update(masks=self.masks, mask_labels=self.mask_labels)
-        return out
-
-    def initial_state(self):
-        """The scene's reset, then the reset's one application point before the settle: every object at its plan's
-        pose (a moved object at its episode's resting pose), the plan's physics edits, the pour from where its
-        source is planned and, for V-VIEW, the head rig."""
-        self._invalidate_object_cache()
-        self.scene.reset()
-        self.env.drive.delay.reset(self._start_rows())
-        placed = self._placed()
-        q = self._write_defaults(placed)
-        self.physics.apply_plan(self.shared_plan)
-        if self.fluid is not None:  # the water starts where its bottle is planned
-            self.fluid.reset(*self._fluid_start(placed))
-        self.rig_faults = None
-        if self.shared_plan.perturbation == "V-VIEW":
-            self.rig_faults = self.head_rig.place(self.scene, self.origins, self.shared_plan.episodes)
-        return q
-
-    def _write_defaults(self, placed):
-        """Every object at its plan's pose (a moved object at its episode's, ``_placed``; else as spawned, a twin's at
-        its planned pose), the robot at its start; the reset's one application point, before the settle."""
-        # Isaac Lab 3.0.0: base_articulation.py:997/1051; base_rigid_object.py:185/355.
-        # VERIFY-IN-CONTAINER: indexed writes on rigid and articulated props.
-        lifts = {}
-        if self.shared_plan.twin:
-            lifts = spawn_lifts([obj.twin.spec for obj in self.objects.values()],
-                                spawn_drop_m(self.backend.family))
-        origins = N(self.scene.env_origins)
-        for name, info in self.objects.items():
-            obj = self.scene[info.key]
-            default = T(obj.data.default_root_pose)
-            pose = initial_root_poses(N(default), info.twin.initial_pose if info.twin else None, lifts.get(name, 0.0),
-                                      origins, placed.get(name))
-            obj.write_root_pose_to_sim_index(root_pose=torch.as_tensor(pose, device=default.device))
-            obj.write_root_velocity_to_sim_index(root_velocity=torch.zeros_like(T(obj.data.default_root_vel)))
-            if info.is_articulation:
-                jp = T(obj.data.default_joint_pos)
-                obj.write_joint_position_to_sim_index(position=jp)
-                obj.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(jp))
-        q = self.env.drive.joint_targets(self._start_rows())
-        self.art.write_joint_position_to_sim_index(position=q)
-        self.art.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(q))
-        self.art.set_joint_position_target_index(target=q)
-        self.scene.write_data_to_sim()
-        return q
-
-    def _placed(self):
-        "{object: [env-local root pose (7,) or None per env]} of the objects this wave's episodes move (VB-POSE, V-SC)."
-        placed = {}
-        for i, episode in enumerate(self.shared_plan.episodes):
-            for name, record in episode.poses.items():
-                info = self.objects[name]
-                root_quat = (info.articulated or {}).get("root_quat", (1.0, 0.0, 0.0, 0.0))
-                placed.setdefault(name, [None] * self.num_envs)[i] = placed_root_pose(
-                    record, self.T_base_torso, self.table_z_in_torso, info.centre_offset, root_quat)
-        return placed
-
-    def _fluid_start(self, placed):
-        "The pour source's pose (env-local position, wxyz) when an episode moves it, else () (its spawn pose)."
-        rows = placed.get(self.fluid.source)
-        if rows is None:
-            return ()
-        pose = np.array(N(T(self.scene[self.objects[self.fluid.source].key].data.default_root_pose)), float)
-        pose[:, :3] -= N(self.scene.env_origins)
-        for i, row in enumerate(rows):
-            if row is not None:
-                pose[i] = row
-        return pose[:, :3], pose[:, [6, 3, 4, 5]]
-
-    def _start_rows(self):
-        return start_rows(getattr(self, "start_override", None), self.robot.start_canonical(), self.num_envs)
-
-    def after_settle(self, q):
-        "Twins: zero velocities; the episodes' prompts; the poses forwarded."
-        if self.shared_plan.twin:
-            self._zero_object_velocities()
-        self.prompts = [episode.prompt for episode in self.shared_plan.episodes]
-        self.sim.forward()  # poses written above reach the renderer (Isaac Lab's own reset does this)
-
-    def start_streams(self):
-        for key, stream in self.streams.items():
-            stream.phases = np.array([phase(episode.run_id, key) for episode in self.shared_plan.episodes])
-
-    def _zero_object_velocities(self):
-        """Zero every movable object's root velocity at the end of a twin's reset settle, as DROID does."""
-        # Isaac Lab 3.0.0: base_rigid_object.py:355, base_articulation.py:1051.
-        for info in self.objects.values():
-            if info.twin.spec.fixed_base:
-                continue
-            obj = self.scene[info.key]
-            obj.write_root_velocity_to_sim_index(root_velocity=torch.zeros_like(T(obj.data.default_root_vel)))
-        self.scene.write_data_to_sim()
-
-    def close(self):
-        self.scorer = None
-        self.collisions = None
-        self.fluid = None
-        self.art = None
-        self.physics = None
-        self._camera_sensors.clear()
-        self._contact_order.clear()
-        self.scene = None
-        self.sim = None
-
-    def object_poses(self):
-        "[{object: (position, quat xyzw)} per env] from the live scene, world frame."
-        poses = {name: self.object_pose(name) for name in self.objects}
-        return [{name: (pos[i], quat[i][[1, 2, 3, 0]]) for name, (pos, quat) in poses.items()}
-                for i in range(self.num_envs)]
-
-    def collision_flags(self, active=None):
-        "(N, 2) robot self / environment contact this step; None without collision sensors."
-        return None if self.collisions is None else np.stack(self.collisions.flags(), axis=1)
-
-    def collision_read(self, active=None):
-        """((N, 2) :meth:`collision_flags`, (N,) the force [N] behind the environment flag) this step, from one
-        sensor read; None without collision sensors."""
-        if self.collisions is None:
-            return None
-        self_flags, env_flags, env_force = self.collisions.read()
-        return np.stack((self_flags, env_flags), axis=1), np.asarray(env_force, float)
-
-
-def shared_env(spec, robot="G1D", **options) -> Env:
-    "A shared-suite robot's wave of ``spec``; ``options``: the other fields of ``bimanual.scene.WaveRequest``."
-    wave = wave_setup(WaveRequest(spec, robot, **options), os.environ)
-    h = build_shared_scene(wave)
-    reader = SharedReader(h, scorer_for(h))
-    limits = joint_speed_limits(h)
-    # a robot whose canonical actions are not joint targets names its own drive
-    drive_class = getattr(wave.robot, "drive_class", None) or JointDrive
-    drive = drive_class(h, wave.backend.slews_targets, wave.physics_hz, limits, torch)
-    return Env(h, drive, reader, wave.timings, wave.control_hz, h.origins, limits)

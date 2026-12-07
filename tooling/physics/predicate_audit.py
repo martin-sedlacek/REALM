@@ -4,14 +4,13 @@
 
 Every row of :data:`CASES` is a synthetic one-env snapshot built from a few numbers (object boxes, finger
 points, contact forces, the gripper joint) and scored by the one ladder (``realm.environments.ladder``) through
-an engine's real input adapter: DROID's ``scoring.DroidInputs`` (Franka + Robotiq) or the shared engine's
-``bimanual.rubric.LinkContactInputs``. ``credited`` applies what the ladder adds to a stage check (the LIFT
+DROID's real input adapter ``scoring.DroidInputs`` (Franka + Robotiq). ``credited`` applies what the ladder adds to a stage check (the LIFT
 grasp gate). ``tests/test_predicate_audit.py`` asserts every row's ``expect``, so a table row is a host test.
 
 The questions (P8.4.3): is contact required, must the object be supported by the target rather than above
 it, must the gripper be open at a placement, can it be met by tipping the target or the object. The placement
 targets read their measured interiors (``realm.environments.interior``: the twin bowl's top map, the stack cube's
-box) and the shared hands their finger joints, as the engines give them (the scoring package, S1-S4 and S8). Frames:
+box), as the engine gives them (the scoring package, S1-S4 and S8). Frames:
 DROID env frame, z up, the table top at z = 0; quaternions xyzw. Only the stages the twin suite scores are
 audited (``task_progressions.yaml``: put, pick, rotate, push, stack and, R5.2, the drawers' open_drawer and
 close_drawer). :data:`THRESHOLDS` lists every threshold those stages read with its source (a 1.x literal, cited at
@@ -160,42 +159,6 @@ def droid_credit(task_type, stage, start, now, interior=None) -> bool:
     if scorer.one.rules.lift_requires_grasp and stage.startswith("LIFT"):
         ok = ok and bool(scorer.inputs_of(None, now).grasped()[0])
     return ok
-
-
-def shared_credit(stage, finger_contacts, main_box: Box, target_box: Box | None = None, closure=0.0) -> bool:
-    """``stage`` on the shared engine's ``LinkContactInputs``: one hand of two tracked fingers (``finger_contacts``:
-    which touch the main object) whose two finger joints are ``closure`` of the way from open (0) to closed (1);
-    the bodies' box centres are their root origins."""
-    from dataclasses import replace
-
-    from realm.environments.shared_scoring import LinkContactInputs, ObjectFacts, RobotFacts, SharedSnapshot, WaveFacts
-    from realm.environments.ladder import Reference, Rules, STAGE_CHECKS
-
-    links = ("finger_1", "finger_2")
-    contact = {link: np.array([[bool(c)]]) for link, c in zip(links, finger_contacts)}
-
-    def pose(box):
-        return None if box is None else (np.array([box.centre]), np.array([[1.0, 0.0, 0.0, 0.0]]))
-
-    def aabb(box):
-        b = box.body()
-        return np.stack((b.aabb_min, b.aabb_max), axis=-2)
-
-    snap = SharedSnapshot(contact=contact, fingers={"right": [np.zeros((1, 3)), np.zeros((1, 3))]},
-                          main_pose=pose(main_box), main_box=aabb(main_box), target_pose=pose(target_box),
-                          target_box=None if target_box is None else aabb(target_box))
-    snap = replace(snap, finger_q={"right": np.full((1, 2), float(closure))})
-    frames = {name: ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)) for name in ("main", "target")}
-    wave = WaveFacts(robot=RobotFacts(30.0, {"right": [[links[0]], [links[1]]]}, 0, {"right": (0.0, 0.0)},
-                                      {"right": (1.0, 1.0)}),
-                     objects=ObjectFacts(num_envs=1, contact_cols={"main": [0]}, box_frames=frames), main="main",
-                     target=None if target_box is None else "target", reads_main_box=True,
-                     reads_target_box=target_box is not None)
-    inputs = LinkContactInputs(snap, wave)
-    reference = Reference.blank(np.array([np.nan]))
-    reference.pos0[:], reference.quat0[:] = main_box.centre, IDENTITY
-    reference.captured[:] = True
-    return bool(STAGE_CHECKS[stage](inputs, reference, Rules("put", ("REACH", stage)), np.ones(1, bool))[0])
 
 
 @dataclass(frozen=True)
@@ -354,10 +317,6 @@ CASES = (
     Case("GRASP", "both fingers?", "gripper closed, one pad touching", False,
          lambda: _put("GRASP", droid_snapshot(_block((0.3, 0.0)), finger_force=(1, 0), main_force=1,
                                               gripper_q=CLOSED_Q))),
-    Case("GRASP", "gripper must close?", "shared engine: both finger links touching, hand open (closure 0)",
-         False, lambda: shared_credit("GRASP", (True, True), _block((0.3, 0.0))), "shared"),
-    Case("GRASP", "gripper must close?", "shared engine: both finger links touching, hand closed past 25 % (0.5)",
-         True, lambda: shared_credit("GRASP", (True, True), _block((0.3, 0.0)), closure=0.5), "shared"),
     # LIFT
     Case("LIFT_SLIGHT", "how little lift?", "grasped, raised 1.1 cm and dragged 4.9 cm (displacement > 5 cm, dz > 1 cm)", True,
          lambda: _lift("LIFT_SLIGHT", "put", _block((0.3, 0.0)), _block((0.3 + 0.049, 0.0), 0.011))),

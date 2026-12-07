@@ -1,8 +1,7 @@
 """A46.2: plan a cell's whole evaluation stream before the scene is built (host-only, no simulator).
 
-Both evaluation drivers call :func:`plan_stream` with their own wave partition and their own planning call
-(``realm.eval`` on a copy of its generator, ``realm.shared_eval`` on its own generator, which plans every wave up
-front anyway). A rollout whose layout cannot be drawn (``PlacementError``) makes the cell :class:`UnplannableCell`:
+The evaluation driver calls :func:`plan_stream` with its wave partition and its planning call (``realm.eval`` on a
+copy of its generator). A rollout whose layout cannot be drawn (``PlacementError``) makes the cell :class:`UnplannableCell`:
 a third outcome next to "runs" and a declared refusal (``UnsupportedCell``), reported apart from both and counted
 like refusals, never as a failed rollout. No threshold: the cell's own stream at the run's seed decides. A resumed
 run plans the full stream again, so it reaches the same verdict.

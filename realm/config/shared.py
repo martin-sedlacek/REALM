@@ -64,9 +64,6 @@ WARMUP_RENDERS = 30
 #: start pose. A DROID desk scene (the DROID engine's, and its twins on the shared engine, whose task ``scene:``
 #: carries ``droid_twin``) 2.0 s, 30 control steps at CONTROL_HZ before the warm-up; a shared-engine table scene 0.5 s.
 SCENE_SETTLE_S = {"droid_desk": 2.0, "table": 0.5}
-#: Belt speed (m/s) of a ``scene.conveyor`` without one: the shared engine drives what rests on it
-#: (``realm.sim.shared_physics``), and the planner never rests clutter on a moving support.
-DEFAULT_BELT_SPEED = 0.05
 SETTLE_S = SCENE_SETTLE_S["droid_desk"]
 #: DROID reset drop (m): every movable, non-articulated object is written with its lowest point (its
 #: planned AABB bottom) this far above where the plan rests it -- its support, a container's floor, or

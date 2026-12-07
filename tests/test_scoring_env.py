@@ -558,3 +558,11 @@ def test_sb_vrb_waves_mix_task_types_and_sb_noun_waves_mix_main_names():
     names = build_plan(next(t for t, p in _droid_cells() if "rotate_marker" in t), "SB-NOUN", 6,
                        np.random.default_rng(0)).env_specs
     assert len({spec.main_object().name for spec in names}) > 1
+
+
+def test_self_collision_mask_excludes_diagonal_and_joint_neighbours():
+    from realm.sim.contact_topology import self_mask
+
+    mask = self_mask(["upper", "hand"], ["torso", "upper", "forearm", "hand"],
+                     [("torso", "upper"), ("upper", "forearm"), ("forearm", "hand")])
+    np.testing.assert_array_equal(mask, [[False, False, False, True], [True, True, False, False]])

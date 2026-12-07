@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from isaaclab.sensors import CameraCfg
-from isaaclab.sim import FisheyeCameraCfg, PinholeCameraCfg
+from isaaclab.sim import PinholeCameraCfg
 from isaaclab.sim.utils.semantics import add_labels
 
 from realm.environments.spec import CameraSpec
@@ -44,17 +44,3 @@ def camera_cfg(camera: CameraSpec, renderer_cfg, depth=False, segmentation=False
         # the wrist camera rides on a moving link: refresh its pose before every capture
         update_latest_camera_pose=bool(camera.is_wrist),
     )
-
-
-def fisheye_spawn(width, height, cx, cy, ftheta, max_fov_deg, clipping_range):
-    """Spawn cfg of an f-theta fisheye at ``width`` x ``height`` (``ftheta``: angle [rad] polynomial of pixel radius)."""
-    # Isaac Lab 3.0.0: sim/spawners/sensors/sensors_cfg.py:297 (FisheyeCameraCfg).
-    a, b, c, d, e, f = ftheta
-    return FisheyeCameraCfg(
-        projection_type="fisheyePolynomial", clipping_range=clipping_range,
-        fisheye_nominal_width=width, fisheye_nominal_height=height,
-        fisheye_optical_centre_x=cx, fisheye_optical_centre_y=cy, fisheye_max_fov=max_fov_deg,
-        fisheye_polynomial_a=a, fisheye_polynomial_b=b, fisheye_polynomial_c=c,
-        fisheye_polynomial_d=d, fisheye_polynomial_e=e, fisheye_polynomial_f=f)
-
-

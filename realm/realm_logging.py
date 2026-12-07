@@ -20,10 +20,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from realm.config.knobs import BimanualKnobs
 from realm.config.shared import VIDEO_ROW_HEIGHT, VIDEO_TARGET_HEIGHT
 from realm.environments.spec import env_spec_dict
-from realm.version import file_sha256, git_revision, realm_version, source_sha256
+from realm.version import file_sha256
 
 log = logging.getLogger("realm")
 
@@ -127,19 +126,6 @@ def droid_plan_line(plan, wave_index, run_id, task, perturbation, seed, version,
     return plan_line(run_id, task, perturbation, seed, version, wave_index, plan.num_envs,
                      plan_version=plan.version, simulation=simulation,
                      env_spec=env_spec_dict(plan.env_specs[wave_index]))
-
-
-def bimanual_plan_line(plan, wave_index, seed, simulation, task=None, source=None):
-    """The shared engine's record of episode ``wave_index``: the plan reduced to it plus provenance (not modified).
-    A twin wave records ``source``, the ``ScenePlan`` (one env) its wave dict ``plan`` was read from."""
-    episode = plan["episodes"][wave_index]
-    one = dict(plan, episodes=[episode])
-    one.setdefault("configuration", BimanualKnobs.from_env().as_dict())
-    return plan_line(episode["run_id"], task or plan["task"]["name"], plan["perturbation"], seed, realm_version(),
-                     wave_index, len(plan["episodes"]), plan_version=plan.get("schema_version"),
-                     simulation=dict(simulation, git_commit=git_revision(), source_sha256=source_sha256(),
-                                     registry_sha256=registry_sha256()),
-                     plan=one if source is None else source)
 
 
 def registry_sha256():

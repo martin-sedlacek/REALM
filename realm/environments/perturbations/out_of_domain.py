@@ -5,7 +5,6 @@ from functools import lru_cache
 
 from realm.assets import semantics
 from realm.assets.semantics import IN_DOMAIN, OUT_OF_DOMAIN, UNLISTED  # noqa: F401  (re-exported)
-from realm.assets.wrappers import is_built, pool_extent
 from realm.config.shared import VSB_NOBJ_MIN_POOL
 
 ASSIGNMENT_PATH = semantics.SEMANTICS_PATH
@@ -49,15 +48,3 @@ def catalog_pool(catalog, *, max_dim, exclude_categories=None, exclude_packages=
     return [e for e in candidates(catalog, exclude_categories=exclude_categories, max_dim=max_dim,
                                   exclude_packages=exclude_packages)
             if e.package in allowed]
-
-
-def registry_extent(entry: dict, max_dim: float) -> list:
-    """Size a row is drawn at: its native extent, shrunk uniformly to at most ``max_dim`` (the pool rule)."""
-    return pool_extent(entry, max_dim)
-
-
-def registry_pool(registry: dict, *, exclude_category=None) -> list:
-    """Sorted keys of the object list's rigid rows whose ``domain`` is out of domain, not of ``exclude_category``."""
-    return sorted(key for key, row in registry.items()
-                  if row.get("domain") == OUT_OF_DOMAIN and not row.get("joints") and is_built(row)
-                  and row.get("category") != exclude_category)

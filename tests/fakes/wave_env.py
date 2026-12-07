@@ -6,46 +6,6 @@ import numpy as np
 from realm.wave import StepResult  # noqa: F401  (re-exported: tests build scripts from it)
 
 
-class TaskEnvReads:
-    """``SharedReader.object_poses`` / ``collision_flags`` / ``collision_read`` verbatim (realm/environments/env.py; tests/test_engine_layout.py
-    pins the copy), for scripted shared-engine envs that define ``objects``, ``object_pose``, ``collisions``."""
-
-    pose_faults = None    # Env.pose_faults: no pose read of a scripted env is unusable
-    blank_faults = None   # Env.blank_faults: a scripted env renders nothing to judge
-
-    @property
-    def divergence(self):
-        "Env.divergence: a scripted env never diverges."
-        return np.zeros(self.num_envs, np.int8)
-
-    @property
-    def stage_names(self):
-        "Env.stage_names: the scorer's stages."
-        return tuple(self.scorer.stages)
-
-    def warmup(self, renders=0, obs=None):
-        "Env.warmup of a robot without a warm-up: the reset's observation."
-        return obs
-
-    def object_poses(self):
-        "[{object: (position, quat xyzw)} per env] from the live scene, world frame."
-        poses = {name: self.object_pose(name) for name in self.objects}
-        return [{name: (pos[i], quat[i][[1, 2, 3, 0]]) for name, (pos, quat) in poses.items()}
-                for i in range(self.num_envs)]
-
-    def collision_flags(self, active=None):
-        "(N, 2) robot self / environment contact this step; None without collision sensors."
-        return None if self.collisions is None else np.stack(self.collisions.flags(), axis=1)
-
-    def collision_read(self, active=None):
-        """((N, 2) :meth:`collision_flags`, (N,) the force [N] behind the environment flag) this step, from one
-        sensor read; None without collision sensors."""
-        if self.collisions is None:
-            return None
-        self_flags, env_flags, env_force = self.collisions.read()
-        return np.stack((self_flags, env_flags), axis=1), np.asarray(env_force, float)
-
-
 class FakeWaveEnv:
     """Replays ``steps`` (a list of :class:`StepResult`) and records every call it receives.
 

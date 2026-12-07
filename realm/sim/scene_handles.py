@@ -49,9 +49,8 @@ class ObjectHandle:
 
 @dataclass
 class SceneHandles:
-    """A built wave, from either provider (``scene_builder.DroidScene``, ``bimanual.scene.SharedScene``): the
-    simulation, scene, robot articulation, cameras and step timing every env reads, then the DROID provider's
-    entity handles and the shared provider's (each provider leaves the other's at their defaults)."""
+    """A built wave (``scene_builder.DroidScene``): the simulation, scene, robot articulation, cameras and step timing
+    every env reads, then the DROID provider's entity handles."""
 
     scene: Any
     sim: Any
@@ -82,31 +81,6 @@ class SceneHandles:
     self_filter_names: list = field(default_factory=list)
     instance_env_ids: dict = field(default_factory=dict)   # key -> list[env id] per instance
     physics_baseline: dict = field(default_factory=dict)   # key -> built mass / joint properties (B-HOBJ)
-    # shared engine (``bimanual.scene.WaveSetup`` waves)
-    wave: Any = None
-    origins: Any = None            # numpy (N, 3)
-    room_names: list = field(default_factory=list)
-    env_spacing: float = 0.0
-    background: str = ""
-    streams: dict = field(default_factory=dict)
-    mask_labels: Any = None
-    task_objects: dict = field(default_factory=dict)   # object name -> SceneObject
-    placeholders: list = field(default_factory=list)
-    contact_objects: list = field(default_factory=list)
-    contact_cols: dict = field(default_factory=dict)
-    hand_links: dict = field(default_factory=dict)
-    main_contact_n_target: int = 0
-    poses: Any = None              # bimanual.objects.ObjectPoses
-    physics: Any = None            # bimanual.physics.PhysicsEdits
-    fluid: Any = None
-    joint_names: list = field(default_factory=list)
-    finger_joint_ids: list = field(default_factory=list)
-    joint_layout: Any = None
-    tracked_hand_ids: list = field(default_factory=list)
-    delay: Any = None
-    contact_order: dict = field(default_factory=dict)
-    contact_forces: Any = None
-    collisions: Any = None
 
     @property
     def control_dt(self) -> float:

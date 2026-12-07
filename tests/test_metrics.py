@@ -20,7 +20,6 @@ from realm.metrics import (
     sparc,
     tracking_rmse,
 )
-from tests._registered import needs_shared, profiles
 from tests.fakes.droid_progression import ViewEnv
 from realm.rollout import droid_row
 
@@ -54,18 +53,6 @@ def test_motion_metrics_match_the_inline_1x_formulas_exactly():
 def test_short_trajectories_score_zero():
     assert set(motion_metrics(np.zeros((SHORT_TRAJECTORY_SAMPLES, 3)), CONTROL_DT).values()) == {0.0}
     assert motion_metrics(np.zeros((SHORT_TRAJECTORY_SAMPLES + 1, 3)), CONTROL_DT)["path_length"] == 0.0
-
-
-@needs_shared
-def test_every_manipulator_maps_canonical_actions_through_the_shared_layout():
-    rng = np.random.default_rng(0)
-    for key, make in profiles().items():
-        robot = make()
-        action = rng.uniform(-1, 1, robot.action_dim)
-        action[list(robot.gripper_indices)] = 1.0  # open: no finger overdrive, so the mapping inverts
-        targets = robot.canonical_to_joint_targets(action)
-        assert list(targets) == robot.canonical_joint_names(), key
-        np.testing.assert_allclose(robot.joint_state_to_canonical(targets), action, atol=1e-6, err_msg=key)
 
 
 def _min_jerk(n, hz, amplitude=1.0):

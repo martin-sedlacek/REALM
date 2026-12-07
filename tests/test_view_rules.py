@@ -1,4 +1,4 @@
-"""Plan-time view rules: one predicate for DROID's cameras and the shared embodiments' cameras."""
+"""Plan-time view rules: one predicate for DROID's cameras."""
 from __future__ import annotations
 
 from dataclasses import asdict
@@ -9,16 +9,11 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from realm.environments import view_rules, view_setup
-from realm.environments import twin_transfer
 from realm.environments.capabilities import UnsupportedCell
-from realm.environments.shared_planner import build_plan as shared_plan
 from realm.environments.perturbations import v_view
 from realm.environments.planner import build_plan as droid_plan
-from realm.environments.spec import ScenePlan
-from tests._registered import needs_shared, profiles
 
 TWINS = Path("realm/config/tasks/REALM_DROID10_TWIN")
-SHARED = ("G1D", "YAM", "YAM_crank_bimanual_aligned_pd_control")
 
 
 def camera(position=(0.0, 0.0, 1.0), size=(320, 240), focal=150.0, **extra):
@@ -85,63 +80,6 @@ def test_rendered_depth_decides_occlusion():
     assert view_rules.near_field_fraction(view, np.full((240, 320), np.inf)) == 0.0
 
 
-@needs_shared
-def test_host_cameras_reproduce_the_simulator_read_back():
-    """Poses Isaac Lab reported at reset on Newton + OVRTX (a GPU run at eb927e9, Default cells)."""
-    g1d = view_setup.shared_views(profiles()["G1D"](), None)["head_left"]
-    np.testing.assert_allclose(np.asarray(g1d["intrinsics"])[:2], [[133.1, 0, 177.9], [0, 133.1, 125.35]], atol=1e-3)
-    forward = -view_rules.camera_rotation(g1d["orientation"])[:, 2]
-    assert forward[2] < -0.7 and forward[0] > 0.5           # pitched about 49 degrees down
-    source = droid_plan(str(TWINS / "push_switch/default.yaml"), "Default", 1, np.random.default_rng(0)).env_specs[0]
-    views = view_setup.droid_views(source, False)
-    assert set(views) == {"external_0", "wrist"} and "panda_hand" in views["wrist"]["attached"]
-    np.testing.assert_allclose(np.asarray(views["external_0"]["intrinsics"])[0], [150.036, 0, 160], atol=1e-2)
-
-
-@pytest.mark.parametrize("seed", [0, 1234])
-@needs_shared
-def test_a_wall_fixture_above_a_downward_head_camera_is_refused(seed):
-    task_cfg = str((TWINS / "push_switch/default.yaml").resolve())
-    with pytest.raises(UnsupportedCell, match="no policy camera shows the main object light_switch"):
-        shared_plan(task_cfg, profiles()["G1D"](), np.random.default_rng(seed), [0], "Default")
-    for kind in ("V-VIEW", "VB-POSE", "S-LANG"):            # every setting of a task the robot cannot frame
-        with pytest.raises(UnsupportedCell, match="no policy camera shows the main object light_switch"):
-            shared_plan(task_cfg, profiles()["G1D"](), np.random.default_rng(seed), [0], kind)
-    for name in ("YAM", "YAM_crank_bimanual_aligned_pd_control"):
-        plan = shared_plan(task_cfg, profiles()[name](), np.random.default_rng(seed), [0], "Default")
-        assert plan["env_specs"][0]["transfer"]["robot"] == name
-
-
-@needs_shared
-def test_no_horizontal_placement_would_show_the_fixture():
-    """The refusal is geometry, not a placement choice: the transfer may only translate horizontally."""
-    robot = profiles()["G1D"]()
-    src = droid_plan(str(TWINS / "push_switch/default.yaml"), "Default", 1, np.random.default_rng(0)).env_specs[0]
-    for dx in np.arange(-1.0, 1.01, 0.25):
-        for dy in np.arange(-1.0, 1.01, 0.25):
-            reports = twin_transfer.reset_view_reports(robot, src, [dx, dy, 0.0], body=False)
-            assert not reports["head_left"]["objects"][src.main_object().name]["centre_in_view"], (dx, dy)
-
-
-@pytest.mark.parametrize("robot_name", SHARED)
-@pytest.mark.parametrize("task_name", ["rotate_marker", "pick_spoon", "pick_water_bottle", "push_switch"])
-@pytest.mark.sweep(dict(task_name="rotate_marker", robot_name="YAM_crank_bimanual_aligned_pd_control"),
-                   dict(task_name="pick_water_bottle", robot_name="G1D"),
-                   dict(task_name="push_switch", robot_name="YAM_crank_bimanual_aligned_pd_control"), dict(task_name="rotate_marker", robot_name="YAM"))
-@needs_shared
-def test_transferred_views_show_the_task_to_the_robot_that_looks(task_name, robot_name):
-    if (task_name, robot_name) == ("push_switch", "G1D"):
-        pytest.skip("refused: test_a_wall_fixture_above_a_downward_head_camera_is_refused")
-    robot = profiles()[robot_name]()
-    plan = shared_plan(str((TWINS / task_name / "default.yaml").resolve()), robot, np.random.default_rng(0), [0], "V-VIEW")
-    src = ScenePlan.from_dict(plan).env_specs[0]
-    translation = src.transfer.translation
-    head = twin_transfer.reset_view_reports(robot, src, translation, src.transfer.start,
-                                            twin_transfer.view_camera(src, translation))["head_left"]
-    assert view_rules.view_problems(head) == []
-    assert head["clearance_m"] >= view_rules.MIN_CLEARANCE_M and head["robot_fraction"] <= view_rules.MAX_ROBOT_FRACTION
-
-
 @pytest.mark.parametrize("task_name", ["rotate_marker", "pick_spoon", "push_switch", "put_green_block_into_bowl"])
 @pytest.mark.parametrize("seed", [0, 1234])
 def test_droid_views_use_the_same_rule_and_keep_admissible_draws(task_name, seed, monkeypatch):
@@ -178,12 +116,3 @@ def test_repeated_misses_refuse_the_cell_after_a_bounded_number_of_draws(monkeyp
     with pytest.raises(UnsupportedCell, match="nothing to see"):
         v_view.v_view(spec, Counting(np.random.default_rng(0)), ctx)
     assert len(draws) == v_view.V_VIEW_TRIES
-
-
-@needs_shared
-def test_matrix_declares_the_measured_refusal():
-    from tooling.physics.twin_matrix import plan_cell
-
-    cell = plan_cell("G1D", "push_switch", "Default", 0)
-    assert cell["status"] == "refused" and "outside the frame" in cell["reason"] and "plan" not in cell
-    assert plan_cell("YAM", "push_switch", "Default", 0)["status"] == "ready"

@@ -5,14 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
 
 from realm.config.engine import NEWTON_SUBSTEPS
 from realm.config.shared import CONTROL_HZ, DEFAULT_SEED, SETTLE_S, settle_steps
 from realm.sim import presets
 from realm.sim import shared_backend as backend
-from tests._registered import SHARED, needs_shared, profiles
+from tests._registered import profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,32 +55,6 @@ def test_reset_settle_is_seconds_in_both_engines():
     for hz in (15, 30, 50, 60):                                       # the shared engine's int(s * hz)
         for seconds in (SHARED_SETTLE_S, 0.3):
             assert settle_steps(seconds, hz) == int(seconds * hz)
-
-
-@pytest.mark.parametrize("task", ["REALM_DROID10_TWIN/pick_spoon/default.yaml", "G1/put_fruit_on_plate"])
-@needs_shared
-def test_twin_transfers_reset_like_droid(monkeypatch, task):
-    from realm.config.shared import SCENE_SETTLE_S
-    from realm.sim.step_rules import reset_settle_s
-    from tests.fakes import task_env as harness
-
-    SHARED_SETTLE_S = SCENE_SETTLE_S["table"]
-    assert reset_settle_s({"droid_twin": {}}) == SETTLE_S == SCENE_SETTLE_S["droid_desk"]   # a DROID desk scene
-    assert reset_settle_s({}) == reset_settle_s(None) == SHARED_SETTLE_S                    # a shared table scene
-    module, journal = harness.load(monkeypatch)
-    env, scene = harness.build(monkeypatch, module, journal, task)
-    twin = env.shared_plan.twin
-    assert twin == task.startswith("REALM_DROID10_TWIN/")             # a twin's wave dict carries the DROID scene
-    env.reset()
-    settle = journal[:journal.index(("sim", "forward"))]
-    steps = [entry for entry in settle if entry[:2] == ("sim", "step")]
-    assert len(steps) == settle_steps(SETTLE_S if twin else SHARED_SETTLE_S, env.control_hz) * env.decimation
-    after = settle[max(k for k, entry in enumerate(settle) if entry[:2] == ("sim", "step")) + 1:]
-    zeroed = [entry[0] for entry in after if entry[1] == "write_root_velocity_to_sim_index"]
-    assert zeroed == (list(env.objects) if twin else [])            # a twin's movable objects end the settle at rest
-    for name in zeroed:
-        _, _, written = scene[f"obj_{name}"].calls[-1]
-        assert not np.any(written["root_velocity"])
 
 
 def _contact_refresh_s(physics_hz, substeps, decimation):
@@ -138,19 +111,6 @@ def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monk
     assert "hooks.after(" in (sim / "scene_builder.py").read_text()
 
 
-@pytest.mark.parametrize("family", ["physx", "newton"])
-@needs_shared
-def test_the_shared_env_tunes_newton_around_sim_reset(monkeypatch, family):
-    "Newton's pad links are named before sim.reset() builds the model; the tuning and contact gap follow it."
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    harness.open_env(monkeypatch, module, journal, "G1/put_fruit_on_plate", family=family)
-    around = [entry for entry in journal if entry[0] in ("newton", "sim")]
-    assert around == ([("newton", "before_reset"), ("sim", "reset"), ("newton", "after_reset")]
-                      if family == "newton" else [("sim", "reset")])
-
-
 def test_collide_rate_probe_knob_only_changes_the_default(monkeypatch):
     monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "120")           # the shared engine before 2026-11-14
     assert presets.newton_collision_decimation(120, 4) == 0
@@ -172,21 +132,6 @@ def test_both_engines_hand_the_collide_rate_to_newton(monkeypatch):
     assert seen[0]["num_substeps"] == seen[2]["num_substeps"] == NEWTON_SUBSTEPS
     with pytest.raises(TypeError):
         backend.physics_cfg(backend.resolve("newton"), SimpleNamespace(), 1)        # the rate is never implied
-    if not SHARED:                                                  # the shared env's half needs its engine
-        return
-    from realm.sim import launcher
-    from tests.fakes import task_env as harness
-
-    module, _ = harness.load(monkeypatch)
-    monkeypatch.setattr(launcher, "_BACKEND", backend.resolve("newton"))
-    seen.clear()
-    with pytest.raises(harness.Stop):                               # the shared env starts its simulation
-        harness.construct(module, "G1/put_fruit_on_plate", family="newton")
-    physics_hz = profiles()["G1D"]().physics_hz
-    cfg, = harness.SimulationContext.built
-    assert cfg.dt == 1 / physics_hz and cfg.physics is seen[0]
-    decimation = presets.newton_collision_decimation(physics_hz, NEWTON_SUBSTEPS)
-    assert seen[0]["collision_decimation"] == decimation == 2
 
 
 def test_one_default_seed_everywhere():

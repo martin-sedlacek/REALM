@@ -14,33 +14,6 @@ from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, newton_limit_solref_values
 COUPLER_ROUGHNESS = COUPLER_METALLIC = 0.5
 
 
-def author_jaw_mimic(follower, leader, gearing: float, *, typed=None, axis_attr: bool = True) -> None:
-    """Couple jaw ``follower`` to ``leader`` (``PhysxMimicJointAPI:rotX``); gearing +1 opposed, -1 mirrored jaws."""
-    if typed is None:
-        try:
-            from pxr import PhysxSchema  # noqa: F401
-            typed = True
-        except ImportError:
-            typed = False
-    if typed:
-        from pxr import PhysxSchema
-
-        api = PhysxSchema.PhysxMimicJointAPI.Apply(follower, "rotX")   # single-DOF joint: the instance
-        api.CreateReferenceJointRel().SetTargets([leader.GetPath()])   # name / axis tokens are nominal
-        if axis_attr:
-            api.CreateReferenceJointAxisAttr().Set("rotX")
-        api.CreateGearingAttr().Set(float(gearing))
-        api.CreateOffsetAttr().Set(0.0)
-        return
-    # what Newton's importer reads (import_usd.py: PhysxMimicJointAPI:<axis> + physxMimicJoint:<axis>:*)
-    follower.AddAppliedSchema("PhysxMimicJointAPI:rotX")
-    follower.CreateRelationship("physxMimicJoint:rotX:referenceJoint").SetTargets([leader.GetPath()])
-    if axis_attr:
-        follower.CreateAttribute("physxMimicJoint:rotX:referenceJointAxis", Sdf.ValueTypeNames.Token).Set("rotX")
-    follower.CreateAttribute("physxMimicJoint:rotX:gearing", Sdf.ValueTypeNames.Float).Set(float(gearing))
-    follower.CreateAttribute("physxMimicJoint:rotX:offset", Sdf.ValueTypeNames.Float).Set(0.0)
-
-
 def author_joint_limits(prim, limits: dict, source: str = "") -> None:
     """Author ``limits`` (revolute joint name -> (lower, upper) rad) on the joints of that name below ``prim``, in the
     runtime stage (USD revolute limits are degrees). The DROID Robotiq's inner finger and knuckle joints are unlimited

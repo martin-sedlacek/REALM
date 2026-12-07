@@ -1,10 +1,9 @@
-"""The one scoring ladder of both engines: the stage checks, the per-env reference and the ladder walk.
+"""The one scoring ladder: the stage checks, the per-env reference and the ladder walk.
 
-A stage check reads three things: the step's inputs from an engine's adapter (:class:`Inputs`; DROID's Franka
-gripper: ``realm.environments.scoring.DroidInputs``, the G1 / G1D / Unitree / YAM hands:
-``realm.environments.shared_scoring.LinkContactInputs``), the env's :class:`Reference` and the task's :class:`Rules`.
-Positions are in one frame per engine, quaternions xyzw. The stage table is ``config/tasks/task_progressions.yaml``.
-A wave is scored by one :class:`WaveScorer` (``scoring.droid_scorer``, ``bimanual.rubric.shared_scorer``).
+A stage check reads three things: the step's inputs from the robot's adapter (:class:`Inputs`; DROID's Franka
+gripper: ``realm.environments.scoring.DroidInputs``), the env's :class:`Reference` and the task's :class:`Rules`.
+Positions are in the env frame, quaternions xyzw. The stage table is ``config/tasks/task_progressions.yaml``.
+A wave is scored by one :class:`WaveScorer` (``scoring.droid_scorer``).
 """
 
 from __future__ import annotations
@@ -49,8 +48,6 @@ from realm.performance import Timings
 POUR_LIFT_THRESHOLD = 0.09
 #: MOVE_CLOSE_XY and POUR: the main object's centre within this table-plane distance (m) of the target's.
 POUR_MOVE_CLOSE_XY_DIST = 0.125
-POUR_MIN_PARTICLES = 15  # REALM's POUR_LIQUID_MIN_PARTICLES
-POUR_MIN_FRACTION = 0.10
 #: HUNG: the main object's bottom must be this far (m) above the table top.
 HUNG_CLEARANCE_M = 0.025
 #: PYRAMID tolerances (m): top block's seat below the bottom tops, its centre offset, the bottom blocks' spread.
@@ -903,8 +900,8 @@ class WaveScorer:
     one :class:`Scorer` (``rules_of(key)``) on what the robot's adapter ``inputs_of(key, part)`` makes of the group's
     part of a snapshot (``part(snapshot, rows, key)``; a one-group wave reads the snapshot whole). Results are in env
     order. With ``planned`` (DROID: the planner's openness per env) the references are captured into per-env rows, at
-    reset or on the first update after it; without it (the shared robots) the reset snapshot is the reference as read
-    (:meth:`Reference.read`). ``facts``: what the robot's reader reads for this wave (``bimanual.rubric.WaveFacts``)."""
+    reset or on the first update after it; without it the reset snapshot is the reference as read
+    (:meth:`Reference.read`). ``facts``: what the robot's reader reads for this wave."""
 
     unsupported: list = []   # stages no check can score: the factories refuse such a wave
 

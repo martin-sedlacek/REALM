@@ -1,7 +1,6 @@
-"""How often each driver reads the environment per control step, pinned to main ``91ca724`` (before the one wave
-loop): the DROID env views and the shared engine's TaskEnv / rubric, counted through the scripted environments of
-``tests/test_driver_replay.py``, per step (the env's step count when the read happens). Also the shared engine's
-resume identity with an out-of-range ``render_passes``, as main journals it.
+"""How often the driver reads the environment per control step, pinned to main ``91ca724`` (before the one wave
+loop): the DROID env views, counted through the scripted environments of ``tests/test_driver_replay.py``, per step
+(the env's step count when the read happens).
 
 ``REFERENCE`` was measured by running this file's ``__main__`` against main ``91ca724``'s drivers:
 
@@ -20,9 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from tests._registered import needs_shared  # noqa: E402
-from tests.test_driver_replay import (VOLATILE, digest, FakeObservation, FakeRealmEnv, FakeRubric, FakeTaskEnv,  # noqa: E402
-                                      SHARED_TASK, droid_runner, shared_runner)
+from tests.test_driver_replay import FakeObservation, FakeRealmEnv, droid_runner  # noqa: E402
 
 #: The DROID env's per-env reads (``env_logic.DroidWaveLogic``) under the names main's EnvView gave them, which
 #: ``REFERENCE`` keeps (d2's commit 6 removed the view; the reads and their counts are the same).
@@ -31,8 +28,6 @@ VIEW_READS = {"get_ee_pose": "ee_pose", "check_collisions": "contact_pair", "che
               "task_progression": "stage_done"}
 DROID_SCENARIOS = {"droid_record": dict(repeats=2, num_envs=2, no_record=False),
                    "droid_blind": dict(repeats=2, num_envs=2, no_record=True)}
-SHARED_SCENARIOS = {"shared_record": dict(repeats=3, num_envs=3, no_record=False),
-                    "shared_blind": dict(repeats=3, num_envs=3, no_record=True, no_render=True)}
 
 
 def droid_reads(monkeypatch, tmp_path, scenario):
@@ -61,47 +56,11 @@ def droid_reads(monkeypatch, tmp_path, scenario):
     return {step: dict(c) for step, c in sorted(counts.items())}
 
 
-def shared_reads(monkeypatch, tmp_path, scenario):
-    "Per step, the reads of the shared driver: ``{step: {read: count}}``."
-    counts, envs = {}, []
-
-    def log(name):
-        step = envs[-1].tick
-        counts.setdefault(step, Counter())[name] += 1
-
-    def counted(name, function):
-        def wrapper(*args, **kwargs):
-            log(name)
-            return function(*args, **kwargs)
-        return wrapper
-
-    run = shared_runner(monkeypatch)
-    init = FakeTaskEnv.__init__
-
-    def counting_init(self, *args, **kwargs):
-        envs.append(self)
-        init(self, *args, **kwargs)
-        for name in ("grasped", "placed", "placed_fraction"):
-            setattr(self.scorer, name, counted(f"rubric.{name}", getattr(self.scorer, name)))
-        # main's one collision-sensor read per step; since contact-force it is CollisionMonitor.read (the flags and
-        # the environment force from the same read), counted under main's name
-        self.collisions.read = counted("collisions.flags", self.collisions.read)
-    monkeypatch.setattr(FakeTaskEnv, "__init__", counting_init)
-    monkeypatch.setattr(FakeRubric, "fingers", property(counted("rubric.fingers", FakeRubric.fingers.fget)))
-    for name in ("policy_state", "object_pose"):
-        monkeypatch.setattr(FakeTaskEnv, name, counted(name, getattr(FakeTaskEnv, name)))
-    run(tmp_path, **SHARED_SCENARIOS[scenario])
-    return {step: dict(c) for step, c in sorted(counts.items())}
-
-
 def _all(monkeypatch_factory, tmp_factory):
     out = {}
     for scenario in DROID_SCENARIOS:
         with monkeypatch_factory() as mp:
             out[scenario] = droid_reads(mp, tmp_factory(scenario), scenario)
-    for scenario in SHARED_SCENARIOS:
-        with monkeypatch_factory() as mp:
-            out[scenario] = shared_reads(mp, tmp_factory(scenario), scenario)
     return out
 
 
@@ -186,8 +145,6 @@ REFERENCE = {
         5: {"rubric.fingers": 1, "collisions.flags": 1, "object_pose": 4, "policy_state": 1, "rubric.grasped": 1, "rubric.placed": 1, "rubric.placed_fraction": 1},
     },
 }
-#: digest (test_driver_replay.digest) of main's masked run manifest with render_passes=-3 (main had no full_res).
-MANIFEST_DIGEST = '8f8f135ae7470221'
 
 
 @pytest.mark.parametrize("scenario", sorted(DROID_SCENARIOS))
@@ -200,32 +157,9 @@ def test_droid_view_reads_per_step_equal_main(scenario, monkeypatch, tmp_path):
                for step, c in counts.items())
 
 
-@pytest.mark.parametrize("scenario", sorted(SHARED_SCENARIOS))
-@needs_shared
-def test_shared_reads_per_step_equal_main(scenario, monkeypatch, tmp_path):
-    counts = shared_reads(monkeypatch, tmp_path, scenario)
-    assert counts == REFERENCE[scenario]
-
-
-def out_of_range_manifest(monkeypatch, tmp_path):
-    "The shared engine's run manifest (volatile hashes masked) of a run with ``render_passes=-3``."
-    shared_runner(monkeypatch)(tmp_path, repeats=1, num_envs=1, no_record=True, render_passes=-3)
-    manifest = json.loads((tmp_path / f"plans/{SHARED_TASK.split('/')[-1]}_Default.run.json").read_text())
-    return {k: "<volatile>" if k in VOLATILE else v for k, v in manifest.items()}
-
-
-@needs_shared
-def test_an_out_of_range_render_passes_is_journalled_as_main_does(monkeypatch, tmp_path):
-    manifest = out_of_range_manifest(monkeypatch, tmp_path)
-    assert manifest.pop("full_res") is False
-    assert manifest["render_passes"] == -3 and digest(manifest) == MANIFEST_DIGEST
-
-
 if __name__ == "__main__":
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
         result = _all(pytest.MonkeyPatch.context, lambda name: Path(tmp) / name)
-        with pytest.MonkeyPatch.context() as mp:
-            result["render_passes_-3_manifest"] = out_of_range_manifest(mp, Path(tmp) / "passes")
     print(json.dumps(result, indent=1, sort_keys=True))

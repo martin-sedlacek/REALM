@@ -12,7 +12,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
 
 from realm.sim.wrapper_usd import wrapper_file  # noqa: E402
 from realm.assets.nucleus import mirror, verify  # noqa: E402
-from realm.environments.task_specs import registry  # noqa: E402
+from realm.assets.registry import registry  # noqa: E402
 
 
 @pytest.mark.parametrize("key", ["realm_beaker", "realm_test_tube_rack"])

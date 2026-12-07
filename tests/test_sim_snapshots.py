@@ -9,10 +9,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from realm.sim.object_poses import ObjectPoses  # noqa: E402
-from realm.sim.scene_object import SceneObject  # noqa: E402
 from realm.sim.arrays import N, snapshot_tensors  # noqa: E402
-from tests.frozen_scalar_scoring import scalar_object_aabb  # noqa: E402
 
 
 def test_numpy_snapshots_copy_cpu_buffers_and_retain_transferred_storage():
@@ -53,124 +50,6 @@ def test_packed_snapshot_handles_heterogeneous_groups_with_one_transfer(monkeypa
         assert result[key].shape == tuple(tensor.shape) and result[key].dtype == np.float64
         tensor += 1
         np.testing.assert_array_equal(result[key], tensor.numpy()-1)
-
-
-@pytest.mark.parametrize("channels", [1, 4])
-def test_crop_before_transfer_preserves_calibrated_pixels_and_ownership(channels):
-    from realm.robots.cameras import CalibratedCameras
-
-    robot = CalibratedCameras()
-    robot.camera_crops = {"head": (3, 5, 8, 10)}
-    frame = torch.arange(2*20*24*channels, dtype=torch.int32).reshape(2,20,24,channels)
-    expected = robot.crop("head", N(frame))[..., :3]
-    actual = N(robot.crop("head", frame)[..., :3])
-    assert actual.flags.c_contiguous
-    np.testing.assert_array_equal(actual, expected)
-    frame += 1
-    np.testing.assert_array_equal(actual, expected)
-
-
-def test_pill_counts_pack_live_positions_without_changing_membership(monkeypatch):
-    from realm.sim import arrays
-    from realm.sim import solids
-    from realm.sim.solids import SolidPour
-
-    env = SimpleNamespace()
-    positions = torch.arange(6*4*3, dtype=torch.float32).reshape(6,4,3) / 30
-    env.scene = {f"pour_particle_{i}": SimpleNamespace(data=SimpleNamespace(root_pos_w=positions[i]))
-                 for i in range(6)}
-    boxes = {"target": np.tile([[0,0,0], [1,1,1]], (4,1,1)),
-             "source": np.tile([[1,1,1], [2,2,2]], (4,1,1))}
-    env.object_aabb = lambda name: boxes[name]
-    expected = [np.all((positions.numpy().transpose(1,0,2) >= box[:, None, 0])
-                       & (positions.numpy().transpose(1,0,2) <= box[:, None, 1]), axis=-1).sum(1)
-                for box in boxes.values()]
-    calls, snapshot = [], arrays.N
-    monkeypatch.setattr(solids, "N", lambda tensor: calls.append(tuple(tensor.shape)) or snapshot(tensor))
-    result = SolidPour(env, "source", "target", 6).counts()
-    assert calls == [(4, 6, 3)]
-    for actual, reference in zip(result, expected):
-        np.testing.assert_array_equal(actual, reference)
-
-
-@pytest.mark.parametrize("env_i", [None, 2])
-@pytest.mark.parametrize("height", ["table", "floor", "live"])
-def test_object_placement_batches_selected_slots_and_avoids_unused_aabbs(env_i, height):
-    env = ObjectPoses.__new__(ObjectPoses)
-    env.num_envs, env._pose_cache, env._aabb_cache = 5, None, {}
-    env.T_base_torso = np.eye(4)
-    env.T_base_torso[2, 3] = .3
-    env.floor_z, env.table_z_in_torso = 0., .4
-    origins = torch.arange(15, dtype=torch.float32).reshape(5,3)
-    writes, reads = [], []
-    default = torch.tensor([[0,0,0,0,0,0,1]]*5, dtype=torch.float32)
-    saved = default.clone()
-    obj = SimpleNamespace(data=SimpleNamespace(default_root_pose=default),
-                          write_root_pose_to_sim_index=lambda **kw: writes.append(kw),
-                          write_root_velocity_to_sim_index=lambda **kw: None)
-    scene = {"object": obj}
-    class Scene(dict):
-        env_origins = origins
-
-    env.scene = Scene(scene)
-    env.objects = {"object": SceneObject("object", dict(bounding_box=[.06,.08,.1]), "object", False, "usd",
-                                         [.03,.04,.05], (.01,.02,.03))}
-    env._nominal_quats = {}
-
-    def current(name):
-        reads.append(name)
-        return np.c_[np.zeros((5,2)), np.arange(5)*.1+.5]
-
-    env.object_pose_torso = current
-    env.set_object_pose_torso("object", env_i, [.1, .2], z_floor=height == "floor", z_table=height == "table")
-    ids = list(range(5)) if env_i is None else [env_i]
-    assert writes[0]["env_ids"].tolist() == ids
-    expected = []
-    for i in ids:
-        z = -.3+.05+.005 if height == "floor" else .4+.05+.003 if height == "table" else i*.1+.5
-        expected.append(torch.tensor([.09,.18,z+.3-.03], dtype=torch.float32)+origins[i])
-    torch.testing.assert_close(writes[0]["root_pose"][:, :3], torch.stack(expected), rtol=0, atol=0)
-    np.testing.assert_array_equal(writes[0]["root_pose"][:, 3:], np.tile([0,0,0,1], (len(ids),1)))
-    assert len(reads) == int(height == "live")
-    env.set_object_pose_torso("object", env_i, [.1, .2], z_table=True)
-    torch.testing.assert_close(default, saved)
-
-
-@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
-def test_packed_poses_and_batched_bounds_match_scalar_and_invalidate(dtype):
-    env = ObjectPoses.__new__(ObjectPoses)
-    env.num_envs = 23
-    env.objects, env.scene = {}, {}
-    env._pose_cache, env._aabb_cache, env._pts_cache = None, {}, {}
-    env.pose_faults = np.zeros(env.num_envs, bool)   # ObjectPoses.__init__'s, which this stand-in skips
-    rng = np.random.default_rng(118)
-    for name, kind in (("rigid", "usd"), ("drawer", "articulation")):
-        quat = rng.normal(size=(env.num_envs,4))
-        quat /= np.linalg.norm(quat, axis=1)[:, None]
-        pose = torch.tensor(np.c_[rng.normal(size=(env.num_envs,3)), quat], dtype=dtype)
-        data = SimpleNamespace(root_pose_w=pose, root_pos_w=pose[:, :3], root_quat_w=pose[:, 3:])
-        env.scene[name] = SimpleNamespace(data=data)
-        env.objects[name] = SceneObject(name, {}, name, False, kind, [.1,.15,.05], (.03,-.01,.04),
-                                        articulated=dict(root_quat=[.5,.5,.5,.5]))
-    env._pts_cache["rigid"] = rng.normal(size=(400,3))*.05
-    expected = {name: scalar_object_aabb(env, name) for name in env.objects}
-    env.cache_object_poses()
-    for name in env.objects:
-        np.testing.assert_allclose(env.object_aabb(name), expected[name], atol=1e-12)
-        assert env.object_aabb(name) is env._aabb_cache[name]
-    env.scene["rigid"].data.root_pose_w[:, :3] += 1
-    np.testing.assert_allclose(env.object_aabb("rigid"), expected["rigid"], atol=1e-12)
-    env.invalidate()
-    np.testing.assert_allclose(env.object_aabb("rigid"), expected["rigid"]+1, atol=1e-6)
-    env.cache_object_poses()
-    np.testing.assert_allclose(env.object_aabb("rigid"), expected["rigid"]+1, atol=1e-6)
-    robot_joints = torch.arange(23*7, dtype=dtype).reshape(23,7)
-    snapshot = env.cache_object_poses({("robot", "joints"): robot_joints})
-    env.joint_snapshot = snapshot["robot", "joints"]
-    robot_joints += 1
-    np.testing.assert_array_equal(env.joint_snapshot, robot_joints.numpy()-1)
-    env.invalidate()
-    assert env.joint_snapshot is None
 
 
 def test_droid_packed_snapshot_preserves_values_and_skips_fixed_root_reads():

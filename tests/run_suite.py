@@ -159,8 +159,6 @@ SUITE = {
                                          "DM-DataClaw realm.handheld/1 spec: loads with its units, every number cited, jaw map = CAD TCP gap, fisheye mount."),
     "test_handheld_daimon_export": _pytest("tests/test_handheld_daimon_export.py",
                                            "DM-DataClaw placement-replay export: replay keys, REALM TCP, per-unit angle map, video clock, placed by the profile."),
-    "test_pad_materials": _pytest("tests/test_pad_materials.py", "one pad material per hand (Newton) and one finger-coupling time constant."),
-    "test_pad_materials_grippers": _pytest("tests/test_pad_materials_grippers.py", "the pad-material table's rows for the swappable grippers."),
     "test_camera_photometry": _pytest("tests/test_camera_photometry.py", "fisheye module falloff and auto-exposure (YUBI, measured on real frames)."),
     "test_gripper_usd": _asset(
         "tests/test_gripper_usd.py",
@@ -296,9 +294,6 @@ SUITE = {
     "test_droid_linkage_limits_usd": _asset(
         "tests/test_droid_linkage_limits_usd.py",
         "DROID Robotiq linkage limits on franka.usd: the unlimited inner finger / knuckle joints get droid.yaml's range."),
-    "test_fluid_usd": _asset(
-        "tests/test_fluid_usd.py",
-        "vectorized water reset equivalence and cached live USD particle reads."),
     # ---- tier 1: host, no GPU, no container --------------------------------------------------
     "test_spec_roundtrip": _pytest("tests/test_spec_roundtrip.py",
                                    "ScenePlan / EnvSpec JSON round trip."),
@@ -364,10 +359,6 @@ SUITE = {
                                     "one episode bookkeeping replays both engines' old counts, drops and endings."),
     "test_engine_settings": _pytest("tests/test_engine_settings.py",
                                     "backend rules, PhysX settings, reset settle and seeds shared by both engines."),
-    "test_scoring_batch": _pytest("tests/test_scoring_batch.py",
-                                  "the one ladder's Rubric equals the frozen row and wave paths; collision adjacency masks."),
-    "test_predicate_parity": _pytest("tests/test_predicate_parity.py",
-                                     "DROID ladder and shared rubric agree on every common stage."),
     "test_perf": _pytest("tests/test_perf.py",
                          "performance switches: parsing, scene reusability, parquet modes, command fan-out, render decision."),
     "test_host_contracts": _pytest("tests/test_host_contracts.py",
@@ -389,8 +380,6 @@ SUITE = {
                                 "twin-matrix plan hashes / refusals, every robot at seed 0, against tests/golden."),
     "test_host_arithmetic": _pytest("tests/test_host_arithmetic.py",
                                     "plan-building math goes through realm/plan_math (no np.linalg, BLAS or SIMD ufuncs on a plan value)."),
-    "test_twin_plan_format": _pytest("tests/test_twin_plan_format.py",
-                                     "a shared robot's twin ScenePlan carries the draws of the frozen twin planner, seed 0."),
     "test_collider_snapshot": _pytest("tests/test_collider_snapshot.py",
                                       "plan masses and stored mass decisions; with pxr + assets, twin collider decisions."),
     "test_newton_depth_cap": _pytest("tests/test_newton_depth_cap.py",

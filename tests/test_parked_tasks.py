@@ -8,7 +8,7 @@ from realm.config.shared import DRAWER_TASK_TYPES
 from realm.environments.availability import require_droid_task_execution
 from realm.environments.planner import load_task_config
 from tests._paths import droid_scene_cells, droid_task_available, droid_task_built, droid_task_cfg, eval_const_list
-from tests._registered import needs_shared, profiles, registered
+from tests._registered import profiles, registered
 
 TASKS = eval_const_list("SUPPORTED_TASKS")
 
@@ -60,14 +60,3 @@ def test_robot_task_lists_are_data_and_park_the_drawers_for_every_robot_but_droi
             require_droid_task_execution(task_type=task_type, robot=robot)
     # a --robot settings name resolves to its definition's name, the key of the robot data
     assert {droid_robot(s) for s in ("DROID", "DROID_ee_control", "DROID_ee_delta_control")} == {"DROID"}
-
-
-@needs_shared
-def test_a_shared_robot_is_refused_a_parked_twin_at_plan_time():
-    import numpy as np
-
-    from realm.environments.shared_planner import build_plan
-
-    with pytest.raises(NotImplementedError, match="DROID open_drawer is parked"):
-        build_plan(droid_task_cfg("open_drawer"), profiles()["G1D"](), np.random.default_rng(0), [0], "Default",
-                   "hdri:twin__open_drawer", seed=0)

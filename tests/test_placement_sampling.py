@@ -6,61 +6,6 @@ import numpy as np
 import pytest
 
 from realm import plan_math as pm
-from realm.environments.shared_planner import _free_spot
-
-
-def scalar_free_spot(rng, occupied, radius, zone):
-    """The scalar placement loop. Its distance is plan_math's BLAS-free 2-norm, the planner's contract:
-    ``np.linalg.norm`` goes through BLAS and rounds the exact boundary an ulp apart across builds (the Newton 1.9
-    image's at angle -5 pi / 8), which would make the reference, not the plan, image-dependent."""
-    bounds = [(lo + radius, hi - radius) if hi - lo > 2 * radius else ((lo + hi) / 2,) * 2
-              for lo, hi in (zone[:2], zone[2:])]
-    for _ in range(4000):
-        xy = np.array([rng.uniform(*bound) for bound in bounds])
-        if all(pm.norm(xy - pos) >= radius + other + .035 for pos, other in occupied):
-            return xy.tolist()
-    return None
-
-
-@pytest.mark.parametrize("crowded", [False, True])
-def test_placement_matches_scalar_candidates_and_rng(crowded):
-    occupied = [(np.array([x, y]), .04) for x in (.22, .33, .44) for y in (-.2, 0, .2)]
-    zone = (.24, .44, -.22, .22) if crowded else (.1, .7, -.5, .5)
-    for seed in range(24):
-        reference, actual = np.random.default_rng(seed), np.random.default_rng(seed)
-        assert scalar_free_spot(reference, occupied, .08, zone) == _free_spot(actual, occupied, .08, zone)
-        assert reference.bit_generator.state == actual.bit_generator.state
-
-
-@pytest.mark.parametrize("angle", np.linspace(-np.pi, np.pi, 17))
-def test_contact_boundary_uses_original_norm(angle):
-    radius, other = .05, .04
-    limit = radius + other + .035
-    for distance in (np.nextafter(limit, 0), limit, np.nextafter(limit, np.inf)):
-        point = distance * np.array([np.cos(angle), np.sin(angle)])
-
-        class FixedRNG:
-            def __init__(self):
-                self.calls = 0
-
-            def uniform(self, *bound):
-                result = point[self.calls % 2]
-                self.calls += 1
-                return float(result)
-
-        reference, actual = FixedRNG(), FixedRNG()
-        occupied = [(np.zeros(2), other)]
-        assert scalar_free_spot(reference, occupied, radius, (-1, 1, -1, 1)) == _free_spot(
-            actual, occupied, radius, (-1, 1, -1, 1))
-        assert reference.calls == actual.calls
-
-
-@pytest.mark.parametrize("occupied", [[], [(np.zeros(2), -.2)], [(np.array([np.nan, 0]), .1)]])
-def test_degenerate_occupancy_keeps_scalar_semantics(occupied):
-    reference, actual = np.random.default_rng(1), np.random.default_rng(1)
-    assert scalar_free_spot(reference, occupied, .1, (-.1, .1, -.1, .1)) == _free_spot(
-        actual, occupied, .1, (-.1, .1, -.1, .1))
-    assert reference.bit_generator.state == actual.bit_generator.state
 
 
 # ------------------------------------------------------------------------------------------------
@@ -194,13 +139,56 @@ def _aabb(o):
     return c - e / 2, c + e / 2
 
 
+def _urdf_link_pose(urdf_path, link, joint_positions):
+    """4x4 pose of ``link`` in the root-link frame of a URDF tree at ``joint_positions`` (the URDF forward kinematics the
+    retired ``realm.robots.urdf_kinematics.UrdfKinematics.link_pose`` computed, kept here for this test)."""
+    import math
+    import xml.etree.ElementTree as ET
+
+    def floats(text):
+        return [float(v) for v in text.split()]
+
+    def rpy_matrix(roll, pitch, yaw):
+        cr, sr, cp, sp = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch)
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+                         [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+                         [-sp, cp * sr, cp * cr]])
+
+    def axis_angle(axis, angle):
+        k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        return np.eye(3) + math.sin(angle) * k + pm.matmul((1 - math.cos(angle)) * k, k)
+
+    parent_joint = {}
+    for joint in ET.parse(urdf_path).getroot().findall("joint"):
+        origin, axis = joint.find("origin"), joint.find("axis")
+        transform = np.eye(4)
+        transform[:3, :3] = rpy_matrix(*floats(origin.get("rpy", "0 0 0") if origin is not None else "0 0 0"))
+        transform[:3, 3] = floats(origin.get("xyz", "0 0 0") if origin is not None else "0 0 0")
+        parent_joint[joint.find("child").get("link")] = dict(
+            name=joint.get("name"), type=joint.get("type"), parent=joint.find("parent").get("link"), origin=transform,
+            axis=np.array(floats(axis.get("xyz") if axis is not None else "1 0 0")))
+    chain = []
+    while link in parent_joint:
+        chain.append(parent_joint[link])
+        link = chain[-1]["parent"]
+    pose = np.eye(4)
+    for joint in reversed(chain):
+        q, motion = float(joint_positions.get(joint["name"], 0.0)), np.eye(4)
+        if joint["type"] == "prismatic":
+            motion[:3, 3] = joint["axis"] * q
+        elif joint["type"] in ("revolute", "continuous"):
+            motion[:3, :3] = axis_angle(joint["axis"], q)
+        pose = pm.matmul(pm.matmul(pose, joint["origin"]), motion)
+    return pose
+
+
 def _reset_fingertip_z(spec):
     """Env-frame height of the DROID finger pads at the task's reset joints (host FK over the Panda URDF;
     the pads hang about 0.16 m along the flange axis)."""
-    from realm.robots.g1_spec import UrdfKinematics
-    kin = UrdfKinematics(str(PROJECT_ROOT / "realm/robots/panda_robotiq/panda_arm.urdf"))
     reset = spec.robot.reset_joint_pos or list(DEFAULT_RESET_JOINTPOS)
-    T = kin.link_pose("panda_link8", {f"panda_joint{i + 1}": q for i, q in enumerate(reset)})
+    T = _urdf_link_pose(str(PROJECT_ROOT / "realm/robots/panda_robotiq/panda_arm.urdf"), "panda_link8",
+                        {f"panda_joint{i + 1}": q for i, q in enumerate(reset)})
     return spec.robot.position[2] + spec.robot.base_height + T[2, 3] + 0.16 * T[2, 2]
 
 

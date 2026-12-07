@@ -11,8 +11,7 @@ import pytest
 from realm.config.shared import CONTROL_DT
 from realm.metrics import motion_fields, motion_metrics, smoothness_metrics, tracking_rmse
 from realm.inference.utils import DROID_ARM_DOF
-from realm.realm_logging import bimanual_plan_line, droid_plan_line, plan_line
-from tests._registered import needs_shared, profiles
+from realm.realm_logging import droid_plan_line, plan_line
 
 
 def joint_space_metrics(qpos):
@@ -98,38 +97,6 @@ def test_droid_plan_line_is_the_driver_s():
         expected = rollout_plan_line(plan, i, run_id, "stack_cubes", "V-AUG", 3, "2.5.9", {"device": "cpu"})
         line = droid_plan_line(plan, i, run_id, "stack_cubes", "V-AUG", 3, "2.5.9", {"device": "cpu"})
         assert json.dumps(line, sort_keys=True) == json.dumps(expected, sort_keys=True)
-
-
-def _bimanual_plan_line_before(plan, wave_index, seed, simulation, task=None):
-    "realm.realm_logging.bimanual_plan_line before plan_line."
-    from realm.config.knobs import BimanualKnobs
-    from realm.realm_logging import git_revision, realm_version, registry_sha256, source_sha256
-
-    episode = plan["episodes"][wave_index]
-    one = dict(plan, episodes=[episode])
-    one.setdefault("configuration", BimanualKnobs.from_env().as_dict())
-    return {
-        "run_id": int(episode["run_id"]), "task": task or plan["task"]["name"], "perturbation": plan["perturbation"],
-        "seed": int(seed), "version": realm_version(), "plan_version": plan.get("schema_version"),
-        "wave_index": int(wave_index), "num_envs": len(plan["episodes"]),
-        "simulation": dict(simulation, git_commit=git_revision(), source_sha256=source_sha256(),
-                           registry_sha256=registry_sha256()),
-        "plan": one,
-    }
-
-
-@pytest.mark.parametrize("task", [None, "renamed"])
-@needs_shared
-def test_bimanual_plan_line_is_unchanged(task):
-    from realm.environments.shared_planner import build_plan
-    from realm.environments.task_specs import load_spec
-
-    plan = build_plan(load_spec("G1/put_fruit_on_plate"), profiles()["G1D"](), np.random.default_rng(2), range(3),
-                      "Default", "studio")
-    for i in range(3):
-        line = bimanual_plan_line(plan, i, 2, dict(physics="newton"), task)
-        assert json.dumps(line, sort_keys=True) == \
-            json.dumps(_bimanual_plan_line_before(plan, i, 2, dict(physics="newton"), task), sort_keys=True)
 
 
 def test_plan_line_casts_the_counters():

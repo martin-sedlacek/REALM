@@ -36,7 +36,7 @@ from realm.sim.background_plan import (
 )
 from realm.sim.background_usd import panorama_sphere_usd, room_local_lights
 from realm.sim.shared_backend import newton_visual_only
-from realm.sim.scene_constants import (ABC_SIM_DOME_INTENSITY, ABC_SIM_KEY, STUDIO_DOME, STUDIO_FLOOR, STUDIO_KEY,
+from realm.sim.scene_constants import (STUDIO_DOME, STUDIO_FLOOR, STUDIO_KEY,
                                         STUDIO_KEY_QUAT_WXYZ, STUDIO_TABLE)
 from realm.sim.rooms import ROOMS
 from realm.sim.lights import WHITE, light_draw
@@ -118,19 +118,6 @@ def studio_lights(scale=1.0, real=False):
             spawn=sim.DistantLightCfg(intensity=STUDIO_KEY["intensity"] * scale, angle=STUDIO_KEY["angle"],
                                       color=WHITE if real else STUDIO_KEY["color"]),
             init_state=AssetBaseCfg.InitialStateCfg(rot=lab_q(STUDIO_KEY_QUAT_WXYZ))),
-    }
-
-
-def abc_sim_lights(scale=1.0):
-    """``BIMAN_LOOK=abc_sim`` (diagnostic): abc_sim's lights in place of the studio's (``light`` / ``key_light``): its
-    ambient as an even white dome no camera sees (abc_sim's backdrop is black), its directional light straight down."""
-    # Isaac Lab 3.0.0: spawners/lights/lights_cfg.py DomeLightCfg(visible_in_primary_ray) / DistantLightCfg(angle);
-    # a distant light shines along its -Z, so the identity rotation points it down.
-    return {
-        "light": AssetBaseCfg(prim_path=DOME_PATH, spawn=sim.DomeLightCfg(
-            intensity=ABC_SIM_DOME_INTENSITY * scale, color=WHITE, visible_in_primary_ray=False)),
-        "key_light": AssetBaseCfg(prim_path=KEY_LIGHT_PATH, spawn=sim.DistantLightCfg(
-            intensity=ABC_SIM_KEY["intensity"] * scale, angle=ABC_SIM_KEY["angle"], color=WHITE)),
     }
 
 

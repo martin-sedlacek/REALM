@@ -16,7 +16,6 @@ from realm.environments.utils import TASK_PROGRESSIONS_PATH, load_task_progressi
 
 def test_importing_the_scorers_reads_no_yaml():
     code = ("from realm.environments import env_logic as t\n"
-            "from realm.environments import shared_scoring as rubric\n"
             "from realm.environments import ladder as r\n"
             "print(t.task_progressions.cache_info().currsize, r.stage_lists.cache_info().currsize)")
     out = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True).stdout

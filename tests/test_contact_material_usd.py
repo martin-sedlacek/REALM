@@ -14,10 +14,9 @@ import pytest
 pytest.importorskip("pxr")
 from pxr import Usd, UsdShade  # noqa: E402
 
-from realm.assets.contact_material import material  # noqa: E402
+from realm.assets.contact_material import contact_material, material  # noqa: E402
 from realm.sim.materials import (CONTACT_MATERIAL, DEFAULT_MATERIAL, bind_default_material, bind_material,  # noqa: E402
                                  usd_material_attributes)
-from tooling.physics.delivery_compare import declared_materials  # noqa: E402
 
 SURFACE = """#usda 1.0
 (
@@ -68,7 +67,7 @@ def Xform "Surface"
 
 def test_material_attributes_are_the_shape_spawners():
     "A bound material authors what a RigidBodyMaterialCfg does: one coefficient, restitution 0, combine max."
-    values, _ = declared_materials()["TABLE_MATERIAL_PAD_COMBINE"]
+    values = contact_material(0.7)   # a support's declared coefficient under the one rule
     assert usd_material_attributes(values) == {
         "physics:staticFriction": 0.7, "physics:dynamicFriction": 0.7, "physics:restitution": 0.0,
         "physxMaterial:frictionCombineMode": "max", "physxMaterial:restitutionCombineMode": "max"}
@@ -87,7 +86,7 @@ def test_every_enabled_collider_steps_with_the_bound_material(tmp_path):
     stage = Usd.Stage.CreateInMemory()
     prim = stage.DefinePrim("/World/BimanTable")
     prim.GetReferences().AddReference(str(asset))
-    values, _ = declared_materials()["TABLE_MATERIAL_PAD_COMBINE"]
+    values = contact_material(0.7)   # a support's declared coefficient under the one rule
 
     assert bind_material(prim, values) == 2     # top (over its own Wood) and leg; not the disabled cube
     material_path = prim.GetPath().AppendChild(CONTACT_MATERIAL)

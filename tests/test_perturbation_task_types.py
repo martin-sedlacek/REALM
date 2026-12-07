@@ -28,7 +28,6 @@ import pytest
 import yaml
 
 from realm.environments.scoring import droid_ladders
-from realm.environments.task_specs import SHARED_SUITES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TASK_CONFIG_GLOB = "realm/config/tasks/**/*.yaml"
@@ -58,7 +57,7 @@ def declared_task_types():
 
     declared = {}
     for path in sorted(PROJECT_ROOT.glob(TASK_CONFIG_GLOB)):
-        if LEGACY_DIR in path.parts or path.relative_to(PROJECT_ROOT / "realm/config/tasks").parts[0] in SHARED_SUITES:
+        if LEGACY_DIR in path.parts:
             continue
         try:
             cfg = yaml.safe_load(path.read_text())

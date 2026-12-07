@@ -103,36 +103,6 @@ def shared_robot_boxes(robot, start=None):
     return occupancy.boxes(model, poses)
 
 
-def shared_views(robot, start=None, head_stereo=False):
-    """{camera name: view_rules camera} of a shared profile's policy cameras at reset."""
-    poses, occupied = shared_link_poses(robot, start)
-    flip = Rotation.from_matrix(np.diag([1.0, -1.0, -1.0]))      # ROS / OpenCV camera axes -> OpenGL
-    views = {}
-    for key, model in robot.camera_models(head_stereo=head_stereo).items():
-        if model.get("fisheye"):
-            # view_rules projects pinhole cameras only: an f-theta wrist lens is not judged at plan time.
-            continue
-        link = poses[model["link"]]
-        w, x, y, z = model["rot"]
-        width, height = model["sensor_size"]
-        centre = (width / 2, height / 2) if model["centred"] else (model["cx"], model["cy"])
-        views[key] = dict(
-            position=link[:3, 3] + pm.matmul(link[:3, :3], np.asarray(model["pos"], float)),
-            orientation=(Rotation.from_matrix(link[:3, :3]) * Rotation.from_quat([x, y, z, w]) * flip).as_quat(),
-            intrinsics=[[model["fx"], 0.0, centre[0]], [0.0, model["fy"], centre[1]], [0.0, 0.0, 1.0]],
-            crop=tuple(model["crop"]), near=float(model["near"]),
-            attached=occupancy.rigid_group(occupied, model["link"]))
-    return views
-
-
-def shared_rig(robot, translation, start=None):
-    """The head camera's optics and the robot's boxes in the DROID plan's frame (``translation`` to the robot)."""
-    translation = np.asarray(translation, float)
-    head = shared_views(robot, start)["head_left"]
-    return dict(camera=head, robot=occupancy.translated(shared_robot_boxes(robot, start), -translation),
-                offset=np.zeros(3))
-
-
 def posed(rig_camera, position, orientation):
     """The rig's optics at another pose, off its mount: the whole robot can now stand in its way."""
     return dict(rig_camera, position=np.asarray(position, float), orientation=np.asarray(orientation, float),

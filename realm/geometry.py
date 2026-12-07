@@ -24,16 +24,6 @@ above ``POSE_QUAT_MIN_NORM``."""
     return finite & normed
 
 
-def checked_poses(pos, quat, identity) -> tuple:
-    """(``pos``, ``quat``, (N,) faults) for N poses (N, 3) / (N, 4): a pose that is not :func:`usable_poses` becomes
-the zero position and ``identity`` (in ``quat``'s order), for the conversion only; its env ends PHYSICS_NAN."""
-    faults = ~usable_poses(pos[:, None], quat[:, None])
-    if faults.any():
-        pos, quat = np.array(pos, copy=True), np.array(quat, copy=True)
-        pos[faults], quat[faults] = 0.0, identity
-    return pos, quat, faults
-
-
 # DROID policies act in the robot (arm-base) frame; base_height is the column under the arm.
 def world_to_robot(action, robot_pos, robot_yaw, base_height=0.0):
     action = action.copy()

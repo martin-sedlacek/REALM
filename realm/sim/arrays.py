@@ -48,9 +48,3 @@ def lab_q(q_wxyz):
     """Our quaternions are wxyz (specs, registry, math); Isaac Lab 3 takes and returns xyzw."""
     w, x, y, z = (float(v) for v in q_wxyz)
     return (x, y, z, w)
-
-
-def from_lab(q_xyzw):
-    """Isaac Lab xyzw -> our wxyz (any leading shape)."""
-    q = np.asarray(q_xyzw, float)
-    return q[..., [3, 0, 1, 2]]

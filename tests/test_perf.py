@@ -1,5 +1,5 @@
 """The performance switches' host-testable parts: parsing, scene reusability, parquet appends, video, the
-threaded command fan-out and the shared engine's render decision. The simulator effects are owed
+threaded command fan-out and the render decision. The simulator effects are owed
 on a GPU (wiki/Performance.md)."""
 
 from __future__ import annotations
@@ -27,7 +27,6 @@ from realm.eval import _replay_completed_waves  # noqa: E402
 from realm import rollout  # noqa: E402
 from realm.sim.layout import reusable  # noqa: E402
 from tests._paths import droid_task_cfg  # noqa: E402
-from tests._registered import needs_shared, registered  # noqa: E402
 
 
 def _plan(perturbation="Default", seed=7, num_envs=2):
@@ -336,33 +335,6 @@ def test_a_wave_spawns_only_the_rooms_it_shows_with_the_nominal_light_scale():
     assert rooms_for_plan(default, "hdri:studio") == [] and light_scale(default, "studio") == 1.0
 
 
-
-@pytest.mark.parametrize("belt", [False, True])
-@needs_shared
-def test_scene_updates_after_every_substep_keep_conveyor_poses_fresh(monkeypatch, belt):
-    "The scene buffers update after every physics substep (the retired sensor_update_per_control_step deferred them)."
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    task = "G1D_DATA/conveyor_klt" if belt else "G1/put_fruit_on_plate"
-    env, _ = harness.build(monkeypatch, module, journal, task)
-    env.reset()
-    journal.clear()
-    env.step(harness.actions(env), render=True, passes=1)
-    updates = [entry[2] for entry in journal if entry[:2] == ("scene", "update")]
-    assert updates == [1/120]*4
-    stepped = fresh = False
-    for entry in journal:                       # the belt reads poses only once the last substep is in the buffers
-        if entry[:2] == ("sim", "step"):
-            stepped, fresh = True, False
-        elif entry[:2] == ("scene", "update"):
-            fresh = True
-        elif entry[1] == "data.root_pose_w" and belt and stepped:
-            assert fresh
-    belt_reads = [entry for entry in journal[:journal.index(("sim", "step", False))] if entry[1] == "data.root_pose_w"]
-    assert bool(belt_reads) == belt
-
-
 @pytest.mark.parametrize("chunk", [np.empty((0, 8)), np.zeros((1, 1, 8)), np.array([np.nan])])
 def test_invalid_action_chunks_fail_instead_of_blocking_on_an_empty_queue(chunk):
     from realm.inference.client import PolicyChunks
@@ -433,21 +405,20 @@ def test_policy_transport_deadlines_and_message_protocol():
     ],
 )
 def test_render_decision(steps_to_query, passes, film, expected):
-    for cameras in (True, False):     # the shared engine's schedule at a step that films or not
+    for cameras in (True, False):     # the fixed-cadence schedule at a step that films or not
         schedule = RenderSchedule(passes, 1 if film else None, fixed_cadence=True, every_step=passes < 0,
                                   cameras=cameras)
         assert schedule.schedule(steps_to_query == 1) == (expected if cameras else (False, 1))
         assert schedule.film == film
 
 
-@pytest.mark.parametrize("robot", registered("DROID", "G1D"))
+@pytest.mark.parametrize("robot", ["DROID"])
 def test_the_throughput_sweeps_default_switch_sets_name_live_switches(robot):
     subprocess.run([sys.executable, "tests/test_throughput.py", "--robot", robot, "--envs", "1", "--list"],
                    cwd=Path(__file__).resolve().parents[1], check=True, capture_output=True)
 
 
-@pytest.mark.parametrize("robot,preset,flag", registered(("DROID", "newton", False), ("DROID", "physx", True),
-                                                          ("G1D", "newton", True), ("G1D", "physx", True)))
+@pytest.mark.parametrize("robot,preset,flag", [("DROID", "newton", False), ("DROID", "physx", True)])
 def test_the_throughput_sweep_runs_droid_on_newton_without_the_dense_deterministic_solver(robot, preset, flag):
     out = subprocess.run([sys.executable, "tests/test_throughput.py", "--robot", robot, "--envs", "1",
                           "--sim_preset", preset, "--list"],
@@ -500,28 +471,3 @@ def test_streaming_video_is_decodable_and_cleans_up(tmp_path):
     finally:
         recorder.cleanup()
     assert not directory.exists()
-
-
-@needs_shared
-def test_shared_render_passes_capture_every_camera_each_pass(monkeypatch):
-    "A query step's passes are real captures of all views together (the old extra passes never re-rendered)."
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    env, _ = harness.build(monkeypatch, module, journal, "G1/put_fruit_on_plate", perf=("profile",))
-    env.reset()
-    journal.clear()
-    env.step(harness.actions(env), render=True, passes=3)
-    rendering = [entry for entry in journal if entry[0] in ("sim", "cameras")]
-    # no substep renders; three renders after the state read, each with a batched capture of all views
-    first, capture = ("cameras", "update_batch", 3, 1.0 / 30), ("cameras", "update_batch", 3, 0.0)
-    assert rendering == [("sim", "step", False)]*4 + [("sim", "render"), first] + [("sim", "render"), capture]*2
-    assert env.timings.sections["render"][1] == 2   # the reset's capture and this one, each timed on its own
-    # the union of timer scopes (d2b): per substep control / physics, per step score / render / observe; no
-    # physics_render. 15 settle steps + this one, four substeps each.
-    assert "physics_render" not in env.timings.sections
-    assert env.timings.sections["control"][1] == env.timings.sections["physics"][1] == 16 * 4
-    assert env.timings.sections["score"][1] == env.timings.sections["observe"][1] == 1
-    journal.clear()
-    env.step(harness.actions(env), render=False, passes=3)
-    assert [entry for entry in journal if entry[0] in ("sim", "cameras")] == [("sim", "step", False)]*4

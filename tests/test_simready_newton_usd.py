@@ -61,11 +61,11 @@ def test_every_catalogue_package_keeps_its_bodies_and_colliders_on_newton():
     assert missing == 0, f"{missing} catalogue packages are not fetched"
 
 
-def test_every_shared_engine_registry_asset_keeps_its_colliders_on_newton():
+def test_every_registry_asset_keeps_its_colliders_on_newton():
     """REALM's wrappers reference SimReady below their own root (``spawn_normalize.select_simready_variants``)."""
     from realm.assets.wrappers import is_built, source_usd
     from realm.paths import DATA_ROOT
-    from realm.environments.task_specs import registry
+    from realm.assets.registry import registry
     from realm.sim.wrapper_usd import wrapper_file
 
     entries = registry()

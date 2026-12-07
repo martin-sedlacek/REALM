@@ -6,7 +6,6 @@ import copy
 import pytest
 
 from tooling.physics.twin_matrix import digest, plan_cell, validate_result
-from tests._registered import SHARED, needs_shared, profiles, registered
 
 
 def evidence():
@@ -121,25 +120,7 @@ def test_unqualified_or_exhausted_results_are_never_passing_evidence():
 
 def test_matrix_distinguishes_intrinsic_incompatibility_and_declared_opt_out():
     assert plan_cell('DROID','push_switch','SB-NOUN',0)['status']=='refused'
-    if SHARED:                                   # the shared robots' cells, when this tree carries them
-        assert plan_cell('G1D','push_switch','VSB-NOBJ',0)['status']=='refused'
-        # push_switch SB-VRB: a declared planner refusal (no compatible skill for push, A-R1 a), not an opt-out no-op
-        assert plan_cell('YAM_crank_bimanual_aligned_pd_control','push_switch','SB-VRB',0)['status']=='refused'
     assert plan_cell('DROID','pick_spoon','unknown',0)['status']=='error'
-
-
-@pytest.mark.parametrize('profile',registered('G1D','YAM','YAM_crank_bimanual_aligned_pd_control'))
-def test_hold_action_uses_profile_gripper_columns_without_changing_arm_or_waist_state(profile):
-    import numpy as np
-    from tooling.physics.twin_cell import hold_action
-
-    robot=profiles()[profile]()
-    state=np.arange(robot.action_dim,dtype=float)[None,:]/100
-    held=hold_action(robot,state)
-    arms=[i for i in range(robot.action_dim) if i not in robot.gripper_indices]
-    np.testing.assert_array_equal(held[:,arms],state[:,arms])
-    np.testing.assert_array_equal(held[:,robot.gripper_indices],1.)
-    np.testing.assert_array_equal(state,np.arange(robot.action_dim,dtype=float)[None,:]/100)
 
 
 def test_prepared_droid_plan_uses_its_stage_panorama_and_preserves_the_drawn_room():
@@ -199,40 +180,6 @@ def test_fixed_anchor_checks_topological_root_and_allows_child_joint_motion():
     assert fixed_anchor_errors([-1,0],[0,1],initial,current,[0,1])[0]==.03
 
 
-@needs_shared
-def test_hidden_physics_check_reads_the_shared_engines_baseline_where_the_env_keeps_it(monkeypatch):
-    """B-HOBJ on a shared twin: check_hidden_physics reads the built-mass baseline from the real TaskEnv layout
-    (``env.physics``, a PhysicsEdits whose ``capture`` ran at build), not from an attribute of the env itself;
-    reading ``env._physics_defaults`` errored every B-HOBJ twin cell on both presets."""
-    import numpy as np
-    from tests.fakes import task_env as harness
-    from tooling.physics import twin_cell
-    from realm.sim.arrays import N
-
-    task = 'REALM_DROID10_TWIN/pick_spoon/default.yaml'
-    module, journal = harness.load(monkeypatch)
-    env, _ = harness.build(monkeypatch, module, journal, task, perturbation='B-HOBJ')
-    payload = dict(robot='G1D', plan=harness.plan_of(task, 'G1D', (0,), 'B-HOBJ'))
-    main = next(o for o in twin_cell.droid_spec(payload)['objects'] if o['role'] == 'main')
-    factors = main['physics']
-    baseline = N(env.physics._physics_defaults['mass'])[0]
-    expected = np.minimum(baseline*float(factors['mass_scale']), float(factors['mass_clip_kg']))
-    prefixes = []
-
-    class Engine:       # what twin_engines reads back from the simulator: here, the planned masses
-        def masses(self, prefix):
-            prefixes.append(prefix)
-            return np.asarray(expected, float)
-
-    record = dict(checks={})
-    twin_cell.check_hidden_physics(record, payload, env, {}, {}, Engine())
-    assert record['checks']['native_mass'] and prefixes == [twin_cell.ENV0+'/'+env.objects[main['name']]['key']]
-    assert record['hidden_physics']['baseline_mass'] == np.asarray(baseline).tolist()
-    with pytest.raises(AssertionError):     # a read-back that ignores the B-HOBJ factors fails the check
-        Engine.masses = lambda self, prefix: np.asarray(baseline, float)*0 + 123.0
-        twin_cell.check_hidden_physics(dict(checks={}), payload, env, {}, {}, Engine())
-
-
 @pytest.mark.parametrize('task', ['put_green_block_into_bowl', 'push_switch'])
 def test_droid_task_binding_reads_the_current_droid_env(monkeypatch, task):
     """twin_cell's DROID path against DROID's env as built today (``droid_env`` over host fakes; the wave scorer
@@ -255,30 +202,22 @@ def test_droid_task_binding_reads_the_current_droid_env(monkeypatch, task):
         twin_cell.task_binding(wrong, env)
 
 
-@pytest.mark.parametrize('robot', registered('DROID', 'G1D'))
+@pytest.mark.parametrize('robot', ['DROID'])
 def test_twin_cell_env_reads_run_on_the_scripted_env(monkeypatch, robot):
     """Every env read of a twin_matrix cell that does not go through the physics engine reader, on the env the cell
-    builds today (host fakes; DROID through droid_env, a shared robot through the task env): the reset, the hold with
+    builds today (host fakes, droid_env): the reset, the hold with
     its renders, the instruction, the policy images, the scorer binding and the plan objects' scene keys. A read of a
     name the env no longer has fails here, not on the GPU (F5: ``env._progress``)."""
     import numpy as np
     from tooling.physics import twin_cell
 
+    from tests.fakes import droid_env as harness
+
     task = 'put_green_block_into_bowl'
-    if robot == 'DROID':
-        from tests.fakes import droid_env as harness
-
-        module, journal = harness.load(monkeypatch)
-        plan = harness.plan_of(task, 'joint', run_ids=(0,))
-        env = harness.open_env(monkeypatch, module, journal, plan, 'physx')
-        plan = plan.to_dict()
-    else:
-        from tests.fakes import task_env as harness
-
-        cfg = f'REALM_DROID10_TWIN/{task}/default.yaml'
-        module, journal = harness.load(monkeypatch)
-        env, _ = harness.build(monkeypatch, module, journal, cfg)
-        plan = harness.plan_of(cfg, robot, (0,))
+    module, journal = harness.load(monkeypatch)
+    plan = harness.plan_of(task, 'joint', run_ids=(0,))
+    env = harness.open_env(monkeypatch, module, journal, plan, 'physx')
+    plan = plan.to_dict()
     payload = dict(robot=robot, plan=plan)
     shared = twin_cell.is_shared(payload)
     obs, action, sensors = twin_cell.reset_reads(env, shared)

@@ -3,7 +3,6 @@ mass rule's fallbacks per body, the open-box mirror, the spawn paths' fallback c
 every mirrored simulator constant still equals its source."""
 from __future__ import annotations
 
-import ast
 import math
 from pathlib import Path
 from types import SimpleNamespace
@@ -97,16 +96,6 @@ def test_registry_and_repo_assets_use_the_planners_mass_key():
     assert mass_key(drawer) == "impact_drawer"
 
 
-def test_open_box_facts_mirror_the_generated_box():
-    facts = vc.open_box_facts((0.2, 0.1, 0.1), wall=0.01)
-    walls = 0.2 * 0.1 * 0.01 + 2 * 0.01 * 0.1 * 0.1 + 2 * 0.2 * 0.01 * 0.1
-    assert facts["groups"][""]["solid_m3"] == pytest.approx(walls)
-    assert facts["hull_m3"] == pytest.approx(0.2 * 0.1 * 0.1)
-    assert facts["authored_kg"] == vc.OPEN_BOX_MASS
-    assert len(vc.open_box_parts((0.2, 0.1, 0.1), opening=(0.1, 0.05))) == 9
-    assert len(vc.open_box_parts((0.2, 0.2, 0.1), flanged=True)) == 3
-
-
 def test_droid_primitive_is_weighed_by_the_rule():
     "A42.3: a DROID primitive spawns with the rule's mass; the declared default class is a flagged fallback."
     obj = SimpleNamespace(name="die", role="distractor", kind="primitive", fixed_base=False, is_articulated=False,
@@ -120,26 +109,6 @@ def test_droid_primitive_is_weighed_by_the_rule():
     assert row["mass_kg"] / row["solid_m3"] == pytest.approx(1100.0)
     obj.fixed_base = True
     assert vc.droid_object_rows(obj, "newton", {}, set(), {}) == []          # static scenery has no mass
-
-
-def test_shared_primitive_stand_ins_use_the_stand_in_density():
-    plate = dict(name="plate", role="target", bounding_box=[0.15, 0.15, 0.012],
-                 asset=dict(source="primitive", primitive_type="Cylinder"))
-    (row,) = vc.shared_object_rows(plate, {})
-    assert row["fallback"].startswith("DENSITY") and row["mass_kg"] / row["solid_m3"] == pytest.approx(450.0)
-    cube = dict(name="c", role="main", bounding_box=[0.03, 0.03, 0.03],
-                asset=dict(source="primitive", primitive_type="Cube", mass=0.02))
-    assert vc.shared_object_rows(cube, {})[0]["fallback"] == "primitive's own mass"
-
-
-def test_foam_balls_are_one_row_with_their_count():
-    assert vc.foam_ball_rows(0) == []
-    (row,) = vc.foam_ball_rows(6)
-    assert row["count"] == 6 and row["fallback"].startswith("declared default class (plastic")
-    assert row["mass_kg"] / row["solid_m3"] == pytest.approx(1100.0)
-    (foam,) = vc.foam_ball_rows(6, {"rubric": {"ball_material": "foam"}})
-    assert foam["fallback"] is None and foam["mass_kg"] / foam["solid_m3"] == pytest.approx(50.0)
-    assert vc.foam_ball_count({"rubric": {"n_foam_balls": 6}}) == 6 and vc.foam_ball_count({}) == 0
 
 
 def test_wider_than_real():
@@ -182,15 +151,3 @@ def test_outside_limits_counts_frames():
     out = vc.outside_limits(values, [-1.0, -1.0], [1.0, 1.0])
     assert out["below"] == [1, 1] and out["above"] == [1, 0]
     assert out["min"] == [-1.2, -2.0] and out["max"] == [1.5, 0.5]
-
-
-@pytest.mark.parametrize("name", sorted(vc.MIRRORED))
-def test_mirrored_constants_match_their_source(name):
-    path, symbol, value = vc.MIRRORED[name]
-    tree = ast.parse((ROOT / path).read_text())
-    found = [ast.literal_eval(node.value) for node in ast.walk(tree) if isinstance(node, ast.Assign)
-             for target in node.targets if isinstance(target, ast.Name) and target.id == symbol]
-    found += [ast.literal_eval(elt) for node in ast.walk(tree) if isinstance(node, ast.Assign)
-              for target in node.targets if isinstance(target, ast.Tuple)
-              for t, elt in zip(target.elts, getattr(node.value, "elts", [])) if isinstance(t, ast.Name) and t.id == symbol]
-    assert found == [value], f"{path}:{symbol} is {found}, value_census mirrors {value}"

@@ -5,11 +5,9 @@ V-LIGHT wave builds fresh, as a refused rebind does.
 
 - ``realm.sim.lights.light_writes``: the writes between two builds' light entities, refused for anything but a
   light's intensity, colour or turn.
-- Shared engine (fakes of tests/fakes/task_env.py): ``rebind`` onto another V-LIGHT wave writes the studio dome and
-  key light as a fresh build of that wave authors them, and touches no physics.
 - ``realm.sim.relight.write_ovrtx``: the same values and every product's ambient term go into OVRTX's own stage.
 - DROID: ``DroidReader.rebind`` onto another V-LIGHT wave relights with the two plans' light entities.
-- Builds per cell through both drivers (the replay fakes): one per V-LIGHT cell on Newton, one per wave on PhysX.
+- Builds per cell through the driver (the replay fakes): one per V-LIGHT cell on Newton, one per wave on PhysX.
 """
 from __future__ import annotations
 
@@ -19,12 +17,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from realm.sim.background_plan import DOME_PATH, KEY_LIGHT_PATH
 from realm.sim import presets
 from realm.sim.lights import LightRefused, LightWrite, light_rebinds, light_writes
 from realm.sim.step_rules import key_light_quat_wxyz
 from realm.robots import registry
-from tests._registered import needs_shared, registered
 
 
 def _cfg(name, **fields):
@@ -47,9 +43,7 @@ def test_light_rebinds_only_between_two_draws_or_the_same():
 
 def test_light_in_place_is_preset_data_newton_ovrtx_only():
     """D2: in place on Newton + OVRTX (G2 pass), not on PhysX + Kit RTX (G1 fail) nor the unmeasured Warp renderer;
-    an override takes the value of the pair it lands on; the shared engine's backend reads the same data."""
-    from realm.sim import shared_backend
-
+    an override takes the value of the pair it lands on."""
     # a solver preset of the registry was not measured in place
     measured = dict(newton=True, physx=False, smoke=False)
     assert {name: p.light_in_place for name, p in presets.PRESETS.items()} == {name: measured.get(name, False)
@@ -60,9 +54,6 @@ def test_light_in_place_is_preset_data_newton_ovrtx_only():
     assert not presets.resolve_preset("newton", renderer="isaacsim_rtx").light_in_place
     assert presets.resolve_preset("smoke", renderer="ovrtx").light_in_place
     assert presets.resolve_preset("newton", device="cuda:1").light_in_place
-    assert shared_backend.preset_backend("newton").light_in_place
-    assert not shared_backend.preset_backend("physx").light_in_place
-    assert not shared_backend.resolve("newton", renderer="isaacsim_rtx").light_in_place
 
 
 def test_light_writes_are_the_drawn_values_per_prim():
@@ -100,114 +91,6 @@ def test_anything_but_intensity_colour_or_turn_needs_a_new_scene(change):
         light_writes(built, new, num_envs=1)
 
 
-# ----- shared engine on the fakes ------------------------------------------------------------------------------------
-
-class JournalStage:
-    "A USD stage holding ``paths``; every attribute set on them goes to ``journal`` as ('usd', path, name, value)."
-
-    def __init__(self, journal, paths):
-        self.journal, self.paths = journal, set(paths)
-
-    def GetPrimAtPath(self, path):
-        journal = self.journal
-
-        def attribute(name):
-            return SimpleNamespace(Set=lambda value: journal.append(("usd", path, name, value)),
-                                   GetTypeName=lambda: "quatd")
-        return SimpleNamespace(IsValid=lambda: path in self.paths, GetAttribute=attribute)
-
-
-def _light_cfgs(monkeypatch):
-    "Isaac Lab's light and asset cfgs on the fakes: each keeps the keywords it was built with, as a configclass."
-    import isaaclab.sim as sim
-    from realm.sim import backgrounds, shared_scene
-
-    for name in ("DomeLightCfg", "DistantLightCfg", "DiskLightCfg", "SphereLightCfg"):
-        monkeypatch.setattr(sim, name, type(name, (SimpleNamespace,), {}), raising=False)
-    asset = type("AssetBaseCfg", (SimpleNamespace,), {"InitialStateCfg": type("InitialStateCfg", (SimpleNamespace,), {})})
-    for module in (backgrounds, shared_scene):
-        monkeypatch.setattr(module, "AssetBaseCfg", asset)
-
-
-def _shared_v_light(monkeypatch, family="newton", cameras=False):
-    from tests.fakes import task_env as harness
-
-    module, journal = harness.load(monkeypatch)
-    relight = sys.modules["realm.sim.relight"]
-    _light_cfgs(monkeypatch)
-    task = "G1/put_fruit_on_plate"
-    env, scene = harness.open_env(monkeypatch, module, journal, task, robot="G1D", family=family, run_ids=(0,),
-                                  perturbation="V-LIGHT", cameras=cameras)
-    scene.stage = JournalStage(journal, [DOME_PATH, KEY_LIGHT_PATH])
-    monkeypatch.setattr(relight, "_quat", lambda attribute, rot: ("quat", rot))
-    journal.clear()
-    return module, journal, env, harness.plan_of(task, "G1D", (1,), "V-LIGHT", seed=5)   # another draw
-
-
-@needs_shared
-def test_a_shared_v_light_rebind_writes_the_fresh_build_s_lights_and_no_physics(monkeypatch):
-    from realm.sim.scene_constants import STUDIO_DOME, STUDIO_KEY
-    from realm.sim.step_rules import wave_light
-
-    module, journal, env, plan = _shared_v_light(monkeypatch)
-    built, light = env.light, wave_light(plan)
-    assert built != light and light["scale"] != built["scale"]
-    env.rebind(plan)
-    usd = sorted(entry[1:] for entry in journal if entry[0] == "usd")
-    color = tuple(float(c) for c in light["color"])
-    x, y, z, w = (float(v) for v in np.roll(key_light_quat_wxyz(light["tilt"], light["azimuth"]), -1))
-    # what SharedScene._add_background authors for this wave's draw: studio intensity x scale, the draw's colour, turn
-    assert usd == sorted([
-        (DOME_PATH, "inputs:intensity", STUDIO_DOME["intensity"] * light["scale"]),
-        (DOME_PATH, "inputs:color", color),
-        (KEY_LIGHT_PATH, "inputs:intensity", STUDIO_KEY["intensity"] * light["scale"]),
-        (KEY_LIGHT_PATH, "inputs:color", color),
-        (KEY_LIGHT_PATH, "xformOp:orient", ("quat", (x, y, z, w))),
-    ])
-    assert [entry for entry in journal if entry[0] != "usd"] == []    # no physics, buffer or render call
-    assert env.light == light and env.plan is plan
-
-
-@needs_shared
-def test_a_shared_v_light_rebind_on_physx_kit_is_refused_and_writes_nothing(monkeypatch):
-    "PhysX + Kit RTX (light_in_place False): the next draw is refused, so ``_run_waves`` builds the wave fresh."
-    module, journal, env, plan = _shared_v_light(monkeypatch, family="physx")
-    built = env.light
-    assert env.backend.renderer == "isaacsim_rtx" and not env.backend.light_in_place
-    with pytest.raises(LightRefused, match="light_in_place=False"):
-        env.rebind(plan)
-    assert journal == [] and env.light == built
-
-
-@needs_shared
-def test_a_shared_wave_without_a_draw_is_not_relit_in_place(monkeypatch):
-    module, journal, env, _ = _shared_v_light(monkeypatch)
-    from tests.fakes import task_env as harness
-
-    with pytest.raises(LightRefused):
-        env.rebind(harness.plan_of("G1/put_fruit_on_plate", "G1D", (1,), "Default"))
-    assert [entry for entry in journal if entry[0] == "usd"] == []
-
-
-@needs_shared
-def test_a_rendered_shared_v_light_rebind_on_ovrtx_writes_ovrtx_and_restarts_its_history(monkeypatch):
-    from realm.sim.render_products import PINNED_VERSIONS
-
-    module, journal, env, plan = _shared_v_light(monkeypatch, family="newton", cameras=True)
-    relight = sys.modules["realm.sim.relight"]
-    assert env.backend.renderer == "ovrtx"
-    monkeypatch.setattr(relight, "installed_versions", lambda: dict(PINNED_VERSIONS))
-    monkeypatch.setattr(relight, "ovrtx_backends", lambda sim, cameras: ["ovrtx"])
-    monkeypatch.setattr(relight, "write_ovrtx", lambda backend, writes, light: journal.append(
-        ("ovrtx", backend, sorted(w.path for w in writes), light["scale"])) or 3)
-    monkeypatch.setattr(module, "reset_render_history", lambda sim, cameras, renderer, versions: journal.append(
-        ("reset_render_history", renderer, len(cameras))))
-    env.rebind(plan)
-    rest = [entry for entry in journal if entry[0] != "usd"]
-    assert rest == [("ovrtx", "ovrtx", sorted([DOME_PATH, KEY_LIGHT_PATH]), plan["episodes"][0]["light"]["scale"]),
-                    ("reset_render_history", "ovrtx", 3)]
-
-
 def test_write_ovrtx_writes_the_lights_and_every_product_s_ambient_term(simulator, monkeypatch):
     calls = []
     monkeypatch.setitem(sys.modules, "ovrtx", SimpleNamespace(PrimMode=SimpleNamespace(EXISTING_ONLY="existing"),
@@ -242,7 +125,7 @@ def test_write_ovrtx_writes_the_lights_and_every_product_s_ambient_term(simulato
 @pytest.mark.parametrize("preset", ["newton", "physx"])
 def test_a_droid_rebind_onto_another_light_draw_relights_with_both_plans_entities(preset, monkeypatch):
     "Newton + OVRTX writes the draw; PhysX + Kit RTX refuses it (``light_in_place`` False: the wave builds fresh)."
-    from tests.fakes import task_env as harness
+    from tests.fakes import droid_env as harness
 
     module, _ = harness.load(monkeypatch)
     calls = []
@@ -272,28 +155,14 @@ def test_a_droid_rebind_onto_another_light_draw_relights_with_both_plans_entitie
 # ----- builds per cell through both drivers ----------------------------------------------------------------------
 
 @pytest.mark.parametrize("engine, builds", [("newton", 1), ("physx", 4)])
-@pytest.mark.parametrize("robot", registered("DROID", "G1D"))
-def test_a_v_light_cell_builds_once_on_newton_and_per_wave_on_physx(robot, engine, builds, monkeypatch, tmp_path):
+def test_a_v_light_cell_builds_once_on_newton_and_per_wave_on_physx(engine, builds, monkeypatch, tmp_path):
     """Four rollouts, one env per wave (V-LIGHT is serial on both engines): on Newton one build and three rebinds, on
     PhysX a build per wave (the a50 count, tmp/code-quality/stage2/a50_count_builds.py; 4 builds before this change)."""
     import tests.test_driver_replay as replay
-    from realm.sim.rooms import rooms_for_plan
-    from realm.sim.shared_backend import preset_backend
-    from realm.sim.step_rules import wave_light
 
     kind = replay.droid_driver.SUPPORTED_PERTURBATIONS.index("V-LIGHT")
     options = dict(sim_preset=presets.resolve_preset(engine))
-    if robot == "DROID":
-        run, fake = replay.droid_runner(monkeypatch), replay.FakeRealmEnv
-    else:
-        run, fake = replay.shared_runner(monkeypatch), replay.FakeTaskEnv
-        monkeypatch.setattr(replay.shared_launcher, "active_backend", lambda: preset_backend(engine))
-        init = fake.__init__
-
-        def realistic(self, spec, robot, num_envs, plan, **kwargs):   # room_names / light as the real env sets them
-            init(self, spec, robot, num_envs, plan, **kwargs)
-            self.room_names, self.light = rooms_for_plan(plan, kwargs["background"]), wave_light(plan)
-        monkeypatch.setattr(fake, "__init__", realistic)
+    run, fake = replay.droid_runner(monkeypatch), replay.FakeRealmEnv
     run(tmp_path, perturbation_id=kind, repeats=4, num_envs=4, no_record=True, **options)
     built = [call for call in fake.calls if call[0] == "build"]
     resets = [call for call in fake.calls if call[0] == "reset"]

@@ -2,57 +2,17 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
-from typing import NamedTuple
 
 import numpy as np
 
-from realm.config.shared import SCENE_SETTLE_S
 from realm.geometry import matrix_to_quat_wxyz, quat_mul_wxyz, quat_to_matrix_wxyz
 from realm.sim.arrays import lab_q
-from realm.sim.camera_rules import ROBOT_LABEL
 
 #: The prop friction ``pad_combine`` was tuned against (PhysX averaged the pad with props then all at 1.0):
 #: :func:`pad_mu` keeps the pad coefficient that gave.
 PROP_FRICTION = 1.0
-#: Table height (m) above the floor when neither the task's scene nor the robot names a floor.
-DEFAULT_TABLE_HEIGHT = 0.75
 #: Gaps (m) an object placed onto the floor / the table keeps below its box.
 FLOOR_CLEARANCE, TABLE_CLEARANCE = 0.005, 0.003
-
-
-class TableHeights(NamedTuple):
-    "The table top in the torso frame and in the env frame, and the floor in the env frame (m)."
-    table_z_in_torso: float
-    table_top_z: float
-    floor_z: float
-
-
-def table_heights(T_base_torso, knob_table_z, scene: dict, robot_table_z: float, robot_floor_z) -> TableHeights:
-    """Table and floor heights (m): the knob, else the task scene, else the robot (floor: else table top - default)."""
-    table_z_in_torso = float(knob_table_z if knob_table_z is not None
-                             else scene.get("table_z_in_torso", robot_table_z))
-    table_top_z = float(T_base_torso[2, 3]) + table_z_in_torso
-    floor_z = float(scene.get("floor_z", table_top_z - DEFAULT_TABLE_HEIGHT
-                              if robot_floor_z is None else robot_floor_z))
-    return TableHeights(table_z_in_torso, table_top_z, floor_z)
-
-
-def simulation_device(device: str, family: str, vessel) -> str:
-    """PhysX liquid pours run on the CPU, so PhysX stays bit-identical; Newton stays on the GPU (OVRTX needs it)."""
-    return "cpu" if vessel is not None and family == "physx" else device
-
-
-def ground_per_env(family: str, shared_ground: bool) -> bool:
-    """Per-env floor on Newton unless ``BIMAN_GROUND=shared`` (one grid-sized box made outer worlds NaN)."""
-    return family == "newton" and not shared_ground
-
-
-def segmentation_labels(num_envs: int, object_keys: dict, pill_count: int) -> dict:
-    "{prim path: mask label} of every env: the task objects (``{name: prim key}``), the robot and the foam balls."
-    return {
-        **{f"/World/envs/env_{i}/{key}": name for name, key in object_keys.items() for i in range(num_envs)},
-        **{f"/World/envs/env_{i}/Robot": ROBOT_LABEL for i in range(num_envs)},
-        **{f"/World/envs/env_{i}/pour_particle_{j}": "pills" for i in range(num_envs) for j in range(pill_count)}}
 
 
 def hand_pad_links(hand_links) -> list:
@@ -147,9 +107,3 @@ def run_substeps(scene, sim, plan, control=None, before=None, timings=None) -> N
             scene.write_data_to_sim()
             sim.step(render=render)
             scene.update(dt)
-
-
-def reset_settle_s(scene) -> float:
-    """Seconds the objects of a task's ``scene:`` settle at reset (SCENE_SETTLE_S): a DROID twin's scene is a DROID
-    desk scene."""
-    return SCENE_SETTLE_S["droid_desk" if "droid_twin" in (scene or {}) else "table"]

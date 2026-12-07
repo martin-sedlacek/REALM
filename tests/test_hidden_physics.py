@@ -1,6 +1,6 @@
 """B-HOBJ on the simulator (realm/sim/hidden_physics.py): recompute, then scale. The plan's mass factor
 multiplies the mass the collider ladder left on the built body, exactly once however many resets follow;
-the inertia follows the mass; the clip comes after the scale; both engines call the one implementation."""
+the inertia follows the mass; the clip comes after the scale."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -139,32 +139,6 @@ def test_droid_engine_captures_at_build_and_resets_do_not_compound(simulator):
     assert capture_physics_baseline(default) == {}
     apply_physics_overrides(default)
     assert default.env_objects[0]["mug"].asset.writes == []                        # no B-HOBJ: nothing written
-
-
-def test_shared_engine_calls_the_same_implementation():
-    """The shared scene's ``PhysicsEdits`` (``capture`` once at build, ``apply_plan`` at every reset with the wave's
-    ``SharedPlan``) scales from the built baseline through the same ``apply``: no compounding, per-episode factors,
-    and nothing written for a plan that is not B-HOBJ."""
-    pytest.importorskip("torch")
-    from realm.sim.shared_physics import PhysicsEdits
-    from realm.sim.scene_object import SceneObject
-
-    asset = FakeAsset([[RULED_KG]] * 2)
-    wave = SimpleNamespace(spec=dict(objects=[dict(name="mug", role="main")]), knobs=None, robot=None, backend=None,
-                           num_envs=2, T_base_torso=None, table_z_in_torso=None)
-    objects = dict(mug=SceneObject("mug", {}, "obj_mug", False, "rigid", [0.05] * 3, (0, 0, 0)))
-    edits = PhysicsEdits({"obj_mug": asset}, objects, SimpleNamespace(origins=None), wave)
-    edits.capture()
-    plan = SimpleNamespace(perturbation="B-HOBJ", episodes=[SimpleNamespace(extra=dict(physics=dict(FACTORS))),
-                                                            SimpleNamespace(extra=dict(physics=dict(FACTORS,
-                                                                                                    mass_scale=4.0)))])
-    for _ in range(2):
-        edits.apply_plan(plan)
-    assert asset.data.body_mass.ravel().tolist() == pytest.approx([RULED_KG * 2.59451, 4 * RULED_KG], rel=1e-6)
-    plan.perturbation = "Default"
-    asset.writes.clear()
-    edits.apply_plan(plan)
-    assert asset.writes == []
 
 
 @pytest.mark.parametrize("mode", ["auto", "off"])

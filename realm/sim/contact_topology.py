@@ -3,39 +3,8 @@
 from __future__ import annotations
 
 import re
-from functools import lru_cache
 
 import numpy as np
-
-
-@lru_cache(maxsize=None)
-def arm_topology(usd_path, arm_joints):
-    from pxr import Usd, UsdPhysics
-
-    stage = Usd.Stage.Open(usd_path)
-    root = stage.GetDefaultPrim()
-    bodies, edges, seeds = [], [], set()
-    for prim in Usd.PrimRange(root):
-        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
-            bodies.append(str(prim.GetPath().MakeRelativePath(root.GetPath())))
-        if prim.IsA(UsdPhysics.Joint):
-            joint = UsdPhysics.Joint(prim)
-            a, b = joint.GetBody0Rel().GetTargets(), joint.GetBody1Rel().GetTargets()
-            if a and b:
-                edge = tuple(str(p.MakeRelativePath(root.GetPath())) for p in (a[0], b[0]))
-                edges.append(edge)
-                if prim.GetName() in arm_joints:
-                    seeds.add(edge[1])
-    selected = set(seeds)
-    while True:
-        children = {b for a, b in edges if a in selected}
-        if children <= selected:
-            break
-        selected |= children
-    sensing = [body for body in bodies if body in selected]
-    if not sensing:
-        raise ValueError(f"no arm rigid bodies found in {usd_path}")
-    return sensing, bodies, edges
 
 
 def self_mask(sensing, bodies, edges):

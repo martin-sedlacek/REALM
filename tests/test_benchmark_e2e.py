@@ -25,18 +25,15 @@ from tests._paths import droid_task_available, droid_task_cfg  # noqa: E402
 
 def manifest(scope, robots=None, runnable=droid_task_available):
     from realm.config.shared import UNSUPPORTED_BY_PERTURBATION
-    from realm.environments.plan_coverage import cells
     from realm.environments.planner import load_task_config
     from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
-    from realm.robots.registry import shared_profiles
 
-    ROBOTS = shared_profiles()
     droid_profiles = ("DROID",)
-    names = robots or [*droid_profiles, *ROBOTS]
-    unknown = set(names) - {*droid_profiles, *ROBOTS}
+    names = robots or list(droid_profiles)
+    unknown = set(names) - set(droid_profiles)
     if unknown:
         raise ValueError(f"unknown robot profiles: {sorted(unknown)}")
-    all_cells = list(cells([name for name in names if name in ROBOTS])) if any(n in ROBOTS for n in names) else []
+    all_cells = []
     for robot in (name for name in names if name in droid_profiles):
         for control in ("joint", "ee_absolute", "ee_delta"):
             for task in SUPPORTED_TASKS:
