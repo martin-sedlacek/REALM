@@ -82,8 +82,7 @@ def test_injected_phrase_tables_replace_the_file():
 #: their masses come from material bindings / authored density, else the default class.
 CATALOGUE_GAPS = {"counter", "desk", "table", "toaster", "workbench"}
 #: Object-list categories the hint tables give no class.
-REGISTRY_GAPS = {"battery", "gym shoe", "table lamp", "toaster oven", "top cabinet",
-                 "lan cable"}  # YUBI-Real2Sim's LAN cable: no cable class yet (its task authors the mass)
+REGISTRY_GAPS = {"battery", "gym shoe", "table lamp", "toaster oven", "top cabinet"}
 
 
 def _unresolved(nouns):
