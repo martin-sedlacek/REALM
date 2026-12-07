@@ -218,12 +218,11 @@ def robot_bodies(boxes, rooted=frozenset()) -> list:
 
 
 def _env_spec(env_spec: dict):
-    from realm.environments.spec import CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec, RobotTransfer
+    from realm.environments.spec import CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec
 
     e = dict(env_spec)   # ScenePlan.from_dict's decoding of one env
     e.update(robot=RobotSpec(**e["robot"]), objects=[ObjectSpec(**o) for o in e["objects"]],
-             cameras=[CameraSpec(**c) for c in e["cameras"]], lights=[LightSpec(**light) for light in e["lights"]],
-             transfer=RobotTransfer(**e["transfer"]) if e.get("transfer") is not None else None)
+             cameras=[CameraSpec(**c) for c in e["cameras"]], lights=[LightSpec(**light) for light in e["lights"]])
     return EnvSpec(**e)
 
 

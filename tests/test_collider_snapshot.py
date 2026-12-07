@@ -126,7 +126,7 @@ def _registry(root: Path) -> dict:
 
 def audit_items() -> list:
     """[(source, key, usd, scale, extra)] in ``collider_audit.audit_asset``'s form: every USD object of every twin
-    Default plan at its planned spawn scale (``registry``: shared-engine stand-ins, Newton spawns these;
+    Default plan at its planned spawn scale (``registry``: REALM's registry stand-ins, Newton spawns these;
     ``twins``: scene furniture; ``repo``: repo assets; ``catalogue``: SimReady packages the plans name) and,
     once each at scale 1 as the audit takes catalogue packages, the SimReady package PhysX spawns in place of
     each stand-in (``catalogue``, realm.assets.shipped). ``extra["mass_key"]``: its plan_masses.yaml key."""

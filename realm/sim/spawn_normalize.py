@@ -8,7 +8,6 @@ import numpy as np
 from isaaclab.sim.utils import clone
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, Vt
 
-from realm.sim.articulation_usd import newton_limit_solref
 from realm.sim.colliders import (COARSE_APPROXIMATIONS, _editable, apply_collider_rules, hull_mesh, is_static_spawn,
                                  local_geometry, mesh_colliders, mesh_world_geometry, support_frame, support_hash,
                                  support_hulls,
@@ -19,7 +18,7 @@ from realm.sim.colliders.thin_floor import AUTHORS_OFFSET, floor_wall_thickness,
 from realm.sim.mass import resolve_collision_api_prims
 from realm.sim.materials import bind_material
 from realm.sim.spawn_rules import (PRIMITIVE_DEFAULTS, PRIMITIVES, SIMREADY_VARIANTS, carries_simready_variants, needs_bake,
-                                   primitive_points, spawn_log_lines, zero_range)
+                                   primitive_points)
 
 
 def body_relative(part, body, xc=None):
@@ -161,19 +160,6 @@ def select_simready_variants(prim, family) -> list:
     return [str(p.GetPath()) for p in found]
 
 
-def newton_lock_zero_range_joints(prim) -> list:
-    """Author zero-range revolute / prismatic joints below ``prim`` as fixed (PhysX goes NaN, MuJoCo refuses); names."""
-    locked = []
-    for part in Usd.PrimRange(prim):
-        if not (part.IsA(UsdPhysics.RevoluteJoint) or part.IsA(UsdPhysics.PrismaticJoint)):
-            continue
-        if not zero_range(*(part.GetAttribute(f"physics:{k}Limit").Get() for k in ("lower", "upper"))):
-            continue
-        part.SetTypeName("PhysicsFixedJoint")
-        locked.append(part.GetName())
-    return locked
-
-
 def reduce_support_hulls(prim, rule: dict) -> int:
     """A robot's static support, one rule for both engines: each enabled mesh collider becomes the fitted pieces of
     :func:`support_hulls` (``rule``: the robot definition's ``support``; the shipped derived file when its key matches,
@@ -282,10 +268,9 @@ def apply_thin_floor_rule(prim, *, engine: str, dt: float) -> dict | None:
 
 
 def finish_spawn(base, *, engine: str, precise: bool = False, grasped: bool = False, hints=(),
-                 variants: str | None = None, lock_zero_range: bool = False, limit_solref: bool = False,
-                 log_prefix: str | None = None, support: dict | None = None, material: dict | None = None,
-                 receiver_dt: float | None = None):
-    """``base``, then every spawn rule of both builders in order: colliders and mass, variants, joints, normaliser.
+                 support: dict | None = None, material: dict | None = None, receiver_dt: float | None = None):
+    """``base``, then every spawn rule in order: collision API placement, collider rules, thin floor, support hulls,
+    material, normaliser.
     ``material``: the spawn's REALM-declared physics material (``RigidBodyMaterialCfg`` keywords: an object's class,
     ``realm.assets.contact_material``, or a support's declared one), bound on every collider after the collider
     rules (``realm.sim.materials.bind_material``). ``receiver_dt``: the spawn is a placement receiver of a scene stepped
@@ -296,7 +281,6 @@ def finish_spawn(base, *, engine: str, precise: bool = False, grasped: bool = Fa
 
     def spawn_fn(prim_path, spawn_cfg, *args, **kwargs):
         prim = base(prim_path, spawn_cfg, *args, **kwargs)
-        selected = select_simready_variants(prim, variants) if variants else None
         resolved = resolve_collision_api_prims(prim, engine)     # before the ladder, so it plans the resolved gprims
         if resolved:
             print(f"colliders: {prim.GetPath()} collision API on a non-gprim moved to its gprims {resolved}", flush=True)
@@ -313,13 +297,9 @@ def finish_spawn(base, *, engine: str, precise: bool = False, grasped: bool = Fa
             print(f"materials: {prim.GetPath()} mu {material['static_friction']:g} "
                   f"({material.get('friction_combine_mode', 'average')}) on {bind_material(prim, material)} colliders",
                   flush=True)
-        locked = newton_lock_zero_range_joints(prim) if lock_zero_range else None
-        limited = None
-        if limit_solref:
-            limited = newton_limit_solref(prim)
         normalized = normalize_spawned(prim, engine=engine)
-        for line in spawn_log_lines(prim.GetPath(), log_prefix, changed, locked, limited, selected):
-            print(line, flush=True)
+        if changed:
+            print(f"colliders: {prim.GetPath()} {changed}", flush=True)
         _report(prim, normalized)
         return prim
 

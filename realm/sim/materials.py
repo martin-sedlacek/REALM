@@ -84,7 +84,7 @@ def unbound_colliders(prim) -> list:
 def bind_default_material(prim) -> int:
     """Bind the declared default material (``realm.assets.contact_material.default_material``) directly on every
     collider below ``prim`` that has none: a robot's links and unbound pads step the same coefficient on every
-    engine instead of each engine's own default. Declared materials (the shared robots' pads) are kept. In the
+    engine instead of each engine's own default. Declared materials are kept. In the
     runtime stage only; returns the colliders bound."""
     paths = unbound_colliders(prim)
     if not paths:

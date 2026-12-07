@@ -219,10 +219,9 @@ def test_twin_cell_env_reads_run_on_the_scripted_env(monkeypatch, robot):
     env = harness.open_env(monkeypatch, module, journal, plan, 'physx')
     plan = plan.to_dict()
     payload = dict(robot=robot, plan=plan)
-    shared = twin_cell.is_shared(payload)
-    obs, action, sensors = twin_cell.reset_reads(env, shared)
+    obs, action, sensors = twin_cell.reset_reads(env)
     assert action.shape[0] == 1 and len(sensors)
-    images, prompt = twin_cell.hold_reads(env, shared, obs, action, twin_cell.RENDER_EVERY + 1)
+    images, prompt = twin_cell.hold_reads(env, obs, action, twin_cell.RENDER_EVERY + 1)
     assert prompt == twin_cell.droid_spec(payload)['instruction']
     assert images and all(np.asarray(image).ndim == 3 for image in images.values())
     assert twin_cell.task_binding(payload, env)['main'] == next(

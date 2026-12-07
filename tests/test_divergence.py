@@ -1,5 +1,5 @@
 """PHYSICS_DIVERGED (realm.sim.divergence) and parking, on the host: the rule, both drivers' verdicts and rows, the
-DROID env's judge and parking writes on faked simulator data, the shared robots' env's through its recording fakes, and
+DROID env's judge and parking writes on faked simulator data and through its recording fakes, and
 the reads (no new simulator query: joint velocities ride in the packed snapshot)."""
 from __future__ import annotations
 
@@ -216,7 +216,7 @@ def test_droid_read_states_packs_joint_velocities_into_its_one_transfer(monkeypa
                                                        "data.joint_pos", "data.joint_vel"]
 
 
-# ----- the shared robots' env (recording fakes) --------------------------------------------------------------
+# ----- the DROID env's step order (recording fakes) ------------------------------------------------------------
 
 
 def test_droid_step_parks_a_newly_faulted_env_and_syncs_poses_before_the_capture(monkeypatch, simulator):

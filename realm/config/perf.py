@@ -27,7 +27,7 @@ RETIRED_PERF_FLAGS = {
                            "(realm.sim.rooms.rooms_for_plan)",
     "batched_cameras": "every render pass captures all views together by default "
                        "(realm.sim.render_schedule)",
-    "vectorized_scoring": "the shared engine's scoring reads every object, hand and joint in one packed transfer "
+    "vectorized_scoring": "scoring reads every object, hand and joint in one packed transfer "
                           "and computes boxes batched across environments by default (ObjectPoses)",
     "reuse_scene": "the DROID engine rebinds a built scene to the next wave whenever layout.reusable accepts it, by "
                    "default on every preset; --fresh_scenes builds every wave",
@@ -37,8 +37,7 @@ RETIRED_PERF_FLAGS = {
                         "so they stay readable while a run is going",
     "skip_warmup_renders": "no measurable gain (T9); the DROID warm-up always renders WARMUP_RENDERS frames "
                            "(realm.config.shared)",
-    "sensor_update_per_control_step": "no measurable gain (T9); the shared engine updates its scene buffers after "
-                                      "every physics substep",
+    "sensor_update_per_control_step": "no measurable gain (T9)",
     "keep_context": "it crashed on Newton from the second wave; every DROID wave that is not rebound builds on a "
                     "fresh SimulationContext (scene reuse is the default)",
 }

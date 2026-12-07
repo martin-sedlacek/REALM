@@ -515,7 +515,7 @@ def test_droid_plans_serialise_without_a_transfer():
 
     plan = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "Default", 1, np.random.default_rng(0))
     assert "transfer" not in plan.to_dict()["env_specs"][0]
-    assert ScenePlan.from_dict(plan.to_dict()).env_specs[0].transfer is None
+    assert ScenePlan.from_dict(plan.to_dict()).to_dict() == plan.to_dict()
 
 # ------------------------------------------------------------------------------------------------
 # the real catalogue, when the ASSETS side has produced it

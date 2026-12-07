@@ -269,7 +269,7 @@ class Reference:
 
     @classmethod
     def read(cls, x: Inputs) -> "Reference":
-        "Every env's reference as ``x`` reads it (the shared robots, at reset): a NaN openness is a reading."
+        "Every env's reference as ``x`` reads it: a NaN openness is a reading."
         main, n = x.main_name is not None, x.num_envs
         return cls(pos0=x.main_position() if main else None, quat0=x.main_quat() if main else None,
                    openness0=x.openness() if x.reads_openness() else None, captured=np.ones(n, bool),
@@ -872,7 +872,7 @@ class WaveScorer:
 
     @property
     def one(self) -> Scorer:
-        "The first group's scorer: what the members below read (one-group waves: the shared robots')."
+        "The first group's scorer: what the members below read."
         return self.groups[0][2]
 
     @property

@@ -1,7 +1,7 @@
 """Per-env action-chunk queues and the policy fan-out, for both engines (host-importable).
 
 DROID keeps the first ``keep_rows`` (``--horizon``) rows of a chunk and takes a 1-D answer as one action
-(``single_action``); shared-engine adapters trim in their own ``chunk``.
+(``single_action``).
 """
 from __future__ import annotations
 

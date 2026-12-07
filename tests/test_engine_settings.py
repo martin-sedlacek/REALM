@@ -17,13 +17,9 @@ def test_physx_settings_keep_each_engines_values():
 
 
 def test_reset_settle_is_seconds_in_both_engines():
-    from realm.config.shared import SCENE_SETTLE_S
-
-    SHARED_SETTLE_S = SCENE_SETTLE_S["table"]
-
     assert settle_steps(SETTLE_S, CONTROL_HZ) == 30                  # DROID's 30 held control steps
-    for hz in (15, 30, 50, 60):                                       # the shared engine's int(s * hz)
-        for seconds in (SHARED_SETTLE_S, 0.3):
+    for hz in (15, 30, 50, 60):                                       # int(s * hz): truncated
+        for seconds in (0.5, 0.3):
             assert settle_steps(seconds, hz) == int(seconds * hz)
 
 

@@ -39,8 +39,7 @@ def rollout_plan_line(plan, wave_index, run_id, task, perturbation, seed, versio
         "wave_index": int(wave_index),
         "num_envs": int(plan.num_envs),
         "simulation": simulation,
-        # EnvSpec.transfer postdates this line and is omitted unset (realm.environments.spec.OMITTED_WHEN_NONE).
-        "env_spec": {k: v for k, v in dataclasses.asdict(plan.env_specs[wave_index]).items() if k != "transfer"},
+        "env_spec": dataclasses.asdict(plan.env_specs[wave_index]),
     }
 
 

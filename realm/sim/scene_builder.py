@@ -250,7 +250,7 @@ def scene_cfg(parts: SceneParts, num_envs: int, env_spacing: float, clone_cfg):
 
 
 def build(provider):
-    """One wave's scene from an entity provider (:class:`DroidScene`; the shared engine's ``SharedScene``), reset
+    """One wave's scene from an entity provider (:class:`DroidScene`), reset
     once: the provider gives data and its own steps, the order of everything is this function's.
 
     A provider has ``engine`` (a preset: its ``reset_hooks``), ``num_envs``, ``room_names``, ``pad_links``, ``cell``

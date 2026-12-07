@@ -4,7 +4,7 @@
 
 The archive holds ``hdri/hdri_robot_base/<task>/hdri_preview.png`` and ``hdri/hdri_wrist_cam/<task>/hdri_preview.png``
 (4096 x 2048 equirectangular, 8-bit). They are copied to ``<root>/assets/third_party/droid_hdri/base__<task>.png``
-and ``wrist__<task>.png`` and then usable as ``--background hdri:base__<task>`` on DROID and the shared engine.
+and ``wrist__<task>.png`` and then usable as ``--background hdri:base__<task>``.
 Only image members are extracted, into the target folder, with their names rewritten.
 """
 from __future__ import annotations

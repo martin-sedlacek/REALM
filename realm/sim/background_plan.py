@@ -8,7 +8,7 @@ import numpy as np
 from realm.sim.arrays import lab_q
 from realm.sim.rooms import ROOMS
 
-#: DROID only, opt-in: the shared engine's studio look around the unchanged DROID scene (visual only).
+#: Opt-in studio look around the unchanged DROID scene: studio lights and a flat floor (visual only).
 STUDIO_LOOK = "studio_look"
 
 DEFAULT_BACKGROUND = "studio"

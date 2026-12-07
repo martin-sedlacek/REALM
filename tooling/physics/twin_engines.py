@@ -236,7 +236,7 @@ class NewtonEngine:
     #: What this engine cannot answer (none): the record names it so a comparison never reads a gap as a pass.
     not_measured = ()
 
-    def __init__(self, env=None, shared=False):
+    def __init__(self, env=None):
         from isaaclab_newton.physics import NewtonManager as manager
         from realm.sim.newton_monitor import NewtonMonitor
 
@@ -493,12 +493,12 @@ class PhysxEngine:
     preset, family, physics, renderer = "physx", "physx", "isaacsim_physx", "isaacsim_rtx"
     not_measured = ("spawn_contacts", "solver_buffer_capacity")
 
-    def __init__(self, env, shared=False):
+    def __init__(self, env):
         from isaaclab_physx.physics import PhysxManager
         from scipy.spatial.transform import Rotation
 
-        self.sim = env.sim if shared else env.h.sim
-        stage = env.scene.stage if shared else env.h.scene.stage
+        self.sim = env.h.sim
+        stage = env.h.scene.stage
         (bodies, authored), self.colliders, self.joints = usd_colliders(stage)
         self.view = PhysxManager.get_physics_sim_view().create_rigid_body_view(bodies) if bodies else None
         paths = [str(path) for path in getattr(self.view, "prim_paths", [])]
@@ -509,7 +509,7 @@ class PhysxEngine:
         self.order = np.array([paths.index(path) for path in bodies], int)
         self.labels = bodies
         # The baseline of the tilt, anchor, own-frame extent and near-spawn rules is the pose the stage
-        # authors (Newton: model.body_q), never the view's pose at attach: the shared engine has already
+        # authors (Newton: model.body_q), never the view's pose at attach: the env may already have
         # stepped by then.
         attached = self._poses()
         self.initial = np.array([np.r_[translation, Rotation.from_matrix(rotation).as_quat()]

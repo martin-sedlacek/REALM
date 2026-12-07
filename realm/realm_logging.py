@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from realm.config.shared import VIDEO_ROW_HEIGHT, VIDEO_TARGET_HEIGHT
+from realm.config.shared import VIDEO_TARGET_HEIGHT
 from realm.environments.spec import env_spec_dict
 from realm.version import file_sha256
 
@@ -135,30 +135,10 @@ def registry_sha256():
     return file_sha256(REGISTRY_FILE)
 
 
-def plan_records(lines):
-    """Per-rollout plan records from journal lines; a pre-2.5 shared-engine per-wave line is split per episode."""
-    records = []
-    for line in lines:
-        if "run_id" in line or "episodes" not in line:
-            records.append(line)
-            continue
-        wave = {k: v for k, v in line.items()
-                if k not in ("seed", "version", "git_commit", "source_sha256", "registry_sha256", "simulation")}
-        for i, episode in enumerate(line["episodes"]):
-            records.append(dict(
-                run_id=int(episode["run_id"]), task=line["task"]["name"], perturbation=line["perturbation"],
-                seed=line.get("seed"), version=line.get("version"), plan_version=line.get("schema_version"),
-                wave_index=i, num_envs=len(line["episodes"]),
-                simulation=dict(line.get("simulation") or {}, **{k: line.get(k) for k in (
-                    "git_commit", "source_sha256", "registry_sha256")}),
-                plan=dict(wave, episodes=[episode])))
-    return records
-
-
 def read_plan_lines(path):
     """The per-rollout plan records of a plans/*.jsonl file, in file order, blank lines skipped."""
     with open(path) as fh:
-        return plan_records(json.loads(ln) for ln in fh if ln.strip())
+        return [json.loads(ln) for ln in fh if ln.strip()]
 
 
 def append_video(log_dir, task, perturbation, repeat, video_bytes):
@@ -207,20 +187,6 @@ def tile_views(views, columns=None):
     return frame_img
 
 
-def view_row(views, max_height=VIDEO_ROW_HEIGHT):
-    """One video frame: ``views`` side by side, each at its own aspect ratio, scaled to the tallest one's height (at
-    most ``max_height``); height and every width even (H.264)."""
-    views = [_to_uint8(np.asarray(view)) for view in views]
-    h = min(max(view.shape[0] for view in views), max_height)
-    h = max(2, h - h % 2)
-    row = []
-    for view in views:
-        w = int(round(view.shape[1] * h / view.shape[0]))
-        w = max(2, w - w % 2)
-        row.append(view if view.shape[:2] == (h, w) else np.array(Image.fromarray(view).resize((w, h))))
-    return np.concatenate(row, axis=1)
-
-
 class VideoRecorder:
     """One rollout's camera frames, streamed to H.264 through the bounded ffmpeg queue (realm.video.FfmpegPipe)."""
 
@@ -239,10 +205,6 @@ class VideoRecorder:
 
     def add_views(self, views, columns=None):
         self.add_tiled_frame(tile_views(views, columns))
-
-    def add_row(self, views):
-        "Shared engine: every view at its own resolution and aspect ratio, in one row (:func:`view_row`)."
-        self.add_tiled_frame(view_row(views))
 
     def add_tiled_frame(self, frame_img):
         """Append a frame whose camera tiles have already been arranged."""

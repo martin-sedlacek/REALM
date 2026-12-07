@@ -1,5 +1,5 @@
-"""The video tilers (realm_logging): DROID frames (tile_views) equal the old _build_frame; the shared engine's row
-(view_row) keeps each view's resolution and aspect ratio up to VIDEO_ROW_HEIGHT; every frame is even-sized and capped."""
+"""The video tiler (realm_logging.tile_views): DROID frames equal the old _build_frame; a single row of equal views is
+their concatenation; every frame is even-sized and capped."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from realm.config.shared import VIDEO_ROW_HEIGHT, VIDEO_TARGET_HEIGHT
-from realm.realm_logging import VideoRecorder, _to_uint8, tile_views, view_row
+from realm.config.shared import VIDEO_TARGET_HEIGHT
+from realm.realm_logging import VideoRecorder, _to_uint8, tile_views
 
 
 def _old_droid_frame(base_im, wrist_im, base_im_second=None):
@@ -68,49 +68,14 @@ def test_droid_frames_equal_the_old_tiling(sizes, float_):
 
 
 @pytest.mark.parametrize("count", [2, 3, 4])
-def test_shared_frames_equal_the_old_row(count):
+def test_one_row_of_views_equals_the_old_row(count):
     rng = np.random.default_rng(count)
     views = [_image(rng, 480, 640)[::2, ::2] for _ in range(count)]
     np.testing.assert_array_equal(tile_views(views), np.concatenate(views, axis=1))
 
 
-def test_shared_views_reach_the_encoder_as_one_row():
+def test_four_views_reach_the_encoder_as_one_row():
     frames = []
     recorder = _TapRecorder(frames)
     recorder.add_views([np.zeros((120, 160, 3), np.uint8)] * 4)
     assert recorder.count == 1 and len(frames) == 1 and frames[0].shape == (120, 640, 3)
-
-
-def test_a_row_of_equal_views_is_their_concatenation():
-    rng = np.random.default_rng(5)
-    views = [_image(rng, 240, 320) for _ in range(3)]
-    np.testing.assert_array_equal(view_row(views), np.concatenate(views, axis=1))
-
-
-@pytest.mark.parametrize("sizes, height, widths", [
-    # mixed full-res views: 1280 x 720 and 960 x 720 (4:3 stays 4:3, nothing scaled)
-    (((720, 1280), (720, 960), (720, 960)), 720, (1280, 960, 960)),
-    # mixed observation sizes: 320 x 180 up to 240 rows at 16:9
-    (((180, 320), (240, 320), (240, 320)), 240, (426, 320, 320)),
-    # taller than VIDEO_ROW_HEIGHT: scaled down, each view at its own ratio
-    (((1080, 1920), (960, 1280)), VIDEO_ROW_HEIGHT, (1280, 960)),
-    # odd sizes: even height and widths
-    (((181, 321), (91, 161)), 180, (318, 318)),
-])
-def test_a_row_keeps_each_views_aspect_ratio(sizes, height, widths):
-    rng = np.random.default_rng(len(sizes))
-    views = [_image(rng, h, w, float_=k == 0) for k, (h, w) in enumerate(sizes)]
-    frame = view_row(views)
-    assert frame.dtype == np.uint8 and frame.shape == (height, sum(widths), 3)
-    assert not frame.shape[0] % 2 and not frame.shape[1] % 2
-    for (h, w), width in zip(sizes, widths):
-        assert abs(width / height - w / h) < 2.5 / height  # within the even rounding of one column
-
-
-def test_the_shared_row_reaches_the_encoder_unscaled():
-    frames = []
-    recorder = _TapRecorder(frames)
-    head, wrist = np.zeros((720, 1280, 3), np.uint8), np.full((720, 960, 3), 7, np.uint8)
-    recorder.add_row([head, wrist, wrist])
-    assert recorder.count == 1 and frames[0].shape == (720, 3200, 3)
-    np.testing.assert_array_equal(frames[0][:, 1280:2240], wrist)

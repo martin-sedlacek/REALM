@@ -1,7 +1,7 @@
 """Execute one saved twin matrix plan on the preset its input names, with policy cameras.
 
-One code path for both engines: the plan, the reset / hold, the cameras and every verdict rule are
-shared; what is read from the physics engine goes through ``twin_engines`` (Newton: production CUDA
+DROID only. One code path for both physics engines: the plan, the reset / hold, the cameras and every
+verdict rule are common; what is read from the physics engine goes through ``twin_engines`` (Newton: production CUDA
 graphs and solver arrays; PhysX: Isaac Lab's tensor views and the stage's colliders)."""
 from __future__ import annotations
 
@@ -41,8 +41,6 @@ VIEW_POSE_TOLERANCE = 2e-5
 #: The reset writes every movable object above its support (config/shared.py spawn_drop_m) so that
 #: nothing starts in contact; a deeper first-step contact is a placement defect, not a physics one.
 SPAWN_OVERLAP_M = 0.001
-#: The shared engine's review camera: rendered for people, never a policy input.
-REVIEW_CAMERA = 'scene'
 #: Cameras a V-VIEW plan places; only these are held to the near-field rule (a wrist camera sees its gripper).
 PLACED_CAMERAS = ('head_left', 'external_0')
 #: Finding statuses, most severe first: the cell's status is its most severe finding.
@@ -51,28 +49,24 @@ SEVERITY = ('fail', 'no_effect', 'review', 'partial')
 BULKY_FIELDS = ('images', 'physics', 'cameras', 'reset_cameras', 'support', 'scene', 'visibility', 'hold')
 
 
-def is_shared(payload):
-    "Whether the cell runs on the shared (bimanual) engine; DROID has its own."
-    return payload['robot'] != 'DROID'
+def require_droid(payload, refuse=ValueError):
+    "Refuse a payload for any robot but DROID (a stale plan from the retired multi-robot tree)."
+    if payload['robot'] != 'DROID':
+        raise refuse(f"robot {payload['robot']!r}: this tree executes DROID cells only")
 
 
 def droid_spec(payload):
-    "The saved plan's EnvSpec, DROID frame (every robot's twin plan is a ScenePlan; a shared robot's has ``transfer``)."
+    "The saved plan's EnvSpec (the twin plan is a ScenePlan)."
     return payload['plan']['env_specs'][0]
 
 
-def translation(payload):
-    "How far the shared engine moved the DROID scene (``EnvSpec.transfer``); zero for DROID."
-    return np.asarray((droid_spec(payload).get('transfer') or {}).get('translation', np.zeros(3)), float)
+def stage_of(env):
+    return env.h.scene.stage
 
 
-def stage_of(env, shared):
-    return env.scene.stage if shared else env.h.scene.stage
-
-
-def object_key(env, name, shared):
+def object_key(env, name):
     "Scene key the engine spawned plan object ``name`` under."
-    return env.objects[name]['key'] if shared else env.h.env_objects[0][name].key
+    return env.h.env_objects[0][name].key
 
 
 def label_ids(labels, prefix):
@@ -121,35 +115,16 @@ def fixed_anchor_errors(parents, children, initial, current, bodies):
     return position, orientation
 
 
-def planned_objects(payload, env, family='newton'):
-    """Every planned object in the executed env frame, with the scene key it was spawned under and
-    the spec the engine spawned for it: the plan's own, or on PhysX the shipped package behind a
-    registry stand-in (realm/assets/shipped.py: the same world geometry from another file; DROID
-    through ``engine_plan``, the shared engine in ``realm/twins.object_cfg``)."""
-    import dataclasses
-
+def planned_objects(payload, env):
+    """Every planned object, with the scene key it was spawned under and the spec the engine spawned
+    for it: the plan's own, or on PhysX the shipped package behind a registry stand-in
+    (realm/assets/shipped.py: the same world geometry from another file, through ``engine_plan``)."""
     from realm.environments.spec import ScenePlan
 
     spec = ScenePlan.from_dict(payload['plan']).env_specs[0]
-    if not is_shared(payload):
-        spawned = {obj.name: obj for obj in env.plan.env_specs[0].objects}
-        return [(obj, env.h.env_objects[0][obj.name].key if obj.name in env.h.env_objects[0] else None,
-                 spawned.get(obj.name, obj)) for obj in spec.objects]
-    twin = env.spec['scene']['droid_twin']
-    shift = translation(payload)
-    scenery = {fields['name']: 'BimanTable' if fields['role'] == 'surface' else f'TwinScenery_{index}'
-               for index, fields in enumerate(twin['scenery'])}
-    rows = []
-    for obj in spec.objects:
-        key = env.objects[obj.name]['key'] if obj.name in env.objects else scenery.get(obj.name)
-        moved = dataclasses.replace(obj, position=(np.asarray(obj.position)+shift).tolist())
-        if family == 'physx':
-            from realm.assets.shipped import shipped_object
-
-            rows.append((moved, key, shipped_object(moved)))
-        else:
-            rows.append((moved, key, moved))
-    return rows
+    spawned = {obj.name: obj for obj in env.plan.env_specs[0].objects}
+    return [(obj, env.h.env_objects[0][obj.name].key if obj.name in env.h.env_objects[0] else None,
+             spawned.get(obj.name, obj)) for obj in spec.objects]
 
 
 def primitive_extent(spec):
@@ -204,7 +179,7 @@ def own_frame_poses(payload, env, engine):
 
     labels, poses = engine.body_labels(), np.array(engine.initial_poses(), float)
     poses[:, :3] = 0.0
-    for spec, key, _ in planned_objects(payload, env, engine.family):
+    for spec, key, _ in planned_objects(payload, env):
         if key is None:
             continue
         planned = Rotation.from_quat(spec.orientation).inv()
@@ -226,7 +201,7 @@ def scene_evidence(payload, env, engine):
     from realm.sim.objects import effective_origin_offset, usd_path_of
     from realm.sim.scene_plan import planned_aabb
 
-    stage = stage_of(env, is_shared(payload))
+    stage = stage_of(env)
     catalog = Catalog.load()
     shapes = engine.shapes()
     labels, shape_body, lower, upper = shapes['labels'], shapes['body'], shapes['lower'], shapes['upper']
@@ -234,7 +209,7 @@ def scene_evidence(payload, env, engine):
     initial, current = engine.initial_poses(), engine.body_poses()
     types = dict(cube='Cube', sphere='Sphere', cylinder='Cylinder')
     rows = []
-    for spec, key, spawned in planned_objects(payload, env, engine.family):
+    for spec, key, spawned in planned_objects(payload, env):
         row = dict(name=spec.name, role=spec.role, kind=spec.kind, key=key, fixed_base=bool(spec.fixed_base),
                    physical=True, prim=False, identity_ok=False, shapes=0)
         rows.append(row)
@@ -328,13 +303,10 @@ def room_evidence(payload, env):
     from realm.sim.background_plan import room_key
     from realm.sim.rooms import ROOMS
 
-    shared = is_shared(payload)
     background = droid_spec(payload)['extras']['background']
     assert background.startswith('room:')
     room = background[len('room:'):]
-    if shared:
-        assert env.background == background and env.room_names == [room]
-    stage = stage_of(env, shared)
+    stage = stage_of(env)
     prims = {name: stage.GetPrimAtPath(ENV0+'/'+room_key(name)) for name in ROOMS}
     present = [name for name, prim in prims.items() if prim and prim.IsValid() and prim.IsActive()]
     assert present == [room], f'rooms on the stage: {present}'
@@ -396,16 +368,13 @@ def task_binding(payload, env):
     names = {role: next((o['name'] for o in spec['objects'] if o['role'] == role), None)
              for role in twin_checks.TASK_ROLES}
     expected = [spec['task_type'], names['main'], names['target']]
-    if is_shared(payload):
-        actual = [env.scorer.one.rules.task_type, env.scorer.facts.main, env.scorer.facts.target]
-    else:
-        # DROID: env 0's row of the wave scorer (``DroidWaveLogic.scorer``, as ``realm.rollout`` reads stages) and
-        # the main / target the snapshot binds (the env's plan, as ``DroidWaveLogic._bind`` derives them).
-        group, _ = env.scorer.where[0]
-        bound = env.plan.env_specs[0]
-        target = bound.target_object()
-        actual = [env.scorer.groups[group][2].rules.task_type, bound.main_object().name,
-                  None if target is None else target.name]
+    # Env 0's row of the wave scorer (``DroidWaveLogic.scorer``, as ``realm.rollout`` reads stages) and
+    # the main / target the snapshot binds (the env's plan, as ``DroidWaveLogic._bind`` derives them).
+    group, _ = env.scorer.where[0]
+    bound = env.plan.env_specs[0]
+    target = bound.target_object()
+    actual = [env.scorer.groups[group][2].rules.task_type, bound.main_object().name,
+              None if target is None else target.name]
     assert actual == expected, f'scorer bound to {actual}, plan says {expected}'
     return dict(task_type=actual[0], main=actual[1], target=actual[2])
 
@@ -422,17 +391,15 @@ def support_evidence(payload, env, engine):
     from realm.environments.spec import ScenePlan
     from tooling.placement.support_probe import desk_top
 
-    shared = is_shared(payload)
     spec = ScenePlan.from_dict(payload['plan']).env_specs[0]
     footprint, top = desk_top(spec)
-    shift = translation(payload)
     labels = engine.body_labels()
     lower, upper = engine.body_bounds()
     rows = []
     for obj in spec.objects:
         if obj.role not in (*twin_checks.TASK_ROLES, 'distractor'):
             continue
-        ids = label_ids(labels, ENV0+'/'+object_key(env, obj.name, shared))
+        ids = label_ids(labels, ENV0+'/'+object_key(env, obj.name))
         assert ids, f'no physical bodies for {obj.name}'
         if obj.fixed_base:
             # A wall-mounted articulation is anchored, not supported by the task table.
@@ -443,7 +410,8 @@ def support_evidence(payload, env, engine):
                              anchor_position_error_m=position_error, anchor_orientation_error=orientation_error,
                              off_support=not anchored, sunk=False))
             continue
-        lo, hi = lower[ids].min(0)-shift, upper[ids].max(0)-shift
+        # float64, as the bounds have always been read here (float32 engine bounds are widened exactly)
+        lo, hi = np.asarray(lower[ids].min(0), float), np.asarray(upper[ids].max(0), float)
         assert np.isfinite(lo).all() and np.isfinite(hi).all() and (lo <= hi).all(), obj.name
         centre = (lo+hi)/2
         over = footprint.holds(float(centre[0]), float(centre[1]))
@@ -455,8 +423,7 @@ def support_evidence(payload, env, engine):
 
 def movable_prefixes(payload, env):
     """{body path prefix: plan object name} of the objects the plan leaves free to move."""
-    shared = is_shared(payload)
-    return {ENV0+'/'+object_key(env, obj['name'], shared): obj['name'] for obj in droid_spec(payload)['objects']
+    return {ENV0+'/'+object_key(env, obj['name']): obj['name'] for obj in droid_spec(payload)['objects']
             if not obj['fixed_base'] and obj['role'] != 'surface'}
 
 
@@ -469,12 +436,6 @@ def spawn_overlaps(payload, env, physics):
         if owner is not None and contact['depth_m'] > SPAWN_OVERLAP_M:
             rows.append(dict(name=owner, **contact))
     return rows
-
-
-def hold_action(robot, state):
-    action = np.asarray(state).copy()
-    action[:, robot.gripper_indices] = 1.
-    return action
 
 
 def stage_lights(stage):
@@ -521,12 +482,8 @@ def authored_velocity_limits(main):
 # Per-setting application checks: each reads back what its setting changed and records the evidence.
 
 def check_view(record, payload, env, sensors, images, engine):
-    if is_shared(payload):
-        camera = env.plan['episodes'][0]['camera']
-        observed = record['reset_cameras']['head_left']
-    else:
-        camera = next(c for c in droid_spec(payload)['cameras'] if c['name'] == 'external_0')
-        observed = record['cameras']['external_0']
+    camera = next(c for c in droid_spec(payload)['cameras'] if c['name'] == 'external_0')
+    observed = record['cameras']['external_0']
     np.testing.assert_allclose(observed['position'][0], camera['position'], atol=VIEW_POSE_TOLERANCE)
     assert abs(np.dot(observed['orientation'][0], camera['orientation'])) > 1-VIEW_POSE_TOLERANCE
     record['checks']['view_pose'] = True
@@ -536,17 +493,11 @@ def check_hidden_physics(record, payload, env, sensors, images, engine):
     from realm.sim.arrays import N
 
     main = next(o for o in droid_spec(payload)['objects'] if o['role'] == 'main')
-    if is_shared(payload):
-        key = env.objects[main['name']]['key']
-        base = env.physics._physics_defaults   # realm.sim.shared_physics.PhysicsEdits.capture
-        asset = env.scene[key]
-        selected_joints = None
-    else:
-        handle = env.h.env_objects[0][main['name']]
-        key = handle.key
-        base = env.h.physics_baseline[handle.key]
-        asset = handle.asset
-        selected_joints = [handle.joint_id] if handle.articulated else None
+    handle = env.h.env_objects[0][main['name']]
+    key = handle.key
+    base = env.h.physics_baseline[handle.key]
+    asset = handle.asset
+    selected_joints = [handle.joint_id] if handle.articulated else None
     baseline = N(base['mass'])[0]
     prefix = ENV0+'/'+key
     actual = engine.masses(prefix)
@@ -586,7 +537,7 @@ def check_light(record, payload, env, sensors, images, engine):
 
     draw = droid_spec(payload)['extras']['light']
     lights = []
-    for prim in stage_of(env, is_shared(payload)).Traverse():
+    for prim in stage_of(env).Traverse():
         if prim.GetTypeName() != 'DomeLight':
             continue
         texture = prim.GetAttribute('inputs:texture:file').Get()
@@ -632,17 +583,10 @@ def check_image_aug(record, payload, env, sensors, images, engine):
     from realm.environments.perturbations.v_aug import augment_frames
     from realm.sim.arrays import N, T
 
-    shared = is_shared(payload)
     spec = droid_spec(payload)
     for name, pixels in images.items():
-        raw = T(sensors[name].data.output['rgb'])[..., :3]
-        if shared:
-            raw = env.robot.crop(name, raw)
-        raw = N(raw)
-        if shared and env.knobs.look == 'real':
-            gain = env.knobs.look_gain_head if name.startswith('head') else env.knobs.look_gain_wrist
-            raw = np.clip(raw.astype(np.float32)*np.asarray(gain, np.float32), 0, 255)
-        elif not shared and raw.dtype != np.uint8:
+        raw = N(T(sensors[name].data.output['rgb'])[..., :3])
+        if raw.dtype != np.uint8:
             raw = np.clip(raw*(255. if raw.max() <= 1. else 1.), 0, 255).astype(np.uint8)
         np.testing.assert_array_equal(pixels, augment_frames(raw, [spec['image_aug']])[0])
     record['checks']['image_aug'] = spec['image_aug']
@@ -654,7 +598,7 @@ SETTING_CHECKS = {'V-VIEW': check_view, 'B-HOBJ': check_hidden_physics, 'V-LIGHT
 
 def check_effects(record, payload, env, sensors, images, engine):
     record['cameras'] = camera_metadata(sensors)
-    record['stage_lights'] = stage_lights(stage_of(env, is_shared(payload)))
+    record['stage_lights'] = stage_lights(stage_of(env))
     record['checks'] = dict(saved_plan=True, finite_images=True)
     check = SETTING_CHECKS.get(payload['kind'])
     if check is not None:
@@ -718,8 +662,7 @@ def cell_findings(record, kind, problems, moved):
 
 def build_env(payload, args, engine_class):
     """The cell's environment (``droid_env``), from the saved plan."""
-    if is_shared(payload):
-        raise ValueError(f"robot {payload['robot']!r}: this tree builds DROID only")
+    require_droid(payload)
     from realm.environments.env import droid_env
     from realm.environments.spec import ScenePlan
     from realm.rollout import CameraSetup
@@ -733,16 +676,14 @@ def build_env(payload, args, engine_class):
                     args.device)
 
 
-def reset_reads(env, shared):
+def reset_reads(env):
     "The cell's reset: (observation, hold action, policy camera sensors)."
-    obs = env.reset()
-    if shared:
-        return obs, hold_action(env.robot, env.policy_state()), env._camera_sensors
+    env.reset()
     obs = env.warmup()
     return obs, np.concatenate([obs.joint_pos, np.ones((1, 1))], axis=1), env.h.cameras
 
 
-def hold_reads(env, shared, obs, action, steps, after_step=lambda: None):
+def hold_reads(env, obs, action, steps, after_step=lambda: None):
     """The hold: ``steps`` steps of ``action``, rendering every RENDER_EVERY-th and the last; returns the last
     rendered observation's policy images and the runtime instruction."""
     for i in range(steps):
@@ -751,9 +692,6 @@ def hold_reads(env, shared, obs, action, steps, after_step=lambda: None):
         after_step()
         if render:
             obs = result[0]
-    if shared:
-        images = {name: pixels[0] for name, pixels in obs['images'].items() if name != REVIEW_CAMERA}
-        return images, obs['prompt'][0]
     return droid_views(obs), env.plan.env_specs[0].instruction
 
 
@@ -766,15 +704,13 @@ def droid_views(obs) -> dict:
     return views
 
 
-def save_first_frames(out, obs, shared):
+def save_first_frames(out, obs):
     """``frames``: the first policy frame of every view (the warm-up's observation, what the policy is handed at step
     0) as ``images/first_<camera>.jpg``; the last frame is the hold's (``images/<camera>.jpg``)."""
     from tooling.gallery.render import save_jpeg
 
-    views = ({name: pixels[0] for name, pixels in obs['images'].items() if name != REVIEW_CAMERA} if shared
-             else droid_views(obs))
     records = []
-    for name, pixels in views.items():
+    for name, pixels in droid_views(obs).items():
         pixels = np.asarray(pixels)
         path = f'images/first_{name}.jpg'
         save_jpeg(out/path, pixels, JPEG_QUALITY)
@@ -783,7 +719,6 @@ def save_first_frames(out, obs, shared):
 
 
 def execute(payload, args, record):
-    shared = is_shared(payload)
     engine_class = ENGINES[payload.get('preset', 'newton')]
     diagnostic = payload.get('diagnostic') or {}
     if 'spawn_drop_m' in diagnostic:
@@ -794,26 +729,25 @@ def execute(payload, args, record):
         record['diagnostic'] = diagnostic
         record.setdefault('limitations', []).append(f'diagnostic cell: reset drop {diagnostic["spawn_drop_m"]} m')
     env = build_env(payload, args, engine_class)
-    engine = engine_class(env, shared)
+    engine = engine_class(env)
     try:
-        preset = env.backend if shared else env.preset
+        preset = env.preset
         assert (preset.physics, preset.renderer) == (engine.physics, engine.renderer)
         record['runtime'] = dict(job=os.environ.get('SLURM_JOB_ID'), node=socket.gethostname(),
                                  cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'), preset=engine.preset,
                                  physics=engine.physics, renderer=engine.renderer, **engine.runtime())
         record['not_measured'] = list(engine.not_measured)
-        obs, action, sensors = reset_reads(env, shared)
+        obs, action, sensors = reset_reads(env)
         record['reset_cameras'] = camera_metadata(sensors)
         if payload.get('frames'):
-            record['first_images'] = save_first_frames(args.input.parent, obs, shared)
+            record['first_images'] = save_first_frames(args.input.parent, obs)
         record['scene'] = scene_evidence(payload, env, engine)
-        crops = env.robot.camera_crops if shared else {}
+        crops = {}
         record['visibility'], depths = visibility_evidence(
-            record['scene'], sensors, record['reset_cameras'],
-            [name for name in sensors if not shared or name != REVIEW_CAMERA], crops, robot_bounds(engine))
+            record['scene'], sensors, record['reset_cameras'], list(sensors), crops, robot_bounds(engine))
         save_depth(args.input.parent, depths, crops)
         engine.capacity()
-        images, prompt = hold_reads(env, shared, obs, action, args.steps, engine.capacity)
+        images, prompt = hold_reads(env, obs, action, args.steps, engine.capacity)
         spec = droid_spec(payload)
         assert prompt == spec['instruction'], 'runtime instruction differs from saved plan'
         record['prompt'] = prompt
@@ -867,7 +801,7 @@ def finish_worker(record, out, started):
     """Publish before launcher teardown, then terminate this isolated one-cell process.
 
     OVRTX bindings.py:1924-1940 can spin in its interpreter-exit shutdown after simulation
-    and image capture have completed. The shared launcher already uses os._exit for workers.
+    and image capture have completed. The launcher already uses os._exit for workers.
     Completed failure/inconclusive verdicts keep their nonzero exit and are never greened.
     """
     record.update(complete=True, wall_s=round(time.monotonic()-started, 2))
@@ -895,8 +829,7 @@ def main():
     preview.add_argument('--input', type=Path, required=True)
     known, _ = preview.parse_known_args()
     payload = json.loads(known.input.read_text())
-    if is_shared(payload):
-        raise SystemExit(f"robot {payload['robot']!r}: this tree executes DROID cells only")
+    require_droid(payload, SystemExit)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--steps', type=int, default=HOLD_STEPS)

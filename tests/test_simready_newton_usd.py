@@ -74,7 +74,7 @@ def test_every_registry_asset_keeps_its_colliders_on_newton():
         if is_built(entry) and not entry.get("procedural") and source_usd(entry["source"], DATA_ROOT) is not None:
             paths[key] = wrapper_file(key, entry)
     if not paths:
-        pytest.skip("shared-engine assets not prepared (scripts/prepare_assets.sh)")
+        pytest.skip("REALM registry assets not installed (setup.sh --assets)")
     broken = []
     for key, path in sorted(paths.items()):
         physx, newton = _physics(path, "physx", nested=True), _physics(path, "newton", nested=True)

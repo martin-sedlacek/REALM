@@ -51,7 +51,7 @@ def _box(obj):
 
 
 def _origin(obj):
-    "Env-frame prim origin (the shared engine's object position)."
+    "Env-frame prim origin."
     from realm.sim.frames import prim_origin
 
     return np.asarray(prim_origin(obj), float)
@@ -99,13 +99,10 @@ def reset_state(plan: dict) -> dict:
 
     spec = ScenePlan.from_dict(plan).env_specs[0]
     main, target = spec.main_object(), spec.target_object()
-    shared = spec.transfer is not None
-    if shared:
-        raise ValueError(f"robot {spec.transfer.robot!r}: this tree audits DROID plans only")
     fingers, boxes, definition = droid_robot(spec)
     hands = [list(definition.finger_links)]
     lower, upper, centre = _box(main)
-    state = dict(task_type=spec.task_type, shared=shared, fingers=fingers, main=main.name,
+    state = dict(task_type=spec.task_type, fingers=fingers, main=main.name,
                  main_lower=lower, main_upper=upper, main_centre=centre, main_origin=_origin(main),
                  main_quat=np.asarray(main.orientation, float))
     state["robot_clearance"], state["robot_link"] = robot_clearance(boxes, lower, upper)
@@ -120,7 +117,7 @@ def reset_state(plan: dict) -> dict:
     if articulated is not None:
         planned = articulated.articulation.get("init_openness")
         state["openness"] = float(planned if planned is not None else (spec.init_joint_openness or 0.0))
-    if spec.task_type in DRAWER_TASK_TYPES and not shared:
+    if spec.task_type in DRAWER_TASK_TYPES:
         # a drawer planned open sticks out of the cabinet's (closed) box: touch is to either
         from tooling.physics.drawer_audit import drawer_boxes, robot_clearance as obb_robot_clearance
 
@@ -159,9 +156,8 @@ def inside_terms(mo_lower, centre, t_lower, t_upper, xy_shrink) -> dict:
 
 
 def _positions(state):
-    "(main, target) positions as the engine's adapter reads them: AABB centres (DROID) or prim origins (shared)."
-    key = "origin" if state["shared"] else "centre"
-    return state[f"main_{key}"], state.get(f"target_{key}")
+    "(main, target) positions as DROID's adapter reads them: AABB centres."
+    return state["main_centre"], state.get("target_centre")
 
 
 def stage_rows(stages, state) -> list:
@@ -191,17 +187,12 @@ def stage_rows(stages, state) -> list:
             rows.append(_row(stage, "plan-conservative", touch, "contact", state["robot_link"]))
         elif stage in ("GRASP", "GRASP_BOTH"):
             hands = state["hand_clearance"]
-            if state["shared"]:
-                margin = max(hands) if stage == "GRASP_BOTH" else min(hands)
-                rows.append(_row(stage, "plan-conservative", margin, "both fingers of a hand in contact",
-                                 "finger_contact"))
-            else:
-                # the warm-up ends on an open command: closure ~0 against FINGER_CLOSURE_FACTOR
-                closure = FINGER_CLOSURE_FACTOR + FINGER_CLOSURE_EPS
-                margin = max(hands[0], closure)
-                rows.append(_row(stage, "construction", margin, f"both fingers + closure > {closure:g}",
-                                 "closure (gripper open at the episode start)",
-                                 f"finger clearance {hands[0]:.3f} m; closure in units of the stroke"))
+            # the warm-up ends on an open command: closure ~0 against FINGER_CLOSURE_FACTOR
+            closure = FINGER_CLOSURE_FACTOR + FINGER_CLOSURE_EPS
+            margin = max(hands[0], closure)
+            rows.append(_row(stage, "construction", margin, f"both fingers + closure > {closure:g}",
+                             "closure (gripper open at the episode start)",
+                             f"finger clearance {hands[0]:.3f} m; closure in units of the stroke"))
         elif stage in LIFT_THRESHOLDS:
             distance, lift = LIFT_THRESHOLDS[stage]
             rows.append(_row(stage, "construction", lift, f"dz > {lift}, |d| > {distance}, grasped", "dz",
@@ -212,7 +203,7 @@ def stage_rows(stages, state) -> list:
         elif stage == "MOVE_CLOSE":
             margin = float(np.linalg.norm(main_pos - target_pos) - MOVE_CLOSE_DISTANCE)
             rows.append(_row(stage, "plan", margin, f"|main - target| < {MOVE_CLOSE_DISTANCE} m", "distance",
-                             "prim origins" if state["shared"] else "AABB centres"))
+                             "AABB centres"))
         elif stage in ("PLACE_INTO", "PLACE_ONTO"):
             mo_lower, centre = state["main_lower"], state["main_centre"]
             t_lower, t_upper = state["target_lower"], state["target_upper"]

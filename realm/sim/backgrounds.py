@@ -163,7 +163,7 @@ def studio_lights(scale=1.0, real=False):
 
 
 def studio_look_entities():
-    """DROID's opt-in studio look: the shared engine's studio lights plus a flat floor."""
+    """DROID's opt-in studio look: studio lights plus a flat floor."""
     # Isaac Lab 3.0.0: shapes_cfg.py:75 CuboidCfg without collision_props spawns no collider (a visual floor).
     return {
         **studio_lights(),

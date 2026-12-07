@@ -225,7 +225,6 @@ class FakeRecorder:
     def add_views(self, views, columns=None):
         self.frames.append(hashlib.sha256(b"".join(np.ascontiguousarray(v).tobytes() for v in views)).hexdigest()[:12])
 
-    add_row = add_views
 
     def get_video_bytes(self):
         return json.dumps(dict(fps=self.fps, frames=self.frames)).encode() if self.frames else None

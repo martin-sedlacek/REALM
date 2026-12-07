@@ -60,11 +60,9 @@ DEFAULT_RESET_JOINTPOS = np.array([0, -1 / 5 * np.pi, 0, -4 / 5 * np.pi, 0, 3 / 
 DROID_BASE_HEIGHT = 0.863891
 #: Renders before the warm-up steps (1.x warmup: 30 og.sim.render()); every DROID wave uses it.
 WARMUP_RENDERS = 30
-#: Reset settle (s) per scene kind, both engines (settle_steps): the plan's poses held this long, arms at their
-#: start pose. A DROID desk scene (the DROID engine's, and its twins on the shared engine, whose task ``scene:``
-#: carries ``droid_twin``) 2.0 s, 30 control steps at CONTROL_HZ before the warm-up; a shared-engine table scene 0.5 s.
-SCENE_SETTLE_S = {"droid_desk": 2.0, "table": 0.5}
-SETTLE_S = SCENE_SETTLE_S["droid_desk"]
+#: Reset settle (s), both physics engines (settle_steps): the plan's poses held this long, the arm at its start pose;
+#: 2.0 s, 30 control steps at CONTROL_HZ before the warm-up.
+SETTLE_S = 2.0
 #: DROID reset drop (m): every movable, non-articulated object is written with its lowest point (its
 #: planned AABB bottom) this far above where the plan rests it -- its support, a container's floor, or
 #: the object it is stacked on, itself already lifted -- and literally dropped onto it in the SETTLE_S
@@ -150,8 +148,6 @@ TABLETOP_YAW_NOISE_STD = (0, 0, 3.14)
 DEFAULT_BBOX_EXTENT = (0.08, 0.08, 0.08)
 DROP_HEIGHT = 0.1
 VIDEO_TARGET_HEIGHT = 480
-#: Most pixels a shared-engine video row is tall: its views at the tallest one's height, full-res cameras (720) included.
-VIDEO_ROW_HEIGHT = 720
 #: The evaluation seed both engines and their CLIs default to (planner stream and simulator RNGs).
 DEFAULT_SEED = 1234
 CONTROL_HZ = 15.0
@@ -162,7 +158,7 @@ PLACEMENT_TASK_TYPES = ("put", "stack")
 
 
 def settle_steps(seconds, control_hz):
-    "Held control steps of a reset settle (both engines; truncated, as the shared engine always counted)."
+    "Held control steps of a reset settle (both physics engines; truncated)."
     return int(seconds * control_hz)
 
 
@@ -220,9 +216,8 @@ WRIST_CAMERA_FALLBACK = {
 # Predicates / task progression (values are the 1.x literals)
 # ------------------------------------------------------------------------------------------------
 #: Contact force (N) above which a robot link counts as touching an object: the one threshold of both scorers
-#: (DROID: the filtered normal force of all robot links on the main object, per finger pad for the grasp; the shared
-#: robots: each hand link's filtered normal-force vector). Well below the 0.4 N a resting 40 g block presses, above the
-#: shared sensors' resting noise (P8 S8: DROID scored at 1 mN, the shared robots at 0.05 N).
+#: (the filtered normal force of all robot links on the main object, per finger pad for the grasp). Well below the
+#: 0.4 N a resting 40 g block presses, above the contact sensors' resting noise (P8 S8).
 CONTACT_FORCE_EPS = 0.05
 #: Filtered contact force (N) above which the collision flags (robot self-contact, robot against anything but the
 #: task objects) count a contact; a fault metric, not a stage input.

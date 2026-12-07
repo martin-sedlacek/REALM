@@ -43,7 +43,7 @@ RESTITUTION = 0.0
 #: The class of an object no rule classifies (none of the object lists; tests check it).
 DEFAULT_CLASS = "unknown"
 #: The coefficient of every shape REALM declares nothing else for: robot links, the DROID Robotiq pads (REALM
-#: declares no pad friction for DROID; the shared robots' pads keep ``step_rules.pad_mu``) and the ground planes.
+#: declares no pad friction for DROID) and the ground planes.
 #: Newton's default shape coefficient, which Newton stepped on all of them before (PhysX stepped its scene default
 #: 0.5); bound at spawn on both engines (``realm.sim.materials.bind_default_material``, the ground spawners).
 DEFAULT_MU = 1.0

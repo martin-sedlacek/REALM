@@ -1,13 +1,11 @@
 """PHYSICS_DIVERGED: a finite state no physics allows, judged on what a step already read (numpy only).
 
-Both engines, both presets. Each control step's packed snapshot already holds the robot's links (DROID: every link;
-shared engine: the tracked hand links of a fixed-base robot), every movable task object's root pose and the robot's
-joint velocities. An env diverged when
+Both engines, both presets. Each control step's packed snapshot already holds every robot link, every movable task
+object's root pose and the robot's joint velocities. An env diverged when
 
 - ``distance``: one of those bodies is farther than DIVERGENCE_BOUND_M from its env origin, or not finite;
 - ``joint_speed``: one robot arm joint (robot data: the joints the robot definition names for arm control, DROID's
-  ``arm_joints``, each side's ``arm_joints`` on the shared robots; no name test) moves faster than JOINT_SPEED_FACTOR
-  times its velocity limit, or not finitely. Gripper / hand joints are not judged: on PhysX the DROID Robotiq's
+  ``arm_joints``; no name test) moves faster than JOINT_SPEED_FACTOR times its velocity limit, or not finitely. Gripper / hand joints are not judged: on PhysX the DROID Robotiq's
   driven and passive joints reach 6x to 900x their nominal limits at a grasp in envs whose arm and objects stay sane
   (put_banana_into_box push, 2026-11-18), so their limits separate nothing.
 
@@ -36,7 +34,6 @@ DIVERGENCE_BOUND_M = 25.0
 #: DROID only (P5c probe waves, 2026-11-18): the largest ratio of a clean env and the smallest peak of a blown-up one.
 #: The limit holds in free motion (sweeps saturate at 1.000x); the clean 2.46x is a contact exceedance (push_switch
 #: sweep), so k = 5 stands on the gap 2.46 vs 9.26, not on an unenforced limit.
-#: For the shared robots k is an assumption until the d1 contact probe has waves for them (wiki/Status.md).
 JOINT_SPEED_CLEAN_MAX, JOINT_SPEED_BLOWUP_MIN = 2.46, 9.26
 JOINT_SPEED_FACTOR = 5.0
 #: Reason codes of :func:`divergence` (0: none) and their report names (``sim_fault_reason``).

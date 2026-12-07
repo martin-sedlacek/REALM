@@ -33,8 +33,7 @@ def _xyzw_to_wxyz(q):
 
 def geometry_offsets(points, quats_xyzw) -> tuple:
     """((R, 3) low, (R, 3) high) of box-frame ``points`` (P, 3) turned by each of ``quats_xyzw`` (R, 4), relative to
-    the box centre: what an object's world box is made of when its geometry is known (``geometry.transformed_bounds``,
-    the shared engine's ``object_aabb``)."""
+    the box centre: what an object's world box is made of when its geometry is known (``geometry.transformed_bounds``)."""
     bounds = transformed_bounds(np.asarray(points, float), np.zeros((len(quats_xyzw), 3)), _xyzw_to_wxyz(quats_xyzw))
     return bounds[:, 0], bounds[:, 1]
 
@@ -44,7 +43,7 @@ class ObjectStateReader:
 
     An object's box is its planned extent turned with the body, unless ``geometry`` gives its points ({(env, name):
     (P, 3) in the spawned prim's frame at spawn scale, ``realm.sim.object_poses.geometry_points``}): then the world
-    box of those points, so its bottom is the object's real lowest point (P8 S8: the shared engine's boxes)."""
+    box of those points, so its bottom is the object's real lowest point (P8 S8)."""
 
     def __init__(self, env_objects, geometry=None):
         self.num_envs = len(env_objects)

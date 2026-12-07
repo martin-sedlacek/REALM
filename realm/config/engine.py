@@ -23,11 +23,8 @@ MIMIC_MODES = ("leader", "exempt", "group")
 MIMIC_MODE = "leader"
 
 
-#: How the swappable grippers' jaws are driven on PhysX (realm/robots/grippers.py ``physx_jaw_mode``).
-PHYSX_JAW_MODES = ("split", "free", "mimic")
-
 #: Prefixes / names of the engine knobs; a set variable among them that no field owns is still recorded.
-ENGINE_PREFIXES = ("REALM_NEWTON_", "REALM_COLLIDER_", "REALM_GRIPPER_", "REALM_MJWARP_", "REALM_PHYSX_")
+ENGINE_PREFIXES = ("REALM_NEWTON_", "REALM_COLLIDER_", "REALM_MJWARP_", "REALM_PHYSX_")
 ENGINE_NAMES = ("REALM_OVRTX_SETTINGS", "REALM_SHIPPED_ASSETS")
 
 _OFF = ("off", "0", "none")
@@ -79,18 +76,8 @@ def _mimic_mode(raw: str) -> str:
     return value
 
 
-def _jaw_mode(raw: str) -> str:
-    if raw not in PHYSX_JAW_MODES:
-        raise ValueError(f"REALM_GRIPPER_PHYSX={raw!r}: expected one of {PHYSX_JAW_MODES}")
-    return raw
-
-
 def _enabled(raw: str) -> bool:
     return raw.strip().lower() not in _OFF
-
-
-def _optional_text(raw: str):
-    return raw or None
 
 
 def _knob(env: str, parse=None):
@@ -133,26 +120,6 @@ class EngineSettings:
     shipped_assets: str = field(default="auto", metadata=_knob("REALM_SHIPPED_ASSETS", lambda raw: raw.strip().lower()))
     #: Extra RenderProduct settings, ``type name=value`` items separated by ``;`` (parsed where they are applied).
     ovrtx_settings: str = field(default="", metadata=_knob("REALM_OVRTX_SETTINGS"))
-    gripper_physx: str = field(default="split", metadata=_knob("REALM_GRIPPER_PHYSX", _jaw_mode))
-    gripper_servo: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_SERVO", _optional_text))
-    gripper_motor: str = field(default="dc", metadata=_knob("REALM_GRIPPER_MOTOR"))
-    #: Pad contact margin [m] as text (None: the gripper's ``pad_margin``).
-    gripper_pad_margin: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_PAD_MARGIN", _optional_text))
-    gripper_mimic: bool = field(default=True, metadata=_knob("REALM_GRIPPER_MIMIC", lambda raw: raw != "0"))
-    # run a swappable gripper on Newton although it is parked there (an experiment; realm.environments.availability)
-    #: PhysX rate [Hz] of a robot with a mounted gripper (None: the gripper's ``physx_hz``).
-    gripper_physx_hz: Optional[int] = field(default=None, metadata=_knob("REALM_GRIPPER_PHYSX_HZ", int))
-    #: The shared-engine robots' physics tick on Newton [Hz] (probe); None keeps the profile's (120 Hz, as DROID).
-    newton_physics_hz: Optional[int] = field(default=None, metadata=_knob("REALM_NEWTON_PHYSICS_HZ", int))
-    #: Shared-engine pad contact time constant / friction as text (None: the gripper's own; realm/sim/newton_setup.py).
-    gripper_pad_solref: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_PAD_SOLREF"))
-    gripper_pad_friction: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_PAD_FRICTION"))
-    #: PhysX friction combine of a mounted gripper's materials (average, min, multiply, max; None: its ``friction_combine``).
-    gripper_friction_combine: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_FRICTION_COMBINE", _optional_text))
-    #: PhysX compliant pad contact of a mounted gripper: spring stiffness [N/m] and damping [N s/m] as text
-    #: (None: its ``pad_stiffness`` / ``pad_damping``; stiffness 0 turns it off).
-    gripper_pad_stiffness: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_PAD_STIFFNESS", _optional_text))
-    gripper_pad_damping: Optional[str] = field(default=None, metadata=_knob("REALM_GRIPPER_PAD_DAMPING", _optional_text))
     # DROID Newton tuning after reset (realm/sim/newton_setup.py), as text: "off"/"none" disables
     newton_eq_solref: Optional[str] = field(default=None, metadata=_knob("REALM_NEWTON_EQ_SOLREF"))
     newton_geom_solref: Optional[str] = field(default=None, metadata=_knob("REALM_NEWTON_GEOM_SOLREF"))

@@ -46,8 +46,8 @@ TASK_PROGRESS_RUBRICS = task_progressions()
 #: none (shared: refused at construction; DROID: POUR always False, MOVE_JOINT_* the 1.x open-or-closed pairs,
 #: turn_faucet's TOUCH_AND_MOVE_JOINT raised). tests/test_one_ladder.py pins them by value.
 DEFINED_BY_P6S2A = {"ARRANGED", "POUR", "MOVE_JOINT_SMALL", "MOVE_JOINT_LARGE", "MOVE_JOINT_FULL"}
-#: Stages defined since (no legacy scorer has them): YUBI_EVAL, YUBI-Real2Sim's own test.
-DEFINED_SINCE = {"YUBI_EVAL"}
+#: Stages defined since P6s2a (no legacy scorer has them); none in the DROID suite.
+DEFINED_SINCE = set()
 
 
 def redefined(task_type: str) -> set:

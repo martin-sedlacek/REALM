@@ -43,7 +43,7 @@ def set_mjwarp_model_rows(**values) -> dict:
     return written
 
 
-#: MuJoCo contact impedance (solimp) of every geom on Newton, DROID and the shared engine alike.
+#: MuJoCo contact impedance (solimp) of every geom on Newton.
 NEWTON_GEOM_SOLIMP = (0.95, 0.99, 0.001, 0.5, 2.0)
 
 #: (timeconst s, dampratio) and solimp of task-object joint limits on Newton; ``REALM_NEWTON_LIMIT_SOLREF`` overrides.

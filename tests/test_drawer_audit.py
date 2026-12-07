@@ -39,7 +39,7 @@ def _rows(task_type, touch, openness):
     from realm.environments.ladder import stage_lists
 
     state = dict(task_type=task_type, robot_clearance=touch, robot_link="link", openness=openness,
-                 fingers=np.zeros((2, 3)), shared=False, main_centre=np.zeros(3))
+                 fingers=np.zeros((2, 3)), main_centre=np.zeros(3))
     return {r["stage"]: r for r in A.stage_rows(stage_lists()[task_type], state)}
 
 

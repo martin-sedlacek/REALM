@@ -1,7 +1,7 @@
 """Pure pose/rotation math shared across REALM: numpy and scipy only, no simulator.
 
-Poses are (x, y, z, roll, pitch, yaw); quaternions xyzw unless the name ends in `_wxyz` (the shared engine's
-hand-rolled conversions, kept verbatim because the plans they produce are the benchmark).
+Poses are (x, y, z, roll, pitch, yaw); quaternions xyzw unless the name ends in `_wxyz` (hand-rolled
+conversions, kept verbatim because the plans they produce are the benchmark).
 """
 from __future__ import annotations
 

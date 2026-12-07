@@ -74,7 +74,7 @@ def test_droid_executes_the_drawers_after_r17(task_type):
 
     from realm.environments.availability import require_droid_plan_execution, require_droid_task_execution
 
-    plan = SimpleNamespace(env_specs=[SimpleNamespace(task="t", task_type=task_type, transfer=None,
+    plan = SimpleNamespace(env_specs=[SimpleNamespace(task="t", task_type=task_type,
                                                        robot=SimpleNamespace(definition="droid"))])
     require_droid_plan_execution(plan)
     with pytest.raises(NotImplementedError, match="parked and not implemented"):
@@ -91,7 +91,7 @@ def test_direct_drawer_plan_and_scene_reuse_refuse_even_with_a_renamed_task(park
 
     # Plan inspection remains allowed, but direct environment construction/reuse cannot bypass the gate:
     # droid_env and DroidReader.rebind (a simulator shell, not importable here) check the plan before anything else.
-    plan = SimpleNamespace(env_specs=[SimpleNamespace(task="renamed-task", task_type=task_type, transfer=None,
+    plan = SimpleNamespace(env_specs=[SimpleNamespace(task="renamed-task", task_type=task_type,
                                                        robot=SimpleNamespace(definition="droid"))])
     with pytest.raises(NotImplementedError, match="parked and not implemented"):
         require_droid_plan_execution(plan)

@@ -8,29 +8,6 @@ import numpy as np
 from realm.geometry import matrix_to_quat_wxyz, quat_mul_wxyz, quat_to_matrix_wxyz
 from realm.sim.arrays import lab_q
 
-#: The prop friction ``pad_combine`` was tuned against (PhysX averaged the pad with props then all at 1.0):
-#: :func:`pad_mu` keeps the pad coefficient that gave.
-PROP_FRICTION = 1.0
-#: Gaps (m) an object placed onto the floor / the table keeps below its box.
-FLOOR_CLEARANCE, TABLE_CLEARANCE = 0.005, 0.003
-
-
-def hand_pad_links(hand_links) -> list:
-    "The two finger links of each hand (``{side: [link, ...]}``, first two per side): the Newton pad links."
-    return [link for links in hand_links.values() for link in links[:2]]
-
-
-def is_pad_material(name: str) -> bool:
-    "Whether a robot material prim named ``name`` is a gripper pad's (the robot assets name them ``*pad*``)."
-    return "pad" in name.lower()
-
-
-def pad_mu(pad_combine) -> float:
-    """The shared robots' gripper-pad coefficient on every engine, under the one ``max`` combine rule
-    (``realm.assets.contact_material``): PhysX's former ``average`` of ``pad_combine`` and :data:`PROP_FRICTION`,
-    which Newton already stepped."""
-    return 0.5 * (float(pad_combine) + PROP_FRICTION)
-
 
 def slew_rate(limits, physics_hz):
     """Per-substep target slew: velocity limit / physics rate, inf without a positive limit; numpy or torch."""

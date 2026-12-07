@@ -70,15 +70,3 @@ def zero_range(lower, upper) -> bool:
     "Whether a joint's authored limits are one finite value (a ``[0, 0]`` hinge): it is then a fixed joint."
     return lower is not None and upper is not None and math.isfinite(lower) and math.isfinite(upper) \
         and lower == upper
-
-
-def spawn_log_lines(path, log_prefix, changed, locked=None, limited=None, selected=None) -> list:
-    """Run-log lines of one ``finish_spawn``: ``log_prefix`` None is DROID's ``colliders:`` line, else the shared engine's."""
-    if log_prefix is None:
-        return [f"colliders: {path} {changed}"] if changed else []
-    if log_prefix == "physx":
-        return ([f"physx: {path} colliders: {changed}"] if changed else []) + \
-               ([f"physx: {path} zero-range joints fixed: {locked}"] if locked else [])
-    return ([f"newton: {path} zero-range joints fixed: {locked}"] if locked else []) + \
-           ([f"newton: {path} joint limits at the contact solref: {limited}"] if limited else []) + \
-           [f"newton: {path} SimReady variants on {len(selected or [])} prims; colliders: {changed or 'unchanged'}"]

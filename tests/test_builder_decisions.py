@@ -162,13 +162,6 @@ def test_shared_decisions_import_without_the_simulator():
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
-def test_pad_links_and_materials():
-    assert d.hand_pad_links({"left": ["l_a", "l_b", "l_palm"], "right": ["r_a", "r_b"]}) == ["l_a", "l_b", "r_a", "r_b"]
-    assert d.is_pad_material("LeftPadMaterial") and d.is_pad_material("pad_rubber")
-    assert not d.is_pad_material("Steel")
-    assert d.pad_mu(3.0) == 2.0 and d.pad_mu("1") == 1.0
-
-
 def test_slew_rate_is_the_velocity_limit_per_substep():
     limits = np.array([[1.2, 0.0, -1.0, np.nan]], np.float32)
     rate = d.slew_rate(limits, 120)

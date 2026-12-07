@@ -1,4 +1,4 @@
-"""Plan masses equal spawn masses on the installed shared-engine registry (container: pxr and the asset tree).
+"""Plan masses equal spawn masses on the installed REALM registry (container: pxr and the asset tree).
 
 The rest of the mass rule is tests/test_mass_rule.py; these cases read the asset root, which the host guard of
 tests/conftest.py removes for host files.

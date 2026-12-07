@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 RENDER_SCHEDULE = "query-v2"
-#: Captures of the shared engine's first observation after a reset (the scene jumped).
+#: Captures of the first observation after a reset (the scene jumped).
 RESET_PASSES = 2
 
 

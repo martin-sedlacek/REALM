@@ -222,18 +222,6 @@ class RobotSpec:
 
 
 @dataclass
-class RobotTransfer:
-    """A DROID scene planned for a shared-engine robot: the scene moves by ``translation`` (m, DROID env frame to the
-    robot's env frame); ``configuration`` is the robot's plan knobs, ``start`` its canonical start vector when it is
-    not the robot's own (a G1's raised hands), ``provenance`` its controller parameters."""
-    robot: str
-    translation: list[float]
-    configuration: dict
-    start: list[float] | None = None
-    provenance: dict | None = None
-
-
-@dataclass
 class EnvSpec:
     task: str
     task_type: str
@@ -248,7 +236,6 @@ class EnvSpec:
     stage: str | None = None                          # stage YAML name, provenance only
     notes: list[str] = field(default_factory=list)
     extras: dict = field(default_factory=dict)        # free-form, round-trips through JSON
-    transfer: RobotTransfer | None = None             # another robot's twin plan; None for DROID
 
     def __post_init__(self):
         mains = [o for o in self.objects if o.role == "main"]
@@ -323,13 +310,9 @@ class EnvSpec:
             o.position = [o.position[0] + dx, o.position[1] + dy, o.position[2]]
 
 
-#: EnvSpec fields added after the 2.0.0 plans: serialised only when set, so a plan without them keeps its hash.
-OMITTED_WHEN_NONE = ("transfer",)
-
-
 def env_spec_dict(spec: EnvSpec) -> dict:
-    "The one serialisation of an EnvSpec: ``dataclasses.asdict`` without the OMITTED_WHEN_NONE fields left at None."
-    return {k: v for k, v in dataclasses.asdict(spec).items() if v is not None or k not in OMITTED_WHEN_NONE}
+    "The one serialisation of an EnvSpec (``dataclasses.asdict``)."
+    return dataclasses.asdict(spec)
 
 
 @dataclass
@@ -366,7 +349,6 @@ class ScenePlan:
             e["objects"] = [ObjectSpec(**o) for o in e["objects"]]
             e["cameras"] = [CameraSpec(**c) for c in e["cameras"]]
             e["lights"] = [LightSpec(**light) for light in e["lights"]]
-            e["transfer"] = RobotTransfer(**e["transfer"]) if e.get("transfer") is not None else None
             env_specs.append(EnvSpec(**e))
         return cls(env_specs=env_specs, **data)
 

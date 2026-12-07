@@ -79,8 +79,6 @@ def spawn(simulator, monkeypatch):
     monkeypatch.setattr(sn, "resolve_collision_api_prims", record("resolve_collision_api_prims", []))
     monkeypatch.setattr(sn, "apply_collider_rules", record("apply_collider_rules", {"rule": 1}))
     monkeypatch.setattr(sn, "select_simready_variants", record("select_simready_variants", ["p"]))
-    monkeypatch.setattr(sn, "newton_lock_zero_range_joints", record("newton_lock_zero_range_joints", ["j"]))
-    monkeypatch.setattr(sn, "newton_limit_solref", record("newton_limit_solref", ["l"]))
     monkeypatch.setattr(sn, "normalize_spawned", record("normalize_spawned", {}))
     monkeypatch.setattr(sn, "_report", record("_report"))
 
@@ -109,24 +107,10 @@ def test_droid_physx_order(spawn, capsys):
     assert "colliders: /World/obj {'rule': 1}" in capsys.readouterr().out
 
 
-def test_shared_engine_newton_order(spawn, capsys):
-    finish_spawn, base, calls = spawn
-    fn = finish_spawn(base, engine="newton", variants="newton", lock_zero_range=True, limit_solref=True,
-                      log_prefix="newton")
-    assert calls == ["newton_decomposition_filter"]       # installed when the spawner is built, before any spawn
-    fn("/World/obj", "static")
-    assert _names(calls) == ["newton_decomposition_filter", "base", "select_simready_variants",
-                             "resolve_collision_api_prims", "is_static_spawn",
-                             "apply_collider_rules", "newton_lock_zero_range_joints", "newton_limit_solref", "normalize_spawned", "_report"]
-    assert next(c[1] for c in calls if c[0] == "apply_collider_rules")["static"] is True
-    out = capsys.readouterr().out
-    assert out.index("zero-range joints fixed") < out.index("contact solref") < out.index("SimReady variants")
-
-
-def test_shared_engine_physx_order_and_clone(spawn):
+def test_droid_newton_order_and_clone(spawn):
     finish_spawn, base, calls = spawn
     del base.__wrapped__
-    finish_spawn(base, engine="physx", variants="physx", lock_zero_range=True, log_prefix="physx")("/World/obj", None)
-    assert _names(calls) == ["clone", "base", "select_simready_variants", "resolve_collision_api_prims",
-                             "is_static_spawn", "apply_collider_rules",
-                             "newton_lock_zero_range_joints", "normalize_spawned", "_report"]
+    finish_spawn(base, engine="newton")("/World/obj", "static")
+    assert _names(calls) == ["newton_decomposition_filter", "clone", "base", "resolve_collision_api_prims",
+                             "is_static_spawn", "apply_collider_rules", "normalize_spawned", "_report"]
+    assert next(c[1] for c in calls if c[0] == "apply_collider_rules")["static"] is True

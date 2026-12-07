@@ -1,4 +1,4 @@
-"""Spawn-time collider rules on the installed shared-engine registry (container: pxr and the asset tree).
+"""Spawn-time collider rules on the installed REALM registry (container: pxr and the asset tree).
 
 The host half of the rules is tests/test_colliders.py; these cases read ``REALM_ASSET_DIR``, which the host
 guard of tests/conftest.py removes for host files.

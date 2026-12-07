@@ -6,8 +6,8 @@
 
 Writes ``realm-delivery-dump/1`` (format: ``tooling/physics/delivery_compare.py``) per phase: ``built`` (after the
 scene build, before any reset) and ``reset2`` (after reset, warm-up / hold steps, reset). Env 0 is dumped; the
-plan has ``--num_envs`` envs (env 0 equals ``twin_matrix.plan_cell``'s one-env plan: checked and recorded). The
-shared engine's twin transfer takes one env per wave: ``--num_envs 1`` for G1D and the YAM family.
+plan has ``--num_envs`` envs (env 0 equals ``twin_matrix.plan_cell``'s one-env plan: checked and recorded). DROID
+only: any other ``--robot`` is refused.
 ``--plant`` (PhysX DROID only) plants P8.1.5's three defects so the comparison can be shown to catch them.
 
 PhysX: one rigid-body tensor view over every enabled rigid body under env 0 (masses, inertias, COM pose = centre and
@@ -40,7 +40,7 @@ from tooling.physics.twin_engines import ENV0, under  # noqa: E402
 
 ERRORS: list = []
 #: PhysX joint friction getters, first that exists wins. ``get_dof_friction_coefficients`` reads 0 on PhysX 5
-#: (Isaac Lab's own table shows G1D's 0.026-0.447 delivered): a dump records which one it read
+#: (other assets' dumps showed 0.026-0.447 delivered through the other getter): a dump records which one it read
 #: (``joints[].friction_source``) so a summary can drop values read the wrong way.
 PHYSX_FRICTION_GETTERS = ("get_dof_friction_properties", "get_dof_friction_coefficients")
 
@@ -673,9 +673,9 @@ def newton_scene(dump):
 # ----------------------------------------------------------------------------------------------------------------
 # one cell
 # ----------------------------------------------------------------------------------------------------------------
-def dump_phase(env, shared, family, cell, phase, object_prims):
+def dump_phase(env, family, cell, phase, object_prims):
     ERRORS.clear()
-    # both robots' envs carry their built scene's handles (``Env.h``, realm.sim.scene_handles.SceneHandles)
+    # the env carries its built scene's handles (``Env.h``, realm.sim.scene_handles.SceneHandles)
     scene, sim = env.h.scene, env.h.sim
     stage = scene.stage
     entities = Entities(object_prims)
@@ -685,10 +685,7 @@ def dump_phase(env, shared, family, cell, phase, object_prims):
         dump["scene"]["physics_dt"] = float(sim.get_physics_dt())
     except Exception as exc:  # noqa: BLE001
         ERRORS.append(f"physics_dt: {exc}")
-    if not shared:
-        dump["scene"]["decimation"] = int(env.h.decimation)
-    else:
-        dump["scene"]["solver"]["shared_decimation"] = int(getattr(env, "decimation", -1))
+    dump["scene"]["decimation"] = int(env.h.decimation)
     if family == "physx":
         physx_bodies_shapes(stage, entities, dump)
         physx_joints(scene, entities, dump)
@@ -781,19 +778,13 @@ def plant(env, plan_main):
     return dict(friction_bound_colliders=n, main_root=root, mass_factor=3.5, joint="panda_joint4", velocity_limit=2.62)
 
 
-def object_prims_of(env, shared):
+def object_prims_of(env):
     out = {}
-    if shared:
-        for name, o in env.objects.items():
-            key = o["key"] if isinstance(o, dict) else getattr(o, "key", None)
-            if key:
-                out[name] = f"{ENV0}/{key}"
-    else:
-        for name, h in env.h.env_objects[0].items():
-            if h.asset is not None:
-                out[name] = f"{ENV0}/{h.asset.cfg.prim_path.rsplit('/', 1)[-1]}"
-            else:
-                out[name] = f"{ENV0}/{h.key}"
+    for name, h in env.h.env_objects[0].items():
+        if h.asset is not None:
+            out[name] = f"{ENV0}/{h.asset.cfg.prim_path.rsplit('/', 1)[-1]}"
+        else:
+            out[name] = f"{ENV0}/{h.key}"
     return out
 
 
@@ -801,7 +792,6 @@ def run(args):
     from realm.sim.presets import resolve_preset
 
     family = resolve_preset(args.sim_preset).physics_family
-    shared = args.robot != "DROID"
     cell = dict(robot=args.robot, task=args.task, kind=args.kind, seed=args.seed, preset=args.sim_preset,
                 num_envs=args.num_envs, commit=os.environ.get("P8D_COMMIT"))
     out = Path(args.out)
@@ -814,7 +804,7 @@ def run(args):
         print(f"P8D_CELL {stem} {ref['status']}: {ref.get('reason')}", flush=True)
         return
     cell.update(check)
-    prims = object_prims_of(env, shared)
+    prims = object_prims_of(env)
     try:
         if args.plant:
             from realm.environments.spec import ScenePlan  # noqa: F401
@@ -822,23 +812,15 @@ def run(args):
             main = env.plan.env_specs[0].main_object().name
             cell["planted"] = plant(env, main)
             print("P8D_PLANTED", json.dumps(cell["planted"]), flush=True)
-        d = dump_phase(env, shared, family, cell, "built", prims)
+        d = dump_phase(env, family, cell, "built", prims)
         (out / f"{stem}__built.json").write_text(json.dumps(d, default=str))
-        if shared:
-            from tooling.physics.twin_cell import hold_action
-
-            env.reset()
-            for _ in range(args.steps):
-                env.step(hold_action(env.robot, env.policy_state()), render=False)
-            env.reset()
-        else:
-            env.reset()
-            obs = env.warmup()
-            action = np.concatenate([obs.joint_pos, np.ones((args.num_envs, 1))], axis=1)
-            for _ in range(args.steps):
-                env.step(action)
-            env.reset()
-        d = dump_phase(env, shared, family, cell, "reset2", prims)
+        env.reset()
+        obs = env.warmup()
+        action = np.concatenate([obs.joint_pos, np.ones((args.num_envs, 1))], axis=1)
+        for _ in range(args.steps):
+            env.step(action)
+        env.reset()
+        d = dump_phase(env, family, cell, "reset2", prims)
         (out / f"{stem}__reset2.json").write_text(json.dumps(d, default=str))
         print(f"P8D_CELL {stem} ok bodies={len(d['bodies'])} shapes={len(d['shapes'])} joints={len(d['joints'])} "
               f"authored={len(d['authored'])} errors={len(d['errors'])} wall={time.time() - t0:.0f}s", flush=True)

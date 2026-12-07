@@ -49,7 +49,7 @@ def prepare_cell(root, task, kind, identity, *, resume=False):
     if start and not journal.exists():
         raise ValueError("completed report has no plan journal; restart this cell")
     if journal.exists():
-        # One record per rollout (realm_logging.plan_records); keep the committed prefix only.
+        # One record per rollout; keep the committed prefix only.
         lines = _committed_records(journal, start) if resume and start else []
         if [line["run_id"] for line in lines] != list(range(start)):
             raise ValueError("committed plan journal IDs are missing or duplicated; restart this cell")
@@ -65,15 +65,13 @@ def prepare_cell(root, task, kind, identity, *, resume=False):
 
 def _committed_records(journal, start):
     "The journal's first ``start`` plan records; the uncommitted (possibly truncated) tail is never parsed."
-    from realm.realm_logging import plan_records
-
     records = []
     with open(journal) as stream:
         for raw in stream:
             if len(records) >= start:
                 break
             if raw.strip():
-                records.extend(plan_records([json.loads(raw)]))
+                records.append(json.loads(raw))
     return records[:start]
 
 

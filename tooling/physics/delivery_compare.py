@@ -127,18 +127,15 @@ def source_constant(path: str, name: str) -> tuple:
 # --------------------------------------------------------------------------------------------------------------
 # the declared side
 # --------------------------------------------------------------------------------------------------------------
-def _scene(preset_name: str, shared_hz: Optional[float]) -> list:
-    "Time step (DROID: the preset's; a shared robot: its own ``physics_hz``), DROID's decimation, Newton substeps."
+def _scene(preset_name: str) -> list:
+    "The preset's time step and decimation (DROID), Newton substeps."
     from realm.config.engine import NEWTON_SUBSTEPS
     from realm.sim.presets import resolve_preset
 
     preset = resolve_preset(preset_name)
-    if shared_hz:
-        out = [Declared("scene", "scene", "scene", "physics_dt", 1.0 / shared_hz, "the shared robot's physics_hz")]
-    else:
-        where = f"realm/sim/presets.py ({preset.name})"
-        out = [Declared("scene", "scene", "scene", "physics_dt", preset.physics_dt, where),
-               Declared("scene", "scene", "scene", "decimation", preset.decimation, where)]
+    where = f"realm/sim/presets.py ({preset.name})"
+    out = [Declared("scene", "scene", "scene", "physics_dt", preset.physics_dt, where),
+           Declared("scene", "scene", "scene", "decimation", preset.decimation, where)]
     if preset.physics_family == "newton":
         out.append(Declared("scene", "scene", "scene", "substeps", NEWTON_SUBSTEPS, "realm/config/engine.py NEWTON_SUBSTEPS"))
     return out
@@ -190,18 +187,15 @@ def _primitive_inertia(shape: str, extent, mass: float) -> list:
     return []
 
 
-def _object(obj, family: str, shared: bool, task: str) -> list:
+def _object(obj, family: str, task: str) -> list:
     from realm.assets.shipped import WRAPPER, use_shipped
     from realm.config.shared import MASS_CLIP_KG
     from realm.environments.masses import plan_mass
 
     entity = f"object:{obj.name}"
     physics = obj.physics or {}
-    # every object, fixed scenery included, steps with its class's material on every engine. On a shared twin the
-    # surface steps with the table's (``support:table``) and the census names the other scenery
-    # ``support:TwinScenery_<n>``, not by plan name: those are not declared here.
-    scenery = shared and (obj.role == "surface" or obj.fixed_base and not obj.is_articulated)
-    out = [] if scenery else _object_material(obj, entity)
+    # every object, fixed scenery included, steps with its class's material on every engine
+    out = _object_material(obj, entity)
     if obj.role in ("surface", "immutable") or obj.fixed_base and not obj.is_articulated:
         return out
     shipped = family == "physx" and obj.kind == "usd" and bool(WRAPPER.search(obj.usd_path or "")) and use_shipped(family)
@@ -225,14 +219,13 @@ def _object(obj, family: str, shared: bool, task: str) -> list:
     out += _collider(obj, family, shipped, task, entity)
     if obj.is_articulated:
         out += _articulation(obj, entity)
-        if not shared:
-            colliders = _articulated_colliders(obj, entity)
-            if colliders and any(d.field == "collider" and d.value is None for d in out):
-                out = [d for d in out if not (d.field == "collider" and d.value is None)] + colliders
-            bodies = _articulated_bodies(obj, entity)
-            if bodies:   # per body: B-HOBJ clips each body, not the sum
-                out = [d for d in out if d.field != "mass_total"]
-            out += bodies + _articulated_joints(obj, entity)
+        colliders = _articulated_colliders(obj, entity)
+        if colliders and any(d.field == "collider" and d.value is None for d in out):
+            out = [d for d in out if not (d.field == "collider" and d.value is None)] + colliders
+        bodies = _articulated_bodies(obj, entity)
+        if bodies:   # per body: B-HOBJ clips each body, not the sum
+            out = [d for d in out if d.field != "mass_total"]
+        out += bodies + _articulated_joints(obj, entity)
     return out
 
 
@@ -488,11 +481,9 @@ def declared_cell(plan: dict, preset: str = "physx") -> list:
 
     spec = ScenePlan.from_dict(plan).env_specs[0]
     family = resolve_preset(preset).physics_family
-    if spec.transfer is not None:
-        raise ValueError(f"robot {spec.transfer.robot!r}: this tree declares DROID cells only")
-    out = _scene(preset, None) + _droid_robot(spec, family)
+    out = _scene(preset) + _droid_robot(spec, family)
     for obj in spec.objects:
-        out += _object(obj, family, False, spec.task)
+        out += _object(obj, family, spec.task)
     return out
 
 

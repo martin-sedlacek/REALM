@@ -34,7 +34,7 @@ def _robot_tasks() -> tuple:
 
 
 def accepted_task_types(robot: str) -> tuple:
-    "The DROID-suite task types ``robot`` (a definition name or a shared profile key) executes."
+    "The DROID-suite task types ``robot`` (a robot definition's name) executes."
     default, robots = _robot_tasks()
     return robots.get(str(robot), default)
 
@@ -50,8 +50,8 @@ def _definition_name(definition: str) -> str:
 
 
 def plan_robot(spec) -> str:
-    "The robot an ``EnvSpec`` is planned for: a shared robot's transfer key, else its DROID definition's ``name``."
-    return spec.transfer.robot if spec.transfer is not None else _definition_name(spec.robot.definition)
+    "The robot an ``EnvSpec`` is planned for: its definition's ``name``."
+    return _definition_name(spec.robot.definition)
 
 
 def require_droid_task_execution(task=None, task_type=None, *, robot):

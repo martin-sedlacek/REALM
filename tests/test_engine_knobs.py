@@ -52,14 +52,6 @@ CASES = [
     ("REALM_PHYSX_SELF_COPY", "true", "physx_self_copy", False),          # "1" only
     ("REALM_SHIPPED_ASSETS", " OFF ", "shipped_assets", "off"),
     ("REALM_OVRTX_SETTINGS", "uint a:b=4", "ovrtx_settings", "uint a:b=4"),
-    ("REALM_GRIPPER_PHYSX", "free", "gripper_physx", "free"),
-    ("REALM_GRIPPER_SERVO", "", "gripper_servo", None),
-    ("REALM_GRIPPER_SERVO", "fast", "gripper_servo", "fast"),
-    ("REALM_GRIPPER_MOTOR", "implicit", "gripper_motor", "implicit"),
-    ("REALM_GRIPPER_PAD_MARGIN", "", "gripper_pad_margin", None),
-    ("REALM_GRIPPER_PAD_MARGIN", "0", "gripper_pad_margin", "0"),         # text: "0" was truthy before
-    ("REALM_GRIPPER_MIMIC", "0", "gripper_mimic", False),
-    ("REALM_GRIPPER_PHYSX_HZ", "240", "gripper_physx_hz", 240),
 ]
 
 
@@ -83,8 +75,6 @@ def test_defaults_are_the_documented_constants():
     assert newton_pad_friction.PAD_IMPEDANCE_DEFAULT == "off"
     assert newton_cfg.NEWTON_LIMIT_SOLREF == (0.004, 1.0)
     assert (s.newton_uniform_worlds, s.physx_self_copy) == (True, False)
-    assert (s.gripper_physx, s.gripper_motor, s.gripper_mimic) == ("split", "dc", True)
-    # the default jaw mode is grippers.physx_jaw_mode's: tests/test_engine_knobs_grippers.py
     assert (s.ovrtx_settings, s.shipped_assets, s.mjwarp_overrides) == ("", "auto", ())
 
 
@@ -99,7 +89,6 @@ def test_each_knob_parses_as_its_consumer_did(env, raw, name, parsed):
 @pytest.mark.parametrize("env,raw,match", [
     ("REALM_NEWTON_CONTACT_GAP", "-0.001", "contact gap must be >= 0"),
     ("REALM_NEWTON_VLIMIT_MIMIC", "both", "REALM_NEWTON_VLIMIT_MIMIC must be one of"),
-    ("REALM_GRIPPER_PHYSX", "Split", "expected one of"),
     ("REALM_NEWTON_SUBSTEPS", "two", "invalid literal"),
     ("REALM_NEWTON_DEPTH_CAP", "2 mm", "could not convert"),
 ])
