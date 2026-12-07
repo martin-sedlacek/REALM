@@ -75,8 +75,8 @@ uv run python -m realm audit --out tmp/verification/audit.json
 uv run python -m realm validate --out tmp/verification/validate.json
 ```
 
-Host validation compiles 162 DROID plan cells (all 10 twins x 17 settings minus the 8 declared gates; the
-parked drawer twins plan but do not execute). `--assets` additionally checks installed references.
+Host validation compiles 161 DROID plan cells (all 10 twins x 17 settings minus the 9 cells whose perturbation
+the task type does not support). `--assets` additionally checks installed references.
 Compilation does not establish physical success or instruction grounding.
 
 ### Wave composition on PhysX
