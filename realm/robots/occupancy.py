@@ -23,8 +23,8 @@ def droid_occupancy_name(definition) -> str:
 def load(name: str) -> dict:
     path = DIRECTORY / f"{name}.json"
     if not path.exists():
-        raise FileNotFoundError(f"no measured occupancy for robot asset {name!r}: run "
-                                "python -m tooling.robots.measure_occupancy in the container")
+        raise FileNotFoundError(f"no measured occupancy for robot asset {name!r}: the maintainer "
+                                "regenerates the occupancy data (maintainer tool, not shipped)")
     return json.loads(path.read_text())
 
 

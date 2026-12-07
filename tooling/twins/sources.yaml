@@ -1,5 +1,6 @@
 # The public sources of the DROID twins' generated assets, pinned by SHA-256 (tooling/twins/prepare.py fetches
-# them; tooling/twins/build_twins.py builds from the same files). A download whose hash differs is refused.
+# them; the REALM twin builder, a maintainer tool not shipped, builds from the same files). A download whose hash
+# differs is refused.
 # A new panorama or tile material is added here first, with the hash of the file at its URL.
 polyhaven:
   licence: CC0-1.0 (https://polyhaven.com/license)

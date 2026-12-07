@@ -1,6 +1,6 @@
 # The object list: one row per source mesh, keyed by a neutral name from its source (realm/assets/wrappers.py
 # says what each field means). native_extent, colliders, approximation, articulated and centre_offset are
-# measured in source axes by `uv run --with usd-core python -m tooling.assets.record_wrappers` -- rerun it after
+# measured in source axes by the wrapper recorder (maintainer tool, not shipped) -- rerun it after
 # adding a row or changing a row's inputs; tests/test_wrappers.py fails while a recorded field disagrees.
 abc_hang_mug_on_mug_rack_mug_0_mug_12:
   approximation:

@@ -4,7 +4,7 @@ MuJoCo CPU only, no Isaac Sim. The DM tests need the isolated control venv (``/o
 built from ``.docker/control-requirements.lock``) and skip without it; the Coriolis test needs only
 MuJoCo. Kinematics come from Franka's published DH table (tests/fakes/franka.py), not from the MJCF the
 mapper loads. The arm is moved kinematically: each solve's joint delta is applied exactly (the
-simulator's impedance tracking is not part of this check). See wiki/Verification-Protocol.md.
+simulator's impedance tracking is not part of this check).
 """
 from __future__ import annotations
 

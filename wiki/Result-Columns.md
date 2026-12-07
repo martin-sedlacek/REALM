@@ -50,7 +50,7 @@ The cell summary (`reports/<task>_<setting>.summary.json`) is described in
 Simulator faults and metrics.
 
 **`not_applicable` cells.** Besides `ready` and `refused`, a (task, setting) cell of the DROID matrix
-(`wiki/r15/matrix.json`) and of the release table can be `not_applicable`: a declared cell whose plan reproduces
+and of the release table can be `not_applicable`: a declared cell whose plan reproduces
 Default's, so the setting changes nothing in that scene (for example `close_drawer` under `V-VIEW`, whose one camera
 pair is the pinned default pair). It runs no rollout of its own, is never a pass, and is counted separately from
 passes, failures and refusals.

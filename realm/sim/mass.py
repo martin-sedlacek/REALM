@@ -151,7 +151,7 @@ def collision_api_prims(prim) -> list:
     a Scope), whose gprims in its own rigid body carry no collision API. OpenUSD's physics parser, which both engines
     reports no shape for such a prim (OpenUSD 25.11 ``usdPhysics/parseUtils.cpp:3034-3040``), so Newton, which builds
     from that parser, gives its geometry no collider; omni.physx applies the prim's API to the mesh under it (GPU
-    delivery census, the cabinet carcass: 32 shapes; wiki/r15/drawer-colliders.md)."""
+    delivery census of the cabinet carcass: 32 shapes)."""
     out = []
     for p in Usd.PrimRange(prim, Usd.TraverseInstanceProxies()):
         if not p.HasAPI(UsdPhysics.CollisionAPI) or p.IsA(UsdGeom.Gprim):

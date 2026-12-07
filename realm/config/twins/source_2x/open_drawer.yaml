@@ -1,5 +1,5 @@
 # The REALM 2.x source a twin is built from: the language, cameras, reset pose and the REALM-authored
-# objects (`from_2x` in realm10_twins.yaml) that tooling/twins/build_twins.py copies verbatim into
+# objects (`from_2x` in realm10_twins.yaml) that the REALM twin builder (maintainer tool, not shipped) copies verbatim into
 # realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml. Not a task config: it names no stage and
 # no scene layout (the synthetic desk suite these fields came from was removed on 2026-11-11).
 task_type: open_drawer

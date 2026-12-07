@@ -11,7 +11,7 @@ or ``realm_<name>`` for REALM's own assets and procedural props. A row is data o
             ``size`` and primitive ``parts``);
   labels    ``category``, ``noun``, ``package`` (the SimReady package it wraps whole), ``domain`` (VSB-NOBJ:
             ``in_domain`` / ``out_of_domain`` / ``unlisted``), ``vessel``, ``license``, ``note``;
-  measured  :data:`MEASURED`, written by ``python -m tooling.assets.record_wrappers`` from a build in source axes.
+  measured  :data:`MEASURED`, written by the wrapper recorder (maintainer tool, not shipped) from a build in source axes.
 
 A row has no size: an object spawns at its task object's ``bounding_box``. ``realm.sim.wrapper_usd`` builds the
 wrapper of (row, size, task colour): z up, metres, the source's axes permuted to best match the size

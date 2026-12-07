@@ -228,7 +228,7 @@ def test_an_unmeasured_object_falls_back_to_its_box_with_a_counted_warning(hulls
 # rest_poses.yaml is derived data (A-R41.1): generator output, never hand-edited
 # ------------------------------------------------------------------------------------------------
 # The generator reads the USDs (usd-core and the asset root, about 11 min on 48 cores), so the full equality is its
-# own check, not a host test: ``uv run --with usd-core python tooling/placement/rest_poses.py --check-fields``
+# own check, not a host test: the rest-pose generator's ``--check-fields`` (maintainer tool, not shipped)
 # compares every field the planner reads (PLANNER_FIELDS) row by row (2026-11-29: all 343 rows and the 3 skipped
 # equal; ``--check`` byte-compares the whole file and differs only in one review-only rest order).
 PLANNER_FIELDS = ("extent", "hash", "colliders", "hull_gap_m", "com", "hull")

@@ -217,7 +217,7 @@ def ensure_hdri_asset(name):
     return out
 
 
-#: The object-list rows a release tree's plans can draw, written by the cut (``tooling/release/cut_droid.py``).
+#: The object-list rows a release tree's plans can draw, written by the release cut (maintainer tool, not shipped).
 DRAWABLE_ROWS = Path(__file__).resolve().parents[1] / "config/objects/drawable_rows.json"
 
 
@@ -252,7 +252,7 @@ def fetch_sources(rows: dict, pen: bool, isaac=DEFAULT_ASSETS, hdri=True, nucleu
     fetchable row's ``source`` that is not a repo path, the pen textures' SimReady package (when ``pen``), the Isaac
     assets ``isaac`` (:func:`isaac_in_scope`; each with the files it references) and the default HDRIs; and the
     Nucleus mirror (``realm.assets.nucleus``) fetches ``nucleus``, one entry per file of its closure. The licence gate
-    of the cut (``tooling/release/cut_gates.py``) reads this list, so every download has a provenance row."""
+    of the release cut (maintainer tool, not shipped) reads this list, so every download has a provenance row."""
     out = [dict(kind="object", name=key, url=row["source"]) for key, row in sorted(rows.items())
            if _fetchable(row) and str(row.get("source", "")).startswith("https://")]
     if pen:

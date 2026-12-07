@@ -165,7 +165,7 @@ def test_bottled_water_is_two_bodies(catalog):
 def test_desk_is_a_surface(catalog):
     e = catalog.get("desk_a01")
     assert e.category == "desk" and "surface" in e.tags and "distractor" not in e.tags
-    assert abs(e.extent[2] - 0.759) < 0.002   # table top height (tooling/physics/newton_rest_probe.py relies on it)
+    assert abs(e.extent[2] - 0.759) < 0.002   # table top height
 
 
 # -- tags ---------------------------------------------------------------------------------------

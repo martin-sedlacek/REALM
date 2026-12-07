@@ -1,5 +1,5 @@
 {
- "why": "the object-list rows a DROID plan can draw (tooling/release/cut_droid.py planned_object_rows); realm validate --assets checks these",
+ "why": "the object-list rows a DROID plan can draw (written by the release cut, a maintainer tool not shipped); realm validate --assets checks these",
  "rows": [
   "dishware_cup_paper_a01",
   "dishware_glass_wine_a01",

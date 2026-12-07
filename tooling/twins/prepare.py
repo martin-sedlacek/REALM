@@ -15,9 +15,9 @@ All three are generated: this step downloads their sources, checks each against 
   twins/<task>/<piece>.usda + textures/                    the furniture (tooling/twins/furniture.py)
   twins/<task>/room_proxy.usda                             the panorama room (realm.sim.background_usd)
 
-What is built comes from :data:`RECIPE`, which ``tooling/twins/build_twins.py`` writes beside the stage configs
-(the builder, size, options and materials of every piece; the room each panorama is projected on); the builder
-writes its own assets through this module, so both build the same bytes. Each output is then compared with
+What is built comes from :data:`RECIPE`, which the REALM twin builder (maintainer tool, not shipped) writes beside
+the stage configs (the builder, size, options and materials of every piece; the room each panorama is projected on);
+the builder writes its own assets through this module, so both build the same bytes. Each output is then compared with
 :data:`DIGESTS` (the SHA-256 of the files this commit builds) and reported per file: ``equal``, ``differs`` or
 ``missing``. With ``--reference ROOT`` (another asset root, e.g. one built by an earlier version) each file is
 compared with ROOT's copy instead, and a file whose bytes differ can still pass: ``within bound (max abs diff N)``
@@ -69,7 +69,7 @@ def load_sources(path=SOURCES) -> dict:
 
 
 def load_recipe(path=RECIPE) -> dict:
-    "{task: recipe entry} as written by tooling/twins/build_twins.py."
+    "{task: recipe entry} as written by the REALM twin builder."
     return yaml.safe_load(Path(path).read_text())["tasks"]
 
 

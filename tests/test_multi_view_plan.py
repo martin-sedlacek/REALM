@@ -111,7 +111,7 @@ def test_the_rule_fails_on_any_other_difference():
 
 
 def test_the_default_path_keeps_the_pinned_plan_hashes():
-    "``plan_cell`` without ``multi_view`` is the pinned plan (the golden and cut_gates' plans gate read it this way)."
+    "``plan_cell`` without ``multi_view`` is the pinned plan (the golden and the release cut's plans gate read it this way)."
     for task in TWIN_TASKS:
         base, explicit, multi = (plan_cell("DROID", task, "Default", SEED),
                                  plan_cell("DROID", task, "Default", SEED, multi_view=False),

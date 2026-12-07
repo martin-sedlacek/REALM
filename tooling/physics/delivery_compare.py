@@ -5,7 +5,7 @@
     uv run python -m tooling.physics.delivery_compare compare --dump tmp/p8/delivery/<cell>.json \
         [--reference tests/golden/r15_delivery_declared.json]
     uv run --with usd-core==26.11 python -m tooling.physics.delivery_compare reference \
-        --json tests/golden/r15_delivery_declared.json --page wiki/r15/delivery-declared.md   # R2.1's reference
+        --json tests/golden/r15_delivery_declared.json --page tmp/delivery-declared.md   # R2.1's reference
 
 The declared side (:func:`declared_cell`) is host-pure: the robot definition and its per-engine actuator
 groups (``realm.robots.robot_cfg.physics_actuators``), the PhysX solver iterations (``robot_cfg``), the mass

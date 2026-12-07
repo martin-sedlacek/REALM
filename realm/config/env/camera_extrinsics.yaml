@@ -5,13 +5,13 @@
 # realm/config/io.py `load_pose_table` relies on it; the file is also plain YAML).
 #   1. Named poses: the task configs' `camera_extrinsics` keys (default, CP*, the 1.x ep_* picks).
 #   2. DROID pool: `droid_realm_ep_<episode>_cam1|cam2`, the two external cameras of 70,704 DROID
-#      episodes that pass the validity checks of convert_droid_extrinsics.py (distance, height, facing
+#      episodes that pass the validity checks of the extrinsics converter (distance, height, facing
 #      the workspace, upright, pair separation). V-VIEW draws an episode from this pool only.
 #
 # Provenance of the DROID pool: the recalibrated external-camera extrinsics of DROID-3D, the 3D annotations
 # of DROID released with DepthWorld (https://github.com/Jai2500/depthworld, MIT; data
 # https://huggingface.co/datasets/jaibrdhn/droid_3d_extrinsics), converted to T_base_camera and filtered by
-# tooling/task_authoring/convert_droid_extrinsics.py. Notices, as the DROID-3D Terms (Section 3) and the
+# the DROID extrinsics converter (maintainer tool, not shipped). Notices, as the DROID-3D Terms (Section 3) and the
 # MIT License ask:
 #
 #   This work uses DROID-3D (Bardhan, Sivic, Petrik, "DepthWorld: 3D World Model for Robot Manipulation",
@@ -140,7 +140,7 @@ ep_002212_cam2:
   pos: [ 0.14029534, 0.54126137, 0.47065198 ]
   rot: [ 0.23900645, -0.30302129, -0.78844335, 0.47896878 ]
 
-# ==== DROID pool (generated; everything below this line is rewritten by tooling/task_authoring/convert_droid_extrinsics.py) ====
+# ==== DROID pool (generated; everything below this line is rewritten by the DROID extrinsics converter) ====
 # Source stores T_cam_base; values here are T_base_camera with -Z-forward, +Y-up local axes.
 
 droid_realm_ep_000000_cam1:

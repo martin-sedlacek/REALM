@@ -1,6 +1,6 @@
 # Host: make check (Ruff + strict local tests). GPU: ALLOC=<jobid> make test-smoke/suite/matrix/server.
 # GPU verdicts require completed JSON/JUnit evidence; Kit exit codes alone are unreliable.
-# Commands and acceptance rules: wiki/Verification-Protocol.md.
+# Commands and acceptance rules: tests/run_suite.py (module docstring).
 
 SUITE      ?= tests/run_suite.py
 SUITE_OUT  ?= tmp/suite/results.json
