@@ -17,6 +17,7 @@ from realm.geometry import quat_rows_xyzw
 from realm.assets.wrappers import is_built, pool_extent
 from realm.environments.perturbations.structural import STRUCTURAL, change_task
 from realm.environments.perturbations.semantic_variants import variants
+from realm.environments.availability import is_twin
 from realm.environments.capabilities import UnsupportedCell, check_task
 from realm.environments.perturbations.registry import PERTURBATION_FNS
 from realm.environments.perturbations.v_bg import draw_room
@@ -277,7 +278,7 @@ def build_plan(task, robot, rng, run_ids, kind="Default", background="studio", *
     ``ScenePlan`` records it, a native plan has no seed field."""
     from realm.environments import twin_transfer
 
-    if twin_transfer.is_twin(task):
+    if is_twin(task):
         return twin_transfer.build_plan(task, robot, rng, run_ids, kind, background, seed=seed)
     if kind not in KINDS:
         raise ValueError(f"unknown perturbation {kind!r}; choose from {KINDS}")

@@ -11,7 +11,7 @@ from typing import Any, NamedTuple, Optional, Sequence
 
 from realm.config.engine import RenderSettings, full_res_or_env
 from realm.config.shared import DEFAULT_SEED
-from realm.environments.twin_transfer import is_twin
+from realm.environments.availability import is_twin
 from realm.robots.droid_franka import DroidFranka
 from realm.sim.render_schedule import RENDER_SCHEDULE
 

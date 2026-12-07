@@ -15,6 +15,11 @@ from realm.robots.definition import load_definition, load_robot_settings
 ROBOT_TASKS = Path(__file__).resolve().parents[1] / "config" / "robot_tasks.yaml"
 
 
+def is_twin(task) -> bool:
+    "Whether ``task`` (a task config path, not a spec dict) is a REALM10 twin (``REALM_DROID10_TWIN/<task>/...``)."
+    return not isinstance(task, dict) and "REALM_DROID10_TWIN" in Path(str(task)).parts
+
+
 @functools.lru_cache(maxsize=1)
 def _robot_tasks() -> tuple:
     data = load_yaml(ROBOT_TASKS.read_text()) or {}

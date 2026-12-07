@@ -1,5 +1,5 @@
-"""Wave rules: which cells run one env per wave in each engine (logged, realm.environments.waves) and
-plans that do not depend on the wave size."""
+"""Wave rules: which cells run one env per wave (logged, realm.environments.waves) and plans that do not depend on
+the wave size."""
 from __future__ import annotations
 
 import copy
@@ -12,7 +12,6 @@ import numpy as np
 import pytest
 
 from realm.assets.catalog import Catalog
-from realm.environments.perturbations.structural import STRUCTURAL
 from realm.environments.planner import build_plan
 from tests._paths import droid_task_cfg  # noqa: E402
 from realm.environments.waves import one_env_plans, plan_serial_required, serial_required, wave_plans, wave_size
@@ -22,33 +21,27 @@ DROID_KINDS = ("Default", "V-AUG", "V-VIEW", "V-SC", "V-LIGHT", "S-PROP", "B-HOB
                "VB-POSE", "VB-MOBJ", "VSB-NOBJ", "V-BG")
 
 
-def test_serial_cells_per_engine():
+def test_serial_cells():
     for kind in DROID_KINDS:
         # DROID V-LIGHT: the draw scales the (background's or stage's) dome and the renderer's ambient term,
         # both global, under every background; the stage's disk lights alone are per env
         for background in ("studio", "room", "hdri:twin__rotate_mug"):
             assert (serial_required(kind, "droid", background) is not None) == (kind in ("V-LIGHT", "V-BG"))
-        assert (serial_required(kind, "shared") is not None) == (kind in STRUCTURAL or kind in ("V-LIGHT", "V-BG"))
-        for engine in ("droid", "shared"):     # any Isaac Sim room lights every env of a wave
-            assert serial_required(kind, engine, "room:office") is not None
-        assert (serial_required(kind, "shared", "hdri:empty_workshop") is None) == (serial_required(kind, "shared") is None)
+        assert serial_required(kind, "droid", "room:office") is not None   # any Isaac Sim room lights every env
     with pytest.raises(ValueError):
-        serial_required("Default", "bimanual")
+        serial_required("Default", "shared")
 
 
 def test_wave_size_override_is_logged(caplog):
     with caplog.at_level(logging.WARNING, logger="realm"):
         assert wave_size("V-AUG", "droid", 8) == 8
         assert wave_size("V-SC", "droid", 8) == 8
-        assert wave_size("V-LIGHT", "shared", 1) == 1
         assert wave_size("V-LIGHT", "droid", 1) == 1
         assert not caplog.records
-        assert wave_size("V-LIGHT", "shared", 8) == 1
         assert wave_size("Default", "droid", 4, "room:simple_room") == 1
         assert wave_size("V-LIGHT", "droid", 8, "hdri:twin__rotate_mug") == 1
         assert wave_size("V-LIGHT", "droid", 8) == 1
         assert wave_size("V-AUG", "droid", 8, "hdri:twin__rotate_mug") == 8
-    assert "[shared] V-LIGHT runs one env per wave, not --num_envs 8" in caplog.text
     assert "[droid] V-LIGHT runs one env per wave, not --num_envs 8: V-LIGHT rescales and tints the dome light" in caplog.text
     assert "Default runs one env per wave, not --num_envs 4" in caplog.text
 

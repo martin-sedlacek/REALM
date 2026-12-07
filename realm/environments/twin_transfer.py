@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import copy
 from dataclasses import asdict
-from pathlib import Path
 
 import numpy as np
 
@@ -101,9 +100,6 @@ def require_visible_task(robot, src, translation, start=None, head_pose=None):
         for camera, report in reports.items())
     raise UnsupportedCell(f"{robot.key}: no policy camera shows the main object {main} at reset ({detail})")
 
-
-def is_twin(task):
-    return not isinstance(task, dict) and "REALM_DROID10_TWIN" in Path(str(task)).parts
 
 
 def view_camera(src, translation):

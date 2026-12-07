@@ -1,14 +1,12 @@
-"""Which cells need one env per wave, per engine; plans never depend on the wave size, so serial runs equal waves."""
+"""Which cells need one env per wave; plans never depend on the wave size, so serial runs equal waves."""
 from __future__ import annotations
 
 import dataclasses
 import logging
 
-from realm.environments.perturbations.structural import STRUCTURAL
-
 log = logging.getLogger("realm")
 
-ENGINES = ("droid", "shared")
+ENGINES = ("droid",)
 
 #: Isaac Sim rooms carry infinite (dome / distant) lights: each env's copy lights every env of the wave.
 ROOM_LIGHTS = "an Isaac Sim room's dome / distant lights would light every env of the wave"
@@ -18,19 +16,13 @@ GLOBAL_LIGHT = ("V-LIGHT rescales and tints the dome light and the renderer's am
 
 
 def serial_required(kind: str, engine: str, background: str = "studio") -> str | None:
-    """Why a ``kind`` cell runs one env per wave on ``engine`` (``droid`` | ``shared``), or None."""
+    """Why a ``kind`` cell runs one env per wave on ``engine`` (``droid``), or None."""
     if engine not in ENGINES:
         raise ValueError(f"engine {engine!r}: {' | '.join(ENGINES)}")
     if kind == "V-BG" or background.startswith("room:"):
         return ROOM_LIGHTS
-    if engine == "droid" and kind == "V-LIGHT":
+    if kind == "V-LIGHT":
         return GLOBAL_LIGHT
-    if engine == "shared":
-        if kind in STRUCTURAL:
-            return f"{kind} rewrites the task spec per episode, and one scene holds one spec"
-        if kind == "V-LIGHT":
-            return ("V-LIGHT rescales and turns the studio dome and distant key light, which are global "
-                    "(a distant light per env would light every env)")
     return None
 
 
