@@ -136,7 +136,6 @@ stages reached. Thresholds live in `realm/config/shared.py` and `realm/environme
 | Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold |
 | MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |
 | POUR | The held object's z axis more than 90 deg from up, its centre within 0.125 m of the target's in the table plane |
-| ARRANGED | Every `rubric.placements` entry holds, released |
 
 ## Parallel waves (`--num_envs > 1`)
 

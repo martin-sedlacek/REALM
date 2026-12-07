@@ -14,44 +14,21 @@ of stages reached (How an episode runs).
 | `stack` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO |
 | `open_drawer` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
 | `close_drawer` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
-| `pour_proxy` | REACH → GRASP → LIFT_POUR → MOVE_CLOSE_XY → POURED_PROXY |
-| `put_all` | REACH → GRASP → PLACE_INTO → PLACE_ALL |
-| `stack_pyramid` | REACH → GRASP → LIFT_SLIGHT → PYRAMID |
-| `upright` | REACH → GRASP → UPRIGHT |
-| `push_to` | REACH → TOUCH → ON_TARGET |
-| `place_on_mark` | REACH → GRASP → LIFT_SLIGHT → ON_TARGET |
-| `hang` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → HUNG |
-| `open_lid` | REACH → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE |
-| `close_lid` | REACH → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
-| `put_into_open` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_INTO |
-| `pick_from_open` | REACH → GRASP → LIFT_LARGE |
-| `carry_two_hands` | REACH → GRASP_BOTH → LIFT_LARGE → MOVE_CLOSE → PLACE_INTO |
-| `handover_put_all` | REACH → GRASP → PLACE_INTO → PLACE_ALL |
-| `conveyor_sort` | REACH → GRASP → LIFT_SLIGHT → PLACE_ALL |
-| `cap_pen` | REACH → GRASP → LIFT_SLIGHT → CAPPED |
+| `pour` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → POUR |
+| `turn_faucet` | REACH → TOUCH_AND_MOVE_JOINT → MOVE_JOINT_SMALL → MOVE_JOINT_LARGE → MOVE_JOINT_FULL |
 
 | Stage | Reached when |
 | --- | --- |
 | `REACH` | a finger comes within reach of the main object |
 | `GRASP` | both fingers touch it and the gripper has closed on it |
-| `GRASP_BOTH` | both hands hold it |
 | `LIFT_SLIGHT` | lifted a few centimetres |
 | `LIFT_LARGE` | grasped and held off the table (3 cm) |
-| `LIFT_POUR` | lifted to pouring height |
 | `MOVE_CLOSE` | carried next to the target |
-| `MOVE_CLOSE_XY` | over the target |
 | `PLACE_INTO` | released on or inside the target (held for the task's hold steps) |
 | `PLACE_ONTO` | released on top of the target (on its surface when the target is laid on its side or measured) |
-| `PLACE_ALL` | every listed object placed |
-| `POURED_PROXY` | at least one foam ball lands in the target |
 | `ROTATED` | turned past the threshold, left standing and released |
 | `TOUCH` | touched |
 | `TOGGLED_ON` | the switch or lamp is on |
-| `ON_TARGET` | pushed into the goal area |
-| `HUNG` | hangs on the peg |
-| `UPRIGHT` | stands upright |
-| `PYRAMID` | rests on both lower cups |
-| `CAPPED` | the cap sits on the pen |
 | `TOUCH_AND_MOVE_JOINT` | touched (1.x rule: touch alone earns it; the joint need not move) |
 | `OPEN_JOINT_SMALL` | opened a little |
 | `OPEN_JOINT_LARGE` | opened most of the way |
@@ -59,6 +36,10 @@ of stages reached (How an episode runs).
 | `CLOSE_JOINT_SMALL` | closed a little |
 | `CLOSE_JOINT_LARGE` | closed most of the way |
 | `CLOSE_JOINT_FULL` | fully closed |
+| `POUR` | held tilted more than 90 deg over the target |
+| `MOVE_JOINT_SMALL` | turned a little |
+| `MOVE_JOINT_LARGE` | turned most of the way |
+| `MOVE_JOINT_FULL` | turned all the way |
 
 ## DROID tasks
 
@@ -71,10 +52,10 @@ The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`),
 | ---: | --- | --- | --- | --- |
 | 0 | [`put_green_block_into_bowl`](#0-put_green_block_into_bowl) | `put` | released on or inside the target (held for the task's hold steps) | none |
 | 1 | [`put_banana_into_box`](#1-put_banana_into_box) | `put` | released on or inside the target (held for the task's hold steps) | none |
-| 2 | [`rotate_marker`](#2-rotate_marker) | `rotate` | rotated past the threshold | none |
-| 3 | [`rotate_mug`](#3-rotate_mug) | `rotate` | rotated past the threshold | none |
-| 4 | [`pick_spoon`](#4-pick_spoon) | `pick` | lifted clear of the table | none |
-| 5 | [`pick_water_bottle`](#5-pick_water_bottle) | `pick` | lifted clear of the table | none |
+| 2 | [`rotate_marker`](#2-rotate_marker) | `rotate` | turned past the threshold, left standing and released | none |
+| 3 | [`rotate_mug`](#3-rotate_mug) | `rotate` | turned past the threshold, left standing and released | none |
+| 4 | [`pick_spoon`](#4-pick_spoon) | `pick` | grasped and held off the table (3 cm) | none |
+| 5 | [`pick_water_bottle`](#5-pick_water_bottle) | `pick` | grasped and held off the table (3 cm) | none |
 | 6 | [`stack_cubes`](#6-stack_cubes) | `stack` | released on top of the target | none |
 | 7 | [`push_switch`](#7-push_switch) | `push` | the switch or lamp is on | `SB-NOUN`, `SB-VRB`, `VSB-NOBJ` |
 | 8 | [`open_drawer`](#8-open_drawer) | `open_drawer` | fully open | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |

@@ -185,7 +185,7 @@ def stage_rows(stages, state) -> list:
                                  f"({state['robot_link']})"))
         elif stage == "TOUCH":
             rows.append(_row(stage, "plan-conservative", touch, "contact", state["robot_link"]))
-        elif stage in ("GRASP", "GRASP_BOTH"):
+        elif stage == "GRASP":
             hands = state["hand_clearance"]
             # the warm-up ends on an open command: closure ~0 against FINGER_CLOSURE_FACTOR
             closure = FINGER_CLOSURE_FACTOR + FINGER_CLOSURE_EPS
