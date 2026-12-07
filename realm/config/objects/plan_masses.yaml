@@ -2406,7 +2406,7 @@ masses:
       hint:
       - glue stick
       mass_kg: 0.02818974
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/consumable_threadlocker_blue_stick_a01/simready_usd/sm_consumable_threadlocker_blue_stick_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/consumable_threadlocker_blue_stick_a01/simready_usd/sm_consumable_threadlocker_blue_stick_a01_01.usd
   container_bottle_clay_a01:
     bodies:
     - authored_density: 1800.0
@@ -10804,7 +10804,7 @@ masses:
       hint:
       - coffee cup
       mass_kg: 0.6257247
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_a01/simready_usd/sm_kitchenware_mug_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_a01/simready_usd/sm_kitchenware_mug_a01_01.usd
   kitchenware_mug_b01:
     bodies:
     - authored_density: 2600.0
@@ -10837,7 +10837,7 @@ masses:
       hint:
       - coffee cup
       mass_kg: 0.358352
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_b01/simready_usd/sm_kitchenware_mug_b01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_b01/simready_usd/sm_kitchenware_mug_b01_01.usd
   kitchenware_mug_c01:
     bodies:
     - authored_density: 2600.0
@@ -10870,7 +10870,7 @@ masses:
       hint:
       - mug
       mass_kg: 0.3553302
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_c01/simready_usd/sm_kitchenware_mug_c01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/kitchenware_mug_c01/simready_usd/sm_kitchenware_mug_c01_01.usd
   kitchenware_spoon_b01:
     bodies:
     - authored_density: 7850.0
@@ -10903,7 +10903,7 @@ masses:
       hint:
       - teaspoon
       mass_kg: 0.01874022
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/kitchenware_spoon_b01/simready_usd/sm_kitchenware_spoon_b01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/kitchenware_spoon_b01/simready_usd/sm_kitchenware_spoon_b01_01.usd
   kitchenware_tray_a01:
     bodies:
     - authored_density: 950.0
@@ -10936,7 +10936,7 @@ masses:
       hint:
       - tray
       mass_kg: 0.825909
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/kitchenware_tray_a01/simready_usd/sm_kitchenware_tray_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/kitchenware_tray_a01/simready_usd/sm_kitchenware_tray_a01_01.usd
   lamp_table_bedside_a01:
     bodies:
     - authored_density: 7800.0
@@ -10998,7 +10998,7 @@ masses:
       hint:
       - table lamp
       mass_kg: 1.423761
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/lamp_table_bedside_a01/simready_usd/sm_lamp_table_bedside_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/lamp_table_bedside_a01/simready_usd/sm_lamp_table_bedside_a01_01.usd
   misc_basket_plastic_a01:
     bodies:
     - authored_density: 950.0
@@ -11031,7 +11031,7 @@ masses:
       hint:
       - wicker basket
       mass_kg: 0.6199763
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/misc_basket_plastic_a01/simready_usd/sm_misc_basket_plastic_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/misc_basket_plastic_a01/simready_usd/sm_misc_basket_plastic_a01_01.usd
   misc_glass_vase_a01:
     bodies:
     - authored_density: 2500.0
@@ -11064,7 +11064,7 @@ masses:
       hint:
       - vase
       mass_kg: 0.4570283
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/misc_glass_vase_a01/simready_usd/sm_misc_glass_vase_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/misc_glass_vase_a01/simready_usd/sm_misc_glass_vase_a01_01.usd
   misc_golfBall_a01:
     bodies:
     - authored_density: null
@@ -11097,7 +11097,7 @@ masses:
       hint:
       - soccer ball
       mass_kg: 0.003259229
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/misc_golfBall_a01/simready_usd/sm_misc_golfBall_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/misc_golfBall_a01/simready_usd/sm_misc_golfBall_a01_01.usd
   misc_tape_refill_a01:
     bodies:
     - authored_density: 1400.0
@@ -11132,7 +11132,7 @@ masses:
       hint:
       - cellulose tape
       mass_kg: 0.02787201
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/misc_tape_refill_a01/simready_usd/sm_misc_tape_refill_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/misc_tape_refill_a01/simready_usd/sm_misc_tape_refill_a01_01.usd
   paint_supplies_palletknife_a01:
     bodies:
     - authored_density: 7850.0
@@ -11166,7 +11166,7 @@ masses:
       hint:
       - trowel
       mass_kg: 0.02440944
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/paint_supplies_palletknife_a01/simready_usd/sm_paint_supplies_palletknife_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/paint_supplies_palletknife_a01/simready_usd/sm_paint_supplies_palletknife_a01_01.usd
   power_battery_9v_a01:
     bodies:
     - authored_density: 7850.0
@@ -11199,7 +11199,7 @@ masses:
       hint:
       - battery
       mass_kg: 0.0442956
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/power_battery_9v_a01/simready_usd/sm_power_battery_9v_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/power_battery_9v_a01/simready_usd/sm_power_battery_9v_a01_01.usd
   ppe_helmet_hardHat_a01:
     bodies:
     - authored_density: 950.0
@@ -11235,7 +11235,7 @@ masses:
       hint:
       - hat
       mass_kg: 0.7077538
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/ppe_helmet_hardHat_a01/simready_usd/sm_ppe_helmet_hardHat_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/ppe_helmet_hardHat_a01/simready_usd/sm_ppe_helmet_hardHat_a01_01.usd
   realm_switch:
     bodies:
     - authored_density: null
@@ -11329,7 +11329,7 @@ masses:
       hint:
       - toy box
       mass_kg: 0.1166851
-    source: bimanual/assets/objects/box_flat_a01/model.usda
+    source: realm/assets/objects/box_flat_a01/model.usda
   registry/consumable_threadlocker_blue_stick_a01:
     bodies:
     - authored_density: null
@@ -11362,7 +11362,7 @@ masses:
       hint:
       - glue stick
       mass_kg: 0.03610009
-    source: bimanual/assets/objects/consumable_threadlocker_blue_stick_a01/model.usda
+    source: realm/assets/objects/consumable_threadlocker_blue_stick_a01/model.usda
   registry/container_vial_glass_a01:
     bodies:
     - authored_density: null
@@ -11407,7 +11407,7 @@ masses:
       hint:
       - test tube
       mass_kg: 0.04160023
-    source: bimanual/assets/objects/container_vial_glass_a01/model.usda
+    source: realm/assets/objects/container_vial_glass_a01/model.usda
   registry/dishware_cup_paper_a01:
     bodies:
     - authored_density: null
@@ -11440,7 +11440,7 @@ masses:
       hint:
       - paper cup
       mass_kg: 0.01543475
-    source: bimanual/assets/objects/dishware_cup_paper_a01/model.usda
+    source: realm/assets/objects/dishware_cup_paper_a01/model.usda
   registry/dishware_glass_wine_a01:
     bodies:
     - authored_density: null
@@ -11473,7 +11473,7 @@ masses:
       hint:
       - wineglass
       mass_kg: 0.1749035
-    source: bimanual/assets/objects/dishware_glass_wine_a01/model.usda
+    source: realm/assets/objects/dishware_glass_wine_a01/model.usda
   registry/food_beverage_bottledWater_c01:
     bodies:
     - authored_density: null
@@ -11507,7 +11507,7 @@ masses:
       hint:
       - bottle of water
       mass_kg: 0.3816457
-    source: bimanual/assets/objects/food_beverage_bottledWater_c01/model.usda
+    source: realm/assets/objects/food_beverage_bottledWater_c01/model.usda
   registry/food_beverage_boxedDrink_a01:
     bodies:
     - authored_density: null
@@ -11540,7 +11540,7 @@ masses:
       hint:
       - box of apple juice
       mass_kg: 0.2383629
-    source: bimanual/assets/objects/food_beverage_boxedDrink_a01/model.usda
+    source: realm/assets/objects/food_beverage_boxedDrink_a01/model.usda
   registry/food_beverage_boxedDrink_b01:
     bodies:
     - authored_density: null
@@ -11573,7 +11573,7 @@ masses:
       hint:
       - box of apple juice
       mass_kg: 0.1673961
-    source: bimanual/assets/objects/food_beverage_boxedDrink_b01/model.usda
+    source: realm/assets/objects/food_beverage_boxedDrink_b01/model.usda
   registry/food_beverage_can_b01:
     bodies:
     - authored_density: null
@@ -11606,7 +11606,7 @@ masses:
       hint:
       - can of soda
       mass_kg: 0.3153309
-    source: bimanual/assets/objects/food_beverage_can_b01/model.usda
+    source: realm/assets/objects/food_beverage_can_b01/model.usda
   registry/food_egg_chicken_a01:
     bodies:
     - authored_density: null
@@ -11639,7 +11639,7 @@ masses:
       hint:
       - egg
       mass_kg: 0.1452579
-    source: bimanual/assets/objects/food_egg_chicken_a01/model.usda
+    source: realm/assets/objects/food_egg_chicken_a01/model.usda
   registry/food_egg_chicken_b01:
     bodies:
     - authored_density: null
@@ -11672,7 +11672,7 @@ masses:
       hint:
       - egg
       mass_kg: 0.145
-    source: bimanual/assets/objects/food_egg_chicken_b01/model.usda
+    source: realm/assets/objects/food_egg_chicken_b01/model.usda
   registry/food_processed_chips_b01:
     bodies:
     - authored_density: null
@@ -11705,7 +11705,7 @@ masses:
       hint:
       - bag of cookies
       mass_kg: 0.09316286
-    source: bimanual/assets/objects/food_processed_chips_b01/model.usda
+    source: realm/assets/objects/food_processed_chips_b01/model.usda
   registry/food_produce_apple_b01:
     bodies:
     - authored_density: null
@@ -11738,7 +11738,7 @@ masses:
       hint:
       - apple
       mass_kg: 0.1598448
-    source: bimanual/assets/objects/food_produce_apple_b01/model.usda
+    source: realm/assets/objects/food_produce_apple_b01/model.usda
   registry/food_produce_banana_a01:
     bodies:
     - authored_density: null
@@ -11771,7 +11771,7 @@ masses:
       hint:
       - banana
       mass_kg: 0.1279917
-    source: bimanual/assets/objects/food_produce_banana_a01/model.usda
+    source: realm/assets/objects/food_produce_banana_a01/model.usda
   registry/food_produce_banana_b01:
     bodies:
     - authored_density: null
@@ -11804,7 +11804,7 @@ masses:
       hint:
       - banana
       mass_kg: 0.1266318
-    source: bimanual/assets/objects/food_produce_banana_b01/model.usda
+    source: realm/assets/objects/food_produce_banana_b01/model.usda
   registry/food_produce_lemon_a01:
     bodies:
     - authored_density: null
@@ -11837,7 +11837,7 @@ masses:
       hint:
       - lemon
       mass_kg: 0.1279253
-    source: bimanual/assets/objects/food_produce_lemon_a01/model.usda
+    source: realm/assets/objects/food_produce_lemon_a01/model.usda
   registry/food_produce_orange_a01:
     bodies:
     - authored_density: null
@@ -11870,7 +11870,7 @@ masses:
       hint:
       - orange
       mass_kg: 0.2807457
-    source: bimanual/assets/objects/food_produce_orange_a01/model.usda
+    source: realm/assets/objects/food_produce_orange_a01/model.usda
   registry/food_produce_orange_c01:
     bodies:
     - authored_density: null
@@ -11903,7 +11903,7 @@ masses:
       hint:
       - orange
       mass_kg: 0.591494
-    source: bimanual/assets/objects/food_produce_orange_c01/model.usda
+    source: realm/assets/objects/food_produce_orange_c01/model.usda
   registry/forgecad_bowl:
     bodies:
     - authored_density: null
@@ -11936,7 +11936,7 @@ masses:
       hint:
       - bowl
       mass_kg: 0.3804662
-    source: bimanual/assets/objects/forgecad_bowl/model.usda
+    source: realm/assets/objects/forgecad_bowl/model.usda
   registry/forgecad_desk_lamp:
     bodies:
     - authored_density: null
@@ -12006,7 +12006,7 @@ masses:
       hint:
       - table lamp
       mass_kg: 0.9838659
-    source: bimanual/assets/objects/forgecad_desk_lamp/model.usda
+    source: realm/assets/objects/forgecad_desk_lamp/model.usda
   registry/forgecad_drinking_glass:
     bodies:
     - authored_density: null
@@ -12039,7 +12039,7 @@ masses:
       hint:
       - water glass
       mass_kg: 0.3029869
-    source: bimanual/assets/objects/forgecad_drinking_glass/model.usda
+    source: realm/assets/objects/forgecad_drinking_glass/model.usda
   registry/forgecad_kitchen_wall_cabinet:
     bodies:
     - authored_density: null
@@ -12124,7 +12124,7 @@ masses:
       hint:
       - top cabinet
       mass_kg: 12.3065
-    source: bimanual/assets/objects/forgecad_kitchen_wall_cabinet/model.usda
+    source: realm/assets/objects/forgecad_kitchen_wall_cabinet/model.usda
   registry/forgecad_light_switch_plate:
     bodies:
     - authored_density: null
@@ -12182,7 +12182,7 @@ masses:
       hint:
       - electric switch
       mass_kg: 96.28551
-    source: bimanual/assets/objects/forgecad_light_switch_plate/model.usda
+    source: realm/assets/objects/forgecad_light_switch_plate/model.usda
   registry/forgecad_microwave_oven:
     bodies:
     - authored_density: null
@@ -12240,7 +12240,7 @@ masses:
       hint:
       - toaster oven
       mass_kg: 6.018043
-    source: bimanual/assets/objects/forgecad_microwave_oven/model.usda
+    source: realm/assets/objects/forgecad_microwave_oven/model.usda
   registry/handTool_screwdriver_phillips_ph2_a01:
     bodies:
     - authored_density: null
@@ -12274,7 +12274,7 @@ masses:
       hint:
       - screwdriver
       mass_kg: 0.0316405
-    source: bimanual/assets/objects/handTool_screwdriver_phillips_ph2_a01/model.usda
+    source: realm/assets/objects/handTool_screwdriver_phillips_ph2_a01/model.usda
   registry/handTool_wrench_combination_a01:
     bodies:
     - authored_density: null
@@ -12308,7 +12308,7 @@ masses:
       hint:
       - open end wrench
       mass_kg: 0.1813216
-    source: bimanual/assets/objects/handTool_wrench_combination_a01/model.usda
+    source: realm/assets/objects/handTool_wrench_combination_a01/model.usda
   registry/kitchenware_bowl_c01:
     bodies:
     - authored_density: null
@@ -12341,7 +12341,7 @@ masses:
       hint:
       - bowl
       mass_kg: 0.7287249
-    source: bimanual/assets/objects/kitchenware_bowl_c01/model.usda
+    source: realm/assets/objects/kitchenware_bowl_c01/model.usda
   registry/kitchenware_bowl_d01:
     bodies:
     - authored_density: null
@@ -12374,7 +12374,7 @@ masses:
       hint:
       - bowl
       mass_kg: 0.5445429
-    source: bimanual/assets/objects/kitchenware_bowl_d01/model.usda
+    source: realm/assets/objects/kitchenware_bowl_d01/model.usda
   registry/kitchenware_bowl_e01:
     bodies:
     - authored_density: null
@@ -12407,7 +12407,7 @@ masses:
       hint:
       - bowl
       mass_kg: 0.1210777
-    source: bimanual/assets/objects/kitchenware_bowl_e01/model.usda
+    source: realm/assets/objects/kitchenware_bowl_e01/model.usda
   registry/kitchenware_mug_a01:
     bodies:
     - authored_density: null
@@ -12440,7 +12440,7 @@ masses:
       hint:
       - coffee cup
       mass_kg: 0.6257247
-    source: bimanual/assets/objects/kitchenware_mug_a01/model.usda
+    source: realm/assets/objects/kitchenware_mug_a01/model.usda
   registry/kitchenware_mug_b01:
     bodies:
     - authored_density: null
@@ -12473,7 +12473,7 @@ masses:
       hint:
       - coffee cup
       mass_kg: 0.358352
-    source: bimanual/assets/objects/kitchenware_mug_b01/model.usda
+    source: realm/assets/objects/kitchenware_mug_b01/model.usda
   registry/kitchenware_mug_c01:
     bodies:
     - authored_density: null
@@ -12506,7 +12506,7 @@ masses:
       hint:
       - mug
       mass_kg: 0.3553302
-    source: bimanual/assets/objects/kitchenware_mug_c01/model.usda
+    source: realm/assets/objects/kitchenware_mug_c01/model.usda
   registry/kitchenware_spoon_b01:
     bodies:
     - authored_density: null
@@ -12539,7 +12539,7 @@ masses:
       hint:
       - teaspoon
       mass_kg: 0.01874022
-    source: bimanual/assets/objects/kitchenware_spoon_b01/model.usda
+    source: realm/assets/objects/kitchenware_spoon_b01/model.usda
   registry/kitchenware_tray_a01:
     bodies:
     - authored_density: null
@@ -12572,7 +12572,7 @@ masses:
       hint:
       - tray
       mass_kg: 0.825909
-    source: bimanual/assets/objects/kitchenware_tray_a01/model.usda
+    source: realm/assets/objects/kitchenware_tray_a01/model.usda
   registry/lamp_table_bedside_a01:
     bodies:
     - authored_density: null
@@ -12634,7 +12634,7 @@ masses:
       hint:
       - table lamp
       mass_kg: 2.001879
-    source: bimanual/assets/objects/lamp_table_bedside_a01/model.usda
+    source: realm/assets/objects/lamp_table_bedside_a01/model.usda
   registry/misc_basket_plastic_a01:
     bodies:
     - authored_density: null
@@ -12667,7 +12667,7 @@ masses:
       hint:
       - wicker basket
       mass_kg: 0.6199763
-    source: bimanual/assets/objects/misc_basket_plastic_a01/model.usda
+    source: realm/assets/objects/misc_basket_plastic_a01/model.usda
   registry/misc_bottle_corked_a01:
     bodies:
     - authored_density: null
@@ -12712,7 +12712,7 @@ masses:
       hint:
       - cork
       mass_kg: 0.03674927
-    source: bimanual/assets/objects/misc_bottle_corked_a01/model.usda
+    source: realm/assets/objects/misc_bottle_corked_a01/model.usda
   registry/misc_glass_vase_a01:
     bodies:
     - authored_density: null
@@ -12745,7 +12745,7 @@ masses:
       hint:
       - vase
       mass_kg: 0.4570283
-    source: bimanual/assets/objects/misc_glass_vase_a01/model.usda
+    source: realm/assets/objects/misc_glass_vase_a01/model.usda
   registry/misc_golfBall_a01:
     bodies:
     - authored_density: null
@@ -12778,7 +12778,7 @@ masses:
       hint:
       - soccer ball
       mass_kg: 0.003259229
-    source: bimanual/assets/objects/misc_golfBall_a01/model.usda
+    source: realm/assets/objects/misc_golfBall_a01/model.usda
   registry/misc_tape_refill_a01:
     bodies:
     - authored_density: null
@@ -12813,7 +12813,7 @@ masses:
       hint:
       - cellulose tape
       mass_kg: 0.02787201
-    source: bimanual/assets/objects/misc_tape_refill_a01/model.usda
+    source: realm/assets/objects/misc_tape_refill_a01/model.usda
   registry/paint_supplies_palletknife_a01:
     bodies:
     - authored_density: null
@@ -12847,7 +12847,7 @@ masses:
       hint:
       - trowel
       mass_kg: 0.02440944
-    source: bimanual/assets/objects/paint_supplies_palletknife_a01/model.usda
+    source: realm/assets/objects/paint_supplies_palletknife_a01/model.usda
   registry/palatial_d00052_butter_knife:
     bodies:
     - authored_density: null
@@ -12880,7 +12880,7 @@ masses:
       hint:
       - table knife
       mass_kg: 0.113
-    source: bimanual/assets/objects/palatial_d00052_butter_knife/model.usda
+    source: realm/assets/objects/palatial_d00052_butter_knife/model.usda
   registry/palatial_d00127_chocolate:
     bodies:
     - authored_density: null
@@ -12913,7 +12913,7 @@ masses:
       hint:
       - chocolate bar
       mass_kg: 0.1
-    source: bimanual/assets/objects/palatial_d00127_chocolate/model.usda
+    source: realm/assets/objects/palatial_d00127_chocolate/model.usda
   registry/palatial_d00149_coffee_cup:
     bodies:
     - authored_density: null
@@ -12946,7 +12946,7 @@ masses:
       hint:
       - coffee cup
       mass_kg: 0.34
-    source: bimanual/assets/objects/palatial_d00149_coffee_cup/model.usda
+    source: realm/assets/objects/palatial_d00149_coffee_cup/model.usda
   registry/palatial_d00179_poultry_shears:
     bodies:
     - authored_density: null
@@ -12979,7 +12979,7 @@ masses:
       hint:
       - pruner
       mass_kg: 0.24
-    source: bimanual/assets/objects/palatial_d00179_poultry_shears/model.usda
+    source: realm/assets/objects/palatial_d00179_poultry_shears/model.usda
   registry/palatial_d00213_corkscrew:
     bodies:
     - authored_density: null
@@ -13012,7 +13012,7 @@ masses:
       hint:
       - corkscrew
       mass_kg: 0.259
-    source: bimanual/assets/objects/palatial_d00213_corkscrew/model.usda
+    source: realm/assets/objects/palatial_d00213_corkscrew/model.usda
   registry/palatial_d00249_cutlery_holder:
     bodies:
     - authored_density: null
@@ -13045,7 +13045,7 @@ masses:
       hint:
       - desk organizer
       mass_kg: 0.7
-    source: bimanual/assets/objects/palatial_d00249_cutlery_holder/model.usda
+    source: realm/assets/objects/palatial_d00249_cutlery_holder/model.usda
   registry/palatial_d00305_flower:
     bodies:
     - authored_density: null
@@ -13078,7 +13078,7 @@ masses:
       hint:
       - dahlia flower
       mass_kg: 0.019
-    source: bimanual/assets/objects/palatial_d00305_flower/model.usda
+    source: realm/assets/objects/palatial_d00305_flower/model.usda
   registry/palatial_d00308_flower_vase:
     bodies:
     - authored_density: null
@@ -13111,7 +13111,7 @@ masses:
       hint:
       - vase
       mass_kg: 5.8
-    source: bimanual/assets/objects/palatial_d00308_flower_vase/model.usda
+    source: realm/assets/objects/palatial_d00308_flower_vase/model.usda
   registry/palatial_d00323_fruit_basket:
     bodies:
     - authored_density: null
@@ -13144,7 +13144,7 @@ masses:
       hint:
       - wicker basket
       mass_kg: 0.34
-    source: bimanual/assets/objects/palatial_d00323_fruit_basket/model.usda
+    source: realm/assets/objects/palatial_d00323_fruit_basket/model.usda
   registry/palatial_d00329_frying_pan_pot:
     bodies:
     - authored_density: null
@@ -13177,7 +13177,7 @@ masses:
       hint:
       - frying pan
       mass_kg: 0.95
-    source: bimanual/assets/objects/palatial_d00329_frying_pan_pot/model.usda
+    source: realm/assets/objects/palatial_d00329_frying_pan_pot/model.usda
   registry/palatial_d00360_glass_vase:
     bodies:
     - authored_density: null
@@ -13210,7 +13210,7 @@ masses:
       hint:
       - vase
       mass_kg: 1.0
-    source: bimanual/assets/objects/palatial_d00360_glass_vase/model.usda
+    source: realm/assets/objects/palatial_d00360_glass_vase/model.usda
   registry/palatial_d00376_herb_basket:
     bodies:
     - authored_density: null
@@ -13243,7 +13243,7 @@ masses:
       hint:
       - wicker basket
       mass_kg: 0.34
-    source: bimanual/assets/objects/palatial_d00376_herb_basket/model.usda
+    source: realm/assets/objects/palatial_d00376_herb_basket/model.usda
   registry/palatial_d00386_lunch_box:
     bodies:
     - authored_density: null
@@ -13276,7 +13276,7 @@ masses:
       hint:
       - lunch box
       mass_kg: 0.15
-    source: bimanual/assets/objects/palatial_d00386_lunch_box/model.usda
+    source: realm/assets/objects/palatial_d00386_lunch_box/model.usda
   registry/palatial_d00398_mug_tree:
     bodies:
     - authored_density: null
@@ -13309,7 +13309,7 @@ masses:
       hint:
       - cup holder
       mass_kg: 0.25
-    source: bimanual/assets/objects/palatial_d00398_mug_tree/model.usda
+    source: realm/assets/objects/palatial_d00398_mug_tree/model.usda
   registry/palatial_d00407_apricot:
     bodies:
     - authored_density: null
@@ -13342,7 +13342,7 @@ masses:
       hint:
       - plum
       mass_kg: 0.05
-    source: bimanual/assets/objects/palatial_d00407_apricot/model.usda
+    source: realm/assets/objects/palatial_d00407_apricot/model.usda
   registry/palatial_d00413_cutlery_tray:
     bodies:
     - authored_density: null
@@ -13375,7 +13375,7 @@ masses:
       hint:
       - desk organizer
       mass_kg: 0.73
-    source: bimanual/assets/objects/palatial_d00413_cutlery_tray/model.usda
+    source: realm/assets/objects/palatial_d00413_cutlery_tray/model.usda
   registry/palatial_d00414_drawer_organizer:
     bodies:
     - authored_density: null
@@ -13408,7 +13408,7 @@ masses:
       hint:
       - desk organizer
       mass_kg: 1.5
-    source: bimanual/assets/objects/palatial_d00414_drawer_organizer/model.usda
+    source: realm/assets/objects/palatial_d00414_drawer_organizer/model.usda
   registry/palatial_d00460_martini_glass:
     bodies:
     - authored_density: null
@@ -13441,7 +13441,7 @@ masses:
       hint:
       - goblet
       mass_kg: 0.89
-    source: bimanual/assets/objects/palatial_d00460_martini_glass/model.usda
+    source: realm/assets/objects/palatial_d00460_martini_glass/model.usda
   registry/palatial_d00473_produce_basket:
     bodies:
     - authored_density: null
@@ -13474,7 +13474,7 @@ masses:
       hint:
       - wicker basket
       mass_kg: 1.0
-    source: bimanual/assets/objects/palatial_d00473_produce_basket/model.usda
+    source: realm/assets/objects/palatial_d00473_produce_basket/model.usda
   registry/palatial_d00487_lemon:
     bodies:
     - authored_density: null
@@ -13507,7 +13507,7 @@ masses:
       hint:
       - lemon
       mass_kg: 0.03422027
-    source: bimanual/assets/objects/palatial_d00487_lemon/model.usda
+    source: realm/assets/objects/palatial_d00487_lemon/model.usda
   registry/palatial_d00489_lemon_half:
     bodies:
     - authored_density: null
@@ -13540,7 +13540,7 @@ masses:
       hint:
       - half apple
       mass_kg: 0.02532493
-    source: bimanual/assets/objects/palatial_d00489_lemon_half/model.usda
+    source: realm/assets/objects/palatial_d00489_lemon_half/model.usda
   registry/palatial_d00494_lid:
     bodies:
     - authored_density: null
@@ -13573,7 +13573,7 @@ masses:
       hint:
       - lid
       mass_kg: 0.4
-    source: bimanual/assets/objects/palatial_d00494_lid/model.usda
+    source: realm/assets/objects/palatial_d00494_lid/model.usda
   registry/palatial_d00535_muffin:
     bodies:
     - authored_density: null
@@ -13606,7 +13606,7 @@ masses:
       hint:
       - muffin
       mass_kg: 0.0271509
-    source: bimanual/assets/objects/palatial_d00535_muffin/model.usda
+    source: realm/assets/objects/palatial_d00535_muffin/model.usda
   registry/palatial_d00542_mug:
     bodies:
     - authored_density: null
@@ -13639,7 +13639,7 @@ masses:
       hint:
       - mug
       mass_kg: 0.23255
-    source: bimanual/assets/objects/palatial_d00542_mug/model.usda
+    source: realm/assets/objects/palatial_d00542_mug/model.usda
   registry/palatial_d00600_pencil_holder:
     bodies:
     - authored_density: null
@@ -13672,7 +13672,7 @@ masses:
       hint:
       - pencil holder
       mass_kg: 0.041
-    source: bimanual/assets/objects/palatial_d00600_pencil_holder/model.usda
+    source: realm/assets/objects/palatial_d00600_pencil_holder/model.usda
   registry/palatial_d00618_pitcher:
     bodies:
     - authored_density: null
@@ -13705,7 +13705,7 @@ masses:
       hint:
       - pitcher
       mass_kg: 0.62
-    source: bimanual/assets/objects/palatial_d00618_pitcher/model.usda
+    source: realm/assets/objects/palatial_d00618_pitcher/model.usda
   registry/palatial_d00623_plate:
     bodies:
     - authored_density: null
@@ -13738,7 +13738,7 @@ masses:
       hint:
       - plate
       mass_kg: 0.4266438
-    source: bimanual/assets/objects/palatial_d00623_plate/model.usda
+    source: realm/assets/objects/palatial_d00623_plate/model.usda
   registry/palatial_d00785_spoon_w:
     bodies:
     - authored_density: null
@@ -13771,7 +13771,7 @@ masses:
       hint:
       - tablespoon
       mass_kg: 0.045
-    source: bimanual/assets/objects/palatial_d00785_spoon_w/model.usda
+    source: realm/assets/objects/palatial_d00785_spoon_w/model.usda
   registry/palatial_d00820_storage_container_tray:
     bodies:
     - authored_density: null
@@ -13804,7 +13804,7 @@ masses:
       hint:
       - storage box
       mass_kg: 0.6
-    source: bimanual/assets/objects/palatial_d00820_storage_container_tray/model.usda
+    source: realm/assets/objects/palatial_d00820_storage_container_tray/model.usda
   registry/palatial_d00832_succulent:
     bodies:
     - authored_density: null
@@ -13837,7 +13837,7 @@ masses:
       hint:
       - pot plant
       mass_kg: 20.64089
-    source: bimanual/assets/objects/palatial_d00832_succulent/model.usda
+    source: realm/assets/objects/palatial_d00832_succulent/model.usda
   registry/palatial_d00860_teaspoon:
     bodies:
     - authored_density: null
@@ -13870,7 +13870,7 @@ masses:
       hint:
       - teaspoon
       mass_kg: 0.053
-    source: bimanual/assets/objects/palatial_d00860_teaspoon/model.usda
+    source: realm/assets/objects/palatial_d00860_teaspoon/model.usda
   registry/palatial_d00880_tray:
     bodies:
     - authored_density: null
@@ -13903,7 +13903,7 @@ masses:
       hint:
       - tray
       mass_kg: 0.52
-    source: bimanual/assets/objects/palatial_d00880_tray/model.usda
+    source: realm/assets/objects/palatial_d00880_tray/model.usda
   registry/palatial_d00890_pesto_jar:
     bodies:
     - authored_density: null
@@ -13936,7 +13936,7 @@ masses:
       hint:
       - jar of puree
       mass_kg: 0.3642945
-    source: bimanual/assets/objects/palatial_d00890_pesto_jar/model.usda
+    source: realm/assets/objects/palatial_d00890_pesto_jar/model.usda
   registry/palatial_d00917_water_bottle:
     bodies:
     - authored_density: null
@@ -13969,7 +13969,7 @@ masses:
       hint:
       - water bottle
       mass_kg: 0.4
-    source: bimanual/assets/objects/palatial_d00917_water_bottle/model.usda
+    source: realm/assets/objects/palatial_d00917_water_bottle/model.usda
   registry/palatial_d00941_wine_bottle:
     bodies:
     - authored_density: null
@@ -14002,7 +14002,7 @@ masses:
       hint:
       - bottle of wine
       mass_kg: 0.51
-    source: bimanual/assets/objects/palatial_d00941_wine_bottle/model.usda
+    source: realm/assets/objects/palatial_d00941_wine_bottle/model.usda
   registry/palatial_d00942_wine_glass:
     bodies:
     - authored_density: null
@@ -14035,7 +14035,7 @@ masses:
       hint:
       - goblet
       mass_kg: 0.2
-    source: bimanual/assets/objects/palatial_d00942_wine_glass/model.usda
+    source: realm/assets/objects/palatial_d00942_wine_glass/model.usda
   registry/power_battery_9v_a01:
     bodies:
     - authored_density: null
@@ -14068,7 +14068,7 @@ masses:
       hint:
       - battery
       mass_kg: 0.0442956
-    source: bimanual/assets/objects/power_battery_9v_a01/model.usda
+    source: realm/assets/objects/power_battery_9v_a01/model.usda
   registry/ppe_helmet_hardHat_a01:
     bodies:
     - authored_density: null
@@ -14104,7 +14104,7 @@ masses:
       hint:
       - hat
       mass_kg: 0.7077538
-    source: bimanual/assets/objects/ppe_helmet_hardHat_a01/model.usda
+    source: realm/assets/objects/ppe_helmet_hardHat_a01/model.usda
   registry/realm_beaker:
     bodies:
     - authored_density: null
@@ -14137,7 +14137,7 @@ masses:
       hint:
       - beaker
       mass_kg: 0.25
-    source: bimanual/assets/objects/realm_beaker/model.usda
+    source: realm/assets/objects/realm_beaker/model.usda
   registry/realm_bottle_v3:
     bodies:
     - authored_density: null
@@ -14170,7 +14170,7 @@ masses:
       hint:
       - realm usd bottle
       mass_kg: 203.6023
-    source: bimanual/assets/objects/realm_bottle_v3/model.usda
+    source: realm/assets/objects/realm_bottle_v3/model.usda
   registry/realm_camera_compact_nikon:
     bodies:
     - authored_density: null
@@ -14203,7 +14203,7 @@ masses:
       hint:
       - digital camera
       mass_kg: 0.07773379
-    source: bimanual/assets/objects/realm_camera_compact_nikon/model.usda
+    source: realm/assets/objects/realm_camera_compact_nikon/model.usda
   registry/realm_dental_floss:
     bodies:
     - authored_density: null
@@ -14236,7 +14236,7 @@ masses:
       hint:
       - dental floss
       mass_kg: 0.0352
-    source: bimanual/assets/objects/realm_dental_floss/model.usda
+    source: realm/assets/objects/realm_dental_floss/model.usda
   registry/realm_dice:
     bodies:
     - authored_density: null
@@ -14269,7 +14269,7 @@ masses:
       hint:
       - toy dice
       mass_kg: 0.1375
-    source: bimanual/assets/objects/realm_dice/model.usda
+    source: realm/assets/objects/realm_dice/model.usda
   registry/realm_dry_erase_marker:
     bodies:
     - authored_density: null
@@ -14302,7 +14302,7 @@ masses:
       hint:
       - marker
       mass_kg: 0.02
-    source: bimanual/assets/objects/realm_dry_erase_marker/model.usda
+    source: realm/assets/objects/realm_dry_erase_marker/model.usda
   registry/realm_gym_shoe:
     bodies:
     - authored_density: null
@@ -14335,7 +14335,7 @@ masses:
       hint:
       - gym shoe
       mass_kg: 0.1585525
-    source: bimanual/assets/objects/realm_gym_shoe/model.usda
+    source: realm/assets/objects/realm_gym_shoe/model.usda
   registry/realm_marker:
     bodies:
     - authored_density: null
@@ -14369,7 +14369,7 @@ masses:
       hint:
       - marker
       mass_kg: 0.0306
-    source: bimanual/assets/objects/realm_marker/model.usda
+    source: realm/assets/objects/realm_marker/model.usda
   registry/realm_pen_body:
     bodies:
     - authored_density: null
@@ -14415,7 +14415,7 @@ masses:
       hint:
       - pen
       mass_kg: 0.02006996
-    source: bimanual/assets/objects/realm_pen_body/model.usda
+    source: realm/assets/objects/realm_pen_body/model.usda
   registry/realm_pen_cap:
     bodies:
     - authored_density: null
@@ -14448,7 +14448,7 @@ masses:
       hint:
       - pen cap
       mass_kg: 0.0015
-    source: bimanual/assets/objects/realm_pen_cap/model.usda
+    source: realm/assets/objects/realm_pen_cap/model.usda
   registry/realm_small_klt:
     bodies:
     - authored_density: null
@@ -14481,7 +14481,7 @@ masses:
       hint:
       - klt
       mass_kg: 0.56
-    source: bimanual/assets/objects/realm_small_klt/model.usda
+    source: realm/assets/objects/realm_small_klt/model.usda
   registry/realm_soccer_ball:
     bodies:
     - authored_density: null
@@ -14514,7 +14514,7 @@ masses:
       hint:
       - soccer ball
       mass_kg: 0.43
-    source: bimanual/assets/objects/realm_soccer_ball/model.usda
+    source: realm/assets/objects/realm_soccer_ball/model.usda
   registry/realm_tea_bag:
     bodies:
     - authored_density: null
@@ -14547,7 +14547,7 @@ masses:
       hint:
       - tea bag
       mass_kg: 0.003094103
-    source: bimanual/assets/objects/realm_tea_bag/model.usda
+    source: realm/assets/objects/realm_tea_bag/model.usda
   registry/realm_test_tube_rack:
     bodies:
     - authored_density: null
@@ -14580,7 +14580,7 @@ masses:
       hint:
       - test tube rack
       mass_kg: 0.10528
-    source: bimanual/assets/objects/realm_test_tube_rack/model.usda
+    source: realm/assets/objects/realm_test_tube_rack/model.usda
   registry/realm_ticket:
     bodies:
     - authored_density: null
@@ -14613,7 +14613,7 @@ masses:
       hint:
       - ticket
       mass_kg: 0.00144
-    source: bimanual/assets/objects/realm_ticket/model.usda
+    source: realm/assets/objects/realm_ticket/model.usda
   registry/realm_toothbrush:
     bodies:
     - authored_density: null
@@ -14647,7 +14647,7 @@ masses:
       hint:
       - toothbrush
       mass_kg: 0.01354815
-    source: bimanual/assets/objects/realm_toothbrush/model.usda
+    source: realm/assets/objects/realm_toothbrush/model.usda
   registry/stationery_pen_metal_a01:
     bodies:
     - authored_density: null
@@ -14680,7 +14680,7 @@ masses:
       hint:
       - pen
       mass_kg: 0.01624698
-    source: bimanual/assets/objects/stationery_pen_metal_a01/model.usda
+    source: realm/assets/objects/stationery_pen_metal_a01/model.usda
   registry/stationery_pen_plastic_a01:
     bodies:
     - authored_density: null
@@ -14726,7 +14726,7 @@ masses:
       hint:
       - pen
       mass_kg: 0.03944498
-    source: bimanual/assets/objects/stationery_pen_plastic_a01/model.usda
+    source: realm/assets/objects/stationery_pen_plastic_a01/model.usda
   registry/stationery_pencil_watercolor_red_a01:
     bodies:
     - authored_density: null
@@ -14759,7 +14759,7 @@ masses:
       hint:
       - pencil
       mass_kg: 0.007283633
-    source: bimanual/assets/objects/stationery_pencil_watercolor_red_a01/model.usda
+    source: realm/assets/objects/stationery_pencil_watercolor_red_a01/model.usda
   registry/storage_basket_plastic_mini_a01:
     bodies:
     - authored_density: null
@@ -14793,7 +14793,7 @@ masses:
       hint:
       - shopping basket
       mass_kg: 0.03032297
-    source: bimanual/assets/objects/storage_basket_plastic_mini_a01/model.usda
+    source: realm/assets/objects/storage_basket_plastic_mini_a01/model.usda
   registry/storage_toolbox_standard_hardCase_d01:
     bodies:
     - authored_density: null
@@ -14904,7 +14904,7 @@ masses:
       hint:
       - toolbox
       mass_kg: 4.674304
-    source: bimanual/assets/objects/storage_toolbox_standard_hardCase_d01/model.usda
+    source: realm/assets/objects/storage_toolbox_standard_hardCase_d01/model.usda
   stationery_pen_metal_a01:
     bodies:
     - authored_density: 950.0
@@ -14937,7 +14937,7 @@ masses:
       hint:
       - pen
       mass_kg: 0.01624698
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/stationery_pen_metal_a01/simready_usd/sm_stationery_pen_metal_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/stationery_pen_metal_a01/simready_usd/sm_stationery_pen_metal_a01_01.usd
   stationery_pen_plastic_a01:
     bodies:
     - authored_density: 950.0
@@ -15021,7 +15021,7 @@ masses:
       hint:
       - pen
       mass_kg: 0.03457569
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/stationery_pen_plastic_a01/simready_usd/sm_stationery_pen_plastic_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/stationery_pen_plastic_a01/simready_usd/sm_stationery_pen_plastic_a01_01.usd
   stationery_pencil_watercolor_red_a01:
     bodies:
     - authored_density: 700.0
@@ -15054,7 +15054,7 @@ masses:
       hint:
       - pencil
       mass_kg: 0.007283633
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/stationery_pencil_watercolor_red_a01/simready_usd/sm_stationery_pencil_watercolor_red_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/stationery_pencil_watercolor_red_a01/simready_usd/sm_stationery_pencil_watercolor_red_a01_01.usd
   storage_basket_plastic_mini_a01:
     bodies:
     - authored_density: 950.0
@@ -15137,7 +15137,7 @@ masses:
       hint:
       - shopping basket
       mass_kg: 0.03032298
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/storage_basket_plastic_mini_a01/simready_usd/sm_storage_basket_plastic_mini_a01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/storage_basket_plastic_mini_a01/simready_usd/sm_storage_basket_plastic_mini_a01_01.usd
   storage_toolbox_standard_hardCase_d01:
     bodies:
     - authored_density: 950.0
@@ -15248,7 +15248,7 @@ masses:
       hint:
       - toolbox
       mass_kg: 4.674304
-    source: bimanual/assets/third_party/hf/nvidia__simready-assets/storage_toolbox_standard_hardCase_d01/simready_usd/sm_storage_toolbox_standard_hardCase_d01_01.usd
+    source: realm/assets/third_party/hf/nvidia__simready-assets/storage_toolbox_standard_hardCase_d01/simready_usd/sm_storage_toolbox_standard_hardCase_d01_01.usd
 plausible_mass_ratio:
 - 0.5
 - 1.5

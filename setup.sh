@@ -5,7 +5,7 @@
 #   ./setup.sh --apptainer [--sif-path P]   build realm.sif from .docker/realm.def (exports REALM_SIF)
 #   ./setup.sh --assets [--data-path D]     download the SimReady packages the catalogue references into
 #                                           D/realm_assets (default ./data), then the object list's other sources,
-#                                           rooms and HDRIs (realm.assets.registry_fetch) into D/realm_assets/bimanual,
+#                                           rooms and HDRIs (realm.assets.registry_fetch) into D/realm_assets/realm,
 #                                           and export REALM_DATA_PATH
 #   --force-build                           rebuild even if the image exists
 #
@@ -132,12 +132,12 @@ fetch_assets() {
     cd "$SCRIPT_DIR"
     REALM_ASSET_ROOT="$ASSET_ROOT" uv run python -m realm.assets.fetch --catalog
     # The object list's other sources (Hugging Face meshes the plans draw), the V-BG rooms and the default HDRIs,
-    # into the registry root beside the catalogue (realm.paths.bimanual_root: $REALM_ASSET_ROOT/bimanual), after
+    # into the registry root beside the catalogue (realm.paths.realm_asset_dir: $REALM_ASSET_ROOT/realm), after
     # staging the checkout's shipped half of it (committed sources, the room dependency manifest).
-    echo "Fetching the object list's other sources, the rooms and the HDRIs into $ASSET_ROOT/bimanual ..."
-    mkdir -p "$ASSET_ROOT/bimanual/assets"
-    cp -R -n "$SCRIPT_DIR/custom_assets/bimanual/." "$ASSET_ROOT/bimanual/"
-    REALM_ASSET_ROOT="$ASSET_ROOT" REALM_BIMANUAL_ROOT="$ASSET_ROOT/bimanual" \
+    echo "Fetching the object list's other sources, the rooms and the HDRIs into $ASSET_ROOT/realm ..."
+    mkdir -p "$ASSET_ROOT/realm/assets"
+    cp -R -n "$SCRIPT_DIR/custom_assets/realm/." "$ASSET_ROOT/realm/"
+    REALM_ASSET_ROOT="$ASSET_ROOT" REALM_ASSET_DIR="$ASSET_ROOT/realm" \
       uv run python -m realm.assets.registry_fetch
     export REALM_DATA_PATH="$DATA_PATH"
     add_to_bashrc "REALM_DATA_PATH" "$DATA_PATH"

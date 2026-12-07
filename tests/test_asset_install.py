@@ -1,7 +1,7 @@
 """R7.4 / A-R55: the documented install (``setup.sh --assets`` = catalogue + registry fetch) and the asset check resolve
-the same files. One registry-root rule (``realm.paths.bimanual_root``) and one SimReady lookup
+the same files. One registry-root rule (``realm.paths.realm_asset_dir``) and one SimReady lookup
 (``realm.assets.wrappers.simready_package``) serve ``realm validate --assets`` and the scene build; with
-``REALM_BIMANUAL_ROOT`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""
+``REALM_ASSET_DIR`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""
 from pathlib import Path
 
 from realm import paths as P
@@ -21,31 +21,31 @@ def _package(base: Path, folder: str) -> Path:
 
 def test_registry_root_rule(tmp_path):
     assets = tmp_path / "realm_assets"
-    assert P.bimanual_root({}) == P.REPO_ROOT / "custom_assets/bimanual"
-    assert P.bimanual_root({"REALM_ASSET_ROOT": str(assets)}) == P.REPO_ROOT / "custom_assets/bimanual"  # no assets/
-    (assets / "bimanual/assets").mkdir(parents=True)
-    assert P.bimanual_root({"REALM_ASSET_ROOT": str(assets)}) == assets / "bimanual"
+    assert P.realm_asset_dir({}) == P.REPO_ROOT / "custom_assets/realm"
+    assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == P.REPO_ROOT / "custom_assets/realm"  # no assets/
+    (assets / "realm/assets").mkdir(parents=True)
+    assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == assets / "realm"
     # set: exactly as before, whatever the asset root holds
-    assert P.bimanual_root({"REALM_BIMANUAL_ROOT": "/x/y", "REALM_ASSET_ROOT": str(assets)}) == Path("/x/y")
+    assert P.realm_asset_dir({"REALM_ASSET_DIR": "/x/y", "REALM_ASSET_ROOT": str(assets)}) == Path("/x/y")
 
 
 def test_simready_beside_the_registry_root_is_unchanged_with_the_variable_set(tmp_path, monkeypatch):
     assets, other = tmp_path / "realm_assets", tmp_path / "elsewhere"
     _package(other / "simready", "food_produce_banana_a01")             # only under $REALM_ASSET_ROOT/simready
     monkeypatch.setenv("REALM_ASSET_ROOT", str(other))
-    monkeypatch.setenv("REALM_BIMANUAL_ROOT", str(assets / "bimanual"))
-    assert W.simready_package("food_produce_banana_a01", assets / "bimanual") is None
-    assert W.source_usd(HF + "food_produce_banana_a01", assets / "bimanual") is None
+    monkeypatch.setenv("REALM_ASSET_DIR", str(assets / "realm"))
+    assert W.simready_package("food_produce_banana_a01", assets / "realm") is None
+    assert W.source_usd(HF + "food_produce_banana_a01", assets / "realm") is None
     beside = _package(assets / "simready", "food_produce_banana_a01")   # beside the root: found, as before
-    assert W.source_usd(HF + "food_produce_banana_a01", assets / "bimanual") == beside
+    assert W.source_usd(HF + "food_produce_banana_a01", assets / "realm") == beside
 
 
 def test_simready_under_the_asset_root_without_the_variable(tmp_path, monkeypatch):
     assets = tmp_path / "realm_assets"
     usd = _package(assets / "simready", "kitchenware_bowl_c01")
-    monkeypatch.delenv("REALM_BIMANUAL_ROOT", raising=False)
+    monkeypatch.delenv("REALM_ASSET_DIR", raising=False)
     monkeypatch.setenv("REALM_ASSET_ROOT", str(assets))
-    checkout_root = tmp_path / "checkout/custom_assets/bimanual"         # a root not beside the catalogue
+    checkout_root = tmp_path / "checkout/custom_assets/realm"         # a root not beside the catalogue
     assert W.simready_package("kitchenware_bowl_c01", checkout_root) == assets / "simready/kitchenware_bowl_c01"
     assert W.source_usd(HF + "kitchenware_bowl_c01", checkout_root) == usd
     assert W.source_usd(HF + "not_installed_a01", checkout_root) is None
@@ -91,9 +91,9 @@ def test_setup_assets_runs_the_registry_fetch_after_the_catalogue():
     text = (ROOT / "setup.sh").read_text()
     body = text[text.index("fetch_assets() {"):]
     assert body.index("realm.assets.fetch --catalog") < body.index("realm.assets.registry_fetch")
-    assert 'REALM_BIMANUAL_ROOT="$ASSET_ROOT/bimanual"' in body
+    assert 'REALM_ASSET_DIR="$ASSET_ROOT/realm"' in body
     page = (ROOT / "wiki/Installation.md").read_text()
-    assert "python -m realm.assets.registry_fetch" in page and "bimanual" not in page.split("## Assets")[1].split("## ")[0]
+    assert "python -m realm.assets.registry_fetch" in page and "bimanual" not in page
 
 
 def test_a_release_tree_fetches_the_isaac_assets_its_plans_draw(tmp_path, monkeypatch):

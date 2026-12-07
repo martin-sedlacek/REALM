@@ -11,7 +11,6 @@ import argparse
 import dataclasses
 
 from realm.config.engine import RenderSettings, full_res_or_env
-from realm.config.knobs import SCENE_OVERRIDES
 from realm.config.perf import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
 from realm.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
@@ -52,15 +51,12 @@ FLAGS = [
     (("--model_name",), dict(type=str)),
     (("--port",), dict(_ENTRY, type=int)),
     (("--host",), dict(_ENTRY, type=str, help="Inference server host")),
-    (("--batched_inference", "--batched"), dict(action="store_true",
-                                                help="one request per wave; requires REALM's batched policy server "
-                                                "(packages/openpi-batch-server, serve_batched.py)")),
     (("--experiment_name", "--tag"), dict(_ENTRY)),
     (("--run_id",), dict(_ENTRY, type=str)),
     (("--log_dir", "--out"), dict(_ENTRY, type=str, help="log root; the run goes to "
                                   "<log_dir>/<experiment_name>[/<model_name>][/<run_id>]")),
     (("--robot",), dict(type=str, help="robot settings (realm/config/robots/<name>.yaml): DROID")),
-    (("--background",), dict(_ENTRY, help="studio, room:NAME, hdri:NAME or bimanual_studio "
+    (("--background",), dict(_ENTRY, help="studio, room:NAME, hdri:NAME or studio_look "
                              "(the studio with another set of lights, floor and table material)")),
     (("--control",), dict(type=str, default=None, choices=CONTROL_MODES, help="robot command space")),
     (("--rendering_mode", "--render"), dict(_ENTRY, type=str, choices=RENDERING_MODES, help="render quality, mapped "
@@ -98,8 +94,6 @@ FLAGS = [
     (("--max_render_interval",), dict(type=int, default=RenderConfig.max_render_interval, help="DROID, while "
                                       "recording: at most this many blind steps between two video frames (no effect "
                                       "with --no_record)")),
-    *[((f"--{name}",), dict(type=str, default=None, help=f"shared robots: scene override, exported as "
-                            f"BIMAN_{name.upper()} (wiki/Environment-Variables.md)")) for name in SCENE_OVERRIDES],
     (("--sim_preset",), dict(type=str, default=None, choices=SIM_PRESET_NAMES, help="physics + renderer + dt preset "
                              "(realm/sim/presets.py); default: presets.DEFAULT_PRESET (physx: Isaac Sim PhysX + Kit "
                              "RTX)")),
@@ -164,7 +158,7 @@ def evaluate_kwargs(args, log_dir, preset):
         max_render_interval=args.max_render_interval, render_passes=args.render_passes,
         video_every=args.video_every, sim_preset=preset, seed=args.seed, device=args.device,
         depth=args.depth, segmentation=args.segmentation, perf=args.perf, background=args.background,
-        batched=args.batched_inference, full_res=args.full_res, fresh_scenes=args.fresh_scenes)
+        full_res=args.full_res, fresh_scenes=args.fresh_scenes)
 
 
 def run_config(args, log_dir, preset):
@@ -180,8 +174,6 @@ def run_evaluation_cli(*, vectorized=False, entry=None):
     RenderSettings.from_env()  # refuses the removed REALM_RENDER_SCALE before a runtime starts
     log_dir = resolve_args(args, entry)
     full_res = full_res_or_env(args.full_res)
-    if any(getattr(args, name) is not None for name in SCENE_OVERRIDES):
-        raise ValueError(f"--{', --'.join(SCENE_OVERRIDES)} are shared-engine scene overrides; DROID takes none")
     require_droid_task_execution(args.task or SUPPORTED_TASKS[args.task_id], robot=droid_robot(args.robot))
     if not args.no_record:
         ffmpeg_executable()     # before the runtime starts (realm.video.ffmpeg_executable)

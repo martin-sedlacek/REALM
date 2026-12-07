@@ -357,6 +357,8 @@ SCENARIOS = {
 #: Every report, summary and returned-rows digest changed on 2026-11-22 (contact-force) by the two environment
 #: contact force columns alone (env_contact_force_peak / env_contact_impulse, scripted forces in the fakes): with
 #: RESULT_COLUMNS and result_row patched back to the old column set, all eight scenarios reproduce their earlier pins.
+#: The plan files' digests changed on 2026-12-07 by the asset directory's rename (``bimanual/`` -> ``realm/`` in
+#: every object path) and the removed ``policy.batched`` record alone; reports, qpos, actions and videos keep their pins.
 #: The pins, ``tests/golden/driver_replay.json`` (``python tests/test_driver_replay.py --update`` rewrites them; the
 #: DROID release cut repinned them, whose plans record its version).
 GOLDEN = Path(__file__).resolve().parent / "golden" / "driver_replay.json"

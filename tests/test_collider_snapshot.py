@@ -147,13 +147,13 @@ def audit_items() -> list:
         if obj.kind != "usd":
             continue
         usd = expand_path(obj.usd_path)
-        rel = usd.split("/bimanual/", 1)[1] if "/bimanual/" in usd else None
+        rel = usd.split("/realm/", 1)[1] if "/realm/" in usd else None
         if rel in registry:
             reg_key, r = registry[rel]
             from realm.sim.wrapper_usd import wrapper_file
 
             items[("registry", key)] = ("registry", key, wrapper_file(reg_key, r, obj.native_extent,
-                                                                       root=Path(root) / "bimanual"), scale,
+                                                                       root=Path(root) / "realm"), scale,
                                         dict(mass_key=f"registry/{reg_key}", articulated=bool(r.get("articulated")),
                                              role=obj.role))
             pkg = r.get("package")
@@ -235,7 +235,7 @@ def _require_assets():
     pytest.importorskip("scipy")
     from realm.assets.catalog import asset_root
 
-    sources = Path(asset_root()) / "bimanual/assets/third_party"
+    sources = Path(asset_root()) / "realm/assets/third_party"
     if not sources.is_dir():
         pytest.skip(f"no asset root with the registry sources at {sources} (set REALM_ASSET_ROOT)")
 

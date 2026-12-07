@@ -17,7 +17,7 @@ objects:
 - name: bottle_of_water
   role: main
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_beverage_bottledWater_c01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_beverage_bottledWater_c01/model.usda
   native_extent:
   - 0.05918
   - 0.05918
@@ -40,7 +40,7 @@ objects:
 - name: lid
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00494_lid/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00494_lid/model.usda
   native_extent:
   - 0.29887
   - 0.29814
@@ -63,7 +63,7 @@ objects:
 - name: orange
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_produce_orange_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_produce_orange_a01/model.usda
   native_extent:
   - 0.09968
   - 0.09998
@@ -86,7 +86,7 @@ objects:
 - name: bowl
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_bowl_c01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_bowl_c01/model.usda
   native_extent:
   - 0.14669
   - 0.14669
@@ -109,7 +109,7 @@ objects:
 - name: frying_pan
   role: immutable
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00329_frying_pan_pot/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00329_frying_pan_pot/model.usda
   native_extent:
   - 0.37168
   - 0.2408

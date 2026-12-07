@@ -67,7 +67,7 @@ _RING = 32
 
 
 def registry_entries():
-    "{registry key: entry} of the movable, non-articulated bimanual registry assets with known extents."
+    "{registry key: entry} of the movable, non-articulated REALM registry assets with known extents."
     from realm.assets.registry import registry
 
     from realm.assets.wrappers import is_built
@@ -635,7 +635,7 @@ def main():
     parser.add_argument("--base_task", default=twin_config("put_green_block_into_bowl"),
                         help="its current measured support footprint carries the contained probe grid")
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--registry", action="store_true", help="with --packages all: the bimanual registry too")
+    parser.add_argument("--registry", action="store_true", help="with --packages all: the REALM registry too")
     parser.add_argument("--isolate", action="store_true", help="rerun the assets of a NaN wave one per wave")
     parser.add_argument("--verdicts", type=Path, help="collider gate file to update (skips assets already gated)")
     add_realm_launcher_args(parser)

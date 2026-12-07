@@ -10,7 +10,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from realm.inference.observations import ObservationBatcher
 
 
 def hold_chunk(action, rows):
@@ -33,33 +32,17 @@ def queue_steps_to_query(queues, active=None):
 
 class ChunkClient:
     parallel = False
-    parallel_observations = False
-    batched = False
     keep_rows = None
     single_action = False
     clients = ()
     _pool = None
     _active = None
-    _observations = None
-
-    def _connect(self, host, port, num_envs, batched):
-        "A shared-engine websocket policy: one connection per env, or one for a batched server."
-        from openpi_client.websocket_client_policy import WebsocketClientPolicy
-
-        self.batched = batched
-        self.clients = [WebsocketClientPolicy(host=host, port=port)
-                        for _ in range(1 if batched else num_envs)]
-        self.queues = [deque() for _ in range(num_envs)]
-        self._observations = ObservationBatcher()
 
     def request(self, i, obs, prompt):
         raise NotImplementedError
 
     def infer_one(self, i, request):
         return self.clients[i].infer(request)
-
-    def infer_batch(self, requests):
-        return self.clients[0].infer({"batch": requests})["batch"]
 
     def chunk(self, result):
         return result
@@ -97,17 +80,7 @@ class ChunkClient:
         "Query the policy for every env in ``need`` and queue the answers in ``need`` order, whatever the fan-out."
         if not need:
             return
-        if self.batched:
-            if self.parallel_observations:
-                if self._observations is None:
-                    self._observations = ObservationBatcher()
-                requests = self._observations.map(request, need)
-            else:
-                requests = [request(i) for i in need]
-            results = self.infer_batch(requests)
-            if len(results) != len(need):
-                raise ValueError("policy returned a different batch size")
-        elif self.parallel and len(need) > 1:
+        if self.parallel and len(need) > 1:
             if self._pool is None:
                 self._pool = ThreadPoolExecutor(len(self.queues), thread_name_prefix="policy")
             results = list(self._pool.map(lambda i: self.infer_one(i, request(i)), need))
@@ -124,8 +97,6 @@ class ChunkClient:
 
     def shutdown(self):
         "Stop the worker threads; the connections stay open."
-        if self._observations is not None:
-            self._observations.close()
         if self._pool is not None:
             self._pool.shutdown(wait=True)
             self._pool = None

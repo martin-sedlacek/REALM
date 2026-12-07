@@ -24,7 +24,7 @@ objects:
 - name: mug
   role: main
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_mug_c01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_mug_c01/model.usda
   native_extent:
   - 0.09688
   - 0.14451
@@ -47,7 +47,7 @@ objects:
 - name: chocolate_bar
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00127_chocolate/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00127_chocolate/model.usda
   native_extent:
   - 0.17742
   - 0.09984
@@ -96,7 +96,7 @@ objects:
 - name: bag_of_cookies
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_processed_chips_b01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_processed_chips_b01/model.usda
   native_extent:
   - 0.1625
   - 0.10789

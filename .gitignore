@@ -156,10 +156,10 @@ cython_debug/
 .DS_Store
 
 # REALM Project specific
-custom_assets/bimanual/assets/third_party/hf/
-custom_assets/bimanual/assets/third_party/isaac/
-custom_assets/bimanual/assets/third_party/polyhaven/
-custom_assets/bimanual/tmp/
+custom_assets/realm/assets/third_party/hf/
+custom_assets/realm/assets/third_party/isaac/
+custom_assets/realm/assets/third_party/polyhaven/
+custom_assets/realm/tmp/
 outputs/
 imagined_videos/
 val_videos/

@@ -16,8 +16,8 @@ from realm.assets.wrappers import key_of
 
 SHIPPED_ENV = "REALM_SHIPPED_ASSETS"
 #: A registry stand-in's path, whatever asset root it sits under.
-WRAPPER = re.compile(r"bimanual/(assets/objects/[^/]+/model\.usda)$")
-THIRD_PARTY = "bimanual/assets/third_party/hf/nvidia__simready-assets"
+WRAPPER = re.compile(r"realm/(assets/objects/[^/]+/model\.usda)$")
+THIRD_PARTY = "realm/assets/third_party/hf/nvidia__simready-assets"
 
 
 #: ``REALM_SHIPPED_ASSETS`` values that keep the registry wrappers.
@@ -71,7 +71,7 @@ def wrapper_rotation(key, row, root, size=None):
 
 @lru_cache(maxsize=512)
 def _package_of(wrapper: str, root: str, size=None):
-    """Pose-independent ``(facts or None, why)`` of one wrapper path (relative to ``bimanual/``) at ``size`` under
+    """Pose-independent ``(facts or None, why)`` of one wrapper path (relative to ``realm/``) at ``size`` under
     one root."""
     import numpy as np
 
@@ -86,7 +86,7 @@ def _package_of(wrapper: str, root: str, size=None):
     facts = inspect_stage(str(usd))
     if not facts["bodies"]:  # several (bottle + cap) spawn as one welded body (layout.merged_body)
         return None, f"{key}: {pkg} has no rigid body"
-    rot = wrapper_rotation(key, entry, Path(root) / "bimanual", size)
+    rot = wrapper_rotation(key, entry, Path(root) / "realm", size)
     perm = np.abs(rot)
     if not np.allclose(perm, np.round(perm), atol=1e-6):
         return None, f"{key}: wrapper rotation is not a 90-degree multiple"

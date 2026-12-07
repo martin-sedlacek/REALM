@@ -197,7 +197,7 @@ def test_parallel_chunk_queries_reuse_workers_and_preserve_slot_order():
             return observation
 
     class Policy(ChunkClient):
-        parallel, batched = True, False
+        parallel = True
         clients = [Socket(), Socket()]
 
         def request(self, i, obs, prompt):
@@ -218,8 +218,7 @@ def test_parallel_chunk_queries_reuse_workers_and_preserve_slot_order():
     assert policy._pool is None
 
 
-@pytest.mark.parametrize("batched", [False, True])
-def test_shared_queries_and_render_schedule_ignore_finished_slots(batched):
+def test_shared_queries_and_render_schedule_ignore_finished_slots():
     from collections import deque
 
     from realm.inference.chunks import ChunkClient
@@ -228,10 +227,8 @@ def test_shared_queries_and_render_schedule_ignore_finished_slots(batched):
 
     class Server:
         def infer(self, request):
-            slots = request["batch"] if batched else [request]
-            calls.extend(slots)
-            actions = [np.full((2, 3), slot) for slot in slots]
-            return {"batch": actions} if batched else actions[0]
+            calls.append(request)
+            return np.full((2, 3), request)
 
     class Policy(ChunkClient):
         def request(self, i, obs, prompt):
@@ -241,7 +238,7 @@ def test_shared_queries_and_render_schedule_ignore_finished_slots(batched):
             return response
 
     policy = Policy()
-    policy.batched, policy.clients = batched, [Server(), Server(), Server()]
+    policy.clients = [Server(), Server(), Server()]
     policy.queues = [deque(), deque(), deque()]
     obs = dict(prompt=["a", "b", "c"])
     hold = np.full((3, 3), -1)
@@ -297,29 +294,6 @@ def test_droid_policy_keeps_env_order_and_holds_finished_envs(parallel, monkeypa
         assert [c.calls for c in clients] == [[0], [], [2], [3]]
     finally:
         chunks.shutdown()
-
-
-def test_droid_batch_queries_only_empty_active_slots_and_consumes_chunks(monkeypatch):
-    from realm.inference.client import PolicyChunks
-
-    class Batch:
-        calls = []
-
-        def infer_batch(self, requests):
-            self.calls.append(requests)
-            return [np.full((2, 8), r["slot"]+10) for r in requests]
-
-    monkeypatch.setattr(rollout, "inference_request", lambda env, i, extracted, ee: {"slot": extracted})
-    active = np.array([True, False, True])
-    client = Batch()
-    chunks = PolicyChunks([client], 3, 2, batched=True)
-    chunks.push(2, np.full(8, 2))                      # a 1-D answer is one action (DROID's contract)
-    policy = rollout.DroidPolicy(chunks, SimpleNamespace(env=None, count=3, extracted=lambda obs, i: obs.member(i)))
-    first = policy.act(_Obs(), active=active, hold=_hold(3))
-    second = policy.act(_Obs(), active=active, hold=_hold(3))
-    assert first[:, 0].tolist() == [10, -1, 2]
-    assert second[:, 0].tolist() == [10, -1, 12]
-    assert client.calls == [[{"slot": 0}], [{"slot": 2}]]
 
 
 def test_a_wave_spawns_only_the_rooms_it_shows_with_the_nominal_light_scale():

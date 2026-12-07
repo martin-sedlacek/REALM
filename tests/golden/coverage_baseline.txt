@@ -9,7 +9,6 @@ realm/artifacts.py                                       54     44    19%
 realm/benchmark_audit.py                                 31      0   100%
 realm/config/engine.py                                  159      1    99%
 realm/config/io.py                                       31      2    94%
-realm/config/knobs.py                                    96      0   100%
 realm/config/perf.py                                     12      0   100%
 realm/config/shared.py                                  110      0   100%
 realm/environments/__init__.py                            0      0   100%
@@ -63,7 +62,6 @@ realm/geometry.py                                       108     19    82%
 realm/inference/__init__.py                               0      0   100%
 realm/inference/chunks.py                                98     13    87%
 realm/inference/client.py                                85     13    85%
-realm/inference/observations.py                          16      0   100%
 realm/inference/utils.py                                 20      0   100%
 realm/metrics.py                                        155      1    99%
 realm/paths.py                                           48      0   100%

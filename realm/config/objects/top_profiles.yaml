@@ -1571,7 +1571,7 @@ skipped: ['handTool_wrench_adjustable_a01: measured extent [0.2096, 0.0564, 0.01
     recorded [0.173, 0.173, 0.06]', 'registry/forgecad_desk_lamp: measured extent [0.434, 0.1896, 0.4718] is not the recorded [0.43686, 0.18963, 0.47431]', 'registry/forgecad_kitchen_wall_cabinet: measured
     extent [0.6, 0.412, 0.72] is not the recorded [0.412, 0.6, 0.72]', 'registry/forgecad_light_switch_plate: measured extent [0.151, 0.0828, 0.08] is not the recorded [0.0828, 0.08, 0.151]', 'registry/forgecad_microwave_oven:
     measured extent [0.48, 0.366, 0.28] is not the recorded [0.366, 0.48, 0.28]', 'registry/palatial_d00179_poultry_shears: measured extent [0.215, 0.0845, 0.0123] is not the recorded [0.21837, 0.11298,
-    0.01558]', 'registry/realm_beaker: bimanual/assets/objects/realm_beaker/model.usda: no render mesh', 'registry/realm_dental_floss: bimanual/assets/objects/realm_dental_floss/model.usda: no render mesh',
-  'registry/realm_dice: bimanual/assets/objects/realm_dice/model.usda: no render mesh', 'registry/realm_marker: bimanual/assets/objects/realm_marker/model.usda: no render mesh', 'registry/realm_tea_bag:
-    bimanual/assets/objects/realm_tea_bag/model.usda: no render mesh', 'registry/realm_test_tube_rack: bimanual/assets/objects/realm_test_tube_rack/model.usda: no render mesh', 'registry/realm_ticket: bimanual/assets/objects/realm_ticket/model.usda:
-    no render mesh', 'registry/realm_toothbrush: bimanual/assets/objects/realm_toothbrush/model.usda: no render mesh']
+    0.01558]', 'registry/realm_beaker: realm/assets/objects/realm_beaker/model.usda: no render mesh', 'registry/realm_dental_floss: realm/assets/objects/realm_dental_floss/model.usda: no render mesh',
+  'registry/realm_dice: realm/assets/objects/realm_dice/model.usda: no render mesh', 'registry/realm_marker: realm/assets/objects/realm_marker/model.usda: no render mesh', 'registry/realm_tea_bag:
+    realm/assets/objects/realm_tea_bag/model.usda: no render mesh', 'registry/realm_test_tube_rack: realm/assets/objects/realm_test_tube_rack/model.usda: no render mesh', 'registry/realm_ticket: realm/assets/objects/realm_ticket/model.usda:
+    no render mesh', 'registry/realm_toothbrush: realm/assets/objects/realm_toothbrush/model.usda: no render mesh']

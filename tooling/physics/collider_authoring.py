@@ -369,7 +369,7 @@ def _registry_files(usd_path: str, size) -> list:
     if key is None:
         return []
     row = reg[key]
-    root = Path(asset_root()) / "bimanual"      # where the asset fetch puts the sources and the wrapper cache
+    root = Path(asset_root()) / "realm"      # where the asset fetch puts the sources and the wrapper cache
     out = []
     if row.get("source"):
         src = source_usd(row["source"], root)

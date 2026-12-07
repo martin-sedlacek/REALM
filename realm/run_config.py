@@ -73,7 +73,6 @@ class PolicyConfig:
     host: str = _API["host"]
     port: int = _API["port"]
     horizon: int = _API["horizon"]
-    batched: bool = False
 
 
 @dataclass(frozen=True)
@@ -162,7 +161,7 @@ class RunConfig:
             fresh_scenes=flat["fresh_scenes"], sim_preset=flat["sim_preset"], physics=flat["physics"],
             renderer=flat["renderer"],
             policy=PolicyConfig(model_type=flat["model_type"], host=flat["host"], port=flat["port"],
-                                horizon=flat["horizon"], batched=flat["batched"]),
+                                horizon=flat["horizon"]),
             render=RenderConfig.from_passes(
                 flat["render_passes"], render_on_demand=flat["render_on_demand"],
                 n_pre_obs_renders=flat["n_pre_obs_renders"], max_render_interval=flat["max_render_interval"],
@@ -186,7 +185,7 @@ class RunConfig:
             video_every=self.render.video_every, sim_preset=self.sim_preset,
             physics=self.physics, renderer=self.renderer, seed=self.seed, device=self.device,
             config_root=self.config_root, depth=self.cameras.depth, segmentation=self.cameras.segmentation,
-            perf=self.perf, background=self.background, batched=self.policy.batched, full_res=self.render.full_res,
+            perf=self.perf, background=self.background, full_res=self.render.full_res,
             fresh_scenes=self.fresh_scenes,
         )
 

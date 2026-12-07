@@ -9,7 +9,7 @@ from realm.sim.arrays import lab_q
 from realm.sim.rooms import ROOMS
 
 #: DROID only, opt-in: the shared engine's studio look around the unchanged DROID scene (visual only).
-STUDIO_LOOK = "bimanual_studio"
+STUDIO_LOOK = "studio_look"
 
 DEFAULT_BACKGROUND = "studio"
 

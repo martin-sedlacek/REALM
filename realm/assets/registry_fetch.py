@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import shutil
 import sys
 import urllib.parse
@@ -22,7 +23,6 @@ from realm.assets.registry import registry
 from realm.assets.wrappers import is_built, source_usd
 from realm.assets.isaac import BASE, DEFAULT_ASSETS, DEST, KLT_BIN
 from realm.assets.isaac import fetch as fetch_isaac
-from realm.config.knobs import DebugKnobs
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -53,7 +53,7 @@ POLYHAVEN_HDRIS = {
 }
 #: The HDRIs fetched and verified for offline runs.
 DEFAULT_HDRIS = ("empty_warehouse_01", "empty_workshop", "lythwood_room", "hospital_room", "brown_photostudio_02")
-USER_AGENT = {"User-Agent": "realm.sim.bimanual-asset-fetcher/1.0"}
+USER_AGENT = {"User-Agent": "realm-asset-fetcher/1.0"}
 PEN_DIR = "assets/third_party/nvidia_physicalai/pen_plastic_capped_loose"
 
 
@@ -162,10 +162,16 @@ def _fetchable(row) -> bool:
     return is_built(row) and not row.get("procedural")
 
 
+def auto_download() -> bool:
+    "Whether a missing room or HDRI is fetched on first use: ``REALM_AUTO_DOWNLOAD`` unset, empty or ``1``."
+    value = os.environ.get("REALM_AUTO_DOWNLOAD")
+    return not value or value == "1"
+
+
 def ensure_room_asset(room_usd_path):
     "Ensure an Isaac Sim room USD and its referenced materials/textures exist under assets/third_party/isaac/."
     p = Path(room_usd_path)
-    if p.exists() or not DebugKnobs.from_env().auto_download:
+    if p.exists() or not auto_download():
         return p
 
     try:
@@ -194,7 +200,7 @@ def ensure_hdri_asset(name):
     hit = find_hdri(name)
     if hit is not None:
         return hit
-    if not DebugKnobs.from_env().auto_download:
+    if not auto_download():
         return None
     stem = name
     for suf in ("_2k", "_4k"):

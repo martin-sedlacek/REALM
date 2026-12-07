@@ -33,7 +33,7 @@ def _spawn_mass(usd: str, scale, hints):
 def _cases():
     from realm.assets.catalog import asset_root
 
-    if not (Path(asset_root()) / "bimanual").is_dir():
+    if not (Path(asset_root()) / "realm").is_dir():
         return []
     from tooling.common import TWIN_TASKS
     from tooling.physics import reference_rollouts as rr

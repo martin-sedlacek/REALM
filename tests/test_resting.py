@@ -108,7 +108,7 @@ def test_a_scaled_tilted_or_closed_container_is_measured_as_it_stands():
 def test_profile_keys_name_the_asset_not_the_path_spelling():
     def usd(path):
         return ObjectSpec(name="o", role="distractor", kind="usd", usd_path=path, position=[0, 0, 0])
-    assert profile_key(usd("${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_tray_a01/model.usda")) \
+    assert profile_key(usd("${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_tray_a01/model.usda")) \
         == "registry/kitchenware_tray_a01"
     assert profile_key(usd("/data/realm_assets/simready/kitchenware_tray_a01/simready_usd/sm_kitchenware_tray_a01_01.usd")) \
         == "kitchenware_tray_a01"
@@ -129,7 +129,7 @@ def test_a_rows_profile_turns_with_the_axes_its_size_gives():
 
     def tray(box):
         return ObjectSpec(name="t", role="target", kind="usd", position=[0, 0, 0], bounding_box=box,
-                          usd_path="${REALM_ASSET_ROOT}/bimanual/assets/objects/"
+                          usd_path="${REALM_ASSET_ROOT}/realm/assets/objects/"
                                    "palatial_d00820_storage_container_tray/model.usda")
     assert registry_axes(tray([0.1089, 0.1595, 0.0539])) == (0, 1, 2)
     assert registry_axes(tray([0.235, 0.251, 0.057])) == (1, 0, 2)
@@ -153,7 +153,7 @@ def test_the_recorded_profiles_are_well_formed():
 # ------------------------------------------------------------------------------------------------
 # EnvSpec: riders and replace_object use the same rule (the real tray profile)
 # ------------------------------------------------------------------------------------------------
-TRAY = dict(kind="usd", usd_path="${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_tray_a01/model.usda",
+TRAY = dict(kind="usd", usd_path="${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_tray_a01/model.usda",
             native_extent=[0.26731, 0.44968, 0.07136])
 
 

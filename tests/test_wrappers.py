@@ -17,7 +17,7 @@ from realm.assets.registry import registry
 from realm.paths import host_asset_root
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = Path(os.environ.get("REALM_BIMANUAL_ROOT", host_asset_root(os.environ) / "bimanual"))
+SOURCES = Path(os.environ.get("REALM_ASSET_DIR", host_asset_root(os.environ) / "realm"))
 #: Every field a row may carry: inputs, labels and measured fields (realm/assets/wrappers.py).
 ROW_FIELDS = set(w.INPUTS) | set(w.MEASURED) | {
     "category", "noun", "package", "domain", "vessel", "license", "note", "usd", "sha256"}
@@ -25,7 +25,7 @@ NEUTRAL_KEY = re.compile(r"^(palatial_d\d{5}_[a-z0-9_]+|forgecad_[a-z0-9_]+|real
 
 
 def test_no_wrapper_files_ship_in_the_repo():
-    assert not (ROOT / "custom_assets/bimanual/assets/objects").exists()
+    assert not (ROOT / "custom_assets/realm/assets/objects").exists()
     assert w.REGISTRY_FILE == ROOT / "realm/config/objects/objects.yaml"
 
 
@@ -59,7 +59,7 @@ def test_every_row_is_built_or_names_its_own_file():
 
 def test_logical_paths_map_to_keys_under_any_root():
     reg = registry()
-    for prefix in ("", "/data/realm_assets/bimanual/", "${REALM_ASSET_ROOT}/bimanual/"):
+    for prefix in ("", "/data/realm_assets/realm/", "${REALM_ASSET_ROOT}/realm/"):
         assert w.key_of(prefix + "assets/objects/kitchenware_mug_c01/model.usda", reg) == "kitchenware_mug_c01"
         assert w.key_of(prefix + "assets/objects/realm_ticket/model.usda", reg) == "realm_ticket"
     assert w.key_of("/data/realm_assets/simready/x/simready_usd/sm_x_01.usd", reg) is None
@@ -113,7 +113,7 @@ def test_the_list_records_what_its_wrapper_measures(key, tmp_path):
     row = registry()[key]
     assert resolve("/elsewhere/table.usd") == "/elsewhere/table.usd"
     if not row.get("procedural") and w.source_usd(row["source"], SOURCES) is None:
-        pytest.skip(f"{key}: source not under {SOURCES} (set REALM_BIMANUAL_ROOT)")
+        pytest.skip(f"{key}: source not under {SOURCES} (set REALM_ASSET_DIR)")
     facts = build(key, row, tmp_path / "model.usda", root=SOURCES)
     for field, value in facts.items():
         if field == "native_extent":

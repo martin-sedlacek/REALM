@@ -361,7 +361,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     from realm.assets.catalog import asset_root
 
-    root = Path(asset_root()) / "bimanual"
+    root = Path(asset_root()) / "realm"
     result = census(args.seed, root, args.tasks.split(",") if args.tasks else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1))

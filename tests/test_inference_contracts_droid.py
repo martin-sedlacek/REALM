@@ -22,7 +22,7 @@ def connections(monkeypatch):
             created.append(self)
 
         def get_server_metadata(self):
-            return dict(realm_batch_size=3, action_horizon=30)
+            return dict(action_horizon=30)
 
         def infer(self, request):
             self.requests.append(request)

@@ -64,7 +64,7 @@ CASES = [
 
 
 def test_unset_environment_is_the_defaults():
-    settings = EngineSettings.from_env({"PATH": "/bin", "BIMAN_NEWTON_SUBSTEPS": "8"})
+    settings = EngineSettings.from_env({"PATH": "/bin", "OTHER_NEWTON_SUBSTEPS": "8"})
     assert settings == EngineSettings()
     assert settings.non_defaults() == {} and settings.record({}) == dict(non_default={}, other={})
     settings.require_defaults(diagnostic=False, env={})
@@ -118,7 +118,7 @@ def test_every_field_names_its_own_variable():
 
 def test_record_names_non_defaults_and_unowned_engine_variables():
     env = {"REALM_NEWTON_SUBSTEPS": "4", "REALM_NEWTON_DEPTH_CAP": "off", "REALM_COLLIDER_RULES": "legacy",
-           "REALM_NEWTON_EQ_SOLREF": "0.01", "REALM_SEED": "3", "BIMAN_ASSET_SWAP": "x"}
+           "REALM_NEWTON_EQ_SOLREF": "0.01", "REALM_SEED": "3"}
     settings = EngineSettings.from_env(env)
     assert settings.record(env) == dict(non_default={"REALM_NEWTON_DEPTH_CAP": None, "REALM_NEWTON_EQ_SOLREF": "0.01"},
                                         other={"REALM_COLLIDER_RULES": "legacy"})

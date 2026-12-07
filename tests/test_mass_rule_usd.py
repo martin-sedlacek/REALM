@@ -29,7 +29,7 @@ def test_plan_mass_equals_spawn_mass(key, hints, scale):
     from realm.assets.registry import registry
     from realm.sim.wrapper_usd import wrapper_file
 
-    root = Path(asset_root()) / "bimanual"
+    root = Path(asset_root()) / "realm"
     if not (root / "assets/third_party").is_dir():
         pytest.skip(f"no registry sources under {root}")
     path = wrapper_file(key, registry()[key], root=root)
@@ -45,6 +45,6 @@ def test_plan_mass_equals_spawn_mass(key, hints, scale):
     spawned = sum(UsdPhysics.MassAPI(b).GetMassAttr().Get() for b in [prim] if b.HasAPI(UsdPhysics.MassAPI))
     native = [1.0, 1.0, 1.0]
     obj = ObjectSpec(name=hints[1], role="main", kind="usd", position=[0, 0, 0],
-                     usd_path=f"${{REALM_ASSET_ROOT}}/bimanual/assets/objects/{key}/model.usda",
+                     usd_path=f"${{REALM_ASSET_ROOT}}/realm/assets/objects/{key}/model.usda",
                      bounding_box=list(scale), native_extent=native, semantic_class=hints[0])
     assert plan_mass(obj) == pytest.approx(spawned, rel=1e-5)

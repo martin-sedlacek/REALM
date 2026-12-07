@@ -1,5 +1,4 @@
-"""The wire clients of packages/realm-policy-clients against dummy servers, and the openpi batch server's batching
-(packages/openpi-batch-server) with JAX and openpi stood in by NumPy. Host only, no policy."""
+"""The wire clients of packages/realm-policy-clients against dummy servers. Host only, no policy."""
 
 from __future__ import annotations
 
@@ -63,77 +62,53 @@ def test_dreamzero_tags_requests_with_a_session_renewed_on_reset(monkeypatch, re
     assert calls[-1] == ("close",)
 
 
-# --- openpi batch server -----------------------------------------------------------------------------------------
+# --- vendored openpi client codec ---------------------------------------------------------------------------------
 
-def _tree_map(fn, *trees):
-    if isinstance(trees[0], dict):
-        return {key: _tree_map(fn, *(tree[key] for tree in trees)) for key in trees[0]}
-    return fn(*trees)
-
-
-@pytest.fixture
-def batch_server(monkeypatch):
-    "serve_batched loaded by path, as the launch scripts run it, with JAX and openpi stood in by NumPy."
-    jax = ModuleType("jax")
-    jax.tree = SimpleNamespace(map=_tree_map)
-    jax.random = SimpleNamespace(split=lambda rng: (rng + 1, rng))
-    jnp = ModuleType("jax.numpy")
-    jnp.stack, jnp.asarray = np.stack, np.asarray
-    jax.numpy = jnp
-    modules = {"jax": jax, "jax.numpy": jnp}
-    for name in ("openpi", "openpi.models", "openpi.models.model", "openpi.policies", "openpi.policies.policy_config",
-                 "openpi.serving", "openpi.serving.websocket_policy_server", "openpi.training", "openpi.training.config"):
-        modules[name] = ModuleType(name)
-    modules["openpi.models.model"].Observation = SimpleNamespace(from_dict=lambda stacked: stacked)
-    for parent, child in (("openpi.models", "model"), ("openpi.policies", "policy_config"),
-                          ("openpi.serving", "websocket_policy_server"), ("openpi.training", "config")):
-        setattr(modules[parent], child, modules[f"{parent}.{child}"])
-    for name, module in modules.items():
-        monkeypatch.setitem(sys.modules, name, module)
-    path = ROOT / "packages/openpi-batch-server/src/openpi_batch_server/serve_batched.py"
-    spec = importlib.util.spec_from_file_location("serve_batched_under_test", path)
+def _vendored(name):
+    path = Path(__file__).resolve().parents[1] / "packages/openpi-client/src/openpi_client" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"realm_test_{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-class _Policy:
-    "An openpi policy whose action for an observation is its state plus the rng, one row."
-
-    def __init__(self):
-        self.metadata, self._rng, self._sample_kwargs, self.passes = dict(name="toy"), 0, {}, []
-
-    def infer(self, obs):
-        return dict(single=obs)
-
-    def _input_transform(self, obs):
-        return dict(state=np.asarray(obs["state"], float))
-
-    def _sample_actions(self, rng, observation):
-        self.passes.append(len(observation["state"]))
-        return observation["state"][:, None, :] + rng
-
-    def _output_transform(self, out):
-        return dict(actions=out["actions"], state=out["state"])
+def assert_identical(left, right):
+    if isinstance(left, dict):
+        assert list(left) == list(right)
+        for key in left:
+            assert_identical(left[key], right[key])
+    elif isinstance(left, np.ndarray):
+        assert (left.shape, left.dtype, left.tobytes()) == (right.shape, right.dtype, right.tobytes())
+    else:
+        assert left == right
 
 
-def test_batch_server_answers_in_order_in_capacity_sized_passes(batch_server):
-    policy = _Policy()
-    server = batch_server.BatchPolicy(policy, batch=2)
-    assert server.metadata == dict(name="toy", realm_batch_size=2)
-    assert server.infer(dict(state=[1.0])) == dict(single=dict(state=[1.0]))
-    out = server.infer(dict(batch=[dict(state=[float(k), -float(k)]) for k in range(5)]))["batch"]
-    assert policy.passes == [2, 2, 2]            # the last pass padded to the capacity with its last item
-    assert [r["policy_timing"]["batch"] for r in out] == [2, 2, 2, 2, 1]
-    for k, r in enumerate(out):
-        np.testing.assert_array_equal(r["state"], [k, -k])
-        np.testing.assert_array_equal(r["actions"], [[k + k // 2, -k + k // 2]])   # the rng advances per pass
+def test_numpy_codec_preserves_exact_messages_and_decoded_ownership():
+    msgpack = pytest.importorskip("msgpack")
+    codec = _vendored("msgpack_numpy")
 
+    def reference(obj):
+        result = codec.pack_array(obj)
+        if isinstance(obj, np.ndarray):
+            result[b"data"] = obj.tobytes()
+        return result
 
-def test_batch_server_refuses_what_it_cannot_batch(batch_server):
-    with pytest.raises(ValueError, match="positive"):
-        batch_server.BatchPolicy(_Policy(), 0)
-    torch_policy = _Policy()
-    torch_policy._is_pytorch = True
-    with pytest.raises(ValueError, match="JAX openpi checkpoint"):
-        batch_server.BatchPolicy(torch_policy, 2)
+    arrays = [np.arange(120, dtype=dtype).reshape(4, 5, 6)
+              for dtype in (np.uint8, np.float32, ">f8", np.int64)]
+    arrays += [arrays[0][:, ::-1, ::2], np.asfortranarray(arrays[1]), np.zeros((0, 3)),
+               np.array(2.), np.array(["2020-01-01"], dtype="datetime64[D]"),
+               np.array(["one", "two"]), np.array([b"a", b"b"]), np.array([True, False])]
+    arrays[1].flags.writeable = False
+    payload = dict(batch=arrays, scalar=np.float32(.1))
+    expected = msgpack.packb(payload, default=reference)
+    assert codec.packb(payload) == expected
+    assert codec.Packer().pack(payload) == expected
+    decoded = codec.unpackb(expected)
+    for original, value in zip(arrays, decoded["batch"]):
+        assert_identical(original, value)
+        assert not value.flags.writeable and not np.shares_memory(original, value)
+    arrays[0][:] = 99
+    assert decoded["batch"][0].flat[0] == 0
+    for dtype in (complex, object, [("field", int)]):
+        with pytest.raises(ValueError, match="Unsupported dtype"):
+            codec.packb(np.zeros(3, dtype=dtype))

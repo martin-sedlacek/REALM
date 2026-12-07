@@ -89,8 +89,7 @@ def module(name: str, **attributes) -> ModuleType:
 
 
 #: Top-level packages of this repository (and its policy packages): modules that may bind a stand-in.
-FIRST_PARTY = frozenset({"realm", "tests", "tooling", "examples", "scripts", "openpi_client", "realm_policy_clients",
-                         "openpi_batch_server"})
+FIRST_PARTY = frozenset({"realm", "tests", "tooling", "examples", "scripts", "openpi_client", "realm_policy_clients"})
 
 
 def stand_ins(monkeypatch):

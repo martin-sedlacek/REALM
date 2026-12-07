@@ -86,7 +86,7 @@ def test_the_cabinet_carcass_is_the_only_twin_file_with_the_pattern():
     from realm.assets.catalog import asset_root
     from pathlib import Path
 
-    if not (Path(asset_root()) / "bimanual").is_dir():
+    if not (Path(asset_root()) / "realm").is_dir():
         pytest.skip("asset root not on this host")
     result = C.scan()
     files = result["files"]

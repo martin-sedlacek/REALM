@@ -141,7 +141,6 @@ def evaluate(
         segmentation=False,
         perf=(),
         background=None,
-        batched=False,
         full_res=None,
         fresh_scenes=False,
         perturbation=None,
@@ -177,8 +176,6 @@ def _evaluate_droid(config):
                      num_envs=wave_size(perturbation, "droid", config.num_envs, background))
     rng = np.random.default_rng(config.seed)
     catalog = Catalog.load()
-    if config.policy.batched and config.policy.model_type not in ("openpi", "debug"):
-        raise ValueError("DROID batching supports openpi and debug")
 
     request = PlanRequest(task_cfg_path, perturbation, config.num_envs, rng, catalog=catalog, config_root=config_root,
                           robot=config.robot, multi_view=config.cameras.multi_view, control=config.control,
@@ -203,7 +200,7 @@ def _evaluate_droid(config):
     first_wave_start = _replay_completed_waves(build_plan, request, run.start)
     policy = config.policy
     run.clients = [InferenceClient(policy.model_type, host=policy.host, port=policy.port)
-                   for _ in range(1 if policy.batched else config.num_envs)]
+                   for _ in range(config.num_envs)]
     body_count = body_count_factory(catalog)
     try:
         for wave_start in range(first_wave_start, config.repeats, config.num_envs):
@@ -239,7 +236,7 @@ def _simulation_record(config, preset, catalog):
     "The ``simulation`` record of every plan line and of the run manifest."
     simulation = execution_record(preset, config.cameras, config.device, config.perf, catalog)
     policy = config.policy
-    simulation["policy"] = dict(model_type=policy.model_type, horizon=policy.horizon, batched=policy.batched)
+    simulation["policy"] = dict(model_type=policy.model_type, horizon=policy.horizon)
     simulation["background"] = config.background
     simulation["reset"] = dict(spawn_drop_m=spawn_drop_m(preset.physics_family), settle_s=SETTLE_S)
     return simulation
@@ -305,7 +302,7 @@ class _DroidRun:
                            fixed_cadence=video_every is not None, every_step=not config.render.render_on_demand),
             self.recorders, self.timings)
         wave_started = time.perf_counter()
-        chunks = PolicyChunks(self.clients, count, config.policy.horizon, batched=config.policy.batched,
+        chunks = PolicyChunks(self.clients, count, config.policy.horizon,
                               parallel="parallel_inference" in perf)
         try:
             run = run_wave(wave_env, DroidPolicy(chunks, reads),

@@ -82,7 +82,7 @@ def default_hints() -> dict:
         out[name] = [h for h in (item.get("label"), item.get("category")) if h]
     for name, item in registry().items():
         category = item["category"].replace("_", " ")
-        key = key_of_path(str(ASSET_ROOT / "bimanual" / logical_path(name))) if is_built(item) else None
+        key = key_of_path(str(ASSET_ROOT / "realm" / logical_path(name))) if is_built(item) else None
         for k in (key, item.get("package")):
             if k and k not in out:
                 out[k] = [category]

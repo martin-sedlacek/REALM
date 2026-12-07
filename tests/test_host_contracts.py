@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from realm.config.knobs import BimanualKnobs
 from realm.policy_conventions import policy_convention
 from realm.rollout import gripper_is_inverted
 
@@ -25,7 +26,7 @@ def test_policy_conventions_preserve_gripper_direction_and_wire_units():
 def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
     from realm.validate import validate
 
-    monkeypatch.setenv("BIMAN_AUTO_DOWNLOAD", "0")
+    monkeypatch.setenv("REALM_AUTO_DOWNLOAD", "0")
     report = validate()
     assert report["valid"], report["errors"]
     # the 10 REALM10 twins x 17 settings (drawer twins unparked and the desk suite removed, 2026-11-11)
@@ -114,14 +115,6 @@ def test_newton_shared_collision_buffers_scale_only_past_the_default():
     assert newton_triangle_pairs(192) == 192 * DROID_TRIANGLE_PAIRS_PER_WORLD
 
 
-def test_newton_finger_mimic_knobs_default_on_and_parse():
-    assert BimanualKnobs().newton_finger_mimic and BimanualKnobs().newton_eq_solref == 0.004
-    knobs = BimanualKnobs.from_env({"BIMAN_NEWTON_FINGER_MIMIC": "0", "BIMAN_NEWTON_EQ_SOLREF": "0.002", "BIMAN_NEWTON_FINGER_KD": "150"})
-    assert not knobs.newton_finger_mimic and knobs.newton_eq_solref == 0.002 and knobs.newton_finger_kd == 150
-    assert BimanualKnobs().newton_finger_kd is None and not BimanualKnobs().newton_driven_followers
-    assert BimanualKnobs(**knobs.as_dict()) == knobs
-
-
 def test_find_hdri_accepts_installed_panoramas(tmp_path, monkeypatch):
     import realm.assets.registry_fetch as biman
 
@@ -190,3 +183,20 @@ def test_newton_contact_tuning_writes_the_same_rows_as_before(monkeypatch):
     model = _fake_newton_manager(monkeypatch, n_eq=0)  # no equality rows: skipped, no error
     newton_setup.after_reset(newton_setup.droid_tuning({}))
     assert model.eq_solref.size == 0
+
+
+def test_assets_do_not_import_environments():
+    code = "import sys, realm.assets.registry_fetch; print(any(m.startswith('realm.environments') for m in sys.modules))"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=ROOT)
+    assert out.stdout.strip() == "False", out.stderr
+
+
+def test_auto_download_is_on_unless_disabled(monkeypatch):
+    from realm.assets.registry_fetch import auto_download
+
+    for value, expected in ((None, True), ("", True), ("1", True), ("0", False)):
+        if value is None:
+            monkeypatch.delenv("REALM_AUTO_DOWNLOAD", raising=False)
+        else:
+            monkeypatch.setenv("REALM_AUTO_DOWNLOAD", value)
+        assert auto_download() is expected

@@ -64,7 +64,7 @@ def test_droid_keywords_round_trip():
                   task_cfg_path="a/b.yaml", robot="DROID", control="ee_delta", render_on_demand=False,
                   n_pre_obs_renders=3, max_render_interval=5, sim_preset="newton", physics="p", renderer="r",
                   seed=11, device="cpu", config_root="/c", depth=True, segmentation=True,
-                  perf=frozenset({"profile"}), background="studio", batched=True, full_res=True, fresh_scenes=True,
+                  perf=frozenset({"profile"}), background="studio", full_res=True, fresh_scenes=True,
                   render_passes=None, video_every=4)
     config = RunConfig.from_evaluate_kwargs(kwargs, SUPPORTED_PERTURBATIONS)
     assert config.perturbation == "S-PROP" and config.cameras == CameraSetup(True, False, False, True, True)
@@ -78,7 +78,7 @@ def _evaluate_kwargs_before_run_config(args, log_dir, preset):
     return dict(
         task_id=args.task_id, perturbation_id=args.perturbation_id, repeats=args.repeats, max_steps=args.max_steps,
         horizon=args.horizon, model_type=args.model_type, port=args.port, host=args.host, log_dir=log_dir,
-        num_envs=args.num_envs, batched=args.batched_inference, resume=args.resume, multi_view=args.multi_view,
+        num_envs=args.num_envs, resume=args.resume, multi_view=args.multi_view,
         no_record=args.no_record, no_render=args.no_render, depth=args.depth, segmentation=args.segmentation,
         background=args.background, perf=args.perf, task_cfg_path=args.task, robot=args.robot,
         control=args.control, render_on_demand=args.render_on_demand, n_pre_obs_renders=args.n_pre_obs_renders,
@@ -91,7 +91,7 @@ def _evaluate_kwargs_before_run_config(args, log_dir, preset):
 @pytest.mark.parametrize("vectorized", [False, True])
 @pytest.mark.parametrize("extra", [[], ["--perturbation_id", "13", "--multi-view", "--no_record", "--depth",
                                         "--perf", "profile", "--fresh_scenes", "--no-render_on_demand", "--control",
-                                        "ee_delta", "--batched_inference", "--background", "studio",
+                                        "ee_delta", "--background", "studio",
                                         "--task_cfg_path", "REALM_DROID10_TWIN/rotate_mug/default.yaml"]])
 def test_cli_evaluate_kwargs_are_unchanged(vectorized, extra):
     args = build_evaluation_parser(vectorized=vectorized).parse_args(REQUIRED_ARGS + extra)
@@ -102,7 +102,7 @@ def test_cli_evaluate_kwargs_are_unchanged(vectorized, extra):
         _evaluate_kwargs_before_run_config(args, "/run", preset)
     assert set(evaluate_kwargs(args, "/run", preset)) >= set(_evaluate_kwargs_before_run_config(args, "/run", preset))
     config = run_config(args, "/run", preset)
-    assert config.policy == PolicyConfig("openpi", "127.0.0.1", 8000, 8, "--batched_inference" in extra)
+    assert config.policy == PolicyConfig("openpi", "127.0.0.1", 8000, 8)
     assert config.render == RenderConfig(render_on_demand=not extra, n_pre_obs_renders=2, max_render_interval=8)
 
 

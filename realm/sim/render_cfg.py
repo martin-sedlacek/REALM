@@ -7,7 +7,6 @@ Isaac Lab 3.0.0 references (SCRATCH/refs/IsaacLab/source):
 """
 from __future__ import annotations
 
-from realm.config.knobs import BimanualKnobs
 from realm.config.engine import EngineSettings, settings_or_env
 from realm.sim.lights import light_draw
 
@@ -157,13 +156,12 @@ def rtx_render_mode_settings(render_mode: str) -> dict:
     return dict(RTX_RENDER_MODES.get(render_mode, RTX_RENDER_MODES["rt"]))
 
 
-def render_preset(name, knobs):
-    'Camera renderer settings: "quality" (GI, reflections, AO, translucency) or "fast"; ``knobs``: BimanualKnobs.'
+def render_preset(name):
+    'Camera renderer settings: "quality" (GI, reflections, AO, translucency) or "fast".'
     from isaaclab_physx.renderers import IsaacRtxRendererCfg
     from isaaclab_physx.renderers import IsaacRtxRendererGlobalSettingsCfg as G
 
     on = name == "quality"
-    carb = {"/rtx/rendermode": knobs.rendermode} if knobs.rendermode else None
     return IsaacRtxRendererCfg(
         colorize_semantic_segmentation=False,
         global_settings=G(
@@ -172,8 +170,8 @@ def render_preset(name, knobs):
             enable_global_illumination=on,
             enable_ambient_occlusion=on,
             enable_shadows=True,
-            antialiasing_mode=knobs.aa or ("DLAA" if on else "DLSS"),
-            carb_settings=carb,
+            antialiasing_mode="DLAA" if on else "DLSS",
+            carb_settings=None,
         )
     )
 
@@ -195,7 +193,7 @@ def build_renderer_cfg(preset, full_res: bool, light=None):
                                      colorize_semantic_segmentation=False)
     if preset.renderer == "isaacsim_rtx":
         if preset.render_mode in ("quality", "fast"):
-            return render_preset(preset.render_mode, BimanualKnobs())
+            return render_preset(preset.render_mode)
         from isaaclab_physx.renderers import IsaacRtxRendererCfg
         from isaaclab_physx.renderers.isaac_rtx_renderer_cfg import (
             IsaacRtxRendererGlobalSettingsCfg,

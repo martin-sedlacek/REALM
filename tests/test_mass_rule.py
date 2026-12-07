@@ -442,6 +442,6 @@ def test_hints_are_the_same_for_a_stand_in_and_its_shipped_package():
     from realm.environments.spec import ObjectSpec
 
     wrapper = ObjectSpec(name="teaspoon", role="main", kind="usd", position=[0, 0, 0], semantic_class="teaspoon",
-                         usd_path="${REALM_ASSET_ROOT}/bimanual/assets/objects/teaspoon__eilfij/model.usda")
+                         usd_path="${REALM_ASSET_ROOT}/realm/assets/objects/teaspoon__eilfij/model.usda")
     package = dataclasses.replace(wrapper, usd_path="${REALM_ASSET_ROOT}/simready/x/simready_usd/sm_x_01.usd")
     assert object_hint(wrapper) == object_hint(package) == ("teaspoon", "teaspoon")

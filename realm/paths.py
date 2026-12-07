@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 HOST_ASSET_ROOT_ENV = "REALM_ASSET_ROOT_HOST"
 #: The host data roots of the cluster this checkout is developed on (``null``: none); the release cut writes nulls.
 HOST_PATHS = REPO_ROOT / "realm/config/host_paths.yaml"
-BIMANUAL_ROOT_ENV = "REALM_BIMANUAL_ROOT"
+ASSET_DIR_ENV = "REALM_ASSET_DIR"
 #: The SimReady catalogue's folder under the asset root (``setup.sh --assets``, ``realm.assets.fetch``).
 SIMREADY_SUBDIR = "simready"
 
@@ -29,33 +29,33 @@ def asset_root_of(environ: Mapping[str, str]) -> Path:
 
 def simready_dirs(folder: str, registry_root, environ: Optional[Mapping[str, str]] = None) -> list:
     """Where the installed SimReady package ``folder`` of an object row's source may be, in order: beside the
-    registry root (``<root>/../simready/<folder>``), and, only when ``REALM_BIMANUAL_ROOT`` is not set, under the
+    registry root (``<root>/../simready/<folder>``), and, only when ``REALM_ASSET_DIR`` is not set, under the
     catalogue's own root (``$REALM_ASSET_ROOT/simready/<folder>``). ``environ`` defaults to this process's."""
     environ = ENVIRON if environ is None else environ
     out = [Path(registry_root).parent / SIMREADY_SUBDIR / folder]
-    if BIMANUAL_ROOT_ENV not in environ:
+    if ASSET_DIR_ENV not in environ:
         out.append(asset_root_of(environ) / SIMREADY_SUBDIR / folder)
     return out
 
 
-def bimanual_root(environ: Mapping[str, str]) -> Path:
-    """The object-list registry's install root (its sources, rooms, HDRIs): ``$REALM_BIMANUAL_ROOT`` when set;
-    else ``$REALM_ASSET_ROOT/bimanual`` when that holds ``assets/`` (``setup.sh --assets`` installs it there, and
+def realm_asset_dir(environ: Mapping[str, str]) -> Path:
+    """The object-list registry's install root (its sources, rooms, HDRIs): ``$REALM_ASSET_DIR`` when set;
+    else ``$REALM_ASSET_ROOT/realm`` when that holds ``assets/`` (``setup.sh --assets`` installs it there, and
     ``scripts/run_apptainer.sh`` points the container at it by the same test); else the checkout's
-    ``custom_assets/bimanual``. One rule for host tools and the runtime, so ``realm validate --assets`` checks the
+    ``custom_assets/realm``. One rule for host tools and the runtime, so ``realm validate --assets`` checks the
     files a scene build loads."""
-    if BIMANUAL_ROOT_ENV in environ:
-        return Path(environ[BIMANUAL_ROOT_ENV])
-    candidate = asset_root_of(environ) / "bimanual"
+    if ASSET_DIR_ENV in environ:
+        return Path(environ[ASSET_DIR_ENV])
+    candidate = asset_root_of(environ) / "realm"
     if (candidate / "assets").is_dir():
         return candidate
-    return REPO_ROOT / "custom_assets/bimanual"
+    return REPO_ROOT / "custom_assets/realm"
 
 
 #: This process's environment (live), the one place this module reads it from.
 ENVIRON = os.environ
-#: :func:`bimanual_root` of this process's environment.
-DATA_ROOT = bimanual_root(ENVIRON)
+#: :func:`realm_asset_dir` of this process's environment.
+DATA_ROOT = realm_asset_dir(ENVIRON)
 
 
 def host_path(name: str) -> Optional[Path]:

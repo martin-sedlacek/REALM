@@ -50,7 +50,7 @@ objects:
 - name: bowl
   role: target
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_bowl_d01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_bowl_d01/model.usda
   native_extent:
   - 0.19474
   - 0.19474
@@ -73,7 +73,7 @@ objects:
 - name: corkscrew
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00213_corkscrew/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00213_corkscrew/model.usda
   native_extent:
   - 0.13759
   - 0.17529
@@ -96,7 +96,7 @@ objects:
 - name: table_knife
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00052_butter_knife/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00052_butter_knife/model.usda
   native_extent:
   - 0.20922
   - 0.02629
@@ -119,7 +119,7 @@ objects:
 - name: wineglass
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/dishware_glass_wine_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/dishware_glass_wine_a01/model.usda
   native_extent:
   - 0.08182
   - 0.08182
@@ -142,7 +142,7 @@ objects:
 - name: water_glass
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/forgecad_drinking_glass/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/forgecad_drinking_glass/model.usda
   native_extent:
   - 0.06991
   - 0.06991
@@ -165,7 +165,7 @@ objects:
 - name: bottle_of_wine
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00941_wine_bottle/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00941_wine_bottle/model.usda
   native_extent:
   - 0.07639
   - 0.07629

@@ -39,6 +39,8 @@ export REALM_SIF=/path/to/realm.sif
 | `REALM_KIT_CACHE` | Apptainer | Kit cache directory. In a Slurm job the default is a node-local per-job copy, `/tmp/<user>-kitcache-<jobid>`, seeded from the shared caches; outside Slurm, or with `shared`, it is `$REALM_DATA_PATH/isaac-sim/kit/cache` |
 | `REALM_OVERLAY_DIR` | Apptainer | Parent of a node-local writable overlay per container (default in a Slurm job: `/tmp/<user>-overlay-<jobid>`); `tmpfs` uses Apptainer's small in-memory overlay |
 | `REALM_APPTAINER_ARGS` | Apptainer | Extra flags, e.g. `--bind /scratch` |
+| `REALM_ASSET_DIR` | both | REALM's own asset directory (object-list sources, rooms, HDRIs); default `$REALM_ASSET_ROOT/realm` when it holds `assets/`, else the checkout's `custom_assets/realm` |
+| `REALM_AUTO_DOWNLOAD` | both | `0` stops a missing V-BG room or HDRI from being fetched on first use (default: fetched) |
 
 All variables, including the simulator knobs, are listed in Environment variables.
 

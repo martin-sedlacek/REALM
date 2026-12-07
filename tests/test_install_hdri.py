@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import zipfile
 
-from realm.assets import registry_fetch as bimanual
+from realm.assets import registry_fetch
 from realm.assets.install_hdri import main
 
 
@@ -21,7 +21,7 @@ def _archive(path):
 def test_install_copies_and_renames_only_image_members(tmp_path, capsys):
     archive = tmp_path / "hdri.zip"
     _archive(archive)
-    root = tmp_path / "bimanual"
+    root = tmp_path / "realm"
     assert main([str(archive), "--root", str(root)]) == 0
     out = root / "assets" / "third_party" / "droid_hdri"
     assert sorted(p.name for p in out.iterdir()) == ["base__pick_spoon.jpg", "base__stack_cubes.png",
@@ -32,4 +32,4 @@ def test_install_copies_and_renames_only_image_members(tmp_path, capsys):
 
 
 def test_installed_folder_is_one_find_hdri_searches():
-    assert "droid_hdri" in bimanual.HDRI_FOLDERS
+    assert "droid_hdri" in registry_fetch.HDRI_FOLDERS

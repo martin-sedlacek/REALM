@@ -11,7 +11,6 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from realm.config.knobs import BimanualKnobs
 from realm.sim import newton_setup as ns
 
 
@@ -93,7 +92,6 @@ def test_constants_are_one_block(simulator):
     from realm.sim.presets import NEWTON_GEOM_SOLIMP
 
     assert ns.NEWTON_GEOM_SOLIMP is NEWTON_GEOM_SOLIMP
-    assert BimanualKnobs().newton_eq_solref == ns.NEWTON_EQ_SOLREF
     for name in ("NEWTON_GEOM_SOLREF", "NEWTON_EQ_SOLREF", "newton_contact_tuning", "newton_equality_tuning"):
         assert not hasattr(scene_builder, name)
 
@@ -101,7 +99,7 @@ def test_constants_are_one_block(simulator):
 def test_one_coupling_time_constant():
     from realm.config.engine import NEWTON_EQ_SOLREF
 
-    assert BimanualKnobs().newton_eq_solref == NEWTON_EQ_SOLREF == 0.004
+    assert ns.NEWTON_EQ_SOLREF == NEWTON_EQ_SOLREF == 0.004
 
 
 def test_colliders_authoring_their_contact_keep_it():

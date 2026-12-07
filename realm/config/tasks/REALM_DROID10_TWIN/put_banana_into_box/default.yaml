@@ -24,7 +24,7 @@ objects:
 - name: banana
   role: main
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_produce_banana_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_produce_banana_a01/model.usda
   native_extent:
   - 0.16222
   - 0.11604
@@ -70,7 +70,7 @@ objects:
 - name: orange
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_produce_orange_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_produce_orange_a01/model.usda
   native_extent:
   - 0.09968
   - 0.09998
@@ -93,7 +93,7 @@ objects:
 - name: lemon
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_produce_lemon_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_produce_lemon_a01/model.usda
   native_extent:
   - 0.07452
   - 0.06009

@@ -85,8 +85,8 @@ PYDEPS_HOST=${REALM_PYDEPS:-$REALM_DATA_PATH/pydeps312}
 if [[ -d "$PYDEPS_HOST" ]]; then
   EXTRA_BINDS+=(--bind "$PYDEPS_HOST:/opt/realm-pydeps" --env REALM_PYDEPS=/opt/realm-pydeps)
 fi
-if [[ -d "$ASSETS_HOST/bimanual/assets" ]]; then
-  EXTRA_BINDS+=(--env REALM_BIMANUAL_ROOT=/data/realm_assets/bimanual)
+if [[ -d "$ASSETS_HOST/realm/assets" ]]; then
+  EXTRA_BINDS+=(--env REALM_ASSET_DIR=/data/realm_assets/realm)
 fi
 
 # Apptainer requires bind sources to exist.

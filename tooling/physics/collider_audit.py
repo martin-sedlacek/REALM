@@ -74,7 +74,7 @@ def _sources(args):
     from realm.assets.wrappers import is_built
     from realm.sim.wrapper_usd import wrapper_file
 
-    for key, r in sorted(registry().items()):     # built wrappers need the sources under REALM_BIMANUAL_ROOT
+    for key, r in sorted(registry().items()):     # built wrappers need the sources under REALM_ASSET_DIR
         usd = wrapper_file(key, r) if is_built(r) else expand_asset_path(r["usd"])   # in source axes, scale 1
         out.append(("registry", key, usd, (1.0, 1.0, 1.0), dict(articulated=bool(r.get("articulated")),
                                                                category=r["category"])))

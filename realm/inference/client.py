@@ -9,7 +9,6 @@ import numpy as np
 from PIL import Image
 
 from realm.inference.chunks import ChunkClient, close_connection, hold_chunk
-from realm.inference.observations import ObservationBatcher
 from realm.policy_conventions import OPENPI_IMAGE_SIZE
 
 log = logging.getLogger("realm")
@@ -105,7 +104,6 @@ class InferenceClient:
         self.port = port
         self._adapter = adapter_cls(host, port)
         self.client = self._adapter.client
-        self._observations = ObservationBatcher()
 
     def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
               use_base_im_second=False, ee_control=False, cartesian_position=None, control_mode=None):
@@ -121,36 +119,20 @@ class InferenceClient:
         if hasattr(self.client, "reset"):
             self.client.reset()
 
-    def infer_batch(self, requests):
-        if self.model_type == "debug":
-            return [self.infer(**request) for request in requests]
-        if self.model_type != "openpi":
-            raise ValueError("DROID batching supports openpi and debug")
-        if not self.client.get_server_metadata().get("realm_batch_size"):
-            raise ValueError("DROID batching requires packages/openpi-batch-server (serve_batched.py)")
-        observations = self._observations.map(lambda request: self._adapter.request(**request), requests)
-        results = self.client.infer({"batch": observations})["batch"]
-        if len(results) != len(requests):
-            raise ValueError("policy returned a different batch size")
-        return [result["actions"] for result in results]
-
     def close(self):
-        self._observations.close()
         close_connection(self.client)
 
 
 class PolicyChunks(ChunkClient):
-    "DROID's chunk queues: one ``InferenceClient`` per env or one batched; first ``horizon`` rows, 1-D is one action."
+    "DROID's chunk queues: one ``InferenceClient`` per env; first ``horizon`` rows, 1-D is one action."
     single_action = True
 
-    def __init__(self, clients, num_envs, horizon, *, batched=False, parallel=False):
+    def __init__(self, clients, num_envs, horizon, *, parallel=False):
         if horizon < 1:
             raise ValueError(f"horizon must be positive, not {horizon}")
-        self.clients, self.batched, self.parallel, self.keep_rows = clients, batched, parallel, horizon
+        self.clients, self.parallel, self.keep_rows = clients, parallel, horizon
         self.queues = [deque() for _ in range(num_envs)]
 
     def infer_one(self, i, request):
         return self.clients[i].infer(**request)
 
-    def infer_batch(self, requests):
-        return self.clients[0].infer_batch(requests)

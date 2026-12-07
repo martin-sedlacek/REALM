@@ -8,8 +8,8 @@ proxy ``${REALM_ASSET_ROOT}/twins/<task>/room_proxy.usda`` and furniture ``${REA
 All three are generated: this step downloads their sources, checks each against its SHA-256 in
 :data:`SOURCES`, and writes into ``DIR`` (the root the run's ``REALM_ASSET_ROOT`` names):
 
-  bimanual/assets/third_party/polyhaven_ldr/<name>.jpg     Poly Haven tonemapped panorama (CC0), as downloaded
-  bimanual/assets/third_party/droid_hdri/twin__<task>.jpg  that panorama at 4096 x 2048 (background hdri:twin__<task>)
+  realm/assets/third_party/polyhaven_ldr/<name>.jpg     Poly Haven tonemapped panorama (CC0), as downloaded
+  realm/assets/third_party/droid_hdri/twin__<task>.jpg  that panorama at 4096 x 2048 (background hdri:twin__<task>)
   twins/sources/<package>/<file>                           SimReady tile textures (CC-BY-4.0), as downloaded (or
                                                            copied from a fetched package under simready/)
   twins/<task>/<piece>.usda + textures/                    the furniture (tooling/twins/furniture.py)
@@ -49,8 +49,8 @@ HERE = Path(__file__).resolve().parent
 SOURCES = HERE / "sources.yaml"
 RECIPE = HERE / "recipe.yaml"
 DIGESTS = TA.DIGESTS     # realm/config/twins/derived_assets.json: the run-start guard reads it too
-PANORAMA_SOURCES = "bimanual/assets/third_party/polyhaven_ldr"
-PANORAMAS = "bimanual/assets/third_party/droid_hdri"
+PANORAMA_SOURCES = "realm/assets/third_party/polyhaven_ldr"
+PANORAMAS = "realm/assets/third_party/droid_hdri"
 TILE_SOURCES = "twins/sources"
 #: Where ``python -m realm.assets.fetch`` puts a SimReady package's textures: a tile already there is copied.
 SIMREADY_TEXTURES = "simready/{package}/simready_usd/Textures/{file}"

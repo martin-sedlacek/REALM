@@ -58,7 +58,7 @@ def load_registry(path=REGISTRY_FILE) -> dict:
 
 
 def logical_path(key: str) -> str:
-    "The path objects name row ``key`` by (relative to the bimanual root)."
+    "The path objects name row ``key`` by (relative to the REALM asset directory)."
     return f"assets/objects/{key}/model.usda"
 
 
@@ -141,7 +141,7 @@ def cache_path(key: str, inputs: dict, root=None) -> Path:
 
 def simready_package(folder, root=None):
     """The installed NVIDIA SimReady package ``folder`` an object row's source resolves to, or None: the first of
-    :func:`realm.paths.simready_dirs` that exists (beside the registry root; without ``REALM_BIMANUAL_ROOT`` also the
+    :func:`realm.paths.simready_dirs` that exists (beside the registry root; without ``REALM_ASSET_DIR`` also the
     catalogue's ``$REALM_ASSET_ROOT/simready``). :func:`source_usd` resolves through here for the host check
     (``realm validate --assets``) and for the scene build alike."""
     return next((d for d in simready_dirs(folder, root or DATA_ROOT) if d.is_dir()), None)

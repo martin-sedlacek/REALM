@@ -17,9 +17,9 @@ python_cache/
 .codex/
 .agents/
 .env
-custom_assets/bimanual/assets/third_party/hf/
-custom_assets/bimanual/assets/third_party/isaac/
-custom_assets/bimanual/assets/third_party/polyhaven/
+custom_assets/realm/assets/third_party/hf/
+custom_assets/realm/assets/third_party/isaac/
+custom_assets/realm/assets/third_party/polyhaven/
 hf_cache/
 pip_cache/
 mamba_cache/

@@ -53,7 +53,7 @@ from realm.paths import host_asset_root  # noqa: E402
 from realm.sim.colliders import COARSE_APPROXIMATIONS, PRECISE_MIN_DEPTH_M, concavity_depth, hull_mesh  # noqa: E402
 
 ASSET_ROOT = host_asset_root(os.environ)
-THIRD_PARTY = ASSET_ROOT / "bimanual/assets/third_party/hf/nvidia__simready-assets"
+THIRD_PARTY = ASSET_ROOT / "realm/assets/third_party/hf/nvidia__simready-assets"
 #: {profile key: logical wrapper path} of the registry stand-ins :func:`assets` lists (its files are built).
 LOGICAL = {}
 
@@ -227,9 +227,9 @@ def assets() -> dict:
     for name, item in registry().items():
         if not is_built(item):  # a row naming its own file (REALM's cabinet)
             continue
-        key = key_of_path(str(ASSET_ROOT / "bimanual" / logical_path(name)))
-        out[key] = (Path(wrapper_file(name, item, root=ASSET_ROOT / "bimanual")), item.get("native_extent"))
-        LOGICAL[key] = ASSET_ROOT / "bimanual" / logical_path(name)
+        key = key_of_path(str(ASSET_ROOT / "realm" / logical_path(name)))
+        out[key] = (Path(wrapper_file(name, item, root=ASSET_ROOT / "realm")), item.get("native_extent"))
+        LOGICAL[key] = ASSET_ROOT / "realm" / logical_path(name)
         pkg = item.get("package")
         if pkg and pkg not in out:
             for base in (ASSET_ROOT / "simready", THIRD_PARTY):

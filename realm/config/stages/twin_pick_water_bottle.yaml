@@ -130,7 +130,7 @@ backdrop:
   semantic_class: straight chair
 - name: pot_plant
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00832_succulent/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00832_succulent/model.usda
   native_extent:
   - 0.29086
   - 0.28714

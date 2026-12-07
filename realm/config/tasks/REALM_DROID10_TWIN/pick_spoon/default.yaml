@@ -24,7 +24,7 @@ objects:
 - name: teaspoon
   role: main
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_spoon_b01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_spoon_b01/model.usda
   native_extent:
   - 0.19096
   - 0.03499
@@ -47,7 +47,7 @@ objects:
 - name: can_of_soda
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/food_beverage_can_b01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/food_beverage_can_b01/model.usda
   native_extent:
   - 0.06718
   - 0.06717
@@ -70,7 +70,7 @@ objects:
 - name: half_apple
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00489_lemon_half/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00489_lemon_half/model.usda
   native_extent:
   - 0.04134
   - 0.04403
@@ -93,7 +93,7 @@ objects:
 - name: beaker
   role: distractor
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/dishware_cup_paper_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/dishware_cup_paper_a01/model.usda
   native_extent:
   - 0.08006
   - 0.08006
@@ -116,7 +116,7 @@ objects:
 - name: plate
   role: immutable
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/palatial_d00623_plate/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/palatial_d00623_plate/model.usda
   native_extent:
   - 0.1912
   - 0.1912
@@ -140,7 +140,7 @@ objects:
 - name: tray
   role: immutable
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/bimanual/assets/objects/kitchenware_tray_a01/model.usda
+  usd_path: ${REALM_ASSET_ROOT}/realm/assets/objects/kitchenware_tray_a01/model.usda
   native_extent:
   - 0.26731
   - 0.44968

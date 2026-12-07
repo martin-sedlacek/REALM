@@ -89,13 +89,11 @@ SUITE = {
     "test_camera_resolution": _pytest("tests/test_camera_resolution.py", "fixed camera presets and calibrated projection across every supported view."),
     "test_viewer": _pytest("tests/test_viewer.py", "viewer filters, legacy report names and dashboard selection across reruns."),
     "test_parallel_smoothness": _pytest("tests/test_parallel_smoothness.py", "bit-identical threaded SPARC columns, NumPy error settings and worker cleanup."),
-    "test_knobs": _pytest("tests/test_knobs.py", "knob groups, plan-knob task edits, stand-in shapes and the registry import boundary."),
     "test_placement_sampling": _pytest("tests/test_placement_sampling.py", "placement candidate, collision-boundary and RNG parity."),
     "test_resting": _pytest("tests/test_resting.py", "objects planned on a container rest on the measured surface under their footprint."),
     "test_rest_poses": _pytest("tests/test_rest_poses.py", "free objects are planned on a measured stable rest of their collision hull, at their planned size, without a draw."),
-    "test_observation_preparation": _pytest("tests/test_observation_preparation.py", "ordered image preparation and byte-identical NumPy msgpack buffers."),
     "test_inference_contracts_droid": _pytest("tests/test_inference_contracts_droid.py", "DROID's debug / openpi wire formats, observation extraction and client settings."),
-    "test_policy_clients": _pytest("tests/test_policy_clients.py", "packages/ wire clients against dummy servers and the batch server's ordered, capacity-sized passes."),
+    "test_policy_clients": _pytest("tests/test_policy_clients.py", "packages/ wire clients against dummy servers."),
     "test_suite_protocol": _pytest("tests/test_suite_protocol.py", "fresh verification evidence, Slurm admission and untrusted child exit codes."),
     "test_control_protocol": _pytest("tests/test_control_protocol.py", "signed joint/EE GPU-probe coverage and angular frame conventions."),
     "test_run_state": _pytest("tests/test_run_state.py", "cell restart isolation, resume identity and committed artifact consistency."),
@@ -404,7 +402,7 @@ SUITE = {
                                   "order, cameras vs their config, proprioception, the instruction per S-* setting."),
     "test_asset_install": _pytest("tests/test_asset_install.py",
                                   "R7.4: setup.sh --assets runs the registry fetch; the asset check and the scene build "
-                                  "resolve the registry root and SimReady by one rule each (REALM_BIMANUAL_ROOT set: "
+                                  "resolve the registry root and SimReady by one rule each (REALM_ASSET_DIR set: "
                                   "unchanged); every fetched source has a licence row, none NC / SA."),
     "test_multi_view_plan": _pytest("tests/test_multi_view_plan.py",
                                     "external_1 is opt-in: a multi-view DROID twin plan changes only the camera list "
@@ -451,14 +449,14 @@ SUITE = {
     "test_coacd_pins_container": _asset("tests/test_coacd_pins.py",
                                         "CoACD pins inside the image: the installed CoACD is the pinned version."),
     "test_colliders_usd": _asset("tests/test_colliders_usd.py",
-                                 "precise colliders on the installed object registry (REALM_BIMANUAL_ROOT)."),
+                                 "precise colliders on the installed object registry (REALM_ASSET_DIR)."),
     "test_mass_rule_usd": _asset("tests/test_mass_rule_usd.py",
                                  "plan mass equals spawn mass on the installed object registry (asset root)."),
     # Host files whose pxr / torch / warp / msgpack cases skip on the host: the whole file, inside the container.
     **{f"{name}_container": _asset(f"tests/{name}.py", f"{name}'s cases that skip on the host, inside the container.")
        for name in ("test_collider_gate", "test_collider_snapshot", "test_colliders",
                     "test_custom_assets", "test_hidden_physics", "test_mass_rule",
-                    "test_newton_depth_cap", "test_newton_math", "test_observation_preparation", "test_wrappers",
+                    "test_newton_depth_cap", "test_newton_math", "test_wrappers",
                     "test_authored_attributes")},
     # <<< P1
     # >>> P3
@@ -478,8 +476,6 @@ SUITE = {
                                       "call in order over every twin x perturbation x engine; case counts pinned.",
                                       timeout=900),
     # <<< P6
-    # >>> HANDHELD-XTAC
-    # <<< HANDHELD-XTAC
     # >>> DOCS
     "test_doc_links": _pytest("tests/test_doc_links.py",
                               "every relative link and anchor in README.md, AGENTS.md, CLAUDE.md and wiki/ resolves."),

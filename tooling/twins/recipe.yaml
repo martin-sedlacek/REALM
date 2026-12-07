@@ -6,7 +6,7 @@ tasks:
   close_drawer:
     panorama: {name: photo_studio_london_hall, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__close_drawer.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__close_drawer.jpg
       rings: 96
       segments: 360
       room:
@@ -62,7 +62,7 @@ tasks:
   open_drawer:
     panorama: {name: photo_studio_london_hall, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__open_drawer.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__open_drawer.jpg
       rings: 96
       segments: 360
       room:
@@ -118,7 +118,7 @@ tasks:
   pick_spoon:
     panorama: {name: studio_country_hall, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__pick_spoon.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__pick_spoon.jpg
       rings: 96
       segments: 360
       room:
@@ -195,7 +195,7 @@ tasks:
   pick_water_bottle:
     panorama: {name: warm_restaurant, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__pick_water_bottle.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__pick_water_bottle.jpg
       rings: 96
       segments: 360
       room:
@@ -282,7 +282,7 @@ tasks:
   push_switch:
     panorama: {name: reading_room, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__push_switch.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__push_switch.jpg
       rings: 96
       segments: 360
       room:
@@ -321,7 +321,7 @@ tasks:
   put_banana_into_box:
     panorama: {name: lythwood_room, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__put_banana_into_box.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__put_banana_into_box.jpg
       rings: 96
       segments: 360
       room:
@@ -344,7 +344,7 @@ tasks:
   put_green_block_into_bowl:
     panorama: {name: kiara_interior, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__put_green_block_into_bowl.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__put_green_block_into_bowl.jpg
       rings: 96
       segments: 360
       room:
@@ -386,7 +386,7 @@ tasks:
   rotate_marker:
     panorama: {name: small_empty_house, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__rotate_marker.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__rotate_marker.jpg
       rings: 96
       segments: 360
       room:
@@ -416,7 +416,7 @@ tasks:
   rotate_mug:
     panorama: {name: poly_haven_studio, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__rotate_mug.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__rotate_mug.jpg
       rings: 96
       segments: 360
       room:
@@ -453,7 +453,7 @@ tasks:
   stack_cubes:
     panorama: {name: lebombo, yaw_deg: 0.0}
     room_proxy:
-      texture: bimanual/assets/third_party/droid_hdri/twin__stack_cubes.jpg
+      texture: realm/assets/third_party/droid_hdri/twin__stack_cubes.jpg
       rings: 96
       segments: 360
       room:

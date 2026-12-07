@@ -125,7 +125,7 @@ def planned_objects(payload, env, family='newton'):
     """Every planned object in the executed env frame, with the scene key it was spawned under and
     the spec the engine spawned for it: the plan's own, or on PhysX the shipped package behind a
     registry stand-in (realm/assets/shipped.py: the same world geometry from another file; DROID
-    through ``engine_plan``, the shared engine in ``bimanual/twins.object_cfg``)."""
+    through ``engine_plan``, the shared engine in ``realm/twins.object_cfg``)."""
     import dataclasses
 
     from realm.environments.spec import ScenePlan
@@ -788,7 +788,7 @@ def execute(payload, args, record):
     diagnostic = payload.get('diagnostic') or {}
     if 'spawn_drop_m' in diagnostic:
         # Both engines read the reset drop through this one function at reset time (scene_builder.py:1169,
-        # bimanual/env.py:356); the diagnostic replaces it for this process only.
+        # realm/env.py:356); the diagnostic replaces it for this process only.
         import realm.config.shared as shared_config
         shared_config.spawn_drop_m = lambda family, value=float(diagnostic['spawn_drop_m']): value
         record['diagnostic'] = diagnostic
