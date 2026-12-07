@@ -88,9 +88,9 @@ def test_a_row_of_equal_views_is_their_concatenation():
 
 
 @pytest.mark.parametrize("sizes, height, widths", [
-    # YAM full-res: head 1280 x 720, wrists 960 x 720 (4:3 stays 4:3, nothing scaled)
+    # mixed full-res views: 1280 x 720 and 960 x 720 (4:3 stays 4:3, nothing scaled)
     (((720, 1280), (720, 960), (720, 960)), 720, (1280, 960, 960)),
-    # YAM observation sizes: head 320 x 180 up to the wrists' 240 rows at 16:9
+    # mixed observation sizes: 320 x 180 up to 240 rows at 16:9
     (((180, 320), (240, 320), (240, 320)), 240, (426, 320, 320)),
     # taller than VIDEO_ROW_HEIGHT: scaled down, each view at its own ratio
     (((1080, 1920), (960, 1280)), VIDEO_ROW_HEIGHT, (1280, 960)),

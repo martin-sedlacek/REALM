@@ -89,13 +89,9 @@ def test_droid_ladders_of_the_one_table_are_the_retired_droid_file():
     assert {k: list(v) for k, v in task_progressions().items()} == DROID_LADDERS_533764E
     assert list(task_progressions()) == list(DROID_LADDERS_533764E)
     assert {k: list(v) for k, v in droid_ladders(table).items()} == DROID_LADDERS_533764E
-    # why DROID_TASK_TYPES is listed: these shared-engine types name only stages the DROID inputs can feed
+    # the table holds DROID's task types only, every one scorable from the DROID inputs
     scorable = {task for task, stages in table.items() if not unexecutable(task, stages, DroidInputs.PROVIDES)}
-    # (since the one ladder also UPRIGHT and ON_TARGET: both read only the main object, the target box and a grasp)
-    assert scorable - DROID_TASK_TYPES == {"open_lid", "close_lid", "put_into_open", "pick_from_open", "put_and_close",
-                                           "upright", "push_to", "place_on_mark"}
-    assert DROID_TASK_TYPES <= scorable
-    assert len(table) == 27  # + yubi_eval
+    assert scorable == DROID_TASK_TYPES == set(table)
 
 
 def test_droid_plan_context_gets_the_retired_ladders(monkeypatch):

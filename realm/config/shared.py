@@ -272,8 +272,8 @@ JOINT_STAGE_THRESHOLDS = {
     "CLOSE_JOINT_FULL": ("<", CLOSE_JOINT_FULL),
 }
 #: REACH counts touch only: a finger near an articulated body's centre says nothing about reaching
-#: its handle. The lid task types exist only in shared (G1/YAM) specs.
-REACH_BY_TOUCH_TASK_TYPES = DRAWER_TASK_TYPES + ("open_lid", "close_lid")
+#: its handle.
+REACH_BY_TOUCH_TASK_TYPES = DRAWER_TASK_TYPES
 #: Task types TOUCH_AND_MOVE_JOINT is defined for: the drawers by direction, these either way.
 EITHER_WAY_JOINT_TASK_TYPES = ("turn_faucet",)
 JOINT_MOVE_TASK_TYPES = DRAWER_TASK_TYPES + EITHER_WAY_JOINT_TASK_TYPES
@@ -290,11 +290,11 @@ MOVE_JOINT_THRESHOLDS = {
 POUR_MIN_TILT_DEG = 90.0
 
 # ------------------------------------------------------------------------------------------------
-# Shared (G1 / G1D / G1_unitree / YAM) engine scoring inputs. The predicates are the ones above
-# (realm/environments/predicates.py); these are the shared engine's sensor threshold and the
-# options a shared task spec selects in its `rubric:` block, each with the reason it exists.
+# Placement scoring inputs. The predicates are the ones above (realm/environments/predicates.py); these are the
+# containment, support and rest thresholds PLACE_INTO / PLACE_ONTO read, and the options a task spec may select in
+# its `rubric:` block, each with the reason it exists.
 # ------------------------------------------------------------------------------------------------
-#: Stricter containment a shared spec selects with `rubric.place_check` (`inside`, `seated_strict`;
+#: Stricter containment a spec selects with `rubric.place_check` (`inside`, `seated_strict`;
 #: predicates.sunk_into / seated_in) for organisers, holders and baskets whose AABB-only test
 #: would accept an object balanced on the rim: the AABB centre at least this far inside the
 #: target's xy walls (m) ...
@@ -304,7 +304,7 @@ CONTAINER_FLOOR_TOL = 0.01
 #: ... and its centre (`inside`) or bottom (`seated_strict`) this far below the target's top (m),
 #: unless the spec sets `rubric.rim_margin`.
 CONTAINER_RIM_MARGIN = 0.02
-#: UPRIGHT (shared `upright` task type): the body z axis within this many degrees of world up.
+#: Upright: the body z axis within this many degrees of world up (a placement target's rest frame).
 UPRIGHT_MAX_TILT_DEG = 20.0
 #: PLACE_INTO / PLACE_ONTO support (P8 S2): the main object's lowest point within this fraction of its own height of the
 #: target's surface under it ...

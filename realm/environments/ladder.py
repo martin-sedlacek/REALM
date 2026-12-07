@@ -45,25 +45,14 @@ from realm.environments.utils import TASK_PROGRESSIONS_PATH
 from realm.geometry import quat_to_matrix_xyzw
 from realm.performance import Timings
 
-POUR_LIFT_THRESHOLD = 0.09
-#: MOVE_CLOSE_XY and POUR: the main object's centre within this table-plane distance (m) of the target's.
+#: POUR: the main object's centre within this table-plane distance (m) of the target's.
 POUR_MOVE_CLOSE_XY_DIST = 0.125
-#: HUNG: the main object's bottom must be this far (m) above the table top.
-HUNG_CLEARANCE_M = 0.025
-#: PYRAMID tolerances (m): top block's seat below the bottom tops, its centre offset, the bottom blocks' spread.
-PYRAMID_SEAT_M = 0.03
-PYRAMID_CENTRE_M = 0.06
-PYRAMID_SPREAD_M = 0.15
-#: CAPPED: cap position tolerance (m; ``rubric.cap_tol`` overrides) and long-axis tilt (deg).
-CAP_TOL_M = 0.012
-CAP_MAX_TILT_DEG = 15
 #: Stages that test where an object rests (``placed``: the geometry before the stage's hold completes).
-PLACEMENT_STAGES = ("PLACE_INTO", "PLACE_ONTO", "ON_TARGET", "PLACE_ALL", "PYRAMID", "ARRANGED")
+PLACEMENT_STAGES = ("PLACE_INTO", "PLACE_ONTO")
 #: LIFT_* stage -> (distance moved, height gained) for predicates.lifted_off.
 LIFT_THRESHOLDS = {
     "LIFT_SLIGHT": LIFT_SLIGHT_THRESHOLDS,
     "LIFT_LARGE": LIFT_LARGE_THRESHOLDS,
-    "LIFT_POUR": (0.05, POUR_LIFT_THRESHOLD),
 }
 
 #: ``check(stage, pending) -> (N,) bool`` for the whole wave; only the ``pending`` rows are read.
@@ -318,10 +307,9 @@ class Rules:
     control_hz: float = 0.0
 
 
-#: The holds of every robot, in seconds: the final stage, HUNG. A task's ``rubric:`` overrides either
-#: (``stage_hold_steps: {stage: steps}``, ``hang_hold_steps``), in steps at HOLD_STEPS_HZ.
+#: The hold of every robot, in seconds: the final stage. A task's ``rubric:`` overrides it
+#: (``stage_hold_steps: {stage: steps}``), in steps at HOLD_STEPS_HZ.
 FINAL_HOLD_S = 0.5
-HANG_HOLD_S = 3.0
 HOLD_STEPS_HZ = 30
 #: Sim time (s) an env's views may stay blank (every view, or one while the others render) before the env ends
 #: BLANK_FRAMES (``realm.sim.camera_rules.check_blank``; at least two captures in a row).
@@ -340,8 +328,6 @@ def task_rules(task_type: str, stages: Sequence[str], opts: Mapping | None, cont
     opts = dict(opts or {})
     seconds = {stage: steps / HOLD_STEPS_HZ for stage, steps in (opts.get("stage_hold_steps") or {}).items()}
     seconds.setdefault(stages[-1], FINAL_HOLD_S)
-    if "HUNG" in stages:
-        seconds["HUNG"] = opts["hang_hold_steps"] / HOLD_STEPS_HZ if "hang_hold_steps" in opts else HANG_HOLD_S
     if opts.get("success"):
         seconds[stages[-1]] = 0.0
     holds = {stage: hold_steps(value, control_hz) for stage, value in seconds.items()}
@@ -361,12 +347,6 @@ def _reach(x, ref, r, pending):
     if r.task_type in REACH_BY_TOUCH_TASK_TYPES:
         return touch
     return P.reach(x.finger_points(), x.main_position(), touch)
-
-
-def _grasp_both(x, ref, r, pending):
-    "Both hands hold the main object (each with both fingers in contact): a two-handed grasp."
-    hands = x.hand_grasps()
-    return (hands.shape[-1] == 2) & hands.all(axis=-1)
 
 
 def _lift(stage):
@@ -406,10 +386,6 @@ def _move_close(x, ref, r, pending):
         box = x.target_box()
         return P.within(p, np.clip(p, box[..., 0, :], box[..., 1, :]), MOVE_CLOSE_DISTANCE)
     return P.within(p, _target_position(x, r), MOVE_CLOSE_DISTANCE)
-
-
-def _move_close_xy(x, ref, r, pending):
-    return P.within(x.main_position()[..., :2], _target_position(x, r)[..., :2], POUR_MOVE_CLOSE_XY_DIST)
 
 
 def _placement_where(stage, x, r):
@@ -525,17 +501,6 @@ def _placement(stage):
     return check
 
 
-def _upright(x, ref, r, pending):
-    return P.upright(x.main_quat()) & ~_held(x)
-
-
-def _on_target(x, ref, r, pending):
-    """push_to / place_on_mark: main origin over the target footprint (+ ``rubric.target_margin`` m), released."""
-    box = x.target_box()
-    grow = float(r.opts.get("target_margin", 0.0))
-    return P.in_footprint(x.main_position(), box[..., 0, :], box[..., 1, :], margin=-grow) & ~_held(x)
-
-
 def placed_named(x: Inputs, rules: Rules, placement) -> np.ndarray:
     """One ``rubric.placements`` entry [object, target(, inside | on)], released: ``on`` on top, else sunk into."""
     obj, target = placement[0], placement[1]
@@ -548,83 +513,6 @@ def placed_named(x: Inputs, rules: Rules, placement) -> np.ndarray:
     else:
         placed = P.sunk_into(olo, centre, lo, hi, rim=float(rules.opts.get("rim_margin", CONTAINER_RIM_MARGIN)))
     return P.placed_into(False, placed, _held(x, obj))
-
-
-def _place_all(x, ref, r, pending):
-    "PLACE_ALL and ARRANGED: every ``rubric.placements`` entry holds."
-    placed = np.ones(x.num_envs, bool)
-    for placement in r.opts["placements"]:
-        placed &= placed_named(x, r, placement)
-    return placed
-
-
-def _yubi_eval(x, ref, r, pending):
-    """YUBI_EVAL: YUBI-Real2Sim's headline success (airoa-org/yubi-real2sim c1d5d41 robosuite_env/tasks/success),
-    ``rubric.yubi`` with the geometry scripts/build_yubi_real2sim_assets.py measures with YUBI-Real2Sim's own code.
-
-    cup_on_plate (cup_on_plate.py ``resting_on_plate``): the cup touches the plate (the main object's contact sensor
-    on the target), its middle (box centre) lies over the plate disc (``plate_radius`` + ``slack`` from the plate's
-    axis), and its lowest point is not below the plate's floor (``plate_floor`` - ``plane_tol``, along the plate's
-    normal; the Flat release's ``cup_above_plate_test: lowest``). Any orientation; no release.
-    box_pack (box_pack.py, ``into_box``): the object's origin inside the box's cavity (``cavity`` lo / hi in the box
-    frame, the plan ``margin`` inside its walls) with no robot link touching it; latched by the ladder, as
-    YUBI-Real2Sim latches the first release in the box. Its box-left-the-table failure is not checked."""
-    yubi = r.opts["yubi"]
-    main, target = x.main_name, x.target_name
-    if yubi["kind"] == "cup_on_plate":
-        R, p = x.rotation(target), x.position(target)
-        n = R[:, :, 2]
-        box = x.box(main)
-        centre = (box[:, 0] + box[:, 1]) / 2
-        offset = centre - p
-        planar = offset - np.einsum("ni,ni->n", offset, n)[:, None] * n
-        over = np.linalg.norm(planar, axis=1) <= yubi["plate_radius"] + yubi.get("slack", 0.003)
-        corners = np.stack([np.stack([box[:, i, 0], box[:, j, 1], box[:, k, 2]], axis=1)
-                            for i in (0, 1) for j in (0, 1) for k in (0, 1)], axis=1)
-        lowest = np.einsum("nki,ni->nk", corners - p[:, None], n).min(axis=1)
-        above = lowest >= yubi["plate_floor"] - yubi.get("plane_tol", 0.002)
-        return np.asarray(x.supported(), bool) & over & above
-    if yubi["kind"] == "box_pack":
-        R, p = x.rotation(target), x.position(target)
-        local = np.einsum("nji,nj->ni", R, x.position(main) - p)
-        lo, hi, margin = np.asarray(yubi["cavity"][0]), np.asarray(yubi["cavity"][1]), yubi.get("margin", 0.005)
-        plan = np.all((local[:, :2] >= lo[:2] + margin) & (local[:, :2] <= hi[:2] - margin), axis=1)
-        height = (local[:, 2] >= lo[2]) & (local[:, 2] <= hi[2])
-        return plan & height & ~np.asarray(x.touching(main), bool)
-    raise ValueError(f"rubric.yubi: unknown kind {yubi['kind']!r}")
-
-
-def _pyramid(x, ref, r, pending):
-    spec = r.opts["pyramid"]
-    top, bottom = spec["top"], list(spec["bottom"])
-    pt, low = x.position(top), np.stack([x.position(n) for n in bottom])
-    tops = np.min([x.box(n)[:, 1, 2] for n in bottom], axis=0)
-    # the bottom layer stays together: every pair within PYRAMID_SPREAD_M (two bottoms: their distance)
-    spread = np.max([np.linalg.norm(a[:, :2] - b[:, :2], axis=1)
-                     for k, a in enumerate(low) for b in low[k + 1:]], axis=0)
-    return ((x.box(top)[:, 0, 2] > tops - PYRAMID_SEAT_M)
-            & (np.linalg.norm(pt[:, :2] - low[..., :2].mean(axis=0), axis=1) < PYRAMID_CENTRE_M)
-            & (spread < PYRAMID_SPREAD_M))
-
-
-def _capped(x, ref, r, pending):
-    "cap_the_pen: the cap where it sits on the pen (``rubric.cap_offset`` in the pen's frame; CAP_TOL_M, CAP_MAX_TILT_DEG)."
-    pen, cap = x.main_name, x.target_name
-    pp, cp = x.position(pen), x.position(cap)
-    rp, rc = x.rotation(pen), x.rotation(cap)
-    goal = pp + (rp @ np.asarray(r.opts["cap_offset"], float)[..., None])[..., 0]
-    return ((np.linalg.norm(cp - goal, axis=1) < float(r.opts.get("cap_tol", CAP_TOL_M)))
-            & (np.abs((rp[:, :, 1] * rc[:, :, 1]).sum(axis=1)) > np.cos(np.radians(CAP_MAX_TILT_DEG))))
-
-
-def _hung(x, ref, r, pending):
-    return (~_held(x) & x.supported()
-            & (x.main_box()[:, 0, 2] > x.table_height() + HUNG_CLEARANCE_M))
-
-
-def _poured_proxy(x, ref, r, pending):
-    in_target, in_source = x.fluid()
-    return (in_target >= x.pour_need()) & (in_source < ref.source0)
 
 
 def _pour(x, ref, r, pending):
@@ -667,23 +555,12 @@ STAGE_CHECKS: dict[str, Check] = {
     "REACH": _reach,
     "GRASP": lambda x, ref, r, pending: x.grasped(),
     "TOUCH": lambda x, ref, r, pending: x.touching(),
-    "GRASP_BOTH": _grasp_both,
     **{stage: _lift(stage) for stage in LIFT_THRESHOLDS},
     "ROTATED": _rotated,
     "PUSH": _push,
     "MOVE_CLOSE": _move_close,
-    "MOVE_CLOSE_XY": _move_close_xy,
     "PLACE_INTO": _placement("PLACE_INTO"),
     "PLACE_ONTO": _placement("PLACE_ONTO"),
-    "UPRIGHT": _upright,
-    "ON_TARGET": _on_target,
-    "PYRAMID": _pyramid,
-    "PLACE_ALL": _place_all,
-    "YUBI_EVAL": _yubi_eval,
-    "ARRANGED": _place_all,
-    "CAPPED": _capped,
-    "HUNG": _hung,
-    "POURED_PROXY": _poured_proxy,
     "POUR": _pour,
     "TOUCH_AND_MOVE_JOINT": _touch_and_moved_joint,
     **{stage: _joint(stage) for stage in JOINT_STAGE_THRESHOLDS},
@@ -698,23 +575,12 @@ STAGE_INPUTS: dict[str, frozenset] = {
     "REACH": frozenset({"contact", "fingers", "main"}),
     "GRASP": frozenset({"contact", "closure"}),      # the hand's closure: DROID's drive joint, the shared fingers
     "TOUCH": frozenset({"contact"}),
-    "GRASP_BOTH": frozenset({"hands"}),
     **{stage: frozenset({"main", "boxes"}) for stage in LIFT_THRESHOLDS},
     "ROTATED": frozenset({"main"}),
     "PUSH": frozenset({"main", "contact"}),
     "MOVE_CLOSE": frozenset({"main", "target"}),
-    "MOVE_CLOSE_XY": frozenset({"main", "target"}),
     "PLACE_INTO": frozenset({"boxes", "contact", "frame"}),   # + "support" under place_check: on
     "PLACE_ONTO": frozenset({"boxes", "contact", "frame"}),
-    "UPRIGHT": frozenset({"main", "contact"}),
-    "ON_TARGET": frozenset({"main", "boxes", "contact"}),
-    "PYRAMID": frozenset({"named"}),
-    "PLACE_ALL": frozenset({"named", "contact"}),
-    "YUBI_EVAL": frozenset({"main", "target", "boxes", "contact", "support"}),
-    "ARRANGED": frozenset({"named", "contact"}),
-    "CAPPED": frozenset({"named"}),
-    "HUNG": frozenset({"boxes", "contact", "support", "table"}),
-    "POURED_PROXY": frozenset({"fluid"}),
     "POUR": frozenset({"main", "target", "contact"}),
     "TOUCH_AND_MOVE_JOINT": frozenset({"contact", "openness"}),
     **{stage: _JOINT for stage in JOINT_STAGE_THRESHOLDS},

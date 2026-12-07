@@ -9,9 +9,7 @@ from realm.config.engine import full_res_or_env
 from realm.sim.camera_rules import observation_size
 
 
-@pytest.mark.parametrize("native,small", [((1280, 720), (320, 180)),
-                                         ((960, 720), (320, 240)),
-                                         ((640, 480), (320, 240))])
+@pytest.mark.parametrize("native,small", [((1280, 720), (320, 180))])
 def test_fixed_sizes_and_native_override(native, small):
     assert observation_size(*native, False) == small
     assert observation_size(*native, True) == native

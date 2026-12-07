@@ -27,9 +27,7 @@ METER_STRIDE = 4
 
 # Fixed observation presets. Native dimensions and calibration remain in the robot configs.
 OBSERVATION_SIZES = {
-    (1280, 720): (320, 180),  # DROID external/wrist; YAM head
-    (960, 720): (320, 240),   # YAM wrists
-    (640, 480): (320, 240),   # G1/G1D and Unitree cameras
+    (1280, 720): (320, 180),  # DROID external/wrist
 }
 
 
