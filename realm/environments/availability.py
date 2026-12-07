@@ -59,7 +59,6 @@ def require_droid_task_execution(task=None, task_type=None, *, robot):
     parked = task_type if task_type in parked_types else next(
         (name for name in parked_types if name in names), None)
     if parked:
-        # The message is pinned by tests/golden/entry_surface.json (the drawer entries).
         raise NotImplementedError(
             f"DROID {parked} is parked and not implemented for execution yet. "
             "Drawer tasks are disabled on every simulator preset.")

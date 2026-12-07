@@ -197,18 +197,7 @@ suite_results.json
 environment.yml
 realm/config/tasks/REALM_DROID100/
 
-# Robot assets awaiting proper integration (owner decision 2026-08-18: keep local, do not commit).
-# r1lite has no config/definition yet; the live WidowX path uses OmniGibson's stock VX300S, not
-# these files. When one is wired up (definitions/ entry + config), remove its line here and add
-# the assets deliberately.
-realm/robots/r1lite/
-realm/robots/widowx/
-
 # Simulator configuration is source, not a local Python environment.
 !realm/config/env/
 !realm/config/env/**
 /hdri.zip
-
-# YUBI-Real2Sim task objects: ~150 MB of TRELLIS meshes, rebuilt by scripts/build_yubi_real2sim_assets.py
-custom_assets/yubi_real2sim/*
-!custom_assets/yubi_real2sim/PROVENANCE

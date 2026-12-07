@@ -86,7 +86,7 @@ class SharedSuiteRobot(CalibratedCameras):
 
     @property
     def newton_substeps(self):
-        "MuJoCo-Warp substeps a mounted gripper needs (``grippers.yaml``), else None: the engine's default."
+        "MuJoCo-Warp substeps a mounted gripper needs (its ``parameters``), else None: the engine's default."
         return self.gripper.parameters.get("newton_substeps") if self.gripper else None
 
     def gripper_physics_hz(self, default, family, settings: EngineSettings | None = None):
