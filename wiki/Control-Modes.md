@@ -39,6 +39,5 @@ DreamZero) use the DROID gripper position, 1 = closed, in both state and action,
 
 ## Checks
 
-Controller math is tested on the host without a simulator (`tests/test_droid_controller.py`,
-`tests/test_shared_control.py` (runs in the full repository)). Measured alignment against recorded real trajectories is listed per robot in
+Controller math is tested on the host without a simulator (`tests/test_droid_controller.py`). Measured alignment against recorded real trajectories is listed per robot in
 Robots; controllers are not retuned for alignment.

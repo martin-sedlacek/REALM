@@ -288,7 +288,7 @@ def test_unknown_task_type_raises():
 
 
 # ------------------------------------------------------------------------------------------------
-# array form (the shared G1/YAM rubric calls the same primitives on whole waves)
+# array form (the same primitives on whole waves)
 # ------------------------------------------------------------------------------------------------
 def test_primitives_broadcast_over_envs_and_match_the_scalar_calls():
     rng = np.random.default_rng(5)

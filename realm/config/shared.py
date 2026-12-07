@@ -80,7 +80,7 @@ SPAWN_DROP_MIN_M = 0.02
 #: one contact point per shape pair the first collision pass finds, with about 0.4 restitution at the
 #: 0.004 s contact time constant: a 12 g upright bottle that lands in its pan after the 5 cm drop takes an
 #: off-centre impulse, leaves at +0.46 m/s with 1.6 rad/s and ends lying 10 cm away (PhysX keeps it
-#: upright). After a 2 cm drop (0.63 m/s) it stands within 2.3 mm and 1 deg on DROID and G1D, as after
+#: upright). After a 2 cm drop (0.63 m/s) it stands within 2.3 mm and 1 deg on DROID, as after
 #: 1 cm and 5 mm; contact refresh rate and detection gap make no difference. PhysX keeps SPAWN_DROP_M, the value its twin evidence was taken with.
 NEWTON_SPAWN_DROP_M = 0.02
 

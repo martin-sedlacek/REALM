@@ -34,7 +34,7 @@ def test_monitor_preserves_state_and_accumulates_integration_failures():
 
 
 def test_monitor_reports_bodies_written_into_contact_at_the_first_step_only():
-    # 2026-11-14: a transferred V-SC can was written 41 mm inside a YAM_crank_bimanual_aligned_pd_control finger and left at
+    # 2026-11-14: a transferred V-SC can was written 41 mm inside a robot finger and left at
     # 1.59 m/s; the speed gate named an "ejection", the cause was the placement.
     wp = pytest.importorskip('warp')
     pytest.importorskip('newton')

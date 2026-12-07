@@ -178,7 +178,7 @@ def test_droid_rows_and_saved_trajectories_are_the_stacked_steps(tmp_path):
 
 
 def test_sparc_of_a_diverged_profile_is_nan_not_an_error():
-    # G1_unitree at 128 envs (2026-11-09): one world went non-finite and the FFT of its speed was
+    # 128 envs (2026-11-09): one world went non-finite and the FFT of its speed was
     # NaN everywhere, so the adaptive cut found no bin and report writing raised IndexError.
     speed = np.r_[np.linspace(0.0, 1.0, 40), np.nan, np.linspace(1.0, 0.0, 40)]
     assert np.isnan(sparc(speed, 30.0))

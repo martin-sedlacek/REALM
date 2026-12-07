@@ -97,7 +97,7 @@ def require_dense_nv(model, jacobian) -> int:
 
 
 #: Warp's refusal of an array over int32 indices (warp/types.py); MuJoCo-Warp's deterministic workspace hits it at the
-#: first solver step of some scenes under the limit above (G1D DROID10/put_banana_into_box: nv 55, 2 worlds).
+#: first solver step of some scenes under the limit above (first seen with nv 55 and 2 worlds).
 INDEX_RANGE_TEXT = "Array shapes must not exceed the maximum representable value of a signed 32-bit integer"
 
 

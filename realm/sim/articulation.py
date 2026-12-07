@@ -7,7 +7,6 @@ from isaaclab.sim.spawners.from_files.from_files import spawn_from_usd_file
 from isaaclab.sim.utils import clone, find_global_fixed_joint_prim
 from pxr import Gf, Usd, UsdPhysics
 
-from realm.sim.articulation_usd import author_jaw_mimic  # noqa: F401 (realm.robots.g1 / grippers import it here)
 from realm.sim.articulation_usd import add_flange_coupler, author_joint_limits, newton_limit_solref
 from realm.sim.colliders.author import rigid_body_of
 from realm.sim.materials import bind_default_material

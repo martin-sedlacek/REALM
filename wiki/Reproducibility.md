@@ -41,8 +41,7 @@ not the public base model.
 
 ## Planning contract
 
-DROID planning consumes one seeded `numpy.random.Generator` across ordered waves.
-Shared planning uses its own seeded task/episode contract. All scene randomization occurs before
+DROID planning consumes one seeded `numpy.random.Generator` across ordered waves. All scene randomization occurs before
 execution: objects, placement, scale, physics overrides, cameras, lights and language are journaled.
 
 Reproduce plans with the same source, configuration, candidate ordering and arguments.

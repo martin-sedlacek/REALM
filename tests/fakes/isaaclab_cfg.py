@@ -3,7 +3,7 @@
 Isaac Lab cfgs are configclasses: plain keyword containers until the simulator reads them. These
 fakes keep every keyword, so a host test can read back exactly the stiffness / damping / limits a
 profile hands Isaac Lab, through the plugin's own code. Only the names the robot plugins import are
-provided (realm/robots/g1.py, yam.py, unitree_g1.py; realm/sim/g1_dynamics.py, articulation.py).
+provided.
 """
 from __future__ import annotations
 

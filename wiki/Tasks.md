@@ -64,7 +64,7 @@ of stages reached (How an episode runs).
 
 The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own rebuilt 1.x stage
 (REALM10 twins); robot `DROID`, 15 Hz control. IDs are the `--task_id` values. Tasks 8 and
-9 (the drawers) run on DROID only; other robots refuse them. Refusals come from
+9 are the drawers. Refusals come from
 `UNSUPPORTED_BY_PERTURBATION` (keyed by task type).
 
 | ID | Task | Skill | Success when | Refused settings |
