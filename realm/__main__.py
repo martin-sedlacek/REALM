@@ -12,8 +12,6 @@ def main():
     validate = commands.add_parser("validate", help="check configs, catalogue and plans on the host")
     validate.add_argument("--assets", action="store_true", help="also check installed asset paths")
     validate.add_argument("--out", help="write the full validation JSON to a file")
-    audit = commands.add_parser("audit", help="inspect original-benchmark capacity and language grounding gaps")
-    audit.add_argument("--out")
     check = commands.add_parser("check-run", help="verify one cell's reports, trajectories and plan journal")
     check.add_argument("path")
     check.add_argument("--repeats", type=int, required=True)
@@ -27,14 +25,9 @@ def main():
         check_run(args.path, args.repeats, task=args.task, perturbation=args.perturbation, video=args.video)
         print("PASSED -- complete cell artifacts")
         return 0
-    if args.command == "audit":
-        from realm.benchmark_audit import audit
+    from realm.validate import validate
 
-        report = audit()
-    else:
-        from realm.validate import validate
-
-        report = validate(assets=args.assets)
+    report = validate(assets=args.assets)
     if args.out:
         from pathlib import Path
 

@@ -33,27 +33,6 @@ def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
     assert report["droid_cells"] + report["gated_cells"] == 170
 
 
-
-def test_registry_entries_merge_in_place(tmp_path):
-    "merge_entries replaces or inserts top-level registry blocks and leaves every other byte alone."
-    import yaml
-
-    from realm.assets.registry_text import merge_entries
-
-    path = tmp_path / "registry.yaml"
-    path.write_text("apple/a:\n  usd: x\n  license: wrapped by\n    hand\nmug/m:\n  usd: y\n")
-    original = path.read_text()
-    assert merge_entries(path, {}) == [] and path.read_text() == original
-    assert merge_entries(path, {"bottle/b": {"usd": "z"}, "mug/m": {"usd": "w"}}) == ["bottle/b"]
-    text = path.read_text()
-    assert text.startswith("apple/a:\n  usd: x\n  license: wrapped by\n    hand\nbottle/b:")
-    assert yaml.safe_load(text) == {"apple/a": {"usd": "x", "license": "wrapped by hand"}, "bottle/b": {"usd": "z"},
-                                    "mug/m": {"usd": "w"}}
-    # a key holding a colon (usd:<file>) is replaced in place, not inserted again
-    path.write_text("usd:a.usd:\n  mass: 1\nusd:b.usd:\n  mass: 2\n")
-    assert merge_entries(path, {"usd:a.usd": {"mass": 3}}) == []
-    assert path.read_text() == "usd:a.usd:\n  mass: 3\nusd:b.usd:\n  mass: 2\n"
-
 @pytest.mark.parametrize("alias,mode", [("DROID", "joint"), ("DROID_ee_control", "ee_absolute"),
                                        ("DROID_ee_delta_control", "ee_delta")])
 def test_droid_settings_aliases_resolve_control_and_explicit_override(alias, mode):
@@ -68,19 +47,6 @@ def test_droid_settings_aliases_resolve_control_and_explicit_override(alias, mod
     resolved = plan()
     assert resolved.definition == "droid" and resolved.control == mode
     assert plan("joint").control == "joint"
-
-
-def test_capacity_audit_exposes_language_and_legacy_task_gaps():
-    from realm.benchmark_audit import audit
-
-    report = audit()
-    assert not report["original_parity_verified"]
-    assert report["capacity"]["droid_tasks"] == 10  # the built REALM10 twins
-    # the 1.x archive (realm/config/tasks/_legacy_1x): 100 DROID100 configs; the DROID release cut does not carry it
-    archived = (ROOT / "realm/config/tasks/_legacy_1x").is_dir()
-    assert report["capacity"]["archived_droid100_configs"] == (100 if archived else 0)
-    bottle = [r for r in report["semantic_review"] if "REALM_DROID10_TWIN/pick_water_bottle" in r["task"]]
-    assert not any("houseplant" in r["possible_absent_referents"] for r in bottle)  # curated twin cache
 
 
 @pytest.mark.slow

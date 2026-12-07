@@ -6,7 +6,6 @@ Name                                                  Stmts   Miss  Cover
 realm/__init__.py                                         0      0   100%
 realm/__main__.py                                        37     37     0%
 realm/artifacts.py                                       54     44    19%
-realm/benchmark_audit.py                                 31      0   100%
 realm/config/engine.py                                  159      1    99%
 realm/config/io.py                                       31      2    94%
 realm/config/perf.py                                     12      0   100%
@@ -81,7 +80,6 @@ realm/sim/background_plan.py                             72     20    72%
 realm/sim/background_usd.py                              90     81    10%
 realm/sim/backgrounds.py                                175     75    57%
 realm/sim/camera_rules.py                               161     14    91%
-realm/sim/camera_stream.py                               38     26    32%
 realm/sim/cameras.py                                     21      7    67%
 realm/sim/colliders/__init__.py                          12      2    83%
 realm/sim/colliders/author.py                           232    199    14%

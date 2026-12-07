@@ -177,13 +177,11 @@ def _optional_int(raw: str):
 
 @dataclass(frozen=True)
 class RenderSettings:
-    """Camera knobs of both engines (realm/sim/camera_rules.py, realm/sim/camera_stream.py, realm/sim/render_cfg.py)."""
+    """Camera knobs of both engines (realm/sim/camera_rules.py, realm/sim/render_cfg.py)."""
     #: The gripper fisheyes' lens falloff and auto-exposure (``0`` turns them off).
     camera_photometry: bool = field(default=True, metadata=_knob("REALM_CAMERA_PHOTOMETRY", lambda raw: raw != "0"))
     #: JPEG quality of a round trip added to every gripper fisheye; None: none.
     camera_jpeg: Optional[int] = field(default=None, metadata=_knob("REALM_CAMERA_JPEG", _optional_int))
-    #: Each camera's own clock and latency (``0``: live views).
-    camera_stream: bool = field(default=True, metadata=_knob("REALM_CAMERA_STREAM", lambda raw: raw != "0"))
 
     @classmethod
     def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "RenderSettings":

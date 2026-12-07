@@ -7,7 +7,6 @@ import dataclasses
 import pytest
 
 from realm.config.engine import ColliderSettings, EngineSettings, RenderSettings
-from realm.sim import camera_stream
 from realm.sim.camera_rules import OBSERVATION_SIZES, fisheye_photometry, observation_size
 from realm.sim.colliders.ladder import (DEFAULT_CACHE_DIR, NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M,
                                         collider_cache_dir, collider_rules_mode, newton_hull_vertex_limit,
@@ -35,8 +34,6 @@ def test_engine_settings_own_none_of_their_variables():
     ("REALM_CAMERA_JPEG", "40", "camera_jpeg", 40),
     ("REALM_CAMERA_JPEG", "0", "camera_jpeg", 0),
     ("REALM_CAMERA_JPEG", "", "camera_jpeg", None),
-    ("REALM_CAMERA_STREAM", "0", "camera_stream", False),
-    ("REALM_CAMERA_STREAM", "1", "camera_stream", True),
 ])
 def test_render_variables(variable, raw, field, value):
     assert getattr(RenderSettings.from_env({variable: raw}), field) == value
@@ -63,14 +60,13 @@ def test_collider_variables(variable, raw, field, value):
 
 
 def test_readers_take_the_settings_without_the_environment(monkeypatch, tmp_path):
-    for variable in ("REALM_FULL_RES", "REALM_CAMERA_PHOTOMETRY", "REALM_CAMERA_JPEG", "REALM_CAMERA_STREAM",
-                     "REALM_RENDER_SCALE", "REALM_COLLIDER_RULES", "REALM_NEWTON_PRECISE_MIN_DEPTH_M",
+    for variable in ("REALM_FULL_RES", "REALM_CAMERA_PHOTOMETRY", "REALM_CAMERA_JPEG", "REALM_RENDER_SCALE",
+                     "REALM_COLLIDER_RULES", "REALM_NEWTON_PRECISE_MIN_DEPTH_M",
                      "REALM_NEWTON_HULL_VERTICES", "REALM_COLLIDER_CACHE"):
         monkeypatch.delenv(variable, raising=False)
     native, small = next(iter(OBSERVATION_SIZES.items()))
     assert observation_size(*native, full_res=False) == small
     assert observation_size(*native, full_res=True) == native
-    assert not camera_stream.enabled(RenderSettings(camera_stream=False)) and camera_stream.enabled()
     spec = {"exposure": {"target_srgb_mean": 110.0}}
     assert fisheye_photometry(640, 480, *LENS.values(), None, spec, RenderSettings(camera_photometry=False)) is None
     jpeg = fisheye_photometry(640, 480, *LENS.values(), None, None, RenderSettings(camera_jpeg=40))

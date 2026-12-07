@@ -71,7 +71,6 @@ episode journals; it does not replace them.
 ## Validate and compare
 
 ```sh
-uv run python -m realm audit --out tmp/verification/audit.json
 uv run python -m realm validate --out tmp/verification/validate.json
 ```
 
