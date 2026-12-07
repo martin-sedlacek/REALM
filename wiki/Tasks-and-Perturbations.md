@@ -30,6 +30,11 @@ least one pair is known to break — see [Composition](#composition).
 
 Each identifier is also the directory name under `realm/config/tasks/REALM_DROID10/<task>/default.yaml`.
 
+Since 1.1.0 each task runs by default in an **HDRI version** of the scene in the last column: the
+task objects plus the furniture and lamps around them, in front of a photo-sphere of that house.
+`--no-hdri_background` loads the full house instead. See
+[Running evaluations](Running-Evaluations#hdri-background-default-since-110).
+
 | ID | Identifier | Type | Instruction | Scene / surface |
 |---:|---|---|---|---|
 | 0 | `put_green_block_into_bowl` | `put` | "put the green block in the bowl" | `Pomaria_1_int` / `Table` |
@@ -68,6 +73,10 @@ each appear twice.
 > differ from the pre-port configuration rather than be a port bug, and flags them for eyeballing in
 > the GUI before anything is changed. Do not report numbers from these two tasks without looking at
 > the frames first.
+>
+> **In the 1.1.0 HDRI default** both tasks' external views show the table and its objects in front
+> of the room. This was checked by eye on one frame each (2026-12-07), so the warning above applies
+> to `--no-hdri_background` runs.
 
 ### Scoring: partial credit, not pass/fail
 
@@ -121,6 +130,11 @@ constructor asserts every requested name is a key of it.
 | 2 | `V-VIEW` | External camera pose: re-draws a calibrated viewpoint, then jitters position and pitch/yaw. |
 | 3 | `V-SC` | Scene clutter: re-places the scene's objects collision-free within the spawn region, then swaps each **distractor** for a different object drawn from a different category theme. It does not add objects — it works with the distractors the task config already declares. See the caveats below. |
 | 4 | `V-LIGHT` | Illumination: randomises every light's intensity across a wide range and shifts its colour. |
+
+In the HDRI default scene `V-SC` and `VB-POSE` leave the HDRI furniture and lamps in place. `V-LIGHT`
+varies the lamps but not the dome light, so its effect is smaller than in the house. `V-VIEW`'s
+background has no parallax. Details are in
+[Running evaluations](Running-Evaluations#hdri-background-default-since-110).
 
 `V-AUG` is the odd one out: it changes no scene state, so its registry entry is the no-op. The
 augmentation is applied in the **observation path** instead — the environment draws the blur and

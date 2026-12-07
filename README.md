@@ -15,6 +15,12 @@ in robotic manipulation. It supports 7 distinct manipulation skills and stress-t
 against 15 perturbations. Through empirical validation, we show that evaluation results 
 in simulation are strongly correlated to real-world performance. 
 
+> **New in 1.1.0: HDRI scenes are the default.** Each task now runs in a lightweight scene: the
+> table, furniture and lamps it needs, in front of an HDRI photo-sphere of the original house taken
+> from the robot's wrist camera. Scenes build about 2.5x faster than the full house. **1.1.0 results
+> are not comparable with 1.0.x**; pass `--no-hdri_background` to run the 1.0.x house scenes. See
+> [Running evaluations](https://github.com/martin-sedlacek/REALM/wiki/Running-Evaluations#hdri-background-default-since-110).
+
 # Installation 🛠️
 
 See the [Installation guide](https://github.com/martin-sedlacek/REALM/wiki/Installation) for the
@@ -101,6 +107,7 @@ examples/02_evaluate.py \
     --model_type openpi \
     --port 8000 \
     --experiment_name my_full_eval
+# HDRI scenes are the default; add --no-hdri_background for the 1.0.x house scenes.
 ```
 
 # Tasks and Perturbations

@@ -71,7 +71,8 @@ You can download the filtered rows as CSV, generate a PDF report, or inspect the
 Videos are shown six per page. **Unpack All Parquet Videos** creates MP4 files without changing the
 original Parquet files.
 
-Do not combine runs made with different task configs, robots, render settings or benchmark versions.
+Do not combine runs made with different task configs, robots, render settings, scenes (HDRI vs.
+house, `--no-hdri_background`) or benchmark versions.
 
 ## Video Logging
 

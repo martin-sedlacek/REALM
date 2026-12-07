@@ -17,6 +17,11 @@ performance.
 > There is much inherent noise in every evaluation of robotic policies and since first releasing the paper we migrated
 > to a newer of Omnigibson with a different renderer and scene lighting. For more details please see TBA.
 
+> **1.1.0 changes the default scene to HDRI** (task objects and furniture in front of a photo-sphere
+> of the house), so 1.1.0 results are not comparable with 1.0.x. `--no-hdri_background` restores the
+> house. See [Running evaluations](Running-Evaluations#hdri-background-default-since-110) and
+> [Reproducibility](Reproducibility#benchmark-versions-and-scenes).
+
 ## Getting started
 
 | Page | |
