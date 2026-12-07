@@ -363,7 +363,7 @@ def main(argv=None):
     if argv[:1] == ["replay"]:
         from tooling.common import add_launcher_args, add_preset_args
 
-        add_launcher_args(r, False)
+        add_launcher_args(r)
         if "--sim_preset" not in r._option_string_actions:
             add_preset_args(r)
     args = parser.parse_args(argv)

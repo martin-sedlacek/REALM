@@ -1,4 +1,4 @@
-"""Opening the Isaac Lab 3.0 runtime, once per process, for a DROID preset or a shared-engine backend (host-importable).
+"""Opening the Isaac Lab 3.0 runtime, once per process, for a DROID preset (host-importable).
 
 3.0.0 isaaclab/app/sim_launcher.py: ``launch_simulation`` (:595) starts the runtimes the configs found by ``scan``
 (:321) name; a camera renderer counts only on a ``CameraCfg`` (``_is_kit_camera``, :144); ``enable_cameras`` :659.
@@ -11,16 +11,13 @@ import os
 import random
 import sys
 import tempfile
-import traceback
 from contextlib import contextmanager
 from types import SimpleNamespace
 
 import numpy as np
 
-from realm.config.engine import EngineSettings, SharedEngineSettings
-from realm.config.knobs import BimanualKnobs
+from realm.config.engine import EngineSettings
 from realm.config.shared import DEFAULT_SEED
-from realm.sim.shared_backend import DEFAULT, Backend, physics_cfg, renderer_cfg, resolve_from_args
 from realm.sim.presets import (
     SimPreset,
     build_renderer_cfg,
@@ -33,11 +30,6 @@ logger = logging.getLogger("realm.sim")
 
 #: ``--deterministic`` of the active :func:`launch`, read by every wave's :func:`make_simulation_context`.
 _deterministic_physics = False
-#: The shared engine's launched backend and settings (``active_backend`` / ``active_settings``), set by :func:`launch`.
-_BACKEND = None
-_SETTINGS = None
-#: The launch context :func:`start` entered, held for the life of the process (a dropped one closes Kit at once).
-_LAUNCH = None
 
 
 #: (flag names, kwargs) mirrored from isaaclab_physx.app.KitLauncher.add_launcher_args (3.0.0), host only.
@@ -93,60 +85,6 @@ def add_launcher_flags(parser: argparse.ArgumentParser) -> bool:
             group.add_argument(*flags, **kwargs)
         return False
     return True
-
-
-def add_args(parser: argparse.ArgumentParser) -> None:
-    "Shared-engine tooling: the launcher flags, plus ``--sim_preset`` / ``--physics`` / ``--renderer`` when absent."
-    add_launcher_flags(parser)
-    if "--physics" not in parser._option_string_actions:
-        from realm.sim.presets import DEFAULT_PRESET, PRESET_NAMES
-        from realm.sim.shared_backend import PHYSICS
-
-        parser.add_argument("--sim_preset", default=None,
-                            help=f"{' | '.join(PRESET_NAMES)} (realm.sim.presets); default: {DEFAULT_PRESET}")
-        parser.add_argument("--physics", default=None,
-                            help=f"{', '.join(PHYSICS[:-1])} or {PHYSICS[-1]}; default: the preset's")
-        parser.add_argument("--renderer", default=None, help="isaacsim_rtx (PhysX default), ovrtx (Newton default) or newton_warp")
-
-
-def active_backend() -> Backend:
-    "The backend the running process was launched for (``backend.DEFAULT`` before ``launch``)."
-    return _BACKEND or DEFAULT
-
-
-def active_settings() -> SharedEngineSettings:
-    "The shared engine's settings read at ``launch`` (from the environment now, before ``launch``)."
-    return _SETTINGS or SharedEngineSettings.from_env()
-
-
-def done(code=0):
-    "End a shared-engine process (the runtime is never closed: it can hang on exit); prints ``BIMAN_DONE <code>``."
-    sys.stdout.flush()
-    print(f"BIMAN_DONE {code}", flush=True)
-    os._exit(code)
-
-
-def install_exit_hook():
-    "An uncaught exception prints its traceback and ends the process through :func:`done` (1)."
-    def hook(tp, val, tb):
-        traceback.print_exception(tp, val, tb)
-        sys.stderr.flush()
-        done(1)
-
-    sys.excepthook = hook
-
-
-def start(args, cameras=None, full_res=None):
-    """Launch the shared backend ``args`` selects for the rest of the process (:func:`done` ends it, an uncaught
-    exception too); ``cameras`` None: not ``--no_render``; ``full_res`` None: ``--full-res``. The probe config."""
-    ns = args if isinstance(args, dict) else vars(args)
-    cameras = not ns.get("no_render", False) if cameras is None else cameras
-    full_res = bool(ns.get("full_res", False)) if full_res is None else full_res
-    global _LAUNCH
-    _LAUNCH = launch(resolve_from_args(ns), args, cameras, full_res)
-    cfg = _LAUNCH.__enter__()
-    install_exit_hook()
-    return cfg
 
 
 class _LaunchProbe(SimpleNamespace):
@@ -297,27 +235,20 @@ def seed_everything(seed: int) -> None:
         pass
 
 
-def _probe(selection, cameras: bool, full_res: bool, settings: EngineSettings, shared: SharedEngineSettings):
-    "The config tree ``launch_simulation`` scans: a DROID preset's SimulationCfg, or the shared backend's physics."
-    if isinstance(selection, Backend):
-        from isaaclab.sim import SimulationCfg
-
-        knobs = BimanualKnobs()
-        sim_cfg = SimulationCfg(physics=physics_cfg(selection, knobs, physics_hz=None, settings=shared))
-        renderer = renderer_cfg(selection, "quality", knobs, full_res) if cameras else None
-    else:
-        sim_cfg = build_simulation_cfg(selection, _deterministic_physics, settings=settings)
-        renderer = build_renderer_cfg(selection, full_res) if cameras else None
+def _probe(selection, cameras: bool, full_res: bool, settings: EngineSettings):
+    "The config tree ``launch_simulation`` scans: the DROID preset's SimulationCfg and renderer."
+    sim_cfg = build_simulation_cfg(selection, _deterministic_physics, settings=settings)
+    renderer = build_renderer_cfg(selection, full_res) if cameras else None
     return launch_probe(sim_cfg, renderer)
 
 
 @contextmanager
 def launch(selection, args=None, cameras: bool = True, full_res: bool = False):
-    """Start the runtime(s) ``selection`` needs, a ``SimPreset`` (DROID) or a shared ``Backend``; yields the probe's
-    ``SimulationCfg`` (``physx`` pins isaacsim_physx: sim_launcher.py:434)."""
+    """Start the runtime(s) ``selection`` needs, a ``SimPreset`` (or its name); yields the probe's ``SimulationCfg``
+    (``physx`` pins isaacsim_physx: sim_launcher.py:434)."""
     from isaaclab.app import launch_simulation
 
-    global _deterministic_physics, _BACKEND, _SETTINGS
+    global _deterministic_physics
     if args is None:
         args = argparse.Namespace()
     ns = vars(args) if isinstance(args, argparse.Namespace) else args
@@ -325,11 +256,10 @@ def launch(selection, args=None, cameras: bool = True, full_res: bool = False):
         # --physics / --renderer in the namespace win over the preset's parts (normally already resolved: a no-op).
         selection = resolve_preset(selection, physics=ns.get("physics"), renderer=ns.get("renderer"))
     settings = report_engine_settings()
-    _SETTINGS = SharedEngineSettings.from_env()
     ensure_runtime_dir()
     prepare_renderer(selection.renderer, cameras)
     _deterministic_physics = bool(ns.get("deterministic", False))
-    probe = _probe(selection, cameras, full_res, settings, _SETTINGS)
+    probe = _probe(selection, cameras, full_res, settings)
 
     # The probe already carries the physics; a namespace ``physics`` key would replace it in the scan (line 364).
     physics_arg = ns.pop("physics", None)
@@ -346,8 +276,7 @@ def launch(selection, args=None, cameras: bool = True, full_res: bool = False):
             seed_from_args(ns)
             if physics_family(selection.physics) == "newton":
                 install_newton_patches()
-            _BACKEND = selection if isinstance(selection, Backend) else None
-            logger.info(f"[realm.sim] launched {getattr(selection, 'name', 'shared')}: physics={selection.physics} "
+            logger.info(f"[realm.sim] launched {selection.name}: physics={selection.physics} "
                         f"renderer={selection.renderer}")
             yield probe.sim
     finally:

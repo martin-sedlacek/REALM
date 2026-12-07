@@ -8,7 +8,6 @@ the solver cases are empty and the import checks still run.
 """
 from __future__ import annotations
 
-import argparse
 import dataclasses
 import json
 import subprocess
@@ -88,15 +87,10 @@ def test_a_solvers_probe_knobs_are_recorded_with_the_engine_knobs(name):
 def test_the_preset_choices_are_the_registry_presets():
     from realm import eval as realm_eval
     from realm.evaluation_cli import build_evaluation_parser
-    from realm.sim import launcher, presets
+    from realm.sim import presets
 
     names = tuple(registry.presets())
     assert presets.PRESET_NAMES == tuple(realm_eval.SIM_PRESET_NAMES) == names
     for parser in (build_evaluation_parser(), build_evaluation_parser(vectorized=True, entry="cli_vector")):
         assert tuple(next(a.choices for a in parser._actions if "--sim_preset" in a.option_strings)) == names
-    parser = argparse.ArgumentParser()
-    launcher.add_args(parser)
-    help_text = {a.dest: a.help for a in parser._actions}
-    assert help_text["sim_preset"].startswith(" | ".join(names) + " (realm.sim.presets)")
-    physics = ("isaacsim_physx", "newton_mjwarp", *solvers.physics())
-    assert help_text["physics"].startswith(f"{', '.join(physics[:-1])} or {physics[-1]};")
+

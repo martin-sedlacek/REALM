@@ -177,8 +177,8 @@ assert DEFAULT_PRESET in PRESETS
 
 
 def light_in_place(physics: str, renderer: str) -> bool:
-    """``light_in_place`` of the preset that runs ``physics`` + ``renderer`` (both engines: the shared engine's backend
-    names the same pairs); False for a pair no preset measured, which builds every V-LIGHT wave fresh."""
+    """``light_in_place`` of the preset that runs ``physics`` + ``renderer``; False for a pair no preset measured, which
+    builds every V-LIGHT wave fresh."""
     return any(p.light_in_place for p in PRESETS.values() if (p.physics, p.renderer) == (physics, renderer))
 
 
@@ -223,50 +223,8 @@ def resolve_preset_from_args(args) -> SimPreset:
                           device=ns.get("device"))
 
 
-# The shared engine's selection (realm.sim.shared_backend.resolve builds its Backend from these parts).
-
-#: The shared engine's selector aliases: every PhysX name means Isaac Sim PhysX there (never kitless OvPhysX); a
-#: solver preset's name and its physics selector both mean its physics.
-SHARED_PHYSICS_ALIASES = {"physx": "isaacsim_physx", "isaacsim_physx": "isaacsim_physx",
-                          "newton": "newton_mjwarp", "newton_mjwarp": "newton_mjwarp",
-                          **{alias: entry["physics"] for name, entry in registry.solver_presets().items()
-                             for alias in (name, entry["physics"])}}
-#: The shared engine's renderer of a Newton selection that names none (``--physics newton_mjwarp`` alone).
-SHARED_NEWTON_RENDERER = "ovrtx"
-
-
-def shared_preset_parts(sim_preset: str) -> tuple:
-    "(physics, renderer) of a preset name for the shared engine (its 15 Hz DROID timing is not taken)."
-    if sim_preset not in PRESETS:
-        raise ValueError(f"unknown sim preset {sim_preset!r}; choose from {tuple(PRESETS)}")
-    preset = PRESETS[sim_preset]
-    return SHARED_PHYSICS_ALIASES.get(preset.physics, preset.physics), preset.renderer
-
-
-def resolve_shared(sim_preset=None, physics=None, renderer=None) -> tuple:
-    """The shared engine's ``--sim_preset`` (+ overrides) -> (physics, renderer); Newton physics alone renders with OVRTX."""
-    base_physics, base_renderer = shared_preset_parts(DEFAULT_PRESET if sim_preset is None else sim_preset)
-    if physics is not None:
-        if physics not in SHARED_PHYSICS_ALIASES:
-            raise ValueError(f"the shared engine supports --physics {tuple(SHARED_PHYSICS_ALIASES)}, not {physics!r}")
-        physics = SHARED_PHYSICS_ALIASES[physics]
-    physics = physics or base_physics
-    if renderer is None:
-        # PhysX needs Kit: an explicit isaacsim_physx keeps RTX; Newton without a Newton preset renders with kitless OVRTX.
-        renderer = ("isaacsim_rtx" if physics == "isaacsim_physx"
-                    else base_renderer if physics_family(base_physics) == "newton" else SHARED_NEWTON_RENDERER)
-    return physics, renderer
-
-
-
-#: Isaac Sim PhysX scene settings per engine (isaaclab_physx/physics/physx_manager_cfg.py:33); DROID's fixed here.
+#: Isaac Sim PhysX scene settings (isaaclab_physx/physics/physx_manager_cfg.py:33); DROID's fixed here.
 DROID_PHYSX = dict(bounce_threshold_velocity=0.01, friction_correlation_distance=0.00625)
-
-
-def shared_physx(knobs) -> dict:
-    "The shared engine's PhysX settings for a robot's ``BimanualKnobs``."
-    return dict(enable_ccd=True, friction_correlation_distance=knobs.friction_corr,
-                bounce_threshold_velocity=knobs.bounce, solve_articulation_contact_last=knobs.contact_last)
 
 
 def physx_cfg(settings: dict, deterministic: bool = False):

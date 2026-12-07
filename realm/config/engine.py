@@ -119,7 +119,7 @@ class EngineSettings:
     newton_collide_hz: float = field(default=240.0, metadata=_knob("REALM_NEWTON_COLLIDE_HZ", float))
     #: Detection gap [m] written on every shape; None keeps the authored per-asset values (``authored``).
     newton_contact_gap: Optional[float] = field(default=0.002, metadata=_knob("REALM_NEWTON_CONTACT_GAP", _contact_gap))
-    #: DROID's MuJoCo-Warp substeps (``NEWTON_SUBSTEPS``; the shared engine's probe is its own BIMAN_ knob).
+    #: DROID's MuJoCo-Warp substeps (``NEWTON_SUBSTEPS``).
     newton_substeps: int = field(default=NEWTON_SUBSTEPS, metadata=_knob("REALM_NEWTON_SUBSTEPS", int))
     newton_depth_cap: Optional[float] = field(default=DEPTH_CAP, metadata=_knob("REALM_NEWTON_DEPTH_CAP", _depth_cap))
     newton_pad_friction: bool = field(default=True, metadata=_knob("REALM_NEWTON_PAD_FRICTION", _enabled))
@@ -280,16 +280,3 @@ class ColliderSettings:
 def collider_settings_or_env(settings: Optional[ColliderSettings]) -> ColliderSettings:
     "``settings``, or the environment's when None (read now, at the call)."
     return ColliderSettings.from_env() if settings is None else settings
-
-
-@dataclass(frozen=True)
-class SharedEngineSettings:
-    """Probe knobs of the shared engine's Newton scene (realm/sim/shared_backend.py, realm/sim/shared_scene.py)."""
-    #: MuJoCo-Warp substeps instead of the robot's own; None keeps them.
-    newton_substeps: Optional[int] = field(default=None, metadata=_knob("BIMAN_NEWTON_SUBSTEPS", int))
-    #: One ground collider shared by every world on Newton (``BIMAN_GROUND=shared``) instead of one per env.
-    shared_ground: bool = field(default=False, metadata=_knob("BIMAN_GROUND", lambda raw: raw == "shared"))
-
-    @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "SharedEngineSettings":
-        return _from_env(cls, env)

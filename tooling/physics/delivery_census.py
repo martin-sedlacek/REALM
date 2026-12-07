@@ -847,10 +847,6 @@ def run(args):
 
 
 def main():
-    pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--robot", default="DROID")
-    known, _ = pre.parse_known_args()
-    shared = known.robot != "DROID"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--robot", default="DROID")
     parser.add_argument("--task", required=True, help="comma-separated twin tasks (DROID: several per process)")
@@ -862,26 +858,15 @@ def main():
     parser.add_argument("--steps", type=int, default=10)
     parser.add_argument("--out", required=True)
     parser.add_argument("--plant", action="store_true", help="P8.1.5 planted defects (PhysX DROID)")
-    add_launcher_args(parser, shared)
+    add_launcher_args(parser)
     if "--sim_preset" not in parser._option_string_actions:
         from tooling.common import add_preset_args
 
         add_preset_args(parser)
     args = parser.parse_args()
+    if args.robot != "DROID":
+        raise SystemExit(f"robot {args.robot!r}: this tree builds DROID cells only")
     cells = [(t, k) for t in args.task.split(",") for k in args.kind.split(",")]
-    if shared:
-        from realm.sim.launcher import start
-
-        start(args, cameras=True)
-        for t, k in cells:
-            a = argparse.Namespace(**{**vars(args), "task": t, "kind": k})
-            try:
-                run(a)
-            except Exception as exc:  # noqa: BLE001
-                traceback.print_exc()
-                print(f"P8D_CELL {args.robot}__{t}__{k} crash {type(exc).__name__}: {exc}", flush=True)
-        sys.stdout.flush()
-        os._exit(0)
     from realm.sim.launcher import launch
     from realm.sim.presets import resolve_preset
 

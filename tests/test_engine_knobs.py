@@ -1,8 +1,7 @@
 """realm.config.engine.EngineSettings and the pure engine-configuration decisions that consume it (host only).
 
 Every probe knob of the simulator bindings is read by ``EngineSettings.from_env`` with the defaults the benchmark
-runs; the split presets (realm/sim/{presets,newton_cfg,render_cfg}.py) build plain field dicts from it, and the
-shared engine resolves its parts through ``presets.resolve_shared``."""
+runs; the split presets (realm/sim/{presets,newton_cfg,render_cfg}.py) build plain field dicts from it."""
 from __future__ import annotations
 
 import ast
@@ -231,39 +230,6 @@ def test_presets_reexport_the_split_modules():
         assert getattr(presets, name) is getattr(newton_cfg, name), name
     for name in ("build_renderer_cfg", "ovrtx_ambient", "ovrtx_ambient_authored", "OVRTX_AMBIENT_LINE"):
         assert getattr(presets, name) is getattr(render_cfg, name), name
-
-
-# ------------------------------------------------------------------------------------------------
-# one preset resolver for both engines
-# ------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("args,parts", [
-    ((None, None, None), ("isaacsim_physx", "isaacsim_rtx")),
-    (("physx", None, None), ("isaacsim_physx", "isaacsim_rtx")),
-    (("newton", None, None), ("newton_mjwarp", "ovrtx")),
-    (("smoke", None, None), ("newton_mjwarp", "newton_warp")),
-    ((None, "newton", None), ("newton_mjwarp", "ovrtx")),
-    (("physx", "newton_mjwarp", None), ("newton_mjwarp", "ovrtx")),
-    (("smoke", "newton", None), ("newton_mjwarp", "newton_warp")),
-    (("newton", "physx", None), ("isaacsim_physx", "isaacsim_rtx")),
-    (("newton", None, "isaacsim_rtx"), ("newton_mjwarp", "isaacsim_rtx")),
-    ((None, "isaacsim_physx", "ovrtx"), ("isaacsim_physx", "ovrtx")),     # refused by Backend, not here
-])
-def test_shared_resolution(args, parts):
-    assert presets.resolve_shared(*args) == parts
-
-
-def test_shared_resolution_refusals_and_backend():
-    from realm.sim import shared_backend as backend
-
-    with pytest.raises(ValueError, match="unknown sim preset"):
-        presets.resolve_shared("fast")
-    with pytest.raises(ValueError, match="the shared engine supports --physics"):
-        presets.resolve_shared(None, "ovphysx")
-    assert backend.resolve("newton", deterministic=1) == backend.Backend("newton_mjwarp", "ovrtx", True)
-    assert backend.DEFAULT == backend.Backend(*presets.resolve_shared())
-    assert backend._PHYSICS_ALIASES is presets.SHARED_PHYSICS_ALIASES
-    with pytest.raises(ValueError, match="OVRTX is kitless"):
-        backend.resolve(None, "isaacsim_physx", "ovrtx")
 
 
 # ------------------------------------------------------------------------------------------------

@@ -1,48 +1,19 @@
-"""Small shared settings: backend selection rules, PhysX settings, reset settle and seeds are one
-definition for both engines with each engine's current values."""
+"""Small settings: PhysX settings, reset settle and seeds, each one definition with its current values."""
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from realm.config.engine import NEWTON_SUBSTEPS
 from realm.config.shared import CONTROL_HZ, DEFAULT_SEED, SETTLE_S, settle_steps
 from realm.sim import presets
-from realm.sim import shared_backend as backend
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_backend_selection_shares_the_preset_rules():
-    assert backend.RENDERERS is presets.RENDERERS
-    assert set(backend.PHYSICS) <= set(presets.PHYSICS_BACKENDS)
-    for physics in backend.PHYSICS:
-        for renderer in presets.RENDERERS:
-            shared_ok = droid_ok = True
-            try:
-                backend.Backend(physics, renderer)
-            except ValueError:
-                shared_ok = False
-            try:
-                presets.validate_combination(physics, renderer)
-            except ValueError:
-                droid_ok = False
-            assert shared_ok == droid_ok, (physics, renderer)
-            if shared_ok:
-                b = backend.Backend(physics, renderer)
-                assert b.family == presets.physics_family(physics)
-                assert b.needs_kit == presets.needs_kit(physics, renderer)
-    with pytest.raises(ValueError, match="OVRTX is kitless"):
-        backend.Backend("isaacsim_physx", "ovrtx")
-
-
 def test_physx_settings_keep_each_engines_values():
     assert presets.DROID_PHYSX == dict(bounce_threshold_velocity=0.01, friction_correlation_distance=0.00625)
-    knobs = SimpleNamespace(friction_corr=0.025, bounce=0.2, contact_last=True)
-    assert presets.shared_physx(knobs) == dict(enable_ccd=True, friction_correlation_distance=0.025,
-                                               bounce_threshold_velocity=0.2, solve_articulation_contact_last=True)
 
 
 def test_reset_settle_is_seconds_in_both_engines():
@@ -116,16 +87,12 @@ def test_collide_rate_probe_knob_only_changes_the_default(monkeypatch):
     assert presets.newton_collision_decimation(120, 4) == 2
 
 
-def test_both_engines_hand_the_collide_rate_to_newton(monkeypatch):
+def test_the_preset_hands_the_collide_rate_to_newton(monkeypatch):
     seen = []
     monkeypatch.setattr(presets, "newton_mjwarp_cfg", lambda *a, **kw: seen.append(kw) or kw)
-    backend.physics_cfg(backend.resolve("newton"), SimpleNamespace(), 1, physics_hz=120)
-    backend.physics_cfg(backend.resolve("newton"), SimpleNamespace(), 1, physics_hz=None)   # the launch probe
     presets.build_physics_cfg(presets.PRESETS["newton"])
-    assert [kw["collision_decimation"] for kw in seen] == [2, 0, 2]
-    assert seen[0]["num_substeps"] == seen[2]["num_substeps"] == NEWTON_SUBSTEPS
-    with pytest.raises(TypeError):
-        backend.physics_cfg(backend.resolve("newton"), SimpleNamespace(), 1)        # the rate is never implied
+    assert [kw["collision_decimation"] for kw in seen] == [2]
+    assert seen[0]["num_substeps"] == NEWTON_SUBSTEPS
 
 
 def test_one_default_seed_everywhere():

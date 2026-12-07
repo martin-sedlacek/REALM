@@ -895,11 +895,12 @@ def main():
     preview.add_argument('--input', type=Path, required=True)
     known, _ = preview.parse_known_args()
     payload = json.loads(known.input.read_text())
-    shared = is_shared(payload)
+    if is_shared(payload):
+        raise SystemExit(f"robot {payload['robot']!r}: this tree executes DROID cells only")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--steps', type=int, default=HOLD_STEPS)
-    add_launcher_args(parser, shared)
+    add_launcher_args(parser)
     args = parser.parse_args()
     args.seed = payload['seed']
     record = {key: payload[key] for key in ('key', 'robot', 'task', 'kind', 'seed', 'source', 'plan_sha256')}
@@ -917,18 +918,11 @@ def main():
         assert digest(payload['plan']) == payload['plan_sha256'], 'saved plan changed'
         preset = ENGINES[payload.get('preset', 'newton')].preset
         record.update(preset=preset, plan_origin=payload.get('plan_origin'))
-        if shared:
-            from realm.sim.launcher import start
+        from realm.sim.launcher import launch
+        from realm.sim.presets import resolve_preset
 
-            args.sim_preset = preset
-            start(args, cameras=True)
+        with launch(resolve_preset(preset), args, cameras=True):
             execute_and_finish(payload, args, record, out, started)
-        else:
-            from realm.sim.launcher import launch
-            from realm.sim.presets import resolve_preset
-
-            with launch(resolve_preset(preset), args, cameras=True):
-                execute_and_finish(payload, args, record, out, started)
     except Exception as exc:
         record_failure(record, exc)
     finish_worker(record, out, started)

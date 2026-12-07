@@ -1,4 +1,4 @@
-"""The camera, collider-ladder and shared-engine settings (realm/config/engine.py): each variable parses as its old
+"""The camera and collider-ladder settings (realm/config/engine.py): each variable parses as its old
 in-place reader did, and the readers in realm/sim take the settings as an argument instead of the environment."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import dataclasses
 
 import pytest
 
-from realm.config.engine import ColliderSettings, EngineSettings, RenderSettings, SharedEngineSettings
+from realm.config.engine import ColliderSettings, EngineSettings, RenderSettings
 from realm.sim import camera_stream
 from realm.sim.camera_rules import OBSERVATION_SIZES, fisheye_photometry, observation_size
 from realm.sim.colliders.ladder import (DEFAULT_CACHE_DIR, NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M,
@@ -16,7 +16,7 @@ from realm.sim.colliders.ladder import (DEFAULT_CACHE_DIR, NEWTON_PRECISE_MIN_DE
 LENS = dict(cx=320.0, cy=240.0, ftheta=(0.0, 0.004, 0.0, 0.0, 0.0, 0.0))
 
 
-@pytest.mark.parametrize("cls", [RenderSettings, ColliderSettings, SharedEngineSettings])
+@pytest.mark.parametrize("cls", [RenderSettings, ColliderSettings])
 def test_unset_environment_is_the_defaults(cls):
     assert cls.from_env({"PATH": "/bin"}) == cls()
     names = [f.metadata["env"] for f in dataclasses.fields(cls)]
@@ -25,7 +25,7 @@ def test_unset_environment_is_the_defaults(cls):
 
 def test_engine_settings_own_none_of_their_variables():
     owned = {f.metadata["env"] for f in dataclasses.fields(EngineSettings)}
-    for cls in (RenderSettings, ColliderSettings, SharedEngineSettings):
+    for cls in (RenderSettings, ColliderSettings):
         assert not owned & {f.metadata["env"] for f in dataclasses.fields(cls)}
 
 
@@ -60,14 +60,6 @@ def test_removed_render_scale_is_refused():
 ])
 def test_collider_variables(variable, raw, field, value):
     assert getattr(ColliderSettings.from_env({variable: raw}), field) == value
-
-
-@pytest.mark.parametrize("env, value", [({}, SharedEngineSettings()), ({"BIMAN_NEWTON_SUBSTEPS": "8"},
-                                                                       SharedEngineSettings(newton_substeps=8)),
-                                        ({"BIMAN_GROUND": "shared"}, SharedEngineSettings(shared_ground=True)),
-                                        ({"BIMAN_GROUND": "per_env"}, SharedEngineSettings())])
-def test_shared_engine_variables(env, value):
-    assert SharedEngineSettings.from_env(env) == value
 
 
 def test_readers_take_the_settings_without_the_environment(monkeypatch, tmp_path):

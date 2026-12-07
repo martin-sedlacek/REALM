@@ -105,13 +105,8 @@ def add_preset_args(parser, default=None) -> None:
     parser.add_argument("--renderer", default=None)
 
 
-def add_launcher_args(parser, shared: bool) -> None:
-    """The simulator launcher's arguments: the shared (bimanual) engine's or DROID's."""
-    if shared:
-        from realm.sim.launcher import add_args
+def add_launcher_args(parser) -> None:
+    """The simulator launcher's arguments (Isaac Lab's)."""
+    from realm.sim.launcher import add_realm_launcher_args
 
-        add_args(parser)
-    else:
-        from realm.sim.launcher import add_realm_launcher_args
-
-        add_realm_launcher_args(parser)
+    add_realm_launcher_args(parser)

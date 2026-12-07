@@ -35,11 +35,52 @@ from realm.sim.background_plan import (
     wall_layout,
 )
 from realm.sim.background_usd import panorama_sphere_usd, room_local_lights
-from realm.sim.shared_backend import newton_visual_only
 from realm.sim.scene_constants import (STUDIO_DOME, STUDIO_FLOOR, STUDIO_KEY,
                                         STUDIO_KEY_QUAT_WXYZ, STUDIO_TABLE)
 from realm.sim.rooms import ROOMS
 from realm.sim.lights import WHITE, light_draw
+
+
+#: Spawned prim paths that Newton's USD import skips (:func:`newton_visual_only`).
+_NEWTON_VISUAL_ONLY: set = set()
+
+
+def newton_visual_only(spawn):
+    """A purely visual USD payload's spawn config on Newton: kept on the stage, left out of the model."""
+    # V-BG room colliders inside instance proxies cannot be disabled; their negative-scale meshes fail Newton's export.
+    from isaaclab.sim.utils import clone
+
+    newton_import_filter()
+    base = spawn.func
+
+    def spawn_fn(prim_path, spawn_cfg, *args, **kwargs):
+        from isaaclab.sim.utils.queries import find_matching_prim_paths
+
+        prim = base(prim_path, spawn_cfg, *args, **kwargs)
+        _NEWTON_VISUAL_ONLY.update(find_matching_prim_paths(str(prim_path)) or [str(prim.GetPath())])
+        return prim
+
+    return spawn.replace(func=clone(spawn_fn) if not hasattr(base, "__wrapped__") else spawn_fn)
+
+
+def newton_import_filter():
+    """Make Newton's USD import skip the :func:`newton_visual_only` prims; installed once per process."""
+    # Isaac Lab has no per-asset exclusion (isaaclab_newton cloner/newton_clone_utils.py build_source_builders).
+    import newton
+
+    add_usd = newton.ModelBuilder.add_usd
+    if getattr(add_usd, "_realm_filtered", False):
+        return
+
+    def add_usd_filtered(self, source, *args, ignore_paths=None, **kwargs):
+        root = str(kwargs.get("root_path") or "/").rstrip("/") + "/"
+        skipped = sorted(p for p in _NEWTON_VISUAL_ONLY if (p + "/").startswith(root))
+        if skipped:
+            ignore_paths = [*(ignore_paths or ()), *skipped]
+        return add_usd(self, source, *args, ignore_paths=ignore_paths, **kwargs)
+
+    add_usd_filtered._realm_filtered = True
+    newton.ModelBuilder.add_usd = add_usd_filtered
 
 
 def dome_light_cfg(texture, visible, light=None):

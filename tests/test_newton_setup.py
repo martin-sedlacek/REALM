@@ -90,13 +90,12 @@ def test_droid_sequence_and_lines(stand_ins, capsys):
 
 def test_constants_are_one_block(simulator):
     from realm.sim import scene_builder
-    from realm.sim import shared_backend as backend
     from realm.sim.presets import NEWTON_GEOM_SOLIMP
 
     assert ns.NEWTON_GEOM_SOLIMP is NEWTON_GEOM_SOLIMP
     assert BimanualKnobs().newton_eq_solref == ns.NEWTON_EQ_SOLREF
     for name in ("NEWTON_GEOM_SOLREF", "NEWTON_EQ_SOLREF", "newton_contact_tuning", "newton_equality_tuning"):
-        assert not hasattr(scene_builder, name) and not hasattr(backend, name)
+        assert not hasattr(scene_builder, name)
 
 
 def test_one_coupling_time_constant():
