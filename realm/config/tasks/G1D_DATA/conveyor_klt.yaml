@@ -1,0 +1,36 @@
+name: conveyor_klt
+suite: G1D_DATA
+source: testbed/datasets/g1d-conveyor-task-with-torso-yaw (G1-D, waist yaw)
+task_type: conveyor_sort
+prompt: Pick the green box from the conveyor with the right hand, empty it into the yellow bin on the left, then place the empty box into the red container on the right.
+nouns: {object: green box, target: red container, verb: Pick}
+rubric:
+  place_check: inside
+  placements: [[part_1, yellow_bin], [part_2, yellow_bin], [part_3, yellow_bin], [crate, red_container]]
+  lift_requires_grasp: true
+scene:
+  table_rgba: [0.55, 0.56, 0.58, 1]
+  conveyor: {centre_xy_torso: [0.38, -0.25], size: [1.00, 0.26, 0.03], speed: 0.05, stop_y_torso: -0.20}
+objects:
+- {name: crate, role: main, asset: {source: registry, key: realm_small_klt, category: klt, mass: 0.4, rgb: [0.16, 0.55, 0.24]},
+   bounding_box: [0.198, 0.297, 0.146], xy_torso: [0.38, -0.55], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.105}
+- {name: part_1, role: distractor, asset: {source: primitive, primitive_type: Cube, rgba: [0.85, 0.85, 0.88, 1]},
+   bounding_box: [0.035, 0.035, 0.035], xy_torso: [0.35, -0.59], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.06}
+- {name: part_2, role: distractor, asset: {source: primitive, primitive_type: Cube, rgba: [0.85, 0.85, 0.88, 1]},
+   bounding_box: [0.035, 0.035, 0.035], xy_torso: [0.41, -0.53], orientation_torso_xyzw: [0, 0, 0.38, 0.92],
+   centre_z_above_table: 0.06}
+- {name: part_3, role: distractor, asset: {source: primitive, primitive_type: Cylinder, rgba: [0.8, 0.2, 0.2, 1]},
+   bounding_box: [0.03, 0.03, 0.05], xy_torso: [0.37, -0.49], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.065}
+- {name: yellow_bin, role: distractor, fixed_base: true, asset: {source: generated, kind: open_box, rgba: [0.95, 0.78, 0.1, 1]},
+   bounding_box: [0.26, 0.33, 0.12], xy_torso: [0.25, 0.53], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.061}
+- {name: red_container, role: target, fixed_base: true, asset: {source: generated, kind: open_box, rgba: [0.8, 0.12, 0.18, 1]},
+   bounding_box: [0.36, 0.28, 0.12], xy_torso: [0.02, -0.53], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.061}
+- {name: red_stand, role: distractor, fixed_base: true, asset: {source: primitive, primitive_type: Cube, rgba: [0.3, 0.3, 0.32, 1]},
+   bounding_box: [0.27, 0.28, 0.741], xy_torso: [-0.025, -0.53], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: -0.3695}
+prompt_variants: {}

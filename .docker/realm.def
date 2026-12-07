@@ -1,159 +1,149 @@
 Bootstrap: docker
-From: stanfordvl/behavior:3.9.1
+From: nvcr.io/nvidia/isaac-sim:6.2.0
 
-# Apptainer counterpart of .docker/realm.Dockerfile -- keep the two in sync.
+# Apptainer counterpart of .docker/realm.Dockerfile -- keep the two in sync. Read that file's
+# header for what the image holds. Build from the repository root:
 #
-# Differences from the 1.1.1 realm.def this replaces:
-#   - base image ships conda (env "behavior", python 3.11) instead of micromamba ("omnigibson", 3.10)
-#   - OmniGibson lives at /behavior-src/OmniGibson, not /omnigibson-src, and is a PEP-660 editable install
-#   - one OMNIGIBSON_DATA_PATH=/data replaces the four separate dataset/asset/key path variables
-#   - dm-robotics is pinned to 0.9.0 (0.10.0 requires numpy>=2, which OmniGibson 3.9.1 forbids)
+#     apptainer build realm.sif .docker/realm.def          (or ./setup.sh --apptainer)
+#     ./scripts/run_apptainer.sh python -u examples/02_evaluate.py --help
 #
-# THIS BUILD IS SELF-CONTAINED. It needs only this repository: no sibling OG-lite checkout, no
-# staging script to run first, and no runtime bind. .docker/patches/ holds the image's complete
-# delta from stock 3.9.1 -- read .docker/patches/PROVENANCE for how it was derived and how to
-# regenerate it.
+# One image for both engines: Isaac Lab main 85362ac33d (Newton 1.9.0.dev0, MuJoCo-Warp 3.17, OVRTX 0.7, kitless
+# Newton) and Isaac Sim 6.2's Kit (PhysX), built on the clean Isaac Sim 6.2.0 image exactly as Isaac Lab main's
+# docker/Dockerfile.base builds Isaac Lab, then REALM.
+#
+# The repo is baked in at /app so the image is self-contained; scripts/run_apptainer.sh binds the
+# live checkout over it for development, and the entrypoint puts REALM_REPO first on PYTHONPATH
+# so the bind wins.
 
-# NOTE: %files below takes bare `src dest` pairs -- apptainer parses a leading '#' as a source
-# PATH, not a comment, so explanations live outside the section.
+# NOTE: %files takes bare `src dest` pairs -- apptainer parses a leading '#' as a source PATH, not
+# a comment, so explanations live outside the section. Paths are relative to the build cwd.
 %files
-    .docker/patches /opt/realm-patches
-    .docker/constraints.txt /opt/realm-constraints.txt
     packages/openpi-client /opt/openpi-client
+    realm /app/realm
+    examples /app/examples
+    scripts /app/scripts
+    tests /app/tests
+    tooling /app/tooling
+    custom_assets /app/custom_assets
+    packages /app/packages
+    .docker /app/.docker
+    VERSION /app/VERSION
+    pyproject.toml /app/pyproject.toml
+    uv.lock /app/uv.lock
+    README.md /app/README.md
 
 %post
     set -e
+    export ISAACLAB_PATH=/workspace/isaaclab ISAACSIM_ROOT_PATH=/isaac-sim VIRTUAL_ENV=/opt/isaaclab-venv
+    export UV_PROJECT_ENVIRONMENT=/opt/isaaclab-venv UV_PYTHON=/opt/isaaclab-venv/bin/python UV_HTTP_RETRIES=12
+    export PATH=/opt/isaaclab-venv/bin:$PATH UV_CACHE_DIR=/tmp/uv-cache DEBIAN_FRONTEND=noninteractive HOME=/root
+    ISAACLAB_SHA=85362ac33d8b44f4b3eaa3823d30f50854cd0c78
+    UV_VERSION=0.12.9
 
-    # ==========================================================================================
-    # APPLY REALM'S DELTA FROM STOCK OMNIGIBSON 3.9.1.
-    #
-    # Twelve patches, applied in filename order, then verified two ways:
-    #   MANIFEST.sha256   every patched file hashes to the tree the patches were generated from.
-    #                     This is the drift guard: a patch that applies with fuzz, or a base image
-    #                     whose content moved under us, changes a hash and fails the build.
-    #   nine grep guards  the semantic changes, by name, so a failure says WHICH behaviour is gone
-    #                     rather than only that a hash moved. Listed in %test as well.
-    #
-    # A future base image's upstream fixes to these twelve files will make a patch FAIL TO APPLY.
-    # That is deliberate: the build stops rather than silently discarding an upstream fix. Rebase
-    # the patch and regenerate the manifest -- see PROVENANCE.
-    #
-    # WHAT THE TWELVE CARRY, in one line each: render-on-demand plumbing (envs/env_base,
-    # envs/vec_env_base); the perf switches and REALM_LIGHT_FIX (macros); the normalize gate that is
-    # REALM_LIGHT_FIX's other half (objects/dataset_object); relaxed kinematic-tree assertions for
-    # REALM's custom robot USDs (objects/usd_object, prims/entity_prim); placing an articulation by
-    # its ROOT LINK, without which impact_drawer's base_link at Ry(180) + 4 cm stopped the drawer
-    # tasks loading (prims/entity_prim, prims/xform_prim); OmniSurfaceMaterialPrim's preset_name
-    # default, without which any asset resolving to OmniSurface failed to load (prims/material_prim);
-    # the incremental contact cache (prims/rigid_prim); the scene z-offset, without which scene-file
-    # objects load ~100 m high in every scene but 0 and the vectorized path is unusable
-    # (scenes/scene_base); the object-init queue matched by identity instead of by NAME, so removing
-    # one vector member's object no longer evicts a sibling's uninitialised one, plus the proximity
-    # gate (simulator); and the descriptor-pool raise (utils/usd_utils).
-    #
-    # REALM_LIGHT_FIX IS ON BY DEFAULT, so THIS IMAGE IS 1.1.1-LIT unless a run sets
-    # REALM_LIGHT_FIX=0. 3.9.1 took FORCE_LIGHT_INTENSITY 150000 -> 10000 while also writing
-    # inputs:normalize=True; the two cancel exactly at light area 1/15 m^2, leaving a PER-SCENE
-    # error. Restoring 1.1.1's configuration tightens the per-task spread 0.551 -> 0.201 over the 6
-    # comparable tasks (2.74x), turning a per-scene domain shift into one global gain. macros.py
-    # prints the resolved state at import, so no run is ambiguous about which lighting it used.
-    cd /behavior-src/OmniGibson
-    for p in /opt/realm-patches/*.patch; do
-        echo "--- applying $(basename "$p")"
-        patch -p1 --forward --batch --no-backup-if-mismatch < "$p"
+    # Isaac Lab main, as its docker/Dockerfile.base (uv, the carb shim, the venv on Kit's interpreter, the image extras)
+    apt-get update
+    apt-get install -y --no-install-recommends build-essential libglib2.0-0 ncurses-term cmake git curl wget ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz" \
+        | tar -xz -C /tmp
+    install -m 755 /tmp/uv-x86_64-unknown-linux-gnu/uv /tmp/uv-x86_64-unknown-linux-gnu/uvx /usr/local/bin/
+    git clone --filter=blob:none https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_PATH}"
+    git -C "${ISAACLAB_PATH}" checkout -q "${ISAACLAB_SHA}"
+    rm -rf "${ISAACLAB_PATH}/.git"
+    ln -sfn "${ISAACSIM_ROOT_PATH}" "${ISAACLAB_PATH}/_isaac_sim"
+    find "${ISAACLAB_PATH}" -type f -name "*.sh" -exec sed -i 's/\r$//' {} +
+    /bin/bash "${ISAACLAB_PATH}/docker/scripts/install_carb_env_shim.sh" "${ISAACSIM_ROOT_PATH}"
+    groupadd --non-unique --gid 1000 isaaclab || true
+    useradd --non-unique --uid 1000 --gid 1000 -M -l -s /bin/bash -d /root isaaclab || true
+    UV_PYTHON="${ISAACSIM_ROOT_PATH}/kit/python/bin/python3" UV_PYTHON_PREFERENCE=only-system uv venv --seed "${VIRTUAL_ENV}"
+    mkdir -p "${ISAACSIM_ROOT_PATH}/kit/cache" /root/.cache/ov /root/.cache/pip /root/.cache/nvidia/GLCache \
+        /root/.nv/ComputeCache /root/.nvidia-omniverse/logs /root/.local/share/ov/data /root/Documents
+    IMAGE_EXTRAS="--extra sb3 --extra skrl --extra rl-games --extra rsl-rl --extra viser --extra rerun --extra mimic --extra teleop --extra test --extra tetrahedralization --extra ov"
+    cd "${ISAACLAB_PATH}"
+    uv sync --frozen --inexact ${IMAGE_EXTRAS} --no-install-workspace --no-install-package imageio-ffmpeg
+    uv run --project "${ISAACLAB_PATH}" --no-sync python "${ISAACLAB_PATH}/tools/install_deps.py" apt "${ISAACLAB_PATH}/source" || true
+    apt-get -y autoremove || true; apt-get clean || true; rm -rf /var/lib/apt/lists/*
+    uv sync --frozen --inexact ${IMAGE_EXTRAS} --no-install-package imageio-ffmpeg
+    uv run --project "${ISAACLAB_PATH}" --no-sync python -c \
+        "from isaaclab.cli.prebundles import repoint_prebundle_packages; repoint_prebundle_packages()"
+    # Kit's omni.pip.compute prebundles scipy 1.17 ahead of the venv's 1.18 on Kit's sys.path; REALM imports scipy
+    # before Kit starts, so a PhysX run mixed the two (scipy._cyutility ImportError). Repoint them to the venv as
+    # Isaac Lab repoints torch / warp / newton (isaaclab/cli/prebundles.py _PREBUNDLE_REPOINT_PACKAGES).
+    # (Kit's own OpenUSD 25.11 is the one a Kit run loads, provided no `pxr` is imported before Kit starts: the venv's
+    # usd-exchange 3.0.1 vendors OpenUSD 26.08 for the kitless path.)
+    SITE=/opt/isaaclab-venv/lib/python3.12/site-packages
+    for pb in $(find "${ISAACSIM_ROOT_PATH}/exts" "${ISAACSIM_ROOT_PATH}/extscache" -type d -name pip_prebundle); do
+        for pkg in scipy scipy.libs; do
+            if [ -d "$pb/$pkg" ] && [ ! -L "$pb/$pkg" ] && [ -d "$SITE/$pkg" ]; then
+                rm -rf "$pb/$pkg" && ln -s "$SITE/$pkg" "$pb/$pkg" && echo "repointed $pb/$pkg"
+            fi
+        done
     done
-    sha256sum -c /opt/realm-patches/MANIFEST.sha256
-    cp /opt/realm-patches/PROVENANCE /behavior-src/OmniGibson/REALM_PATCH_PROVENANCE
-    # No stale bytecode: a .pyc that outlives the source it was compiled from is a miserable bug to
-    # chase inside a container.
-    find /behavior-src/OmniGibson/omnigibson -name '__pycache__' -type d -prune -exec rm -rf {} + || true
-    echo "--- REALM patch set applied and hash-verified ---"
-    # ==========================================================================================
 
-    CONDA_PIP=/opt/conda/envs/behavior/bin/pip
-
-    # dm_control / dm_robotics stack. Pinned to 0.9.0 because 0.10.0 requires numpy>=2,
-    # which OmniGibson 3.9.1 forbids (numpy<2.0.0,>=1.23.5). 0.9.0 pulls dm-control 1.0.15.
-    $CONDA_PIP install --no-cache-dir -c /opt/realm-constraints.txt \
-        dm-robotics-transformations==0.9.0 \
-        dm-robotics-geometry==0.9.0 \
-        dm-robotics-controllers==0.9.0
-
-    $CONDA_PIP install --no-cache-dir -c /opt/realm-constraints.txt \
-        dm-robotics-moma==0.9.0 \
-        dm-robotics-manipulation==0.9.0
-
-    # Remaining REALM runtime deps not present in the base image.
-    $CONDA_PIP install --no-cache-dir -c /opt/realm-constraints.txt \
-        wandb moviepy openai fastparquet
-
-    $CONDA_PIP install --no-cache-dir -c /opt/realm-constraints.txt /opt/openpi-client
+    # REALM
+    mkdir -p /data/realm_assets /logs
+    chmod +x /app/.docker/realm-entrypoint.sh /app/scripts/*.sh
+    uv pip install --python /opt/isaaclab-venv/bin/python /opt/openpi-client -r /app/.docker/requirements.txt
+    rm -rf /opt/realm-control-venv
+    uv venv --python /opt/isaaclab-venv/bin/python /opt/realm-control-venv
+    # --no-config: from inside the Isaac Lab checkout, uv would apply its override-dependencies (mujoco~=3.17) to the
+    # control venv's own lock (mujoco 3.3.3 with dm_control 1.0.31).
+    uv pip install --no-config --python /opt/realm-control-venv/bin/python -r /app/.docker/control-requirements.lock
+    find /opt/isaaclab-venv \! -user 1000 -exec chown 1000:1000 {} + || true
+    chmod -R a+rwX /opt/isaaclab-venv/lib /opt/isaaclab-venv/bin || true
+    chown -R 1000:1000 "${ISAACLAB_PATH}" || true
+    # A sif is read-only at run time, but Kit, OVRTX and warp write caches; those are redirected
+    # at run time by scripts/run_apptainer.sh (binds + --writable-tmpfs). Nothing to do here.
+    find /app -name '__pycache__' -type d -prune -exec rm -rf {} + || true
+    rm -rf /tmp/uv-cache /tmp/uv-x86_64-unknown-linux-gnu
 
 %environment
-    # The base image's OMNIGIBSON_DATA_PATH=/data and OMNIGIBSON_APPDATA_PATH=/cache/appdata come
-    # through from the Docker layer; only our own source tree has to be added.
+    export ISAACSIM_ROOT_PATH=/isaac-sim ISAACLAB_PATH=/workspace/isaaclab VIRTUAL_ENV=/opt/isaaclab-venv
+    export UV_PROJECT_ENVIRONMENT=/opt/isaaclab-venv PATH=/opt/isaaclab-venv/bin:$PATH
+    export MUJOCO_GL=disable HUB__ARGS__DETECT_ONLY=false ACCEPT_EULA=Y OMNI_KIT_ACCEPT_EULA=YES
     export PYTHONPATH=/app:$PYTHONPATH
+    export REALM_REPO=/app
+    export REALM_ASSET_ROOT=${REALM_ASSET_ROOT:-/data/realm_assets}
+    export REALM_LOG_DIR=${REALM_LOG_DIR:-/logs}
+    export PYTHONUNBUFFERED=1
     export LANG=C.UTF-8
-    export LC_ALL=C.UTF-8
-    # omnigibson.utils.transform_utils_np decorates with @jit(..., cache=True), and numba writes
-    # that cache next to the source file. A sif is read-only, so `import omnigibson` dies with
-    # "cannot cache function '_quat_multiply': no locator available" unless the cache is redirected
-    # somewhere writable. This never shows up under Docker, where the layer is writable.
-    export NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-/tmp/numba_cache}"
+    export UV_PYTHON=/opt/isaaclab-venv/bin/python
+    export UV_NO_SYNC=1
 
 %runscript
-    # Docker's ENTRYPOINT (/entrypoint.sh, which activates the conda env) is not honoured by
-    # Apptainer, so the environment is activated here instead.
-    . /opt/conda/etc/profile.d/conda.sh
-    conda activate behavior
-    if [ $# -eq 0 ]; then
-        exec /bin/bash --login
-    else
-        exec "$@"
-    fi
+    # Direct `apptainer run` and run_apptainer.sh share this entrypoint.
+    exec /app/.docker/realm-entrypoint.sh "$@"
+
+%labels
+    description REALM on Isaac Lab main 85362ac33d: Newton 1.9.0.dev0, MuJoCo-Warp 3.17, OVRTX 0.7; Isaac Sim 6.2 Kit for PhysX
 
 %test
     # Without this, a failing check below is masked by the later commands' exit status and the
     # build reports success anyway.
     set -e
-    . /opt/conda/etc/profile.d/conda.sh
-    conda activate behavior
-    # %environment is not applied during %test, so the numba cache redirect is repeated here.
-    export NUMBA_CACHE_DIR=/tmp/numba_cache
-    # NOTE: omnigibson deliberately is NOT imported here. `omnigibson.macros` asserts at import time
-    # that gm.DATA_PATH exists, and nothing is bound to /data during a build, so importing it can
-    # never succeed at this point. Its presence is checked via installed metadata instead; a real
-    # import check needs the dataset bound, e.g.
-    #     apptainer test --bind <datasets>:/data realm.sif
-    python - <<'PY'
-from importlib.metadata import version
-import dm_control, dm_robotics.moma, openpi_client, wandb, moviepy, fastparquet, numpy, torch
-assert version("omnigibson") == "3.9.1", version("omnigibson")
-assert numpy.__version__.startswith("1.26"), numpy.__version__
-print("omnigibson", version("omnigibson"), "| numpy", numpy.__version__, "| torch", torch.__version__)
-print("dm_control", version("dm-control"), "| dm-robotics-moma", version("dm-robotics-moma"))
+    # The image is read-only here; Warp (initialised at import by tests/test_sim_snapshots.py) needs a kernel cache.
+    export WARP_CACHE_PATH=$(mktemp -d)
+    /app/.docker/realm-entrypoint.sh python - <<'PY'
+import importlib.metadata as m
+import numpy, torch, yaml, pandas, pyarrow, moviepy, imageio_ffmpeg, huggingface_hub, openpi_client, casadi
+import realm_policy_clients.airoa0, realm_policy_clients.unifolm, realm_policy_clients.dreamzero
+import isaaclab, isaaclab_newton, isaaclab_physx, isaaclab_ov
+import newton, mujoco_warp
+import realm.environments.spec, realm.rollout, realm.eval, realm.evaluation_cli
+import realm.robots.manipulators, realm.environments.shared_planner
+assert torch.__version__.startswith("2.11"), torch.__version__
+assert int(numpy.__version__.split(".")[0]) >= 2, numpy.__version__
+assert m.version("newton").startswith("1.9"), m.version("newton")
+print("isaaclab", m.version("isaaclab"), "| newton", m.version("newton"), "| mujoco-warp", m.version("mujoco-warp"),
+      "| torch", torch.__version__, "| numpy", numpy.__version__, "| ffmpeg", imageio_ffmpeg.get_ffmpeg_exe())
 PY
-    # The patched tree still hashes to what the patch set was generated from.
-    ( cd /behavior-src/OmniGibson && sha256sum -c /opt/realm-patches/MANIFEST.sha256 )
-    # The nine semantic changes, by name, so a failure says which behaviour is missing.
-    # The two REALM patches without which custom robot USDs fail their kinematic-tree checks.
-    grep -q "REALM: relaxed" /behavior-src/OmniGibson/omnigibson/prims/entity_prim.py
-    grep -q "REALM: relaxed" /behavior-src/OmniGibson/omnigibson/objects/usd_object.py
-    # And the z-offset fix, without which every scene except 0 loads its objects 100 m high.
-    grep -q "Re-apply the object poses now that the scene prim is at its final position" \
-        /behavior-src/OmniGibson/omnigibson/scenes/scene_base.py
-    grep -q "initialize_obj is obj" /behavior-src/OmniGibson/omnigibson/simulator.py
-    grep -q "preset_name=None" /behavior-src/OmniGibson/omnigibson/prims/material_prim.py
-    grep -q "current_orientation = XFormPrim.get_position_orientation(self)" \
-        /behavior-src/OmniGibson/omnigibson/prims/xform_prim.py
-    grep -q "root_local = T.pose2mat(get_local_pose(self.root_link.prim_path))" \
-        /behavior-src/OmniGibson/omnigibson/prims/entity_prim.py
-    # Both halves of the light fix. Half of it is worse than none of it.
-    grep -q "gm.REALM_LIGHT_FIX = " /behavior-src/OmniGibson/omnigibson/macros.py
-    grep -q "if not light_fix:" /behavior-src/OmniGibson/omnigibson/objects/dataset_object.py
-    # The perf switches REALM sets in realm/sim_config.py must exist to be settable.
-    for m in ENABLE_VISUAL_UPDATES OBJECT_STATE_UPDATE_WHITELIST INCREMENTAL_CONTACT_CACHE \
-             PROXIMITY_GATE_ENABLED RENDER_ON_STEP; do
-        grep -q "gm.$m" /behavior-src/OmniGibson/omnigibson/macros.py || { echo "missing gm.$m" >&2; exit 1; }
-    done
-    echo "REALM patch set present and verified"
+    /app/.docker/realm-entrypoint.sh python -m pytest -q \
+        /app/tests/test_manipulator_usd.py /app/tests/test_yam_usd.py /app/tests/test_unitree_usd.py \
+        /app/tests/test_prepared_assets.py /app/tests/test_droid_torch.py /app/tests/test_sim_snapshots.py \
+        /app/tests/test_fluid_usd.py \
+        /app/tests/test_droid_mujoco.py::test_droid_reference_model_has_seven_joints_and_correct_coriolis_properties \
+        /app/tests/test_droid_mujoco.py::test_batched_reference_dynamics_are_bitwise_per_env_and_do_not_leak_state \
+        /app/tests/test_droid_mujoco.py::test_batched_dynamics_pipeline_is_bitwise_equal_to_original_full_forward
+    echo "REALM image: Isaac Lab main stack and REALM core import"
+
+    PYTHONPATH=/app MUJOCO_GL=disable /opt/realm-control-venv/bin/python -m pytest -q --noconftest /app/tests/test_droid_mujoco.py

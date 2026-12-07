@@ -1,0 +1,315 @@
+#usda 1.0
+(
+    defaultPrim = "g1d"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "g1d" (
+    prepend references = @./g1d_waist.usd@
+)
+{
+    def Scope "grip_joints"
+    {
+        def PhysicsFixedJoint "left_grip_mount_joint"
+        {
+            rel physics:body0 = </g1d/left_wrist_yaw_link>
+            rel physics:body1 = </g1d/left_grip_base>
+            point3f physics:localPos0 = (0.0415, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.70710677, 0, 0.70710677, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "left_grip_left_finger_joint" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 0.98
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </g1d/left_grip_base>
+            rel physics:body1 = </g1d/left_grip_left_finger>
+            point3f physics:localPos0 = (-0.07198, 0.0125, 0.0523)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, 0, 0, 1)
+            quatf physics:localRot1 = (0, 0, 0, 1)
+            float physics:lowerLimit = -20.000008
+            float physics:upperLimit = 40.000015
+        }
+
+        def PhysicsRevoluteJoint "left_grip_right_finger_joint" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 0.98
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </g1d/left_grip_base>
+            rel physics:body1 = </g1d/left_grip_right_finger>
+            point3f physics:localPos0 = (-0.072, -0.0125, 0.0523)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, 0, 0, 1)
+            quatf physics:localRot1 = (0, 0, 0, 1)
+            float physics:lowerLimit = -40.000015
+            float physics:upperLimit = 20.000008
+        }
+
+        def PhysicsFixedJoint "right_grip_mount_joint"
+        {
+            rel physics:body0 = </g1d/right_wrist_yaw_link>
+            rel physics:body1 = </g1d/right_grip_base>
+            point3f physics:localPos0 = (0.0415, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.70710677, 0, 0.70710677, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "right_grip_left_finger_joint" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 0.98
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </g1d/right_grip_base>
+            rel physics:body1 = </g1d/right_grip_left_finger>
+            point3f physics:localPos0 = (-0.07198, 0.0125, 0.0523)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, 0, 0, 1)
+            quatf physics:localRot1 = (0, 0, 0, 1)
+            float physics:lowerLimit = -20.000008
+            float physics:upperLimit = 40.000015
+        }
+
+        def PhysicsRevoluteJoint "right_grip_right_finger_joint" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 0
+            float drive:angular:physics:maxForce = 0.98
+            float drive:angular:physics:stiffness = 0
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </g1d/right_grip_base>
+            rel physics:body1 = </g1d/right_grip_right_finger>
+            point3f physics:localPos0 = (-0.072, -0.0125, 0.0523)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0, 0, 0, 1)
+            quatf physics:localRot1 = (0, 0, 0, 1)
+            float physics:lowerLimit = -40.000015
+            float physics:upperLimit = 20.000008
+        }
+    }
+
+    over "joints"
+    {
+        over "left_base_joint" (
+            active = false
+        )
+        {
+        }
+
+        over "left_dex1_finger_joint_1" (
+            active = false
+        )
+        {
+        }
+
+        over "left_dex1_finger_joint_2" (
+            active = false
+        )
+        {
+        }
+
+        over "left_eef_joint"
+        {
+            rel physics:body0 = </g1d/left_grip_base>
+            point3f physics:localPos0 = (-0.0645, 0, 0.1617)
+            quatf physics:localRot0 = (1, 0.000095795825, 0.000027491444, 0.000029981135)
+        }
+
+        over "right_base_joint" (
+            active = false
+        )
+        {
+        }
+
+        over "right_dex1_finger_joint_1" (
+            active = false
+        )
+        {
+        }
+
+        over "right_dex1_finger_joint_2" (
+            active = false
+        )
+        {
+        }
+
+        over "right_eef_joint"
+        {
+            rel physics:body0 = </g1d/right_grip_base>
+            point3f physics:localPos0 = (-0.0645, 0, 0.1617)
+            quatf physics:localRot0 = (1, -0.000095795825, 0.000027491444, -0.000029981135)
+        }
+    }
+
+    over "left_eef_link"
+    {
+        quatd xformOp:orient = (0.7070873379707336, 0.0000889377427373712, 0.7071262167433426, -0.000046538015519375255)
+        double3 xformOp:translate = (0.4603092247962952, 0.1488294154405594, 0.8492414612770081)
+    }
+
+    over "left_dex1_base_link" (
+        active = false
+    )
+    {
+    }
+
+    over "left_dex1_finger_link_1" (
+        active = false
+    )
+    {
+    }
+
+    over "left_dex1_finger_link_2" (
+        active = false
+    )
+    {
+    }
+
+    def Xform "left_grip_base" (
+        prepend apiSchemas = ["PhysicsFilteredPairsAPI"]
+        prepend references = @../grippers/specialist.usd@</specialist/base>
+    )
+    {
+        rel physics:filteredPairs = [
+            </g1d/left_grip_left_finger>,
+            </g1d/left_grip_right_finger>,
+        ]
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.29860922479629515, 0.1488294154405594, 0.7847414612770081)
+    }
+
+    def Xform "left_grip_left_finger" (
+        prepend references = @../grippers/specialist.usd@</specialist/left_finger>
+    )
+    {
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.35090922479629516, 0.1613294154405594, 0.8567214612770081)
+    }
+
+    def Xform "left_grip_right_finger" (
+        prepend references = @../grippers/specialist.usd@</specialist/right_finger>
+    )
+    {
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.35090922479629516, 0.13632941544055938, 0.8567414612770081)
+    }
+
+    over "right_eef_link"
+    {
+        quatd xformOp:orient = (0.7070873379707336, -0.0000889377427373712, 0.7071262167433426, 0.000046538015519375255)
+        double3 xformOp:translate = (0.4603092247962952, -0.1484839767217636, 0.8492414612770081)
+    }
+
+    over "right_dex1_base_link" (
+        active = false
+    )
+    {
+    }
+
+    over "right_dex1_finger_link_1" (
+        active = false
+    )
+    {
+    }
+
+    over "right_dex1_finger_link_2" (
+        active = false
+    )
+    {
+    }
+
+    def Xform "right_grip_base" (
+        prepend apiSchemas = ["PhysicsFilteredPairsAPI"]
+        prepend references = @../grippers/specialist.usd@</specialist/base>
+    )
+    {
+        rel physics:filteredPairs = [
+            </g1d/right_grip_left_finger>,
+            </g1d/right_grip_right_finger>,
+        ]
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.29860922479629515, -0.1484839767217636, 0.7847414612770081)
+
+        over "visuals"
+        {
+            over "tags_left" (
+                active = false
+            )
+            {
+            }
+
+            over "tags_right" (
+                active = true
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "right_grip_left_finger" (
+        prepend references = @../grippers/specialist.usd@</specialist/left_finger>
+    )
+    {
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.35090922479629516, -0.1359839767217636, 0.8567214612770081)
+
+        over "visuals"
+        {
+            over "tags_left" (
+                active = false
+            )
+            {
+            }
+
+            over "tags_right" (
+                active = true
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "right_grip_right_finger" (
+        prepend references = @../grippers/specialist.usd@</specialist/right_finger>
+    )
+    {
+        quatf xformOp:orient = (0.70710677, 0, 0.70710677, 0)
+        double3 xformOp:translate = (0.35090922479629516, -0.16098397672176362, 0.8567414612770081)
+
+        over "visuals"
+        {
+            over "tags_left" (
+                active = false
+            )
+            {
+            }
+
+            over "tags_right" (
+                active = true
+            )
+            {
+            }
+        }
+    }
+}
+

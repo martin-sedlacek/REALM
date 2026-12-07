@@ -1,0 +1,23 @@
+#!/bin/bash
+# rr -- run a command inside the REALM 2.0 container on an already-held Slurm allocation.
+#
+#   ./scripts/clara/interactive/rr python -u examples/04_vector_evaluate.py --help
+#   ./scripts/clara/interactive/rr python -u examples/02_evaluate.py --viz none --task_id 0 ...
+#
+# Every path comes from lib/paths.sh, derived there from ITS own location -- never hardcoded,
+# never read out of the environment (the profile may export a 1.x REALM_SIF / REALM_ROOT). That is
+# also what keeps a git worktree isolated: its rr binds its own checkout at /app.
+#
+# Then scripts/run_apptainer.sh invokes the shared entrypoint with a per-job /tmp.
+# Never use `bash -lc` inside the container.
+set -uo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/paths.sh"
+[ "${REALM_PATHS_SH:-}" = 1 ] || { echo "ERROR: could not source scripts/clara/lib/paths.sh" >&2; exit 1; }
+
+[ -f "$REALM_SIF" ]  || { echo "rr: no SIF at $REALM_SIF" >&2; exit 1; }
+[ -d "$REALM_DATA_PATH/realm_assets" ] || { echo "rr: no assets at $REALM_DATA_PATH/realm_assets (./setup.sh --assets)" >&2; exit 1; }
+[ -d "$REALM_LOG_DIR" ] || { echo "rr: no log dir at $REALM_LOG_DIR" >&2; exit 1; }
+
+export REALM_TMP_DIR="$REALM_ROOT/tmp/${SLURM_JOB_ID:-interactive}"
+exec "$REALM_ROOT/scripts/run_apptainer.sh" "$@"

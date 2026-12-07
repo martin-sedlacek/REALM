@@ -1,90 +1,41 @@
-"""Pure pose/rotation math shared across REALM.
+"""Pure pose/rotation math shared across REALM: numpy and scipy only, no simulator.
 
-Deliberately free of OmniGibson, OpenCV, torch and YAML imports so the transform helpers can be
-exercised without booting a simulator. Poses are (x, y, z, roll, pitch, yaw) unless a name says
-otherwise; quaternions are xyzw to match scipy and OmniGibson. Two functions take quaternions
-without saying so in their name: `compute_rot_diff_magnitude` and `add_rotation_noise`.
+Poses are (x, y, z, roll, pitch, yaw); quaternions xyzw unless the name ends in `_wxyz` (the shared engine's
+hand-rolled conversions, kept verbatim because the plans they produce are the benchmark).
 """
+from __future__ import annotations
+
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from realm import plan_math as pm
 
-# --------------------------- rotation / homogeneous-transform conversions ---------------------------
-def quaternion_xyzw_to_rotation_matrix(quaternion_xyzw):
-    """
-    Converts a quaternion (x, y, z, w) to a 3x3 rotation matrix.
-    """
-    # scipy's Rotation.from_quat expects [x, y, z, w]
-    r = Rotation.from_quat(quaternion_xyzw)
-    return r.as_matrix()
+#: Smallest body quaternion norm read as a pose: the solver's are unit to float32 rounding (~1e-7), so a norm below
+#: this is a corrupt or unwritten pose; it also keeps clear of float64 underflow to scipy's zero-norm refusal.
+POSE_QUAT_MIN_NORM = 1e-3
 
 
-def rotation_matrix_to_quaternion_xyzw(rot_matrix):
-    r = Rotation.from_matrix(rot_matrix)
-    return r.as_quat().tolist() # Returns [x, y, z, w]
+def usable_poses(pos, quat) -> np.ndarray:
+    """(N,) bool from body poses (N, B, 3) / (N, B, 4), any quaternion order: every body finite, quaternion norm
+above ``POSE_QUAT_MIN_NORM``."""
+    finite = np.isfinite(pos).all(axis=(1, 2)) & np.isfinite(quat).all(axis=(1, 2))
+    with np.errstate(invalid="ignore", over="ignore"):
+        normed = (np.linalg.norm(quat, axis=2) > POSE_QUAT_MIN_NORM).all(axis=1)
+    return finite & normed
 
 
-def rpy_radians_to_rotation_matrix(rpy_radians, order='xyz'):
-    r = Rotation.from_euler(order, rpy_radians, degrees=False)
-    return r.as_matrix()
+def checked_poses(pos, quat, identity) -> tuple:
+    """(``pos``, ``quat``, (N,) faults) for N poses (N, 3) / (N, 4): a pose that is not :func:`usable_poses` becomes
+the zero position and ``identity`` (in ``quat``'s order), for the conversion only; its env ends PHYSICS_NAN."""
+    faults = ~usable_poses(pos[:, None], quat[:, None])
+    if faults.any():
+        pos, quat = np.array(pos, copy=True), np.array(quat, copy=True)
+        pos[faults], quat[faults] = 0.0, identity
+    return pos, quat, faults
 
 
-def create_homogeneous_transform_from_quaternion(translation_xyz, quaternion_xyzw):
-    T = np.eye(4)
-    T[:3, :3] = quaternion_xyzw_to_rotation_matrix(quaternion_xyzw)
-    T[:3, 3] = translation_xyz
-    return T
-
-
-def create_homogeneous_transform_from_rpy(translation_xyz, rpy_radians, order='xyz'):
-    T = np.eye(4)
-    T[:3, :3] = rpy_radians_to_rotation_matrix(rpy_radians, order=order)
-    T[:3, 3] = translation_xyz
-    return T
-
-
-def get_xyz_quaternion_from_homogeneous_transform(T_matrix):
-    translation_xyz = T_matrix[:3, 3].tolist()
-    quaternion_xyzw = rotation_matrix_to_quaternion_xyzw(T_matrix[:3, :3])
-    return translation_xyz, quaternion_xyzw
-
-
-# ------------------------------- pose differences -------------------------------
-# Poses are 6-vectors (xyz + rpy).
-def angle_diff(target, source, degrees=False):
-    target_rot = Rotation.from_euler("xyz", target, degrees=degrees)
-    source_rot = Rotation.from_euler("xyz", source, degrees=degrees)
-    result = target_rot * source_rot.inv()
-    return result.as_euler("xyz")
-
-
-def pose_diff(target, source, degrees=False):
-    lin_diff = np.array(target[:3]) - np.array(source[:3])
-    rot_diff = angle_diff(target[3:6], source[3:6], degrees=degrees)
-    result = np.concatenate([lin_diff, rot_diff])
-    return result
-
-
-# ------------------------------------- frame conversions -------------------------------------
-# DROID policies act in the robot frame; OmniGibson wants world. base_height accounts for the
-# base column when the robot is mounted (see environments/constants.DROID_BASE_HEIGHT).
-def robot_to_world(action, robot_pos, robot_yaw, base_height=0.0):
-
-    assert action.shape[-1] == 7
-    action = action.copy()
-    cos_y, sin_y = np.cos(robot_yaw), np.sin(robot_yaw)
-    x_rel, y_rel = action[0], action[1]
-    action[0] = cos_y * x_rel - sin_y * y_rel + robot_pos[0]
-    action[1] = sin_y * x_rel + cos_y * y_rel + robot_pos[1]
-    action[2] = action[2] + robot_pos[2] + base_height
-    R_base = Rotation.from_euler('z', robot_yaw)
-    R_pred = Rotation.from_euler('xyz', action[3:6])
-    action[3:6] = (R_base * R_pred).as_euler('xyz')
-    return action
-
-
+# DROID policies act in the robot (arm-base) frame; base_height is the column under the arm.
 def world_to_robot(action, robot_pos, robot_yaw, base_height=0.0):
-
     action = action.copy()
     cos_y, sin_y = np.cos(robot_yaw), np.sin(robot_yaw)
     dx = action[0] - robot_pos[0]
@@ -98,76 +49,169 @@ def world_to_robot(action, robot_pos, robot_yaw, base_height=0.0):
     return action
 
 
-def axisangle_to_rpy(action):
-    """Convert rotation in an EE action from axis-angle to RPY (euler xyz).
-    Works for a single action (..., 7) or a chunk (..., T, 7).
-    """
-    action = action.copy()
-    action[..., 3:6] = Rotation.from_rotvec(action[..., 3:6]).as_euler('xyz')
-    return action
+# Euler is extrinsic xyz in radians, as scipy uses.
+def quat_to_euler_xyz(quat_xyzw) -> np.ndarray:
+    return Rotation.from_quat(quat_xyzw).as_euler("xyz")
 
 
-def flip_pose_pointing_down(rpy_vec):
-    """@rpy_vec composed with a half-turn about x, i.e. the same pose pointing down.
-
-    Currently unused, but named by the EE-control TODOs in realm/inference/client.py -- DROID EE
-    poses are expected to need this before being stepped.
-    """
-    r_old = Rotation.from_euler('xyz', rpy_vec)
-    flip = Rotation.from_euler('xyz', [np.pi, 0, 0])
-    r_new = r_old * flip
-    return r_new.as_euler('xyz')
+def euler_xyz_to_quat(euler_xyz) -> list[float]:
+    return [float(v) for v in Rotation.from_euler("xyz", euler_xyz).as_quat()]
 
 
-# --------------------------- rotation noise and camera pose composition ---------------------------
-def compute_rot_diff_magnitude(initial_quat, final_quat):
-    """Signed z (yaw) component of the rotation vector taking @initial_quat to @final_quat.
-
-    Both quaternions are xyzw. A rotation about a non-z axis contributes only its z projection,
-    which is what makes this a yaw-only progress measure for the rotate tasks.
-    """
-    r_initial = Rotation.from_quat(initial_quat)
-    r_final = Rotation.from_quat(final_quat)
-    r_diff = r_final * r_initial.inv()
-    rotvec = r_diff.as_rotvec()
-    return rotvec[2]
+def yaw_quat(yaw_rad: float) -> list[float]:
+    return euler_xyz_to_quat([0.0, 0.0, yaw_rad])
 
 
-def add_rotation_noise(current_orientation_quat, noise_std_dev_rad_xyz, min_xyz=None, max_xyz=None, noise_mean=(0,0,0)):
-    """@current_orientation_quat (xyzw) with per-axis normal noise added in euler-xyz space.
-
-    Noise is drawn N(@noise_mean, @noise_std_dev_rad_xyz) per axis, in radians, and added to the
-    current euler angles. When BOTH bounds are given, the resulting ABSOLUTE angles (not the noise)
-    are clipped to [@min_xyz, @max_xyz] -- an axis with std 0 still obeys its clip, which callers
-    use to pin roll/pitch while noising yaw. Returns an xyzw quaternion.
-    """
-    current_rot = Rotation.from_quat(current_orientation_quat)
-    current_euler_xyz = current_rot.as_euler('xyz', degrees=False)
-    noise_euler_xyz = np.random.normal(loc=noise_mean, scale=noise_std_dev_rad_xyz)
-    new_euler_xyz = current_euler_xyz + noise_euler_xyz
+def add_rotation_noise(rng, current_quat_xyzw, noise_std_xyz, min_xyz=None, max_xyz=None,
+                       noise_mean=(0.0, 0.0, 0.0)) -> list[float]:
+    """N(mean, std) added per euler-xyz axis (3 normal draws); clipped only when BOTH bounds are given."""
+    current_euler = quat_to_euler_xyz(current_quat_xyzw)
+    noise = rng.normal(loc=np.asarray(noise_mean, float), scale=np.asarray(noise_std_xyz, float))
+    new_euler = current_euler + noise
     if min_xyz is not None and max_xyz is not None:
-        new_euler_xyz = np.clip(new_euler_xyz, a_min=min_xyz, a_max=max_xyz)
-    new_rot = Rotation.from_euler('xyz', new_euler_xyz, degrees=False)
-    return new_rot.as_quat()
+        new_euler = np.clip(new_euler, a_min=min_xyz, a_max=max_xyz)
+    return euler_xyz_to_quat(new_euler)
 
 
-def calculate_new_camera_pose_mixed_rotations(
-    camera_relative_to_base_xyz, camera_relative_to_base_quat_xyzw,
-    new_base_pose_xyz, new_base_pose_rpy_rad):
-    """Compose a camera-in-base pose onto a base-in-world pose; returns the camera in world.
+def compose_pose(parent_pos, parent_quat, child_pos, child_quat):
+    """child-in-parent composed onto parent-in-world -> (pos list, quat list), both world."""
+    rp = Rotation.from_quat(parent_quat)
+    pos = np.asarray(parent_pos, float) + rp.apply(np.asarray(child_pos, float))
+    quat = (rp * Rotation.from_quat(child_quat)).as_quat()
+    return [float(v) for v in pos], [float(v) for v in quat]
 
-    "Mixed rotations" = the two inputs carry their rotation in different encodings, matching their
-    sources: the camera extrinsics YAML gives an xyzw quaternion, scenes.yaml's robot pose gives
-    rpy (radians here -- the caller converts from degrees). Returns (xyz list, xyzw quat list).
-    """
-    T_base_camera = create_homogeneous_transform_from_quaternion(
-        camera_relative_to_base_xyz,
-        camera_relative_to_base_quat_xyzw
+
+def camera_pose_in_env(cam_pos_base, cam_quat_base, robot) -> tuple[list[float], list[float]]:
+    """Arm-base (panda_link0) extrinsics -> env frame, on the robot pose raised by ``base_height``."""
+    base_pos = [robot.position[0], robot.position[1], robot.position[2] + robot.base_height]
+    return compose_pose(base_pos, robot.orientation, cam_pos_base, cam_quat_base)
+
+
+def quat_to_matrix_xyzw(quat_xyzw) -> np.ndarray:
+    return Rotation.from_quat(quat_xyzw).as_matrix()
+
+
+def quat_rows_xyzw(quat_xyzw):
+    "The rows of the rotation matrix of a (normalised) xyzw quaternion, pure Python."
+    x, y, z, w = quat_xyzw
+    n = (x * x + y * y + z * z + w * w) ** 0.5 or 1.0
+    x, y, z, w = x / n, y / n, z / n, w / n
+    return ((1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)),
+            (2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)),
+            (2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)))
+
+
+def quat_to_matrix_xyzw_unnormalized(quat_xyzw):
+    "Rotation matrix of a unit xyzw quaternion, without normalization."
+    x, y, z, w = (float(v) for v in quat_xyzw)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def rotate_extent(extent, quat_xyzw) -> list[float]:
+    """Axis-aligned extent of an ``extent``-sized box after rotating it by ``quat_xyzw``."""
+    m = np.abs(Rotation.from_quat(quat_xyzw).as_matrix())
+    return [float(v) for v in pm.matmul(m, np.asarray(extent, float))]
+
+
+def quat_mul_wxyz(a, b):
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return (
+        w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+        w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+        w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+        w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
     )
-    T_world_new_base = create_homogeneous_transform_from_rpy(
-        new_base_pose_xyz,
-        new_base_pose_rpy_rad,
-        order='xyz'
+
+
+def quat_to_matrix_wxyz(q):
+    """Rotation matrices for one wxyz quaternion or an array of them, without normalization."""
+    q = np.asarray(q)
+    w, x, y, z = q if q.ndim == 1 else np.moveaxis(q, -1, 0)
+    matrix = np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+        ]
     )
-    T_world_new_camera = T_world_new_base.dot(T_base_camera)
-    return get_xyz_quaternion_from_homogeneous_transform(T_world_new_camera)
+    return matrix if matrix.ndim == 2 else np.moveaxis(matrix, (0, 1), (-2, -1))
+
+
+def transformed_bounds(points, positions, quaternions):
+    """World AABBs for one local point cloud across a batch of wxyz poses."""
+    rotations = quat_to_matrix_wxyz(np.asarray(quaternions, float))
+    world = points @ rotations.transpose(0, 2, 1) + np.asarray(positions)[:, None]
+    return np.stack((world.min(axis=1), world.max(axis=1)), axis=1)
+
+
+#: How far (m) an object's underside may sit from the belt top and still ride the belt.
+BELT_CONTACT_TOLERANCE = 0.015
+
+
+def conveyor_mask(boxes, origins, belt):
+    """Contact-footprint mask for a belt on the planar environment grid."""
+    centre = (boxes[:, 0]+boxes[:, 1])/2 - origins
+    on = ((np.abs(boxes[:, 0, 2]-belt["top"]) < BELT_CONTACT_TOLERANCE)
+          & (np.abs(centre[:, 0]-belt["cx"]) < belt["hw"])
+          & (np.abs(centre[:, 1]-belt["cy"]) < belt["hl"]))
+    if belt["stop"] is not None:
+        on &= ((centre[:, :2]-belt["stop"]) * belt["v"]).sum(axis=1) < 0
+    return on
+
+
+def matrix_to_quat_wxyz(R):
+    "Rotation matrix -> unit quaternion (w, x, y, z)."
+    R = np.asarray(R, dtype=float)
+    t = np.trace(R)
+    if t > 0:
+        s = np.sqrt(t + 1.0) * 2
+        q = [
+            0.25 * s,
+            (R[2, 1] - R[1, 2]) / s,
+            (R[0, 2] - R[2, 0]) / s,
+            (R[1, 0] - R[0, 1]) / s,
+        ]
+    else:
+        i = int(np.argmax(np.diag(R)))
+        j, k = (i + 1) % 3, (i + 2) % 3
+        s = np.sqrt(1.0 + R[i, i] - R[j, j] - R[k, k]) * 2
+        q = [0.0] * 4
+        q[0] = (R[k, j] - R[j, k]) / s
+        q[1 + i] = 0.25 * s
+        q[1 + j] = (R[j, i] + R[i, j]) / s
+        q[1 + k] = (R[k, i] + R[i, k]) / s
+    q = np.asarray(q)
+    return tuple(float(v) for v in q / pm.norm(q))
+
+
+def xyzw_to_wxyz(q):
+    return (float(q[3]), float(q[0]), float(q[1]), float(q[2]))
+
+
+def rot6(R):
+    "The 6D rotation of a matrix: its first two columns."
+    return np.concatenate([R[:, 0], R[:, 1]])
+
+
+def from_rot6(v):
+    "Gram-Schmidt: a rotation matrix from two (possibly not orthonormal) predicted columns."
+    a, b = np.asarray(v[:3], float), np.asarray(v[3:6], float)
+    x = a / np.linalg.norm(a)
+    b = b - (b @ x) * x
+    y = b / np.linalg.norm(b)
+    return np.stack([x, y, np.cross(x, y)], axis=1)
+
+
+def transform(R, p):
+    "The 4x4 homogeneous transform of rotation ``R`` and translation ``p``."
+    T = np.eye(4)
+    T[:3, :3], T[:3, 3] = R, p
+    return T
+
+
+def min_jerk(t):
+    "Minimum-jerk progress (0..1) at normalised time t."
+    return 10 * t**3 - 15 * t**4 + 6 * t**5

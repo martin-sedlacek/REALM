@@ -1,0 +1,37 @@
+# The Unitree G1 bodies' published joint and gripper numbers (G1D, G1 and G1_unitree share them: the left arm and
+# the waist, sides folded to the left arm) and where the spawn overrides their USD limits: robot data for
+# tooling/physics/value_census.py `robots` (one file per robot family; `rank` orders the report's sections).
+rank: {robots: 2, grippers: 1}
+limits: &limits
+  joints:
+    left_shoulder_pitch_joint: {pos: [-3.0892, 2.6704], vel: 37.0, effort: 25.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+    left_shoulder_roll_joint: {pos: [-1.5882, 2.2515], vel: 37.0, effort: 25.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+    left_shoulder_yaw_joint: {pos: [-2.618, 2.618], vel: 37.0, effort: 25.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+    left_elbow_joint: {pos: [-1.0472, 2.0944], vel: 37.0, effort: 25.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+    left_wrist_roll_joint: {pos: [-1.972222054, 1.972222054], vel: 37.0, effort: 25.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+    left_wrist_pitch_joint: {pos: [-1.614429558, 1.614429558], vel: 22.0, effort: 5.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf ; wrist P/Y +-92.5 deg https://www.unitree.com/g1"}
+    left_wrist_yaw_joint: {pos: [-1.614429558, 1.614429558], vel: 22.0, effort: 5.0, source: "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf ; wrist P/Y +-92.5 deg https://www.unitree.com/g1"}
+    waist_yaw_joint: {pos: [-2.705260340591211, 2.705260340591211], vel: 32.0, effort: 88.0, source: "https://www.unitree.com/g1 (Z +-155 deg) ; https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/g1_description/g1_29dof.urdf"}
+robots:
+  G1D:
+    usd: G1D (g1d_waist.usd)
+    real: *limits
+  G1:
+    usd: G1 (g1s.usd)
+    real: *limits
+  G1_unitree:
+    usd: G1_unitree (g1_29dof_with_dex1_base_fix1.usd)
+    # soft_joint_pos_limit_factor scales every range about its centre; the waist's effort from the settings file
+    overrides:
+      kind: soft_limits
+      settings: realm/config/robots/unitree_g1/profile.yaml
+      label: profile.yaml
+      effort: {waist_yaw_joint: waist_effort}
+    real: *limits
+grippers:
+  Unitree Dex1-1 (G1, G1D, G1_unitree):
+    stroke: 0.09
+    speed: [0.05, 0.375]
+    force: [5.0, 120.0]
+    closing_time_s: 0.24
+    source: https://www.unitree.com/Dex1-1/

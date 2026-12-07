@@ -1,0 +1,55 @@
+# Placeholder primitives for task objects the bimanual registry does not cover
+# (realm.assets.bimanual_registry.stand_in_shape, spawned by realm/sim/assets.py):
+# containers -> open box, flat -> cylinder, round -> cylinder when the footprint is near-circular,
+# anything else -> cube.
+containers:
+  - klt
+  - tray
+  - bowl
+  - box
+  - storage_box
+  - toy_box
+  - lunch_box
+  - wicker_basket
+  - shopping_basket
+  - pencil_holder
+  - vase
+  - goblet
+  - desk_organizer
+  - toolbox
+  - toaster_oven
+  - top_cabinet
+  - test_tube_rack
+  - cup_holder
+  - beaker
+  - water_glass
+  - wineglass
+  - pitcher
+  - coffee_cup
+  - mug
+  - paper_cup
+  - realm_usd_bottle
+flat:
+  - plate
+round:
+  - apple
+  - lemon
+  - orange
+  - plum
+  - egg
+  - muffin
+  - soccer_ball
+  - half_apple
+  - can_of_soda
+  - cork
+  - bottle_of_water
+  - bottle_of_wine
+  - water_bottle
+  - glue_stick
+  - battery
+  - jar_of_puree
+  - marker
+  - pen
+  - pencil
+  - test_tube
+  - dahlia_flower

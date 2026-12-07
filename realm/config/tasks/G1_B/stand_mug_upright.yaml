@@ -1,0 +1,95 @@
+name: stand_mug_upright
+suite: G1_B
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_B/toiletries/stand_mug_upright.yaml
+task_type: upright
+prompt: Stand the mug upright.
+nouns:
+  object: mug
+  target: ''
+  verb: Stand
+rubric:
+  lift_requires_grasp: true
+  stage_hold_steps:
+    UPRIGHT: 15
+objects:
+- name: mug
+  role: main
+  asset:
+    source: registry
+    key: palatial_d00542_mug
+    category: mug
+  bounding_box:
+  - 0.087
+  - 0.113
+  - 0.07
+  xy_torso:
+  - 0.36
+  - 0.0596
+  orientation_torso_xyzw:
+  - 0.0
+  - -0.7071068
+  - -0.7071068
+  - 0.0
+  centre_z_above_table: 0.0665
+- name: tape
+  role: distractor
+  asset:
+    source: registry
+    key: misc_tape_refill_a01
+    category: cellulose_tape
+  bounding_box:
+  - 0.062
+  - 0.062
+  - 0.022
+  xy_torso:
+  - 0.33
+  - -0.1004
+  orientation_torso_xyzw:
+  - 0.0
+  - -0.7071068
+  - -0.7071068
+  - 0.0
+  centre_z_above_table: 0.041
+- name: toothbrush
+  role: distractor
+  asset:
+    source: registry
+    key: realm_toothbrush
+    category: toothbrush
+  bounding_box:
+  - 0.17
+  - 0.014
+  - 0.019
+  xy_torso:
+  - 0.265
+  - 0.1666
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0195
+- name: bottle
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00917_water_bottle
+    category: water_bottle
+  bounding_box:
+  - 0.091
+  - 0.091
+  - 0.243
+  xy_torso:
+  - 0.485
+  - 0.1166
+  orientation_torso_xyzw:
+  - 0.0
+  - -0.7071068
+  - -0.7071068
+  - 0.0
+  centre_z_above_table: 0.0555
+prompt_variants:
+  S-LANG:
+  - Set the mug upright.
+  - Put the mug back on its base.
+realm_scene: Pomaria_1_int/Table

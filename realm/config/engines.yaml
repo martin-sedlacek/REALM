@@ -1,0 +1,27 @@
+# The evaluation engines this tree carries: robot data read by realm.robots.registry. DROID's engine (realm.eval,
+# the definitions under realm/robots/definitions) is always present; `shared` names the shared engine's modules:
+# `profiles` holds its robot profiles (ROBOTS, SUPPORTED_EMBODIMENTS, PARKED_PROFILES), `driver` runs them.
+# A `--robot` name among the shared profiles runs on the shared engine, every other name on DROID's.
+#
+# The DROID release cut (tooling/release/cut_droid.py) writes `shared: null`: no robot is a shared profile and the
+# shared engine's modules are not in that tree.
+shared:
+  profiles: realm.robots.manipulators
+  driver: realm.shared_eval
+# The simulation presets this tree carries (realm.sim.presets.PRESETS, --sim_preset). null: a preset REALM defines
+# whose physics config Isaac Lab builds (realm.sim.presets.BUILT_IN_PRESETS). A mapping: a preset that adds a Newton
+# solver Isaac Lab does not build itself, with its physics selector and renderer (the preset keeps DROID's tick),
+# `solver`: its host-importable module (options and read-backs, realm.sim.solvers), `settings`: the module of its
+# probe knobs (SETTINGS), `builder`: the module that builds its physics config (container only). Each module is
+# imported by name on first use, only when that preset runs.
+# The DROID release cut lists physx and newton (smoke is Newton with the Warp renderer): the solver preset stays behind.
+presets:
+  newton: null
+  physx: null
+  smoke: null
+  steel:
+    physics: newton_steel
+    renderer: ovrtx
+    solver: realm.sim.newton_steel
+    settings: realm.sim.steel_settings
+    builder: realm.sim.steel_manager

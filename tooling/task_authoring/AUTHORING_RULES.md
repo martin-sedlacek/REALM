@@ -1,7 +1,11 @@
-# REALM task-authoring geometry rules
+# REALM task-authoring geometry rules (1.x)
 
-These rules apply to prompt-generated drafts, batch-generated task families, and manual review of
-saved configs.
+The rules the 1.x [task-authoring tools](README.md) applied to prompt-generated drafts, the
+`REALM_DROID100` batch family and manual review. They are written against the 1.x task schema
+(`relative_bbox_position`, `main_objects` / `target_objects`); the tools no longer run against this
+repository. The constants live in `generate_realm_droid100.py` (`SUPPORT_CLEARANCE`,
+`RELATION_CLEARANCE`, `SUPPORT_EDGE_CLEARANCE`, `RECEIVER_MARGIN`, `DISTRACTOR_FAMILY_PREFIXES`).
+For 2.x tasks see [Adding a task](../../wiki/Adding-a-Task.md).
 
 ## Support-plane clearance
 
@@ -20,8 +24,8 @@ world bbox bottom = scene support Z + relative Z - authored bbox height / 2
                   = scene support Z + 0.050 m
 ```
 
-The 50 mm clearance gives the object a short settling drop and prevents it from spawning in contact with the support because of visual
-support thickness, bounds tolerances, or numerical error. A model whose origin is known not to be
+The 50 mm clearance gives a short settling drop and avoids spawning in contact with the support
+because of visual support thickness, bounds tolerances or numerical error. A model whose origin is known not to be
 at its bbox centre may need a larger hand-reviewed offset.
 
 ## Proportion-preserving resize and rotation
@@ -96,7 +100,7 @@ random stream so it cannot skew scene coverage.
 Distractors should be plausible portable objects from the DROID whitelist, but they should not
 collapse the family to one repeated clutter tuple. Balance category usage across the generated
 family, exclude the task's main/target/source categories, and allow at most one member of visually
-redundant product families such as `bottle_of_*`, `jar_of_*`, or `can_of_*` per task. Record the
+redundant product families (`bottle_of_*`, `jar_of_*`, `can_of_*`, `box_of_*`, `bag_of_*`) per task. Record the
 selected categories and aggregate usage in the generation manifest. Repetition of the instructed
 task and its main/receiver categories is acceptable when it reflects the source instruction
 frequency; distractor repetition is not evidence of that distribution and should be minimized.
@@ -104,8 +108,9 @@ frequency; distractor repetition is not evidence of that distribution and should
 ## Final validation
 
 Bounding-box checks cannot prove mesh clearance, container interior volume, stability, reachability,
-or collision-free settling. Generated configs must still pass an OmniGibson scene-correctness run
-(`--mode oglite`) before they are treated as benchmark-ready.
+or collision-free settling. In 1.x, generated configs also had to pass an OmniGibson
+scene-correctness run (`--mode oglite`, a 1.x option that no longer exists) before being treated as
+benchmark-ready.
 
 Persist every correction from rendered review in the generator rather than editing only emitted
 YAML. Model substitutions, camera-pair replacements, and position overrides must be named by task

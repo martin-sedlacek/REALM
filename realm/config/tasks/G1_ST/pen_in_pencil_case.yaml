@@ -1,0 +1,116 @@
+name: pen_in_pencil_case
+suite: G1_ST
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_ST/stationery/pen_in_pencil_case.yaml
+task_type: put
+prompt: Put the pen into the pencil case.
+nouns:
+  object: pen
+  target: pencil case
+  verb: Put
+rubric:
+  place_check: 'on'
+  move_close_to: aabb
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PLACE_INTO: 15
+objects:
+- name: pen
+  role: main
+  asset:
+    source: registry
+    key: stationery_pen_plastic_a01
+    category: pen
+  bounding_box:
+  - 0.158
+  - 0.011
+  - 0.011
+  xy_torso:
+  - 0.3
+  - -0.1004
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0155
+- name: pencil_case
+  role: target
+  asset:
+    source: registry
+    key: palatial_d00880_tray
+    category: tray
+  bounding_box:
+  - 0.141
+  - 0.2025
+  - 0.0165
+  xy_torso:
+  - 0.42
+  - -0.1204
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0183
+- name: pencil
+  role: distractor
+  asset:
+    source: registry
+    key: stationery_pencil_watercolor_red_a01
+    category: pencil
+  bounding_box:
+  - 0.16
+  - 0.011
+  - 0.011
+  xy_torso:
+  - 0.3
+  - 0.2496
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0155
+- name: marker
+  role: distractor
+  asset:
+    source: registry
+    key: realm_dry_erase_marker
+    category: marker
+  bounding_box:
+  - 0.165
+  - 0.019
+  - 0.019
+  xy_torso:
+  - 0.33
+  - 0.1196
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0195
+- name: pencil_holder
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00600_pencil_holder
+    category: pencil_holder
+  bounding_box:
+  - 0.1
+  - 0.1
+  - 0.13
+  xy_torso:
+  - 0.43
+  - 0.1096
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.075
+prompt_variants:
+  S-LANG:
+  - Pick up the pen and place it on the pencil case.
+  - Move the pen on the pencil case.
+realm_scene: Pomaria_1_int/Table

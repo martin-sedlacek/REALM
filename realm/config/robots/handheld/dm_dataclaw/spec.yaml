@@ -1,0 +1,264 @@
+# Daimon DM-DataClaw (handheld collection gripper) and DM-TacClaw (its electric twin): realm.handheld/1 device spec.
+# Schema: realm/robots/handheld/README.md ("Device spec schema"). Lane notes, results and the open issues:
+# tooling/handheld/daimon/README.md. Every value's source is in `extras.citations` (key path -> source key of
+# `extras.sources`; tests/test_handheld_daimon_spec.py checks that every number is covered).
+#
+# Geometry, masses and the camera mount are the PD04-EG electric gripper's CAD (DM25PD04_EG_URDF_tianji_20260807,
+# TacClaw-Infinity d064c8f). That repository has NO LICENSE: its meshes are read from ${REALM_DAIMON_VENDOR_ROOT}
+# (a TacClaw-Infinity checkout) and never copied into this tree. The CAD's pad and camera links are merged into the
+# finger and base links (fixed joints); their mass properties are combined exactly from the URDF inertials.
+schema: realm.handheld/1
+device: dm_dataclaw
+profile: UMI_dm_dataclaw
+description: >-
+  Daimon DM-DataClaw handheld pair (Daimon-Infinity DM-DataClaw data), modelled on the DM-TacClaw / PD04-EG
+  electric gripper CAD: rotary gear-coupled fingers, a wide fisheye on top of the jaw.
+provenance:
+  - "CAD: github.com/tacclaw-infinity/TacClaw-Infinity@d064c8f robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807 (no licence: internal use, meshes by path only)"
+  - "finger limits, mimic and contact angle: the same repository, dm-sparky/models/ros_packages/dm25_pr02_hr_pd04_eg_20260810"
+  - "data: huggingface.co/datasets/daimonrobotics/Daimon-Infinity DM-DataClaw (CC BY-NC-SA 4.0, research only); 24 sessions, 3.78 M frames analysed by tooling/handheld/daimon"
+  - "pose conventions: dm-sparky/README.md (pose = gripper URDF base_link, +X up +Y right +Z forward, xyzw)"
+mesh_root: ${REALM_DAIMON_VENDOR_ROOT}
+base_link: base_link
+# REALM TCP in base_link: the pads' meeting point at contact (closest pad points at q_contact), base_link axes
+# (+x up, +y right = the opening axis with the left finger at +y, +z approach).
+tcp: {position: [0.0, 0.0, 0.08889], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}
+links:
+  base_link:   # CAD base_link + camera module (Link3, fixed); the handheld's handle and tracker are not in the CAD
+    mass_kg: 0.238807
+    com: [0.006717, 0.001557, -0.028392]
+    inertia: [0.0002471, 0.0001888, 0.0002385, -1.49e-06, -2.5e-07, -2.032e-06]
+    collision:
+      # mesh `size`: full extents of the mesh's vertices about the shape pose, symmetric (2 max |v|), before scale
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/base_link.STL,
+         size: [0.2065, 0.0831, 0.1294]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link3.STL,
+         size: [0.0453, 0.032, 0.033],
+         pose: {position: [0.078811, 0.0, -0.025089], quat_xyzw: [0.6560704, -0.0000024, 0.7546997, 0.0000028]}}
+    visual:
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/base_link.STL,
+         size: [0.2065, 0.0831, 0.1294], rgba: [0.25, 0.27, 0.33, 1.0]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link3.STL,
+         size: [0.0453, 0.032, 0.033], rgba: [0.1, 0.1, 0.1, 1.0],
+         pose: {position: [0.078811, 0.0, -0.025089], quat_xyzw: [0.6560704, -0.0000024, 0.7546997, 0.0000028]}}
+    visual_fallback: collision
+  left_finger:   # REALM's left finger (opens towards +y): the CAD's Link5 (夹爪右) + its pad Link7
+    mass_kg: 0.096568
+    com: [-0.025831, 0.025619, 0.039431]
+    inertia: [5.835e-05, 5.368e-05, 1.972e-05, 4.275e-06, 9.648e-06, -1.478e-05]
+    collision:
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link5.STL,
+         size: [0.0896, 0.1085, 0.2594]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link7.STL,
+         size: [0.04, 0.0547, 0.0861], pose: {position: [-0.0228, 0.011286, 0.061202], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}}
+    visual:
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link5.STL,
+         size: [0.0896, 0.1085, 0.2594], rgba: [0.25, 0.27, 0.33, 1.0]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link7.STL,
+         size: [0.04, 0.0547, 0.0861], rgba: [0.96, 0.5, 0.15, 1.0],
+         pose: {position: [-0.0228, 0.011286, 0.061202], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}}
+    visual_fallback: collision
+  right_finger:  # the CAD's Link4 (夹爪左, at -y) + its pad Link6
+    mass_kg: 0.096295
+    com: [-0.02586, -0.025659, 0.039535]
+    inertia: [5.799e-05, 5.337e-05, 1.96e-05, -4.226e-06, 9.559e-06, 1.464e-05]
+    collision:
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link4.STL,
+         size: [0.0896, 0.1085, 0.2594]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link6.STL,
+         size: [0.04, 0.0547, 0.0861], pose: {position: [-0.0228, -0.011286, 0.061202], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}}
+    visual:
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link4.STL,
+         size: [0.0896, 0.1085, 0.2594], rgba: [0.25, 0.27, 0.33, 1.0]}
+      - {kind: mesh, mesh: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807/meshes/Link6.STL,
+         size: [0.04, 0.0547, 0.0861], rgba: [0.96, 0.5, 0.15, 1.0],
+         pose: {position: [-0.0228, -0.011286, 0.061202], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}}
+    visual_fallback: collision
+jaw:
+  type: revolute
+  # q > 0 closes both fingers (dm25 URDF: q = 0 the CAD maximum open, 0.385773 rad pad contact); gear-coupled (mimic)
+  joints:
+    left: {name: left_finger_joint, child: left_finger, axis: [1.0, 0.0, 0.0],
+           origin: {position: [0.0328, 0.008, 0.0], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}, limit: [0.0, 0.385773]}
+    right: {name: right_finger_joint, child: right_finger, axis: [-1.0, 0.0, 0.0],
+            origin: {position: [0.0328, -0.008, 0.0], quat_xyzw: [0.0, 0.0, 0.0, 1.0]}, limit: [0.0, 0.385773]}
+  # [opening m, q_left, q_right]: the pad separation AT THE TCP (inner pad faces within 2 mm of the TCP plane,
+  # z = 88.9 mm), measured on the CAD meshes at 9 angles. Chosen over min_gap (closest pad points: at the pads'
+  # proximal end once the jaw opens, not where an object sits) and tip_gap (the distal edge, 4.7 mm at contact):
+  # REALM's opening is the separation where the grasped object's centre sits, the TCP. All three: extras.cad.
+  map:
+    - [0.00118, 0.385773, 0.385773]
+    - [0.00966, 0.337551, 0.337551]
+    - [0.01816, 0.28933, 0.28933]
+    - [0.02666, 0.241108, 0.241108]
+    - [0.03513, 0.192886, 0.192886]
+    - [0.04356, 0.144665, 0.144665]
+    - [0.05362, 0.096443, 0.096443]
+    - [0.06213, 0.048222, 0.048222]
+    - [0.07063, 0.0, 0.0]
+  map_status: derived
+  map_note: "CAD pad separation at the TCP plane vs finger angle (tooling.handheld.daimon.analysis cad)"
+  force_limit_n: {missing: "no grip force or torque is published for DM-DataClaw (passive) or DM-TacClaw (URDF effort 0; the card says only 'configurable torque control')"}
+  max_speed_m_s: 0.3        # above the recorded rate: 1.5 rad/s p99.9 of a -> 1.2 rad/s of q -> ~0.22 m/s at the TCP
+  squeeze_offset_m: 0.003   # the framework default; the DataClaw's tactile gel pads compress a few mm (not measured)
+  coupling: mimic
+wrist_camera:
+  # The CAD camera module (Link3) in base_link, as OpenCV optical axes: optical z = Link3 +x, image x = Link3 -y,
+  # image y = Link3 -z (8.0 deg below base_link +z; image up = base_link +x). Checked by projecting the CAD pads
+  # into recorded frames (tooling/handheld/daimon/overlay.py).
+  mount: {position: [0.078811, 0.0, -0.025089], quat_xyzw: [-0.049315, -0.049315, 0.705382, 0.705388]}
+  size: [1920, 1080]
+  # Fallback lens (a hand without a calibrated unit): the mean of the 11 calibrated units' K (sd 5.4 / 5.7 / 9.4 /
+  # 10.5 px), not the published placeholder fx = fy = 1000, c = (960, 540), which no lens matches.
+  lens:
+    model: opencv_fisheye
+    fx: 830.82
+    fy: 830.80
+    cx: 961.70
+    cy: 552.54
+    k: {missing: "no Daimon-Infinity session publishes distortion_coeffs; zero (equidistant) reproduces the projected pads"}
+    max_fov_deg: 150.0      # the frame diagonal is 152 deg at fx 830 with zero distortion; the corners vignette
+  near_m: 0.01
+  stream:
+    rate_hz: 30.0
+    latency_s: {missing: "no shutter-to-host latency is published; the release aligns video and state per frame at 30 fps"}
+controller:
+  # limits above the recorded p99.9 (smoothed, 24 sessions): 0.79 m/s, 15.4 m/s^2, 4.63 rad/s, 32.1 rad/s^2;
+  # the raw stream's spikes (to 43 m/s) are tracking jumps for the replay's jump filter, not motion.
+  position: {natural_freq_hz: 4.0, damping_ratio: 1.0, max_speed: 1.2, max_accel: 20.0}
+  rotation: {natural_freq_hz: 4.0, damping_ratio: 1.0, max_speed: 6.0, max_accel: 40.0}
+  workspace_half_extent_m: [0.9, 0.9, 0.7]
+dataset:
+  name: Daimon-Infinity DM-DataClaw
+  quat_order: xyzw
+  # each hand's poses are in its own world: gravity aligned (+z up), origin at the tracking module's start, +y the
+  # hand's start heading (base_link +z), reset every episode; the two hands are not co-registered.
+  world_anchor: hand_start
+  # median over 8227 episode starts (both hands, 24 sessions; IQR 4-7 mm); start heading yaw p5-p95 81-99 deg
+  anchor: {offset: [0.0381, 0.04, -0.0644], heading_axis: z, heading_world_axis: y}
+  # the dataset TCP is base_link: REALM's axes, its origin 88.9 mm behind the TCP along -z
+  tcp_rotation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  tcp_offset: [0.0, 0.0, -0.08889]
+  opening_angle:
+    finger: right
+    offset: 0.38
+    scale: 0.8
+    status: uncertain
+    note: >-
+      q = 0.38 + 0.8 a, a the recorded gripper_left / gripper_right [rad]: fit of the projected CAD pads to the
+      recorded pads on two calibrated units (offset 0.35 and 0.41 at scale 0.8); the zero is per unit and the scale
+      between 0.5 and 1.0 (README "Angle map").
+units:
+  DAG911262R000153: {lens: {fx: 824.352, fy: 824.011, cx: 983.17, cy: 576.67}, opening_angle: {offset: 0.41},
+                     calibration_date: "2025-06-28", note: "angle offset fitted on its wrist video (4.6 px rms)"}
+  DAG911262R00025A: {lens: {fx: 821.552, fy: 820.889, cx: 951.69, cy: 542.12}, calibration_date: "2025-06-28"}
+  DAG911262R000448: {lens: {fx: 833.871, fy: 833.89, cx: 962.73, cy: 555.21}, calibration_date: "2026-03-22"}
+  DAG911262R00054F: {lens: {fx: 825.297, fy: 825.118, cx: 959.69, cy: 546.12}, calibration_date: "2026-03-05"}
+  DAG911262R000646: {lens: {fx: 825.819, fy: 825.36, cx: 963.61, cy: 551.15}, calibration_date: "2026-03-05"}
+  DAG911262R001041: {lens: {fx: 830.443, fy: 830.673, cx: 952.51, cy: 556.82}, calibration_date: "2026-03-17"}
+  DAG911262R001348: {lens: {fx: 835.418, fy: 835.795, cx: 961.46, cy: 542.36}, calibration_date: "2026-03-17"}
+  DAG911262R00155A: {lens: {fx: 835.283, fy: 835.568, cx: 948.89, cy: 552.57}, calibration_date: "2026-03-17"}
+  DAG911262R001879: {lens: {fx: 837.463, fy: 837.686, cx: 962.67, cy: 541.49}, calibration_date: "2026-03-16"}
+  DAG911262R00207E: {lens: {fx: 832.105, fy: 832.353, cx: 973.88, cy: 566.28}, opening_angle: {offset: 0.35},
+                     calibration_date: "2026-03-18", note: "left hand of most pair sessions; angle offset fitted on video (15 px rms)"}
+  DAG911262R002377: {lens: {fx: 837.381, fy: 837.463, cx: 958.43, cy: 547.15}, calibration_date: "2026-03-22"}
+  DAG911262R00197E: {note: "right hand of most pair sessions: publishes only the placeholder K (uncalibrated); runs the fallback lens and angle map"}
+default_units: {left: DAG911262R00207E, right: DAG911262R00197E}
+embodiment:
+  # no torso or table in the data (per-hand worlds): a person standing at the vendor's 0.80 m table, the torso
+  # 0.35 m above its top; each REALM TCP 4 cm above the table (base_link 7.6 cm, the recorded median start),
+  # 0.35 m forward, hands 0.24 m apart, approach pitched 23 deg down (the recorded median), jaws open sideways.
+  torso_position: [0.0, 0.0, 1.15]
+  table_height_m: 0.80
+  start:
+    left: {position: [0.35, 0.12, -0.31], quat_xyzw: [0.833886, 0.0, 0.551937, 0.0]}
+    right: {position: [0.35, -0.12, -0.31], quat_xyzw: [0.833886, 0.0, 0.551937, 0.0]}
+  start_opening_m: 0.06
+  # A REALM-chosen head camera (not the device's): the DM-DataClaw release has no head / ego pose or video (the
+  # head_* state columns are all 9930), so the twins' planning camera is placed by REALM. Pinhole 640x480, 90 deg
+  # across, on the table top under the torso: 0.35 m above it, looking forward along the torso's +x and 45 deg down
+  # (OpenCV axes: image right = torso -y). The start TCPs (0.35 m forward, +-0.12 m, 4 cm above the table) lie
+  # 15 deg off its axis.
+  head_camera:
+    source: realm_choice
+    mount: table
+    size: [640, 480]
+    hfov_deg: 90.0
+    pose: {position: [0.0, 0.0, 0.35], quat_xyzw: [0.6532815, -0.6532815, 0.2705981, -0.2705981]}
+    near_m: 0.01
+    note: "REALM's choice: the DataClaw release has no head data (no head pose, no ego video); 0.35 m above the table, 45 deg down"
+extras:
+  sources:
+    pd04_urdf: "TacClaw-Infinity@d064c8f tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807 (URDF, CSV, STL; no licence)"
+    dm25_urdf: "TacClaw-Infinity@d064c8f dm-sparky/models/ros_packages/dm25_pr02_hr_pd04_eg_20260810 (limits, mimic, README)"
+    dm25_collision: "TacClaw-Infinity@d064c8f dm25_pr02_hr_pd04_eg_20260810/config/self_collision_model.yaml"
+    guide: "TacClaw-Infinity@d064c8f robot_executability_checks/dm-sparky/README.md (Chinese; translated in tooling/handheld/daimon/README.md)"
+    card: "huggingface.co/datasets/daimonrobotics/Daimon-Infinity README_en.md (CC BY-NC-SA 4.0)"
+    info_json: "Daimon-Infinity DM-DataClaw/datasets/*/*/meta/info.json + episodes_metadata.json (582 sessions)"
+    measured: "computed from the vendor meshes / URDF: python -m tooling.handheld.daimon.analysis cad"
+    data_fit: "inferred from the recorded data or video: tooling/handheld/daimon (README)"
+    framework: "a framework choice, not a device value (realm/robots/handheld/README.md)"
+    assumed: "a scene choice with no source in the data (README 'Start poses')"
+  citations:
+    tcp: "measured (pad contact point); guide (base_link axes)"
+    links: "pd04_urdf (masses, inertials combined exactly); measured (mesh size); data_fit (visual rgba from the recorded frames)"
+    jaw.joints: "pd04_urdf (origins); dm25_urdf (axes, limit, mimic)"
+    jaw.map: measured
+    jaw.max_speed_m_s: data_fit
+    jaw.squeeze_offset_m: framework
+    wrist_camera.mount: "pd04_urdf (Link3); data_fit (optical axes)"
+    wrist_camera.size: "card; info_json"
+    wrist_camera.lens: "info_json (mean of the calibrated units); data_fit (max_fov)"
+    wrist_camera.near_m: framework
+    wrist_camera.stream: card
+    controller: "data_fit (limits above the envelope); framework (gains)"
+    dataset.anchor: data_fit
+    dataset.tcp_offset: measured
+    dataset.tcp_rotation: guide
+    dataset.opening_angle: data_fit
+    units: "info_json (K, dates); data_fit (angle offsets)"
+    embodiment: "assumed (torso, hand spacing); data_fit (start height, pitch); guide (0.80 m table of the vendor scene); framework (the realm_choice head camera)"
+    extras: "see each entry"
+  cad:
+    commit: d064c8f
+    package: robot_executability_checks/tianji/models/ros_packages/DM25PD04_EG_URDF_tianji_20260807
+    urdf: urdf/DM25PD04_EG_URDF_tianji_20260807.urdf
+    # vendor link / joint of each spec part (re-checked against the URDF by `analysis cad`)
+    vendor: {left_joint: Link5, right_joint: Link4, left_pad: Link7, right_pad: Link6, camera: Link3}
+    optical_axes_in_camera_link: {x: "-y", y: "-z", z: "+x"}
+    camera_link_rpy: [0.0, -1.4312, -3.1416]
+    # pad separations vs q [rad, m, m, m]: closest points, at the TCP plane (jaw.map), at the distal pad edge
+    gap_table:
+      columns: [q, min_gap, tcp_gap, tip_gap]
+      rows:
+        - [0.0, 0.03478, 0.07063, 0.08711]
+        - [0.048222, 0.03279, 0.06213, 0.07716]
+        - [0.096443, 0.02926, 0.05362, 0.06706]
+        - [0.144665, 0.02492, 0.04356, 0.05682]
+        - [0.192886, 0.02055, 0.03513, 0.04649]
+        - [0.241108, 0.01617, 0.02666, 0.03609]
+        - [0.28933, 0.01179, 0.01816, 0.02564]
+        - [0.337551, 0.00742, 0.00966, 0.01517]
+        - [0.385773, 0.00118, 0.00118, 0.0047]
+    envelope_box: {frame: base_link, center: [0.014779, 0.0, 0.037934], size: [0.181, 0.133, 0.21], source: dm25_collision}
+    total_mass_kg: 0.43167   # the electric gripper without the Tianji adapter; the handheld's is unpublished
+  data:
+    layout_0based: {left_pose: [0, 7], right_pose: [7, 14], gripper_left: 64, gripper_right: 65,
+                    left_imu: [102, 108], right_imu: [108, 114]}
+    placeholder: 9930.0
+    robot_types: [dual_ugripper, ugripper_left, ugripper_right]
+    action_equals_state: true
+    quaternion_sign_flips_within_episodes: 2923
+    recorded_angle: {session_p1: [-0.513, -0.332], session_p99: [-0.045, 0.193], min_max: [-0.595, 0.225]}
+    angle_fits: {DAG911262R00207E: {scale: 0.8, offset: 0.35, rms_px: 15.4}, DAG911262R000153: {scale: 0.8, offset: 0.41, rms_px: 4.6}}
+    imu_mount_nearest_permutation: [[0, 0, 1], [-1, 0, 0], [0, -1, 0]]   # base = M imu, 3-20 deg off, per unit
+    envelope_p999_smoothed: {left: {speed: 0.78, accel: 15.4, angular_speed: 4.63, angular_accel: 32.1, angle_rate: 1.36},
+                             right: {speed: 0.79, accel: 12.3, angular_speed: 3.88, angular_accel: 29.0, angle_rate: 1.52}}
+    singularity_margin_deg: {min: 0.07, p0.1: 5.0, p1: 19.9, frac_below_5: 0.001, frac_below_10: 0.0023, hand_frames: 5610181}
+  stroke:
+    card_claim_m: 0.100            # DM-TacClaw "100 mm stroke" (card): about the tip gap at the most open recorded angle
+    reseller_claim_m: [0.0, 0.100]
+  twin_check: >-
+    Same mechanism and camera layout as the handheld DataClaw within a few pixels at the image bottom (projected CAD
+    pads land on the recorded pads); not a dimensional, mass or pad-shape match (electric gripper: no handle or tracker).
+  head_camera: "realm_choice only: the DM-DataClaw release carries no head / ego pose or video"

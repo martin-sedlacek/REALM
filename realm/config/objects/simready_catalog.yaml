@@ -1,0 +1,2778 @@
+repo: nvidia/simready-assets
+license: CC-BY-4.0
+generated: '2026-10-30'
+schema_version: 1
+source_revision: 4763fbfaa4f8e97658e68b57d01b4c86659e08b5
+measured_with: 'realm.assets.usd_inspect (OpenUSD 26.x): AABB over default+render purposes, scale 1, metres'
+notes: entries keyed by SimReady package id; extent = AABB size, origin_offset = AABB centre in the asset
+  frame
+entries:
+  accessory_eyeglasses_a01:
+    category: eyeglasses
+    label: glasses
+    qcode: Q37501
+    root_usd: simready_usd/sm_accessory_eyeglasses_a01_01.usd
+    extent: [0.1446, 0.1743, 0.0569]
+    origin_offset: [-0.0238, -0.0, 0.0286]
+    mass_kg: 0.1751
+    tags: [graspable, distractor, multi_body]
+    bodies: 4
+    density: 2700.0
+    doc: accessories that improve human vision
+  appliance_toaster_a01:
+    category: toaster
+    label: toaster
+    qcode: Q14890
+    root_usd: simready_usd/sm_appliance_toaster_a01_01.usd
+    extent: [0.3066, 0.1549, 0.179]
+    origin_offset: [0.0133, -0.0, 0.0895]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 5
+    density: 950.0
+    doc: toaster oven
+  bandage_medical_a01:
+    category: bandage
+    label: bandage
+    qcode: Q376724
+    root_usd: simready_usd/sm_bandage_medical_a01_01.usd
+    extent: [0.0494, 0.0519, 0.0424]
+    origin_offset: [0.0001, -0.0005, 0.0215]
+    mass_kg: 0.0163
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 689.0
+    doc: piece of material used either to support a medical device such as a dressing or splint, or on
+      its own to provide support for the movement of a part of the body
+  bin_waste_a01:
+    category: bin
+    label: waste container
+    qcode: Q216530
+    root_usd: simready_usd/sm_bin_waste_a01_01.usd
+    extent: [0.2377, 0.1802, 0.28]
+    origin_offset: [-0.0096, 0.0, 0.14]
+    mass_kg: 9.5929
+    tags: [distractor, receiver, multi_body]
+    bodies: 3
+    density: 950.0
+    doc: container to collect and hold waste pending disposal
+  book_open_a01:
+    category: book
+    label: book
+    qcode: Q571
+    root_usd: simready_usd/sm_book_open_a01_01.usd
+    extent: [0.2069, 0.3198, 0.0372]
+    origin_offset: [-0.0039, 0.004, 0.0186]
+    mass_kg: 0.2484
+    tags: [distractor, pinned]
+    bodies: 1
+    density: 1000.0
+    doc: medium for recording information (words or images) typically on bound pages or more abstractly
+      in electronic or audio form
+  bottle_laboratory_a01:
+    category: bottle
+    label: bottle
+    qcode: Q80228
+    root_usd: simready_usd/sm_bottle_laboratory_a01_01.usd
+    extent: [0.0604, 0.0661, 0.1428]
+    origin_offset: [0.0, 0.0028, 0.0714]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 950.0
+    doc: closable cylindrical container for transport and storage of liquids and gases
+  box_cardboard_a01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_a01_01.usd
+    extent: [0.6994, 0.5212, 0.5099]
+    origin_offset: [0.0, -0.0, 0.255]
+    mass_kg: null
+    tags: [large, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cardboard_b01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_b01_01.usd
+    extent: [0.5103, 0.5099, 0.5207]
+    origin_offset: [0.0, -0.0, 0.2615]
+    mass_kg: null
+    tags: [large, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cardboard_c01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_c01_01.usd
+    extent: [0.5132, 0.5106, 0.2597]
+    origin_offset: [0.0, -0.0, 0.1299]
+    mass_kg: null
+    tags: [large, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cardboard_open_a01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_open_a01_01.usd
+    extent: [0.6358, 0.5118, 0.3024]
+    origin_offset: [0.0, 0.0, 0.1512]
+    mass_kg: null
+    tags: [large, receiver, pinned]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cardboard_open_a02:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_open_a02_01.usd
+    extent: [0.6207, 0.5053, 0.3024]
+    origin_offset: [-0.0, -0.0, 0.1512]
+    mass_kg: null
+    tags: [large, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cardboard_open_a03:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cardboard_open_a03_01.usd
+    extent: [0.6207, 0.5053, 0.3024]
+    origin_offset: [-0.0, -0.0, 0.1512]
+    mass_kg: null
+    tags: [large, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cube_a01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cube_a01_01.usd
+    extent: [0.1057, 0.1052, 0.1052]
+    origin_offset: [-0.0, -0.0, 0.0526]
+    mass_kg: null
+    tags: [small, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_cube_a03:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_cube_a03_01.usd
+    extent: [0.204, 0.2071, 0.2105]
+    origin_offset: [-0.0, 0.0, 0.1053]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 900.0
+    doc: box fabricated from cardboard
+  box_flat_a01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_flat_a01_01.usd
+    extent: [0.1501, 0.16, 0.058]
+    origin_offset: [0.0018, 0.0009, 0.029]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box fabricated from cardboard
+  box_glove_a01:
+    category: box
+    label: cardboard box
+    qcode: Q1395006
+    root_usd: simready_usd/sm_box_glove_a01_01.usd
+    extent: [0.1782, 0.1172, 0.0562]
+    origin_offset: [0.0, 0.0, 0.0281]
+    mass_kg: 0.0828
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: ' box of examination gloves'
+  cleaning_barSoap_a01:
+    category: bar_soap
+    label: bar soap
+    qcode: Q27883554
+    root_usd: simready_usd/sm_cleaning_barSoap_a01_01.usd
+    extent: [0.06, 0.0938, 0.0325]
+    origin_offset: [-0.0004, -0.0024, 0.0164]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1800.0
+    doc: 'bar soap '
+  cleaning_barSoap_b01:
+    category: bar_soap
+    label: bar soap
+    qcode: Q27883554
+    root_usd: simready_usd/sm_cleaning_barSoap_b01_01.usd
+    extent: [0.0635, 0.0933, 0.0285]
+    origin_offset: [0.0001, 0.0015, 0.0143]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1800.0
+    doc: bar soap
+  cleaning_brush_a01:
+    category: brush
+    label: brush
+    qcode: Q614467
+    root_usd: simready_usd/sm_cleaning_brush_a01_01.usd
+    extent: [0.1621, 0.0856, 0.1562]
+    origin_offset: [-0.0409, 0.0008, 0.0781]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 950.0
+    doc: tool with filaments for cleaning, applying materials or other purposes
+  cleaning_cloth_a01:
+    category: towel
+    label: napkin
+    qcode: Q848532
+    root_usd: simready_usd/sm_cleaning_cloth_a01_01.usd
+    extent: [0.2605, 0.233, 0.0206]
+    origin_offset: [0.0, 0.0, 0.0099]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 1000.0
+    doc: piece of cloth or paper used to wipe one's face or skin while eating
+  cleaning_dishSoap_a01:
+    category: soap_dispenser
+    label: soap
+    qcode: Q34396
+    root_usd: simready_usd/sm_cleaning_dishSoap_a01_01.usd
+    extent: [0.0663, 0.1143, 0.2709]
+    origin_offset: [-0.0014, 0.0014, 0.1354]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 950.0
+    doc: salt of fatty acids, used for washing and cleaning
+  cleaning_soapDispenser_a01:
+    category: soap_dispenser
+    label: soap dispenser
+    qcode: Q377647
+    root_usd: simready_usd/sm_cleaning_soapDispenser_a01_01.usd
+    extent: [0.0751, 0.0695, 0.1817]
+    origin_offset: [0.0028, 0.0, 0.0908]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 2500.0
+    doc: liquid soap dispenser
+  cleaning_soapDispenser_b01:
+    category: soap_dispenser
+    label: dispenser
+    qcode: Q27098499
+    root_usd: simready_usd/sm_cleaning_soapDispenser_b01_01.usd
+    extent: [0.0744, 0.0771, 0.1748]
+    origin_offset: [-0.0001, -0.0015, 0.0874]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 7850.0
+    doc: soap dispenser
+  cleaning_soapDispenser_c01:
+    category: soap_dispenser
+    label: dispenser
+    qcode: Q27098499
+    root_usd: simready_usd/sm_cleaning_soapDispenser_c01_01.usd
+    extent: [0.0556, 0.0572, 0.2072]
+    origin_offset: [-0.0001, 0.0008, 0.1038]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 2600.0
+    doc: soap dispenser
+  cleaning_sponge_b01:
+    category: sponge
+    label: sponge
+    qcode: Q1210980
+    root_usd: simready_usd/sm_cleaning_sponge_b01_01.usd
+    extent: [0.0707, 0.1006, 0.0329]
+    origin_offset: [-0.0001, 0.0001, 0.0165]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 50.0
+    doc: sponge
+  cleaning_sponge_c01:
+    category: sponge
+    label: sponge
+    qcode: Q1210980
+    root_usd: simready_usd/sm_cleaning_sponge_c01_01.usd
+    extent: [0.0708, 0.0909, 0.0272]
+    origin_offset: [0.0, -0.0001, 0.0136]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 50.0
+    doc: sponge
+  cleaning_sponge_e01:
+    category: sponge
+    label: sponge
+    qcode: Q1210980
+    root_usd: simready_usd/sm_cleaning_sponge_e01_01.usd
+    extent: [0.059, 0.0796, 0.0244]
+    origin_offset: [0.0001, 0.0002, 0.0123]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 50.0
+    doc: sponge
+  cleaning_sponge_f01:
+    category: sponge
+    label: sponge
+    qcode: Q1210980
+    root_usd: simready_usd/sm_cleaning_sponge_f01_01.usd
+    extent: [0.0736, 0.1, 0.027]
+    origin_offset: [0.0021, -0.0, 0.0136]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 50.0
+    doc: sponge
+  cleaning_towel_a01:
+    category: towel
+    label: towel
+    qcode: Q131696
+    root_usd: simready_usd/sm_cleaning_towel_a01_01.usd
+    extent: [0.0766, 0.1405, 0.239]
+    origin_offset: [0.0009, 0.0, 0.124]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 1000.0
+    doc: towel
+  cleaning_windowSpray_a01:
+    category: spray_bottle
+    label: windscreen washer
+    qcode: Q131402301
+    root_usd: simready_usd/sm_cleaning_windowSpray_a01_01.usd
+    extent: [0.1178, 0.0404, 0.2826]
+    origin_offset: [0.0013, -0.0, 0.141]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 4
+    density: 900.0
+    doc: cleaning window spray
+  cleaning_wipes_a01:
+    category: wipes
+    label: wet wipe
+    qcode: Q2916237
+    root_usd: simready_usd/sm_cleaning_wipes_a01_01.usd
+    extent: [0.1609, 0.3035, 0.086]
+    origin_offset: [-0.0005, -0.0011, 0.042]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 950.0
+    doc: cleaning wipes
+  computer_keyboard_a01:
+    category: keyboard
+    label: computer keyboard
+    qcode: Q250
+    root_usd: simready_usd/sm_computer_keyboard_a01_01.usd
+    extent: [0.442, 0.142, 0.0202]
+    origin_offset: [0.0, 0.0007, 0.0101]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 950.0
+    doc: device comprising an arrangement of buttons or keys used to input text in computers
+  computer_mouse_office_b01:
+    category: mouse
+    label: computer mouse
+    qcode: Q7987
+    root_usd: simready_usd/sm_computer_mouse_office_b01_01.usd
+    extent: [0.254, 0.1906, 0.0408]
+    origin_offset: [0.0, 0.0, 0.0204]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 7
+    density: 900.0
+    doc: hand held device used to move a pointer on a computer display
+  consumable_cup_paper_a01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_consumable_cup_paper_a01_01.usd
+    extent: [0.1038, 0.1038, 0.1107]
+    origin_offset: [0.0, 0.0, 0.0554]
+    mass_kg: null
+    tags: [small, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: paper cup
+  consumable_lightBulb_h7_a01:
+    category: light_bulb
+    label: light bulb
+    qcode: Q1318740
+    root_usd: simready_usd/sm_consumable_lightBulb_h7_a01_01.usd
+    extent: [0.0931, 0.043, 0.0478]
+    origin_offset: [0.0023, -0.0, 0.0239]
+    mass_kg: null
+    tags: [graspable, small, distractor, multi_body]
+    bodies: 2
+    density: 7850.0
+    doc: device that produces light from electricity, packaged into a replaceable assembly
+  consumable_lubricant_silicone_wd40_a01:
+    category: spray_bottle
+    label: lubricant
+    qcode: Q323840
+    root_usd: simready_usd/sm_consumable_lubricant_silicone_wd40_a01_01.usd
+    extent: [0.1744, 0.1029, 0.2413]
+    origin_offset: [0.0358, 0.0, 0.1206]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 7800.0
+    doc: substance introduced to reduce friction between surfaces in mutual contact
+  consumable_microfiber_towel_folded_large_a01:
+    category: towel
+    label: microfiber
+    qcode: Q920873
+    root_usd: simready_usd/sm_consumable_microfiber_towel_folded_large_a01_01.usd
+    extent: [0.4093, 0.2093, 0.0172]
+    origin_offset: [-0.0, -0.0, 0.009]
+    mass_kg: 0.4204
+    tags: [large]
+    bodies: 1
+    density: 1000.0
+    doc: synthetic fiber finer than one denier or decitex/thread, having a diameter of less than ten micrometres
+  consumable_microfiber_towel_folded_small_b01:
+    category: towel
+    label: microfiber
+    qcode: Q920873
+    root_usd: simready_usd/sm_consumable_microfiber_towel_folded_small_b01_01.usd
+    extent: [0.2045, 0.2118, 0.0345]
+    origin_offset: [0.0, 0.0, 0.0174]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 1000.0
+    doc: synthetic fiber finer than one denier or decitex/thread, having a diameter of less than ten micrometres
+  consumable_microfiber_towel_wrinkled_b01:
+    category: towel
+    label: microfiber
+    qcode: Q920873
+    root_usd: simready_usd/sm_consumable_microfiber_towel_wrinkled_b01_01.usd
+    extent: [0.4064, 0.3391, 0.0337]
+    origin_offset: [0.0, 0.0, 0.017]
+    mass_kg: 0.2063
+    tags: [large]
+    bodies: 1
+    density: 1000.0
+    doc: synthetic fiber finer than one denier or decitex/thread, having a diameter of less than ten micrometres
+  consumable_paperTowel_roll_a01:
+    category: paper_towel
+    label: paper towel
+    qcode: Q1151042
+    root_usd: simready_usd/sm_consumable_paperTowel_roll_a01_01.usd
+    extent: [0.1238, 0.1242, 0.2306]
+    origin_offset: [0.0, -0.0002, 0.1154]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 900.0
+    doc: absorbent towel made from paper
+  consumable_spray_solvent_a01:
+    category: spray_bottle
+    label: solvent
+    qcode: Q146505
+    root_usd: simready_usd/sm_consumable_spray_solvent_a01_01.usd
+    extent: [0.062, 0.062, 0.1864]
+    origin_offset: [-0.0, 0.0, 0.0932]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 2700.0
+    doc: substance that dissolves a solute (a chemically different liquid, solid or gas), resulting in
+      a solution
+  consumable_sugarPacket_a01:
+    category: sugar_packet
+    label: white sugar
+    qcode: Q4409456
+    root_usd: simready_usd/sm_consumable_sugarPacket_a01_01.usd
+    extent: [0.0121, 0.1112, 0.0069]
+    origin_offset: [0.0, 0.0, 0.0034]
+    mass_kg: 0.001
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 900.0
+    doc: type of refined sugar
+  consumable_threadlocker_blue_small_a01:
+    category: bottle
+    label: sealant
+    qcode: Q1427914
+    root_usd: simready_usd/sm_consumable_threadlocker_blue_small_a01_01.usd
+    extent: [0.0221, 0.0394, 0.1104]
+    origin_offset: [0.0, 0.0, 0.0552]
+    mass_kg: 0.0452
+    tags: [graspable, small, distractor, multi_body]
+    bodies: 3
+    density: 950.0
+    doc: substance used to block the passage of fluids through the surface or joints or openings in materials
+  container_bottle_clay_a01:
+    category: bottle
+    label: bottle
+    qcode: Q80228
+    root_usd: simready_usd/sm_container_bottle_clay_a01_01.usd
+    extent: [0.1757, 0.1757, 0.2479]
+    origin_offset: [-0.0, 0.0, 0.1245]
+    mass_kg: 0.8545
+    tags: [distractor]
+    bodies: 1
+    density: 1800.0
+    doc: closable cylindrical container for transport and storage of liquids and gases
+  container_bottle_glass_a01:
+    category: bottle
+    label: bottle
+    qcode: Q80228
+    root_usd: simready_usd/sm_container_bottle_glass_a01_01.usd
+    extent: [0.1757, 0.1757, 0.2479]
+    origin_offset: [-0.0, 0.0, 0.1245]
+    mass_kg: 0.8866
+    tags: [distractor]
+    bodies: 1
+    density: 2500.0
+    doc: closable cylindrical container for transport and storage of liquids and gases
+  container_vial_glass_a01:
+    category: bottle
+    label: vial
+    qcode: Q894640
+    root_usd: simready_usd/sm_container_vial_glass_a01_01.usd
+    extent: [0.0326, 0.0326, 0.0829]
+    origin_offset: [0.0, 0.0, 0.0415]
+    mass_kg: null
+    tags: [graspable, small, distractor, multi_body]
+    bodies: 2
+    density: 700.0
+    doc: small bottle for medicines, toilet preparations, or chemicals
+  decor_candle_a01:
+    category: candle
+    label: candle
+    qcode: Q12888135
+    root_usd: simready_usd/sm_decor_candle_a01_01.usd
+    extent: [0.0745, 0.0744, 0.0752]
+    origin_offset: [0.0013, 0.0007, 0.038]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1800.0
+    doc: candle
+  decor_candle_b01:
+    category: candle
+    label: candle
+    qcode: Q12888135
+    root_usd: simready_usd/sm_decor_candle_b01_01.usd
+    extent: [0.0922, 0.0998, 0.1266]
+    origin_offset: [-0.0067, 0.0007, 0.0633]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 1800.0
+    doc: candle
+  decor_candle_c01:
+    category: candle
+    label: candle
+    qcode: Q12888135
+    root_usd: simready_usd/sm_decor_candle_c01_01.usd
+    extent: [0.0956, 0.0956, 0.2529]
+    origin_offset: [0.0, 0.0, 0.1267]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 2
+    density: 7874.0
+    doc: candle
+  decor_candle_d01:
+    category: candle
+    label: candle
+    qcode: Q12888135
+    root_usd: simready_usd/sm_decor_candle_d01_01.usd
+    extent: [0.1474, 0.1474, 0.206]
+    origin_offset: [0.0, 0.0, 0.1031]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 2
+    density: 7874.0
+    doc: candle
+  desk_a01:
+    category: desk
+    label: desk
+    qcode: Q1064858
+    root_usd: simready_usd/sm_desk_a01_01.usd
+    extent: [0.802, 1.802, 0.7592]
+    origin_offset: [-0.0, 0.0, 0.3801]
+    mass_kg: null
+    tags: [surface, pinned]
+    bodies: 1
+    density: 950.0
+    doc: case furniture used as a worksurface, often in a home or office setting
+  device_inhaler_a01:
+    category: inhaler
+    label: inhaler
+    qcode: Q6554101
+    root_usd: simready_usd/sm_device_inhaler_a01_01.usd
+    extent: [0.4086, 0.2554, 0.2102]
+    origin_offset: [0.1128, -0.0118, 0.105]
+    mass_kg: 0.8224
+    tags: [large, multi_body]
+    bodies: 4
+    density: 950.0
+    doc: medical tool used to deliver medication directly into the lungs through inhalation
+  dishware_bowl_a01:
+    category: bowl
+    label: bowl
+    qcode: Q153988
+    root_usd: simready_usd/sm_dishware_bowl_a01_01.usda
+    extent: [0.1627, 0.1627, 0.0548]
+    origin_offset: [0.0, 0.0, 0.0283]
+    mass_kg: null
+    tags: [graspable, distractor, receiver, pinned]
+    bodies: 1
+    density: 7800.0
+    doc: metal bowl
+  dishware_cup_paper_a01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_dishware_cup_paper_a01_01.usd
+    extent: [0.0801, 0.0801, 0.1099]
+    origin_offset: [-0.0, 0.0, 0.055]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: cup mostly made of paper or card
+  dishware_cup_tea_a01:
+    category: cup
+    label: tea cup
+    qcode: Q62592958
+    root_usd: simready_usd/sm_dishware_cup_tea_a01_01.usd
+    extent: [0.1188, 0.0842, 0.1019]
+    origin_offset: [-0.0173, 0.0, 0.0512]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: cup especially useful for drinking tea
+  dishware_glass_8oz_a01:
+    category: glass
+    label: drinking glass
+    qcode: Q21167379
+    root_usd: simready_usd/sm_dishware_glass_8oz_a01_01.usd
+    extent: [0.0662, 0.0662, 0.1004]
+    origin_offset: [-0.0, 0.0, 0.0503]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver, pinned]
+    bodies: 1
+    density: 2500.0
+    doc: vessel made of glass used for drinking liquids
+  dishware_glass_tumbler_a01:
+    category: glass
+    label: tumbler
+    qcode: Q16180001
+    root_usd: simready_usd/sm_dishware_glass_tumbler_a01_01.usd
+    extent: [0.0797, 0.0797, 0.0851]
+    origin_offset: [0.0, 0.0, 0.0427]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 2500.0
+    doc: flat-bottomed drinking glass
+  dishware_glass_wineFlute_a01:
+    category: wineglass
+    label: flute glass
+    qcode: Q136388538
+    root_usd: simready_usd/sm_dishware_glass_wineFlute_a01_01.usd
+    extent: [0.0599, 0.0599, 0.2157]
+    origin_offset: [0.0, 0.0, 0.1079]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 2500.0
+    doc: tall, extremely narrow drinking glasses with a conical-shaped bowl that rests on a stem; typically
+      used for drinking sparkling wine and historically also for beer
+  dishware_glass_wine_a01:
+    category: wineglass
+    label: wine glass
+    qcode: Q1531435
+    root_usd: simready_usd/sm_dishware_glass_wine_a01_01.usd
+    extent: [0.0818, 0.0818, 0.2271]
+    origin_offset: [-0.0, 0.0, 0.1139]
+    mass_kg: null
+    tags: [graspable, distractor, receiver, pinned]
+    bodies: 1
+    density: 2500.0
+    doc: drinking vessel
+  dishware_mug_a01:
+    category: mug
+    label: mug
+    qcode: Q153988
+    root_usd: simready_usd/sm_dishware_mug_a01_01.usda
+    extent: [0.1144, 0.0902, 0.08]
+    origin_offset: [0.0121, -0.0, 0.0423]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver, pinned]
+    bodies: 1
+    density: 7800.0
+    doc: metal bowl
+  dishware_mug_a02:
+    category: mug
+    label: drinking vessel
+    qcode: Q2453629
+    root_usd: simready_usd/sm_dishware_mug_a02_01.usda
+    extent: [0.0923, 0.1271, 0.091]
+    origin_offset: [0.0, 0.0174, 0.0455]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: null
+  dishware_mug_b01:
+    category: mug
+    label: drinking vessel
+    qcode: Q2453629
+    root_usd: simready_usd/sm_dishware_mug_b01_01.usda
+    extent: [0.0925, 0.1365, 0.0919]
+    origin_offset: [0.0, 0.022, 0.046]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: null
+  dishware_mug_c01:
+    category: mug
+    label: drinking vessel
+    qcode: Q2453629
+    root_usd: simready_usd/sm_dishware_mug_c01_01.usda
+    extent: [0.0889, 0.1277, 0.1072]
+    origin_offset: [0.0, 0.0194, 0.0536]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: null
+  dishware_mug_coffee_a01:
+    category: mug
+    label: coffee mug
+    qcode: Q38110559
+    root_usd: simready_usd/sm_dishware_mug_coffee_a01_01.usd
+    extent: [0.1208, 0.081, 0.0972]
+    origin_offset: [-0.0199, 0.0, 0.0486]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: drinking vessel
+  dishware_mug_coffee_b01:
+    category: mug
+    label: coffee mug
+    qcode: Q38110559
+    root_usd: simready_usd/sm_dishware_mug_coffee_b01_01.usd
+    extent: [0.1224, 0.0889, 0.1202]
+    origin_offset: [-0.0167, 0.0, 0.0601]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: drinking vessel
+  dishware_plastic_bigPlate_a01:
+    category: plate
+    label: plastic plate
+    qcode: Q67690823
+    root_usd: simready_usd/sm_dishware_plastic_bigPlate_a01_01.usd
+    extent: [0.172, 0.177, 0.0256]
+    origin_offset: [0.0, 0.0, 0.0129]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: type of plate made of plastic materials
+  dishware_plastic_cup_a01:
+    category: cup
+    label: plastic cup
+    qcode: Q3089098
+    root_usd: simready_usd/sm_dishware_plastic_cup_a01_01.usd
+    extent: [0.0643, 0.0643, 0.0999]
+    origin_offset: [0.0, 0.0, 0.0499]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: cup made of plastic
+  dishware_plastic_fork_a01:
+    category: fork
+    label: chip fork
+    qcode: Q429755
+    root_usd: simready_usd/sm_dishware_plastic_fork_a01_01.usd
+    extent: [0.1579, 0.0303, 0.0126]
+    origin_offset: [-0.0, 0.0, 0.0066]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: small wood or plastic fork
+  dishware_plastic_smallPlate_a01:
+    category: plate
+    label: plastic plate
+    qcode: Q67690823
+    root_usd: simready_usd/sm_dishware_plastic_smallPlate_a01_01.usd
+    extent: [0.0992, 0.0992, 0.0455]
+    origin_offset: [0.0, 0.0, 0.023]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: type of plate made of plastic materials
+  dishware_plastic_spoon_a01:
+    category: spoon
+    label: plastic ice cream spoon
+    qcode: Q117222223
+    root_usd: simready_usd/sm_dishware_plastic_spoon_a01_01.usd
+    extent: [0.1566, 0.0346, 0.0106]
+    origin_offset: [-0.0, 0.0, 0.0054]
+    mass_kg: null
+    tags: [graspable, distractor, pinned]
+    bodies: 1
+    density: 950.0
+    doc: plastic spoon used to eat ice cream
+  dishware_plastic_tray_a01:
+    category: tray
+    label: tray
+    qcode: Q613972
+    root_usd: simready_usd/sm_dishware_plastic_tray_a01_01.usd
+    extent: [0.2557, 0.27, 0.0213]
+    origin_offset: [0.0, 0.0, 0.011]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: shallow platform designed for carrying things
+  dishware_thermos_a01:
+    category: thermos
+    label: vacuum flask
+    qcode: Q23664
+    root_usd: simready_usd/sm_dishware_thermos_a01_01.usd
+    extent: [0.1002, 0.08, 0.257]
+    origin_offset: [-0.0035, 0.0, 0.128]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 6
+    density: 950.0
+    doc: insulated storage vessel
+  dishware_utah_teapot_a01:
+    category: teapot
+    label: teapot
+    qcode: Q245005
+    root_usd: simready_usd/sm_dishware_utah_teapot_a01_01.usda
+    extent: [0.21, 0.1306, 0.0816]
+    origin_offset: [0.0071, 0.0, 0.0408]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic teapot
+  disinfectant_a01:
+    category: disinfectant
+    label: disinfectant
+    qcode: Q73984
+    root_usd: simready_usd/sm_disinfectant_a01_01.usd
+    extent: [0.0447, 0.0675, 0.191]
+    origin_offset: [0.0, -0.0108, 0.0955]
+    mass_kg: 0.0827
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: antimicrobial agent that is applied to non living objects
+  food_beverage_beerBottle_a01:
+    category: bottle
+    label: glass bottle
+    qcode: Q5567094
+    root_usd: simready_usd/sm_food_beverage_beerBottle_a01_01.usd
+    extent: [0.06, 0.06, 0.2215]
+    origin_offset: [-0.0, 0.0, 0.1109]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2500.0
+    doc: beerbottle
+  food_beverage_beerBottle_b01:
+    category: bottle
+    label: glass bottle
+    qcode: Q5567094
+    root_usd: simready_usd/sm_food_beverage_beerBottle_b01_01.usd
+    extent: [0.0584, 0.0576, 0.2237]
+    origin_offset: [0.0016, -0.0, 0.1118]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 2500.0
+    doc: beer bottle
+  food_beverage_beerBottle_c01:
+    category: bottle
+    label: glass bottle
+    qcode: Q5567094
+    root_usd: simready_usd/sm_food_beverage_beerBottle_c01_01.usd
+    extent: [0.0725, 0.0725, 0.2552]
+    origin_offset: [-0.0, 0.0, 0.1276]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 2700.0
+    doc: beer bottle
+  food_beverage_bottledDrink_a01:
+    category: bottle
+    label: glass bottle
+    qcode: Q5567094
+    root_usd: simready_usd/sm_food_beverage_bottledDrink_a01_01.usd
+    extent: [0.0528, 0.0528, 0.1749]
+    origin_offset: [0.0, 0.0, 0.0874]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: soda bottle
+  food_beverage_bottledDrink_b01:
+    category: bottle
+    label: glass bottle
+    qcode: Q5567094
+    root_usd: simready_usd/sm_food_beverage_bottledDrink_b01_01.usd
+    extent: [0.06, 0.06, 0.21]
+    origin_offset: [-0.0, 0.0, 0.105]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2500.0
+    doc: bottled drink
+  food_beverage_bottledDrink_c01:
+    category: bottle
+    label: bottle
+    qcode: Q80228
+    root_usd: simready_usd/sm_food_beverage_bottledDrink_c01_01.usd
+    extent: [0.0539, 0.0536, 0.2102]
+    origin_offset: [0.0001, 0.0001, 0.1051]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: bottledDrink
+  food_beverage_bottledWater_b01:
+    category: bottle_of_water
+    label: plastic bottle
+    qcode: Q1757946
+    root_usd: simready_usd/sm_food_beverage_bottledWater_b01_01.usd
+    extent: [0.0682, 0.0682, 0.2453]
+    origin_offset: [0.0, 0.0, 0.1237]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body, pinned]
+    bodies: 2
+    density: 950.0
+    doc: water bottle
+  food_beverage_bottledWater_c01:
+    category: bottle_of_water
+    label: water bottle
+    qcode: Q6817227
+    root_usd: simready_usd/sm_food_beverage_bottledWater_c01_01.usd
+    extent: [0.0592, 0.0592, 0.1667]
+    origin_offset: [0.0, 0.0, 0.0834]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: water bottle
+  food_beverage_bottledWater_d01:
+    category: bottle_of_water
+    label: bottle
+    qcode: Q80228
+    root_usd: simready_usd/sm_food_beverage_bottledWater_d01_01.usd
+    extent: [0.0623, 0.0623, 0.2029]
+    origin_offset: [0.0, 0.0, 0.1015]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: waterbottle
+  food_beverage_bottledWater_e01:
+    category: bottle_of_water
+    label: water bottle
+    qcode: Q6817227
+    root_usd: simready_usd/sm_food_beverage_bottledWater_e01_01.usd
+    extent: [0.064, 0.064, 0.2031]
+    origin_offset: [-0.0, 0.0, 0.1015]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: water bottle
+  food_beverage_bottledWater_f01:
+    category: bottle_of_water
+    label: water bottle
+    qcode: Q6817227
+    root_usd: simready_usd/sm_food_beverage_bottledWater_f01_01.usd
+    extent: [0.0622, 0.0619, 0.1652]
+    origin_offset: [0.0, 0.0, 0.0826]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: water bottle
+  food_beverage_boxedDrink_a01:
+    category: juice_box
+    label: juice box
+    qcode: Q659200
+    root_usd: simready_usd/sm_food_beverage_boxedDrink_a01_01.usd
+    extent: [0.0408, 0.0644, 0.105]
+    origin_offset: [0.0001, 0.0007, 0.0525]
+    mass_kg: 0.0129
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 689.0
+    doc: boxed drink
+  food_beverage_boxedDrink_b01:
+    category: juice_box
+    label: juice box
+    qcode: Q659200
+    root_usd: simready_usd/sm_food_beverage_boxedDrink_b01_01.usd
+    extent: [0.0408, 0.0459, 0.1027]
+    origin_offset: [-0.0013, 0.001, 0.0514]
+    mass_kg: 0.0096
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 689.0
+    doc: boxedDrink
+  food_beverage_can_b01:
+    category: can
+    label: beverage can
+    qcode: Q1121690
+    root_usd: simready_usd/sm_food_beverage_can_b01_01.usd
+    extent: [0.0672, 0.0672, 0.0916]
+    origin_offset: [-0.0, 0.0, 0.0459]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: beverage can
+  food_beverage_can_c01:
+    category: can
+    label: beverage can
+    qcode: Q1121690
+    root_usd: simready_usd/sm_food_beverage_can_c01_01.usd
+    extent: [0.0599, 0.0599, 0.1216]
+    origin_offset: [0.0009, 0.0006, 0.0621]
+    mass_kg: 0.0387
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: beverage can
+  food_beverage_can_d01:
+    category: can
+    label: beverage can
+    qcode: Q1121690
+    root_usd: simready_usd/sm_food_beverage_can_d01_01.usd
+    extent: [0.066, 0.066, 0.1219]
+    origin_offset: [-0.0004, 0.0004, 0.061]
+    mass_kg: 0.0429
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: beverage can
+  food_beverage_can_e01:
+    category: can
+    label: beverage can
+    qcode: Q1121690
+    root_usd: simready_usd/sm_food_beverage_can_e01_01.usd
+    extent: [0.0597, 0.0597, 0.1216]
+    origin_offset: [-0.0, -0.0, 0.0608]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: beverage can
+  food_beverage_coffeeCup_a01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_food_beverage_coffeeCup_a01_01.usd
+    extent: [0.0849, 0.0849, 0.117]
+    origin_offset: [-0.0005, 0.0008, 0.0585]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver, multi_body]
+    bodies: 2
+    density: 900.0
+    doc: coffee cup
+  food_beverage_coffeeCup_b01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_food_beverage_coffeeCup_b01_01.usd
+    extent: [0.067, 0.067, 0.1092]
+    origin_offset: [0.0, 0.0, 0.0546]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver, multi_body]
+    bodies: 2
+    density: 900.0
+    doc: coffee cup
+  food_beverage_coffeeCup_c01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_food_beverage_coffeeCup_c01_01.usd
+    extent: [0.0773, 0.0773, 0.1236]
+    origin_offset: [-0.0, -0.0, 0.0619]
+    mass_kg: null
+    tags: [graspable, distractor, receiver, multi_body]
+    bodies: 2
+    density: 900.0
+    doc: coffee cup
+  food_bottle_mustard_a01:
+    category: condiment
+    label: mustard
+    qcode: Q131748
+    root_usd: simready_usd/sm_food_bottle_mustard_a01_01.usda
+    extent: [0.096, 0.0582, 0.1913]
+    origin_offset: [-0.0, 0.0, 0.0981]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: mustard bottle
+  food_box_cracker_a01:
+    category: box
+    label: cracker
+    qcode: Q856330
+    root_usd: simready_usd/sm_food_box_cracker_a01_01.usda
+    extent: [0.164, 0.0718, 0.2134]
+    origin_offset: [0.0, -0.0, 0.1067]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: cracker
+  food_box_gelatin_a01:
+    category: box
+    label: gelatin
+    qcode: Q179254
+    root_usd: simready_usd/sm_food_box_gelatin_a01_01.usda
+    extent: [0.0892, 0.03, 0.0731]
+    origin_offset: [-0.0, -0.0, 0.0369]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 900.0
+    doc: gelatin box
+  food_box_sugar_a01:
+    category: box
+    label: sugar
+    qcode: Q11002
+    root_usd: simready_usd/sm_food_box_sugar_a01_01.usda
+    extent: [0.0927, 0.0451, 0.1763]
+    origin_offset: [0.0, -0.0, 0.0886]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: box of sugar
+  food_can_tomatoSoup_a01:
+    category: can
+    label: can of tomato soup
+    qcode: Q47974429
+    root_usd: simready_usd/sm_food_can_tomatoSoup_a01_01.usda
+    extent: [0.0669, 0.0669, 0.1018]
+    origin_offset: [0.0, -0.0, 0.0511]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 7800.0
+    doc: soup can food
+  food_can_tunaFish_a01:
+    category: can
+    label: canned food
+    qcode: Q12372738
+    root_usd: simready_usd/sm_food_can_tunaFish_a01_01.usda
+    extent: [0.0856, 0.0855, 0.0335]
+    origin_offset: [0.0, 0.0, 0.0177]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: canned goods
+  food_canned_beans_a01:
+    category: can
+    label: canned beans
+    qcode: Q30715522
+    root_usd: simready_usd/sm_food_canned_beans_a01_01.usd
+    extent: [0.076, 0.076, 0.102]
+    origin_offset: [0.0, -0.0, 0.051]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 7800.0
+    doc: canned beans
+  food_canned_soup_a01:
+    category: can
+    label: canned soup
+    qcode: Q64624850
+    root_usd: simready_usd/sm_food_canned_soup_a01_01.usd
+    extent: [0.0877, 0.0877, 0.1133]
+    origin_offset: [0.0, 0.0, 0.0567]
+    mass_kg: null
+    tags: [small, distractor]
+    bodies: 1
+    density: 7800.0
+    doc: canned soup
+  food_condiment_ketchup_a01:
+    category: condiment
+    label: ketchup
+    qcode: Q178143
+    root_usd: simready_usd/sm_food_condiment_ketchup_a01_01.usd
+    extent: [0.0528, 0.0858, 0.1653]
+    origin_offset: [-0.0, -0.0, 0.0826]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: table condiment usually made of tomatoes
+  food_dairy_cheese_h01:
+    category: cheese
+    label: cheese
+    qcode: Q10943
+    root_usd: simready_usd/sm_food_dairy_cheese_h01_01.usd
+    extent: [0.0905, 0.11, 0.0702]
+    origin_offset: [0.0, 0.0, 0.0351]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1200.0
+    doc: blue cheese
+  food_egg_chicken_a01:
+    category: egg
+    label: egg
+    qcode: Q93189
+    root_usd: simready_usd/sm_food_egg_chicken_a01_01.usd
+    extent: [0.0635, 0.08, 0.0635]
+    origin_offset: [0.0, 0.0, 0.0317]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: chicken egg, white
+  food_egg_chicken_b01:
+    category: egg
+    label: egg
+    qcode: Q93189
+    root_usd: simready_usd/sm_food_egg_chicken_b01_01.usd
+    extent: [0.0596, 0.08, 0.0596]
+    origin_offset: [0.0, 0.0, 0.0298]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: egg, laid by a chicken, color; brown with dark spots
+  food_packaged_bread_loaf_a01:
+    category: bread
+    label: bread
+    qcode: Q7802
+    root_usd: simready_usd/sm_food_packaged_bread_loaf_a01_01.usd
+    extent: [0.4137, 0.1229, 0.1149]
+    origin_offset: [0.0197, -0.0007, 0.0571]
+    mass_kg: null
+    tags: [large, multi_body]
+    bodies: 3
+    density: 400.0
+    doc: baked food made of flour, water and other ingredients
+  food_prepared_bagel_b01:
+    category: bagel
+    label: bagel
+    qcode: Q272502
+    root_usd: simready_usd/sm_food_prepared_bagel_b01_01.usd
+    extent: [0.0881, 0.0982, 0.0355]
+    origin_offset: [-0.0008, -0.0014, 0.0178]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 400.0
+    doc: bagel
+  food_prepared_baguette_b01:
+    category: bread
+    label: baguette
+    qcode: Q208172
+    root_usd: simready_usd/sm_food_prepared_baguette_b01_01.usd
+    extent: [0.0544, 0.3402, 0.0364]
+    origin_offset: [0.0023, -0.0089, 0.0182]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 400.0
+    doc: baguette
+  food_prepared_bar_a01:
+    category: granola_bar
+    label: snack bar
+    qcode: Q112244816
+    root_usd: simready_usd/sm_food_prepared_bar_a01_01.usd
+    extent: [0.0268, 0.0775, 0.1777]
+    origin_offset: [-0.0008, -0.0, 0.0891]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: bar
+  food_prepared_bread_brioche_a01:
+    category: bread
+    label: bread
+    qcode: Q7802
+    root_usd: simready_usd/sm_food_prepared_bread_brioche_a01_01.usd
+    extent: [0.2162, 0.1415, 0.074]
+    origin_offset: [-0.0008, -0.0023, 0.0373]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 400.0
+    doc: null
+  food_prepared_croissant_a01:
+    category: croissant
+    label: croissant
+    qcode: Q207832
+    root_usd: simready_usd/sm_food_prepared_croissant_a01_01.usd
+    extent: [0.0669, 0.14, 0.0433]
+    origin_offset: [0.0017, 0.0003, 0.0217]
+    mass_kg: 0.0623
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 400.0
+    doc: croissant
+  food_prepared_cupcake_a01:
+    category: cupcake
+    label: cupcake
+    qcode: Q816851
+    root_usd: simready_usd/sm_food_prepared_cupcake_a01_01.usd
+    extent: [0.067, 0.0651, 0.0843]
+    origin_offset: [0.0, 0.0005, 0.0422]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1200.0
+    doc: 'cupcake '
+  food_prepared_donut_a01:
+    category: donut
+    label: doughnut
+    qcode: Q192783
+    root_usd: simready_usd/sm_food_prepared_donut_a01_01.usd
+    extent: [0.0963, 0.105, 0.0443]
+    origin_offset: [0.0, 0.0, 0.0221]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 400.0
+    doc: donut, also spelled doughnut, glazed, chocolate topping, multii-colored sprinkles
+  food_prepared_waffle_a01:
+    category: waffle
+    label: waffle
+    qcode: Q375
+    root_usd: simready_usd/sm_food_prepared_waffle_a01_01.usd
+    extent: [0.1677, 0.1647, 0.0237]
+    origin_offset: [-0.0001, -0.0003, 0.0119]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 500.0
+    doc: waffle
+  food_processed_boxedCereal_d01:
+    category: cereal
+    label: carton
+    qcode: Q3444710
+    root_usd: simready_usd/sm_food_processed_boxedCereal_d01_01.usda
+    extent: [0.0709, 0.1819, 0.3181]
+    origin_offset: [-0.0005, 0.0, 0.1593]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 689.0
+    doc: carton
+  food_processed_boxedCereal_g01:
+    category: cereal
+    label: carton
+    qcode: Q3444710
+    root_usd: simready_usd/sm_food_processed_boxedCereal_g01_01.usda
+    extent: [0.0632, 0.2022, 0.3044]
+    origin_offset: [-0.0038, 0.0, 0.1524]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 689.0
+    doc: cereal box
+  food_processed_boxedFood_a01:
+    category: box
+    label: physical container
+    qcode: Q987767
+    root_usd: simready_usd/sm_food_processed_boxedFood_a01_01.usd
+    extent: [0.0777, 0.1278, 0.0487]
+    origin_offset: [0.0, 0.0, 0.0244]
+    mass_kg: null
+    tags: [graspable, distractor, receiver, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: boxedfood
+  food_processed_boxedFood_b01:
+    category: box
+    label: carton
+    qcode: Q3444710
+    root_usd: simready_usd/sm_food_processed_boxedFood_b01_01.usd
+    extent: [0.0372, 0.1294, 0.1299]
+    origin_offset: [-0.0004, -0.001, 0.0649]
+    mass_kg: 0.0269
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 689.0
+    doc: boxed food
+  food_processed_cannedFood_b01:
+    category: can
+    label: canned food
+    qcode: Q12372738
+    root_usd: simready_usd/sm_food_processed_cannedFood_b01_01.usd
+    extent: [0.0804, 0.0804, 0.1136]
+    origin_offset: [0.0, 0.0, 0.0568]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: canned food
+  food_processed_cannedFood_c01:
+    category: can
+    label: canned food
+    qcode: Q12372738
+    root_usd: simready_usd/sm_food_processed_cannedFood_c01_01.usd
+    extent: [0.0798, 0.0798, 0.1251]
+    origin_offset: [0.0, 0.0, 0.0626]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: canned food
+  food_processed_cannedFood_d01:
+    category: can
+    label: canned food
+    qcode: Q12372738
+    root_usd: simready_usd/sm_food_processed_cannedFood_d01_01.usd
+    extent: [0.073, 0.073, 0.11]
+    origin_offset: [0.0, 0.0, 0.055]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 2700.0
+    doc: canned_food
+  food_processed_chips_a01:
+    category: bag_of_chips
+    label: bag of chips
+    qcode: Q207822
+    root_usd: simready_usd/sm_food_processed_chips_a01_01.usd
+    extent: [0.1689, 0.1181, 0.0811]
+    origin_offset: [-0.0002, 0.0008, 0.0411]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: chipspack
+  food_processed_chips_b01:
+    category: bag_of_chips
+    label: bag of chips
+    qcode: Q207822
+    root_usd: simready_usd/sm_food_processed_chips_b01_01.usd
+    extent: [0.1079, 0.1625, 0.0422]
+    origin_offset: [0.0003, 0.0007, 0.0211]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: chipspack
+  food_processed_chips_c01:
+    category: bag_of_chips
+    label: bag of chips
+    qcode: Q207822
+    root_usd: simready_usd/sm_food_processed_chips_c01_01.usd
+    extent: [0.1847, 0.1189, 0.0485]
+    origin_offset: [-0.0046, 0.0028, 0.0248]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: chipspack
+  food_processed_chocolate_a01:
+    category: chocolate
+    label: chocolate
+    qcode: Q195
+    root_usd: simready_usd/sm_food_processed_chocolate_a01_01.usd
+    extent: [0.0178, 0.1401, 0.2777]
+    origin_offset: [-0.0011, 0.0, 0.1389]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 1200.0
+    doc: chocolate
+  food_processed_chocolate_b01:
+    category: chocolate
+    label: chocolate
+    qcode: Q195
+    root_usd: simready_usd/sm_food_processed_chocolate_b01_01.usd
+    extent: [0.0057, 0.0651, 0.1498]
+    origin_offset: [-0.0004, -0.0007, 0.0749]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 1200.0
+    doc: chocolate
+  food_processed_chocolate_c01:
+    category: chocolate
+    label: chocolate
+    qcode: Q195
+    root_usd: simready_usd/sm_food_processed_chocolate_c01_01.usd
+    extent: [0.0055, 0.07, 0.12]
+    origin_offset: [-0.0005, 0.0, 0.06]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 1200.0
+    doc: chocolate
+  food_processed_jam_a01:
+    category: jar
+    label: fruit jam
+    qcode: Q89999446
+    root_usd: simready_usd/sm_food_processed_jam_a01_01.usd
+    extent: [0.1153, 0.1152, 0.1144]
+    origin_offset: [0.0, -0.0, 0.0573]
+    mass_kg: null
+    tags: [small, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: fruit jam
+  food_processed_jam_a02:
+    category: jar
+    label: fruit jam
+    qcode: Q89999446
+    root_usd: simready_usd/sm_food_processed_jam_a02_01.usd
+    extent: [0.1153, 0.1152, 0.1144]
+    origin_offset: [0.0, -0.0, 0.0573]
+    mass_kg: null
+    tags: [small, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: fruit jam
+  food_processed_jam_b01:
+    category: jar
+    label: fruit jam
+    qcode: Q89999446
+    root_usd: simready_usd/sm_food_processed_jam_b01_01.usd
+    extent: [0.0657, 0.0657, 0.0795]
+    origin_offset: [0.0, 0.0, 0.0401]
+    mass_kg: null
+    tags: [graspable, small, distractor, multi_body]
+    bodies: 2
+    density: 2700.0
+    doc: fruit jam
+  food_processed_jam_c01:
+    category: jar
+    label: fruit jam
+    qcode: Q89999446
+    root_usd: simready_usd/sm_food_processed_jam_c01_01.usd
+    extent: [0.0884, 0.0895, 0.096]
+    origin_offset: [0.0002, 0.0, 0.048]
+    mass_kg: null
+    tags: [small, distractor]
+    bodies: 1
+    density: 2500.0
+    doc: fruit jam
+  food_processed_ketchup_a01:
+    category: condiment
+    label: ketchup
+    qcode: Q178143
+    root_usd: simready_usd/sm_food_processed_ketchup_a01_01.usd
+    extent: [0.0578, 0.093, 0.1806]
+    origin_offset: [0.0, 0.0001, 0.0905]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: ketchup
+  food_processed_ketchup_b01:
+    category: condiment
+    label: ketchup
+    qcode: Q178143
+    root_usd: simready_usd/sm_food_processed_ketchup_b01_01.usd
+    extent: [0.0451, 0.084, 0.209]
+    origin_offset: [-0.0, 0.0, 0.1046]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: ketchup
+  food_processed_milk_a01:
+    category: milk
+    label: milk carton
+    qcode: Q1144411
+    root_usd: simready_usd/sm_food_processed_milk_a01_01.usd
+    extent: [0.0817, 0.0817, 0.2647]
+    origin_offset: [-0.0005, -0.0, 0.1324]
+    mass_kg: 0.095
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: milk
+  food_processed_milk_b01:
+    category: milk
+    label: milk carton
+    qcode: Q1144411
+    root_usd: simready_usd/sm_food_processed_milk_b01_01.usd
+    extent: [0.068, 0.0659, 0.1499]
+    origin_offset: [0.0, 0.0001, 0.075]
+    mass_kg: 0.0471
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 689.0
+    doc: milk
+  food_processed_yogurt_a01:
+    category: yogurt
+    label: yogurt
+    qcode: Q33435981
+    root_usd: simready_usd/sm_food_processed_yogurt_a01_01.usd
+    extent: [0.063, 0.063, 0.051]
+    origin_offset: [0.0, 0.0, 0.0255]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 950.0
+    doc: yogurt
+  food_produce_apple_b01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_b01_01.usd
+    extent: [0.07, 0.0668, 0.0683]
+    origin_offset: [0.0002, -0.0006, 0.0341]
+    mass_kg: null
+    tags: [graspable, small, distractor, pinned]
+    bodies: 1
+    density: 500.0
+    doc: apple fruit
+  food_produce_apple_c01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_c01_01.usd
+    extent: [0.0691, 0.0746, 0.0723]
+    origin_offset: [-0.0008, 0.0003, 0.0363]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: apple fruit
+  food_produce_apple_d01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_d01_01.usd
+    extent: [0.0596, 0.0613, 0.0694]
+    origin_offset: [-0.0004, -0.0004, 0.0348]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: apple fruit
+  food_produce_apple_e01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_e01_01.usd
+    extent: [0.0645, 0.0696, 0.0675]
+    origin_offset: [-0.0007, 0.0002, 0.0339]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: apple fruit
+  food_produce_apple_grannySmith_a01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_grannySmith_a01_01.usd
+    extent: [0.092, 0.0888, 0.0965]
+    origin_offset: [-0.0, 0.0, 0.0483]
+    mass_kg: null
+    tags: [small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: fruit of the apple tree
+  food_produce_apple_redDelicous_a01:
+    category: apple
+    label: apple
+    qcode: Q89
+    root_usd: simready_usd/sm_food_produce_apple_redDelicous_a01_01.usd
+    extent: [0.0776, 0.081, 0.0954]
+    origin_offset: [0.0, 0.0, 0.0477]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: fruit of the apple tree
+  food_produce_avocado_b01:
+    category: avocado
+    label: avocado
+    qcode: Q961769
+    root_usd: simready_usd/sm_food_produce_avocado_b01_01.usd
+    extent: [0.0983, 0.0654, 0.0678]
+    origin_offset: [0.0007, -0.0009, 0.0341]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: avocado fruit
+  food_produce_banana_a01:
+    category: banana
+    label: banana
+    qcode: Q503
+    root_usd: simready_usd/sm_food_produce_banana_a01_01.usd
+    extent: [0.116, 0.1622, 0.0316]
+    origin_offset: [0.0117, 0.0142, 0.0158]
+    mass_kg: null
+    tags: [graspable, distractor, pinned]
+    bodies: 1
+    density: 525.0
+    doc: banana fruit
+  food_produce_banana_b01:
+    category: banana
+    label: banana
+    qcode: Q503
+    root_usd: simready_usd/sm_food_produce_banana_b01_01.usd
+    extent: [0.0952, 0.1692, 0.0316]
+    origin_offset: [0.0142, -0.0005, 0.0158]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 525.0
+    doc: banana fruit
+  food_produce_banana_c01:
+    category: banana
+    label: banana
+    qcode: Q503
+    root_usd: simready_usd/sm_food_produce_banana_c01_01.usd
+    extent: [0.063, 0.18, 0.0309]
+    origin_offset: [0.0025, -0.0039, 0.0155]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 525.0
+    doc: banana fruit
+  food_produce_banana_d01:
+    category: banana
+    label: banana
+    qcode: Q503
+    root_usd: simready_usd/sm_food_produce_banana_d01_01.usd
+    extent: [0.0848, 0.1735, 0.0337]
+    origin_offset: [0.0107, -0.0077, 0.0169]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 525.0
+    doc: banana fruit
+  food_produce_bellPepper_a01:
+    category: bell_pepper
+    label: bell pepper
+    qcode: Q1548030
+    root_usd: simready_usd/sm_food_produce_bellPepper_a01_01.usd
+    extent: [0.0746, 0.1097, 0.0744]
+    origin_offset: [0.0018, 0.0008, 0.0372]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: bell pepper, type; red, condition; fresh, size; average.
+  food_produce_cucumber_a01:
+    category: cucumber
+    label: cucumber
+    qcode: Q23425
+    root_usd: simready_usd/sm_food_produce_cucumber_a01_01.usda
+    extent: [0.0522, 0.1699, 0.0479]
+    origin_offset: [-0.0, -0.0001, 0.0241]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 525.0
+    doc: Cucumber
+  food_produce_eggplant_a01:
+    category: eggplant
+    label: eggplant
+    qcode: Q12533094
+    root_usd: simready_usd/sm_food_produce_eggplant_a01_01.usd
+    extent: [0.106, 0.2617, 0.1112]
+    origin_offset: [0.0, 0.0008, 0.0556]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 525.0
+    doc: eggplant, type; italian, purple with green leafy top, condition; fresh
+  food_produce_freshCarrot_a01:
+    category: carrot
+    label: carrot
+    qcode: Q81
+    root_usd: simready_usd/sm_food_produce_freshCarrot_a01_01.usd
+    extent: [0.034, 0.1946, 0.0347]
+    origin_offset: [-0.0015, 0.0045, 0.018]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 500.0
+    doc: null
+  food_produce_garlic_a01:
+    category: garlic
+    label: garlic
+    qcode: Q21546392
+    root_usd: simready_usd/sm_food_produce_garlic_a01_01.usd
+    extent: [0.0601, 0.0551, 0.0706]
+    origin_offset: [0.001, -0.0002, 0.0353]
+    mass_kg: 0.0331
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 400.0
+    doc: garlic
+  food_produce_grape_a01:
+    category: grape
+    label: grape
+    qcode: Q10978
+    root_usd: simready_usd/sm_food_produce_grape_a01_01.usd
+    extent: [0.2066, 0.0922, 0.066]
+    origin_offset: [0.0058, 0.003, 0.0331]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 525.0
+    doc: edible berry of a flowering plant in the family Vitaceae
+  food_produce_kiwi_a01:
+    category: kiwi
+    label: kiwi
+    qcode: Q343300
+    root_usd: simready_usd/sm_food_produce_kiwi_a01_01.usd
+    extent: [0.0348, 0.0554, 0.0554]
+    origin_offset: [-0.0042, 0.0, 0.0283]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 525.0
+    doc: null
+  food_produce_lemon_a01:
+    category: lemon
+    label: lemon
+    qcode: Q1093742
+    root_usd: simready_usd/sm_food_produce_lemon_a01_01.usd
+    extent: [0.0745, 0.0601, 0.0594]
+    origin_offset: [-0.0035, 0.0, 0.0298]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: null
+  food_produce_lemon_a02:
+    category: lemon
+    label: lemon
+    qcode: Q1093742
+    root_usd: simready_usd/sm_food_produce_lemon_a02_01.usd
+    extent: [0.0761, 0.1003, 0.0718]
+    origin_offset: [0.0004, 0.0005, 0.0364]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: null
+  food_produce_lemon_a03:
+    category: lemon
+    label: lemon
+    qcode: Q7802
+    root_usd: simready_usd/sm_food_produce_lemon_a03_01.usd
+    extent: [0.0734, 0.0534, 0.0523]
+    origin_offset: [0.0037, -0.0006, 0.0264]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: null
+  food_produce_lime_a01:
+    category: lime
+    label: lime
+    qcode: Q1093742
+    root_usd: simready_usd/sm_food_produce_lime_a01_01.usd
+    extent: [0.0636, 0.0748, 0.0612]
+    origin_offset: [0.0002, -0.0002, 0.0306]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: lime fruit
+  food_produce_lime_b01:
+    category: lime
+    label: lime
+    qcode: Q1093742
+    root_usd: simready_usd/sm_food_produce_lime_b01_01.usd
+    extent: [0.0644, 0.0746, 0.0675]
+    origin_offset: [-0.0016, 0.0019, 0.0338]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: lime fruit
+  food_produce_mango_a01:
+    category: mango
+    label: mango
+    qcode: Q169
+    root_usd: simready_usd/sm_food_produce_mango_a01_01.usd
+    extent: [0.1121, 0.1508, 0.0987]
+    origin_offset: [0.0008, -0.0047, 0.0493]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 500.0
+    doc: mango fruit
+  food_produce_mushroom_a01:
+    category: mushroom
+    label: mushroom
+    qcode: Q83093
+    root_usd: simready_usd/sm_food_produce_mushroom_a01_01.usd
+    extent: [0.0377, 0.0609, 0.0335]
+    origin_offset: [0.0003, 0.0035, 0.0168]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 400.0
+    doc: mushroom
+  food_produce_onion_a01:
+    category: onion
+    label: onion
+    qcode: Q3406628
+    root_usd: simready_usd/sm_food_produce_onion_a01_01.usd
+    extent: [0.0705, 0.0993, 0.07]
+    origin_offset: [-0.0016, 0.0013, 0.0353]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: onion
+  food_produce_orange_a01:
+    category: orange
+    label: orange
+    qcode: Q13191
+    root_usd: simready_usd/sm_food_produce_orange_a01_01.usd
+    extent: [0.0997, 0.1, 0.0793]
+    origin_offset: [0.0003, -0.0017, 0.0398]
+    mass_kg: 0.2807
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: orange fruit
+  food_produce_orange_b01:
+    category: orange
+    label: orange
+    qcode: Q13191
+    root_usd: simready_usd/sm_food_produce_orange_b01_01.usd
+    extent: [0.0719, 0.071, 0.0333]
+    origin_offset: [-0.0001, -0.0005, 0.0167]
+    mass_kg: 0.2176
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: orange fruit
+  food_produce_orange_c01:
+    category: orange
+    label: orange
+    qcode: Q13191
+    root_usd: simready_usd/sm_food_produce_orange_c01_01.usd
+    extent: [0.1045, 0.1001, 0.0941]
+    origin_offset: [-0.0003, 0.0013, 0.0471]
+    mass_kg: null
+    tags: [small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: orange fruit
+  food_produce_peach_a01:
+    category: peach
+    label: peach
+    qcode: Q13202263
+    root_usd: simready_usd/sm_food_produce_peach_a01_01.usd
+    extent: [0.0823, 0.0853, 0.075]
+    origin_offset: [0.0011, -0.0022, 0.0376]
+    mass_kg: 0.213
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: peach fruit
+  food_produce_pear_a01:
+    category: pear
+    label: pear
+    qcode: Q13099586
+    root_usd: simready_usd/sm_food_produce_pear_a01_01.usd
+    extent: [0.0609, 0.1335, 0.0622]
+    origin_offset: [0.0005, -0.0144, 0.0312]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 500.0
+    doc: pear fruit
+  food_produce_pear_b01:
+    category: pear
+    label: pear
+    qcode: Q13099586
+    root_usd: simready_usd/sm_food_produce_pear_b01_01.usd
+    extent: [0.0576, 0.1189, 0.0593]
+    origin_offset: [-0.0027, -0.0141, 0.0297]
+    mass_kg: 0.1395
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: pear fruit
+  food_produce_potato_a01:
+    category: potato
+    label: potato
+    qcode: Q16587531
+    root_usd: simready_usd/sm_food_produce_potato_a01_01.usd
+    extent: [0.0734, 0.0888, 0.0711]
+    origin_offset: [0.0003, 0.0051, 0.0356]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: potato
+  food_produce_potato_b01:
+    category: potato
+    label: potato
+    qcode: Q16587531
+    root_usd: simready_usd/sm_food_produce_potato_b01_01.usd
+    extent: [0.0594, 0.0802, 0.0763]
+    origin_offset: [-0.0034, 0.0009, 0.0382]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: potato
+  food_produce_potato_c01:
+    category: potato
+    label: potato
+    qcode: Q16587531
+    root_usd: simready_usd/sm_food_produce_potato_c01_01.usd
+    extent: [0.0718, 0.09, 0.0707]
+    origin_offset: [0.0013, -0.0025, 0.0353]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: potato
+  food_produce_strawberry_a01:
+    category: strawberry
+    label: strawberry
+    qcode: Q14458220
+    root_usd: simready_usd/sm_food_produce_strawberry_a01_01.usd
+    extent: [0.0321, 0.0236, 0.0239]
+    origin_offset: [0.0007, 0.0, 0.012]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: fruit
+  food_produce_tangerine_a01:
+    category: tangerine
+    label: tangerine
+    qcode: Q516494
+    root_usd: simready_usd/sm_food_produce_tangerine_a01_01.usd
+    extent: [0.0649, 0.0636, 0.0522]
+    origin_offset: [-0.0001, -0.0003, 0.0262]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 650.0
+    doc: tangerine fruit
+  food_produce_tomato_a01:
+    category: tomato
+    label: tomato
+    qcode: Q20638126
+    root_usd: simready_usd/sm_food_produce_tomato_a01_01.usd
+    extent: [0.065, 0.0621, 0.0568]
+    origin_offset: [0.0003, -0.0001, 0.0285]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: tomato
+  food_produce_tomato_b01:
+    category: tomato
+    label: tomato
+    qcode: Q20638126
+    root_usd: simready_usd/sm_food_produce_tomato_b01_01.usd
+    extent: [0.0638, 0.0642, 0.0572]
+    origin_offset: [0.0005, -0.0009, 0.029]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: tomato
+  food_produce_tomato_c01:
+    category: tomato
+    label: tomato
+    qcode: Q20638126
+    root_usd: simready_usd/sm_food_produce_tomato_c01_01.usd
+    extent: [0.0587, 0.0567, 0.0509]
+    origin_offset: [-0.0006, 0.0005, 0.0255]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 500.0
+    doc: tomato
+  furniture_counter_coffeeStation_a01:
+    category: counter
+    label: cupboard
+    qcode: Q5662058
+    root_usd: simready_usd/sm_furniture_counter_coffeeStation_a01_01.usd
+    extent: [0.65, 1.7, 2.0]
+    origin_offset: [-0.005, 0.0, 1.0]
+    mass_kg: null
+    tags: [surface, multi_body, pinned]
+    bodies: 14
+    density: 950.0
+    doc: closed or open-shelved side table for displaying dishware, more specifically plates, cups and
+      saucers
+  furniture_table_coffee_low_a01:
+    category: table
+    label: coffee table
+    qcode: Q2407432
+    root_usd: simready_usd/sm_furniture_table_coffee_low_a01_01.usd
+    extent: [0.6, 1.2, 0.4427]
+    origin_offset: [-0.0, 0.0, 0.2224]
+    mass_kg: null
+    tags: [surface]
+    bodies: 1
+    density: 1200.0
+    doc: low table used in living room
+  furniture_workbench_modular_a01:
+    category: workbench
+    label: workbench
+    qcode: Q347690
+    root_usd: simready_usd/sm_furniture_workbench_modular_a01_01.usd
+    extent: [0.714, 1.4455, 2.0498]
+    origin_offset: [0.3554, 0.7204, 1.0249]
+    mass_kg: 40.0
+    tags: [surface, multi_body, pinned]
+    bodies: 3
+    density: 7800.0
+    doc: table set up for a specific type of work atop it
+  furniture_workbench_standard_d01:
+    category: workbench
+    label: workbench
+    qcode: Q347690
+    root_usd: simready_usd/sm_furniture_workbench_standard_d01_01.usd
+    extent: [0.6435, 1.2198, 1.5598]
+    origin_offset: [0.0081, 0.0, 0.7799]
+    mass_kg: 7.0
+    tags: [surface, multi_body, pinned]
+    bodies: 3
+    density: 7800.0
+    doc: able set up for a specific type of work atop it
+  handTool_hammer_crossPeen_a01:
+    category: hammer
+    label: hammer
+    qcode: Q25294
+    root_usd: simready_usd/sm_handTool_hammer_crossPeen_a01_01.usd
+    extent: [0.3945, 0.1296, 0.0451]
+    origin_offset: [-0.022, 0.0, 0.0226]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 7850.0
+    doc: tool meant to deliver an impact to an object
+  handTool_hammer_deadBlow_a01:
+    category: hammer
+    label: hammer
+    qcode: Q25294
+    root_usd: simready_usd/sm_handTool_hammer_deadBlow_a01_01.usd
+    extent: [0.3108, 0.1118, 0.0513]
+    origin_offset: [0.012, 0.0, 0.0257]
+    mass_kg: null
+    tags: [distractor]
+    bodies: 1
+    density: 950.0
+    doc: tool meant to deliver an impact to an object
+  handTool_hammer_rubberMallet_a01:
+    category: hammer
+    label: hammer
+    qcode: Q25294
+    root_usd: simready_usd/sm_handTool_hammer_rubberMallet_a01_01.usd
+    extent: [0.3941, 0.1311, 0.071]
+    origin_offset: [-0.0078, -0.0, 0.0355]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 1200.0
+    doc: tool meant to deliver an impact to an object
+  handTool_hexKey_lShape_assembled_a01:
+    category: hex_key
+    label: hex key
+    qcode: Q16953
+    root_usd: simready_usd/sm_handTool_hexKey_lShape_assembled_a01_01.usd
+    extent: [0.124, 0.2729, 0.039]
+    origin_offset: [0.0, 0.0, 0.0195]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: tool for screws with an internal hex head.
+  handTool_knife_foldingUtility_a01:
+    category: knife
+    label: folding knife
+    qcode: Q115929617
+    root_usd: simready_usd/sm_handTool_knife_foldingUtility_a01_01.usd
+    extent: [0.0353, 0.1844, 0.0085]
+    origin_offset: [0.0031, 0.0107, 0.0043]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 7850.0
+    doc: knife where the blade can be folded away
+  handTool_knife_retractableBlade_a01:
+    category: knife
+    label: utility knife
+    qcode: Q23769
+    root_usd: simready_usd/sm_handTool_knife_retractableBlade_a01_01.usd
+    extent: [0.1604, 0.061, 0.0259]
+    origin_offset: [0.0002, -0.0133, 0.013]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 7800.0
+    doc: knife used for general or utility purposes
+  handTool_pliers_combination_a01:
+    category: pliers
+    label: pliers
+    qcode: Q13049940
+    root_usd: simready_usd/sm_handTool_pliers_combination_a01_01.usd
+    extent: [0.1895, 0.0689, 0.0264]
+    origin_offset: [-0.0079, -0.0001, 0.0132]
+    mass_kg: 0.3246
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: tool with two legs, can fix or modify a workpiece
+  handTool_pliers_diagonal_cutting_a01:
+    category: pliers
+    label: pliers
+    qcode: Q13049940
+    root_usd: simready_usd/sm_handTool_pliers_diagonal_cutting_a01_01.usd
+    extent: [0.1919, 0.0687, 0.0259]
+    origin_offset: [-0.0148, -0.0001, 0.013]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 950.0
+    doc: tool with two legs, can fix or modify a workpiece
+  handTool_pliers_locking_a01:
+    category: pliers
+    label: pliers
+    qcode: Q13049940
+    root_usd: simready_usd/sm_handTool_pliers_locking_a01_01.usd
+    extent: [0.2386, 0.0677, 0.0183]
+    origin_offset: [-0.0033, 0.0006, 0.0092]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 5
+    density: 7850.0
+    doc: tool with two legs, can fix or modify a workpiece
+  handTool_pliers_long_nose_a01:
+    category: pliers
+    label: pliers
+    qcode: Q13049940
+    root_usd: simready_usd/sm_handTool_pliers_long_nose_a01_01.usd
+    extent: [0.2346, 0.0687, 0.0237]
+    origin_offset: [0.0303, -0.0, 0.0119]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 7850.0
+    doc: tool with two legs, can fix or modify a workpiece
+  handTool_ratchet_a01:
+    category: ratchet
+    label: ratchet
+    qcode: Q1047832
+    root_usd: simready_usd/sm_handTool_ratchet_a01_01.usd
+    extent: [0.3861, 0.0442, 0.0304]
+    origin_offset: [-0.0174, 0.0, 0.0152]
+    mass_kg: null
+    tags: [large, multi_body]
+    bodies: 4
+    density: 7850.0
+    doc: percussion instrument
+  handTool_screwdriver_phillips_ph1_a01:
+    category: screwdriver
+    label: screwdriver
+    qcode: Q161071
+    root_usd: simready_usd/sm_handTool_screwdriver_phillips_ph1_a01_01.usd
+    extent: [0.1471, 0.0272, 0.026]
+    origin_offset: [0.0279, 0.0, 0.0132]
+    mass_kg: 0.0492
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: hand tool used for turning screws
+  handTool_screwdriver_phillips_ph2_a01:
+    category: screwdriver
+    label: screwdriver
+    qcode: Q161071
+    root_usd: simready_usd/sm_handTool_screwdriver_phillips_ph2_a01_01.usd
+    extent: [0.1879, 0.0339, 0.0324]
+    origin_offset: [0.0436, 0.0, 0.0164]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: hand tool used for turning screws
+  handTool_screwdriver_slotted_4mm_a01:
+    category: screwdriver
+    label: screwdriver
+    qcode: Q161071
+    root_usd: simready_usd/sm_handTool_screwdriver_slotted_4mm_a01_01.usd
+    extent: [0.148, 0.0272, 0.026]
+    origin_offset: [0.0288, 0.0, 0.0132]
+    mass_kg: 0.0365
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: hand tool used for turning screws
+  handTool_screwdriver_torx_t20_a01:
+    category: screwdriver
+    label: screwdriver
+    qcode: Q161071
+    root_usd: simready_usd/sm_handTool_screwdriver_torx_t20_a01_01.usd
+    extent: [0.1883, 0.0339, 0.0324]
+    origin_offset: [0.0442, 0.0, 0.0164]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: hand tool used for turning screws
+  handTool_socket_1_2in_a01:
+    category: socket
+    label: socket
+    qcode: Q380288
+    root_usd: simready_usd/sm_handTool_socket_1_2in_a01_01.usd
+    extent: [0.0303, 0.0303, 0.0448]
+    origin_offset: [0.0, 0.0, 0.0226]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: device for attaching and releasing interchangeable components
+  handTool_socket_3_4in_a01:
+    category: socket
+    label: socket
+    qcode: Q380288
+    root_usd: simready_usd/sm_handTool_socket_3_4in_a01_01.usd
+    extent: [0.0299, 0.0299, 0.0471]
+    origin_offset: [-0.0, 0.0, 0.0236]
+    mass_kg: null
+    tags: [graspable, small, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: device for attaching and releasing interchangeable components
+  handTool_wrench_1_2in_b01:
+    category: wrench
+    label: wrench
+    qcode: Q154411
+    root_usd: simready_usd/sm_handTool_wrench_1_2in_b01_01.usd
+    extent: [0.1805, 0.0268, 0.0079]
+    origin_offset: [-0.0139, -0.0, 0.0039]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 7850.0
+    doc: tool used to provide grip and mechanical advantage
+  handTool_wrench_3_4in_b01:
+    category: wrench
+    label: wrench
+    qcode: Q154411
+    root_usd: simready_usd/sm_handTool_wrench_3_4in_b01_01.usd
+    extent: [0.2505, 0.0394, 0.0116]
+    origin_offset: [-0.0204, -0.0002, 0.0059]
+    mass_kg: 0.5754
+    tags: [graspable, distractor, multi_body]
+    bodies: 2
+    density: 7850.0
+    doc: tool used to provide grip and mechanical advantage
+  handTool_wrench_adjustable_a01:
+    category: wrench
+    label: wrench
+    qcode: Q154411
+    root_usd: simready_usd/sm_handTool_wrench_adjustable_a01_01.usd
+    extent: [0.2096, 0.0636, 0.0139]
+    origin_offset: [0.0126, 0.0016, 0.0073]
+    mass_kg: null
+    tags: [graspable, distractor, multi_body]
+    bodies: 3
+    density: 950.0
+    doc: tool used to provide grip and mechanical advantage
+  handTool_wrench_combination_a01:
+    category: wrench
+    label: wrench
+    qcode: Q154411
+    root_usd: simready_usd/sm_handTool_wrench_combination_a01_01.usd
+    extent: [0.2596, 0.046, 0.0175]
+    origin_offset: [0.0041, -0.0001, 0.0088]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7800.0
+    doc: tool used to provide grip and mechanical advantage
+  instrument_spoon_a01:
+    category: spoon
+    label: spoon
+    qcode: Q6554101
+    root_usd: simready_usd/sm_instrument_spoon_a01_01.usd
+    extent: [0.1825, 0.0289, 0.0288]
+    origin_offset: [-0.0096, 0.0, 0.0002]
+    mass_kg: 0.3649
+    tags: [graspable, distractor, pinned]
+    bodies: 1
+    density: 7850.0
+    doc: surgical instrument
+  kitchenware_bowl_b01:
+    category: bowl
+    label: ceramic bowl
+    qcode: Q125230875
+    root_usd: simready_usd/sm_kitchenware_bowl_b01_01.usd
+    extent: [0.173, 0.173, 0.06]
+    origin_offset: [0.0, 0.0, 0.03]
+    mass_kg: null
+    tags: [graspable, distractor, receiver, pinned]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic bowl
+  kitchenware_bowl_c01:
+    category: bowl
+    label: ceramic bowl
+    qcode: Q125230875
+    root_usd: simready_usd/sm_kitchenware_bowl_c01_01.usd
+    extent: [0.1467, 0.1467, 0.0629]
+    origin_offset: [0.0, 0.0, 0.0315]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic bowl
+  kitchenware_bowl_d01:
+    category: bowl
+    label: Ceramic bowl
+    qcode: Q102963144
+    root_usd: simready_usd/sm_kitchenware_bowl_d01_01.usd
+    extent: [0.1947, 0.1947, 0.0697]
+    origin_offset: [-0.0, 0.0, 0.0349]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic bowl
+  kitchenware_bowl_e01:
+    category: bowl
+    label: Ceramic bowl
+    qcode: Q102963144
+    root_usd: simready_usd/sm_kitchenware_bowl_e01_01.usd
+    extent: [0.0997, 0.0997, 0.0497]
+    origin_offset: [0.0, -0.0, 0.0249]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic_bowl
+  kitchenware_bowl_f01:
+    category: bowl
+    label: ceramic bowl
+    qcode: Q125230875
+    root_usd: simready_usd/sm_kitchenware_bowl_f01_01.usd
+    extent: [0.3302, 0.3302, 0.0886]
+    origin_offset: [0.0, 0.0, 0.0447]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic_bowl
+  kitchenware_bowl_g01:
+    category: bowl
+    label: ceramic bowl
+    qcode: Q125230875
+    root_usd: simready_usd/sm_kitchenware_bowl_g01_01.usd
+    extent: [0.1055, 0.1055, 0.0436]
+    origin_offset: [0.0, 0.0, 0.0218]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: kitchenwarebowl
+  kitchenware_bowl_h01:
+    category: bowl
+    label: ceramic bowl
+    qcode: Q125230875
+    root_usd: simready_usd/sm_kitchenware_bowl_h01_01.usd
+    extent: [0.175, 0.175, 0.07]
+    origin_offset: [-0.0, -0.0, 0.0349]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic_bowl
+  kitchenware_bowl_i01:
+    category: bowl
+    label: 'Wooden Bowl #157'
+    qcode: Q125095726
+    root_usd: simready_usd/sm_kitchenware_bowl_i01_01.usd
+    extent: [0.1899, 0.1899, 0.0765]
+    origin_offset: [0.0, 0.0, 0.0383]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 700.0
+    doc: wooden_bowl
+  kitchenware_cup_a01:
+    category: cup
+    label: plastic cup
+    qcode: Q3089098
+    root_usd: simready_usd/sm_kitchenware_cup_a01_01.usd
+    extent: [0.0807, 0.0807, 0.1256]
+    origin_offset: [0.0, -0.0, 0.0628]
+    mass_kg: null
+    tags: [graspable, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: plastic cup
+  kitchenware_cup_b01:
+    category: cup
+    label: plastic cup
+    qcode: Q3089098
+    root_usd: simready_usd/sm_kitchenware_cup_b01_01.usd
+    extent: [0.0848, 0.0848, 0.1048]
+    origin_offset: [-0.0, 0.0, 0.0524]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 950.0
+    doc: cup
+  kitchenware_cup_c01:
+    category: cup
+    label: paper cup
+    qcode: Q1131992
+    root_usd: simready_usd/sm_kitchenware_cup_c01_01.usd
+    extent: [0.08, 0.08, 0.1098]
+    origin_offset: [0.0, -0.0001, 0.0549]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 900.0
+    doc: paper cup
+  kitchenware_cup_d01:
+    category: cup
+    label: mug
+    qcode: Q386215
+    root_usd: simready_usd/sm_kitchenware_cup_d01_01.usd
+    extent: [0.08, 0.08, 0.08]
+    origin_offset: [0.0, 0.0, 0.04]
+    mass_kg: null
+    tags: [graspable, small, distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic cup
+  kitchenware_cuttingBoard_a01:
+    category: cutting_board
+    label: cutting board
+    qcode: Q617239
+    root_usd: simready_usd/sm_kitchenware_cuttingBoard_a01_01.usd
+    extent: [0.0143, 0.2145, 0.4]
+    origin_offset: [0.0, 0.0, 0.2]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 700.0
+    doc: cutting board
+  kitchenware_cuttingBoard_b01:
+    category: cutting_board
+    label: cutting board
+    qcode: Q617239
+    root_usd: simready_usd/sm_kitchenware_cuttingBoard_b01_01.usd
+    extent: [0.016, 0.22, 0.38]
+    origin_offset: [-0.0029, -0.0, 0.19]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 700.0
+    doc: cutting board
+  kitchenware_cuttingBoard_c01:
+    category: cutting_board
+    label: cutting board
+    qcode: Q617239
+    root_usd: simready_usd/sm_kitchenware_cuttingBoard_c01_01.usd
+    extent: [0.0306, 0.2538, 0.4064]
+    origin_offset: [0.0, -0.0001, 0.2034]
+    mass_kg: null
+    tags: [large]
+    bodies: 1
+    density: 700.0
+    doc: cutting board
+  kitchenware_fork_a01:
+    category: fork
+    label: fork
+    qcode: Q81881
+    root_usd: simready_usd/sm_kitchenware_fork_a01_01.usd
+    extent: [0.025, 0.2, 0.0231]
+    origin_offset: [-0.0001, -0.0206, 0.0117]
+    mass_kg: null
+    tags: [graspable, distractor, pinned]
+    bodies: 1
+    density: 7850.0
+    doc: fork
+  kitchenware_fork_b01:
+    category: fork
+    label: fork
+    qcode: Q81881
+    root_usd: simready_usd/sm_kitchenware_fork_b01_01.usd
+    extent: [0.165, 0.0213, 0.0191]
+    origin_offset: [-0.0051, 0.0, 0.0099]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: fork
+  kitchenware_fork_c01:
+    category: fork
+    label: fork
+    qcode: Q81881
+    root_usd: simready_usd/sm_kitchenware_fork_c01_01.usd
+    extent: [0.0284, 0.1691, 0.0106]
+    origin_offset: [-0.0001, 0.0005, 0.0053]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 7850.0
+    doc: fork
+  kitchenware_fork_d01:
+    category: fork
+    label: fork
+    qcode: Q81881
+    root_usd: simready_usd/sm_kitchenware_fork_d01_01.usd
+    extent: [0.1452, 0.0221, 0.0162]
+    origin_offset: [0.0111, 0.0001, 0.0083]
+    mass_kg: null
+    tags: [graspable, distractor]
+    bodies: 1
+    density: 950.0
+    doc: fork
+  kitchenware_jug_a01:
+    category: jug
+    label: jug
+    qcode: Q2413314
+    root_usd: simready_usd/sm_kitchenware_jug_a01_01.usd
+    extent: [0.1002, 0.1645, 0.1259]
+    origin_offset: [-0.0, -0.0, 0.063]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 2600.0
+    doc: ceramic jug
+  kitchenware_jug_b01:
+    category: jug
+    label: milk churn
+    qcode: Q201573
+    root_usd: simready_usd/sm_kitchenware_jug_b01_01.usd
+    extent: [0.189, 0.1653, 0.3]
+    origin_offset: [0.0, 0.0013, 0.1502]
+    mass_kg: null
+    tags: [distractor, receiver]
+    bodies: 1
+    density: 7850.0
+    doc: milk churn
+  kitchenware_kettle_a01:
+    category: kettle
+    label: kettle
+    qcode: Q107444
+    root_usd: simready_usd/sm_kitchenware_kettle_a01_01.usd
+    extent: [0.1575, 0.2225, 0.2509]
+    origin_offset: [0.0, 0.0026, 0.1256]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 4
+    density: 950.0
+    doc: kettle
+  kitchenware_kettle_b01:
+    category: kettle
+    label: kettle
+    qcode: Q107444
+    root_usd: simready_usd/sm_kitchenware_kettle_b01_01.usd
+    extent: [0.2467, 0.261, 0.2198]
+    origin_offset: [0.0, -0.0041, 0.11]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 4
+    density: 7850.0
+    doc: kettle
+  kitchenware_kettle_c01:
+    category: kettle
+    label: kettle
+    qcode: Q107444
+    root_usd: simready_usd/sm_kitchenware_kettle_c01_01.usd
+    extent: [0.1828, 0.2046, 0.1433]
+    origin_offset: [0.0159, -0.0136, 0.072]
+    mass_kg: null
+    tags: [distractor, multi_body]
+    bodies: 3
+    density: 2600.0
+    doc: kettle
+custom:
+  realm_switch:
+    kind: usd
+    path: ${REALM_REPO}/custom_assets/realm_switch/switch.usda
+    category: light_switch
+    label: light switch
+    qcode: Q1340437
+    up_axis: Z
+    fixed_base: true
+    extent: [0.025, 0.06, 0.12]
+    origin_offset: [-0.0125, 0.0, 0.0]
+    bodies: 2
+    mass_kg: 0.27
+    articulation: {joint: rocker_joint, axis: Y, lower: -0.25, upper: 0.25, init_pos: -0.25, stiffness: 0.0001,
+      damping: 0.002}
+    joints: [rocker_joint]
+    face_direction: [-1.0, 0.0, 0.0]
+    notes: hand-authored rocker switch; rocker face toward -X; TOGGLED_ON when rocker_joint > lower +
+      SWITCH_TOGGLE_FRACTION * range
+  impact_drawer:
+    kind: usd
+    path: ${REALM_REPO}/custom_assets/impact_drawer/usd/cabinet.usd
+    category: cabinet
+    label: drawer cabinet
+    qcode: Q1413393
+    up_axis: Y
+    fixed_base: true
+    extent: [0.4347, 0.5508, 0.6195]
+    origin_offset: [0.0199, 1.1508, -0.0088]
+    bodies: 6
+    mass_kg: null
+    up_axis_fix: [0.7071068, 0.0, 0.0, 0.7071068]
+    extent_zup: [0.4347, 0.6195, 0.5508]
+    origin_offset_zup: [0.0199, 0.0088, 1.1508]
+    legacy_orientation_1x: [0.704416, 0.0616284, 0.0616284, 0.704416]
+    legacy_bounding_box_1x: [0.4, 0.61, 0.54]
+    articulation: {joint: drawer_joint_00, axis: X, lower: 0.0, upper: 0.3, init_pos: 0.0, stiffness: 0.0,
+      damping: 0.0}
+    joints: [drawer_joint_00, drawer_joint_01, drawer_joint_02, drawer_joint_03, drawer_joint_04]
+    notes: Y-up Blender export; drawer_joint_00 is the TOP drawer; see custom_assets/impact_drawer/README.md

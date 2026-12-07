@@ -1,95 +1,46 @@
+"""NumPy policy inputs from one environment's Observation slice."""
+from __future__ import annotations
+
 import numpy as np
 
-# Camera indices follow sensor creation order and must match each robot config's sensor filter.
-ROBOT_OBS_PROFILES = {
-    # Robotiq finger_joint: 0 rad is open; 0.7854 rad is closed.
-    "DROID_mounted": dict(wrist_camera_link="base_link", wrist_camera_idx=0,
-                             wrist_camera_prim="wrist_camera_flipped",
-                             gripper_proprio_idx=7, gripper_open_qpos=0.0,
-                             gripper_closed_qpos=0.7853982),
-}
-ROBOT_OBS_PROFILES["DROID"] = dict(ROBOT_OBS_PROFILES["DROID_mounted"])
+FALLBACK_IMAGE_HW = (128, 128)
+#: Arm joints of the DROID Franka; the gripper is a separate column.
+DROID_ARM_DOF = 7
 
 
-def get_robot_obs_profile(robot_name):
-    return ROBOT_OBS_PROFILES.get(robot_name, ROBOT_OBS_PROFILES["DROID_mounted"])
+def _image(value, fallback_like=None):
+    if value is None:
+        if fallback_like is not None:
+            return np.zeros_like(fallback_like)
+        return np.zeros((*FALLBACK_IMAGE_HW, 3), dtype=np.uint8)
+    arr = value.cpu().numpy() if hasattr(value, "cpu") else np.asarray(value)
+    if arr.ndim == 3 and arr.shape[-1] > 3:
+        arr = arr[..., :3]
+    return np.ascontiguousarray(arr.astype(np.uint8, copy=False))
 
 
-def wrist_camera_obs_key(robot_name):
-    profile = get_robot_obs_profile(robot_name)
-    return f"{robot_name}:{profile['wrist_camera_link']}:Camera:{profile['wrist_camera_idx']}"
+def extract_from_obs(obs, robot_name: str = "DROID", enable_depth: bool = False):
+    "``(base_im, None, base_im_second, None, wrist_im, robot_state, gripper_state)``; closure in [0, 1]."
+    base_im = _image(obs.base_im)
+    wrist_im = _image(obs.wrist_im, fallback_like=base_im)
+    base_im_second = None if obs.base_im_second is None else _image(obs.base_im_second)
+    robot_state = np.asarray(obs.joint_pos, dtype=np.float64).reshape(-1)[:DROID_ARM_DOF]
+    gripper_state = float(np.clip(float(np.asarray(obs.gripper, dtype=np.float64).reshape(-1)[0]), 0.0, 1.0))
+    return base_im, None, base_im_second, None, wrist_im, robot_state, gripper_state
 
 
-def assert_wrist_camera(robot):
-    if robot.name not in ROBOT_OBS_PROFILES:
-        return None
-
-    profile = get_robot_obs_profile(robot.name)
-    want_prim = profile.get("wrist_camera_prim")
-    cameras = {k: s for k, s in robot.sensors.items() if ":Camera:" in k}
-    if not cameras:
-        assert want_prim is None, (
-            f"[wrist camera] {robot.name} has NO cameras, but ROBOT_OBS_PROFILES expects "
-            f"'{want_prim}'. The include_sensor_names/exclude_sensor_names filter in "
-            f"realm/config/robots/*.yaml has matched nothing -- note that the match is a SUBSTRING "
-            f"test, so an exclude on a prefix of the wanted name removes the wanted camera as well."
-        )
-        return None
-
-    key = wrist_camera_obs_key(robot.name)
-    sensor = cameras.get(key)
-    assert sensor is not None, (
-        f"[wrist camera] {robot.name} has no '{key}'; extract_from_obs would silently fall back to "
-        f"'{sorted(cameras)[0]}'. Cameras on this robot: "
-        f"{ {k: s.prim_path.rsplit('/', 1)[-1] for k, s in sorted(cameras.items())} }. "
-        f"OmniGibson numbers a link's cameras by creation order and skips filtered-out ones, so "
-        f"ROBOT_OBS_PROFILES['{robot.name}'].wrist_camera_idx and the include_sensor_names filter in "
-        f"realm/config/robots/*.yaml have to be changed together."
-    )
-    if want_prim is not None:
-        got_prim = sensor.prim_path.rsplit("/", 1)[-1]
-        assert got_prim == want_prim, (
-            f"[wrist camera] '{key}' resolves to prim '{got_prim}', but "
-            f"ROBOT_OBS_PROFILES['{robot.name}'] says the wrist camera is '{want_prim}'. The index "
-            f"is pointing at the wrong physical camera -- the policy would get a view it was never "
-            f"trained on, with no error. Full path: {sensor.prim_path}"
-        )
-    return key
+def bimanual_policy_state(arms, closure, arm_dof):
+    "[left arm, left opening, right arm, right opening] in float32 from both arms' joints and closures (1 = closed)."
+    opening = 1.0 - np.clip(closure, 0.0, 1.0)
+    return np.concatenate([arms[:arm_dof], opening[:1], arms[arm_dof:], opening[1:]]).astype(np.float32)
 
 
-def extract_from_obs(obs: dict, robot_name='DROID', enable_depth=False):
-    # Rendering-disabled runs have no external images.
-    if 'external' in obs and 'external_sensor0' in obs['external']:
-        base_im = obs['external']['external_sensor0']['rgb'].cpu().numpy()[..., :3]
-        base_depth = obs['external']['external_sensor0']['depth_linear'].cpu().numpy() if enable_depth else None
-    else:
-        base_im = np.zeros((128, 128, 3), dtype=np.uint8)
-        base_depth = np.zeros((128, 128), dtype=np.float32) if enable_depth else None
+def clip_grippers(actions, gripper_idx):
+    "``actions`` with its gripper columns ``gripper_idx`` clipped to [0, 1], in place."
+    actions[..., gripper_idx] = np.clip(actions[..., gripper_idx], 0.0, 1.0)
+    return actions
 
-    if 'external' in obs and 'external_sensor1' in obs['external']:
-        base_im_second = obs['external']['external_sensor1']['rgb'].cpu().numpy()[..., :3]
-        base_depth_second = obs['external']['external_sensor1']['depth_linear'].cpu().numpy() if enable_depth else None
-    else:
-        base_im_second = None
-        base_depth_second = None
 
-    profile = get_robot_obs_profile(robot_name)
-    wrist_cam_key = wrist_camera_obs_key(robot_name)
-    if robot_name in obs and wrist_cam_key in obs[robot_name]:
-        wrist_im = obs[robot_name][wrist_cam_key]['rgb'].cpu().numpy()[..., :3]
-    else:
-        cam_keys = [k for k in obs.get(robot_name, {}) if ":Camera:" in k]
-        if cam_keys:
-            print(f"[extract_from_obs] WARNING: no '{wrist_cam_key}' in obs; "
-                  f"falling back to '{cam_keys[0]}'. Update ROBOT_OBS_PROFILES for '{robot_name}'.")
-            wrist_im = obs[robot_name][cam_keys[0]]['rgb'].cpu().numpy()[..., :3]
-        else:
-            wrist_im = np.zeros((128, 128, 3), dtype=np.uint8)
-
-    proprio = obs[robot_name]['proprio'].cpu().numpy()
-    robot_state = proprio[:7]
-    # Policies expect gripper state 0=open, 1=closed.
-    _open, _closed = profile["gripper_open_qpos"], profile["gripper_closed_qpos"]
-    gripper_state = float(np.clip((proprio[profile["gripper_proprio_idx"]] - _open) / (_closed - _open), 0.0, 1.0))
-
-    return base_im, base_depth, base_im_second, base_depth_second, wrist_im, robot_state, gripper_state
+def split_bimanual_state(state, arm_dof):
+    "(arm joints, gripper columns), each [left, right], of a state laid out [left arm, grip, right arm, grip]."
+    return np.r_[state[:arm_dof], state[arm_dof + 1:2 * arm_dof + 1]], state[[arm_dof, 2 * arm_dof + 1]]

@@ -1,0 +1,227 @@
+# ABC's put_plastic_bottles_in_bin (amazon-far/abc d0832d1, abc_sim), written by scripts/build_abc_scene.py: its objects,
+# the layout its randomizer draws for seed 5, relative to ABC's arm bases, and the prompt the ABC-DiT
+# multi-task checkpoint trained this scene under. Run it on the crank YAM (ABC's arm and cell). The table
+# top is the real cell's colour (versor-tech/versor-abc-sim; scripts/build_abc_scene.py REAL_TABLE).
+name: put_plastic_bottles_in_bin_s5
+suite: ABC
+source: amazon-far/abc d0832d1 abc_sim task put_plastic_bottles_in_bin (scene put_bottles), seed 5
+task_type: put_all
+prompt: sim throw plastic bottles in bin
+nouns:
+  object: plastic bottles
+  target: bin
+  verb: Put
+rubric:
+  place_check: inside
+  lift_requires_grasp: true
+  placements:
+  - - bottle_0_bottle_15
+    - bin_container
+  - - bottle_1_bottle_0
+    - bin_container
+  - - bottle_2_bottle_15
+    - bin_container
+  - - bottle_3_bottle_8
+    - bin_container
+  - - bottle_4_bottle_9
+    - bin_container
+  success:
+    source: abc_sim task_eval put_bottles_in_bin
+    all:
+    - object: bottle_0_bottle_15
+      point:
+      - 0.0
+      - 0.0
+      - 0.0
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.085348
+          top: 0.120271
+          radius:
+          - 0.069723
+          - 0.089121
+          above_top: 0.089518
+    - object: bottle_1_bottle_0
+      point:
+      - 0.0
+      - 0.0
+      - -3.7e-05
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.085348
+          top: 0.120271
+          radius:
+          - 0.069723
+          - 0.089121
+          above_top: 0.104069
+    - object: bottle_2_bottle_15
+      point:
+      - 0.0
+      - 0.0
+      - 0.0
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.085348
+          top: 0.120271
+          radius:
+          - 0.069723
+          - 0.089121
+          above_top: 0.091343
+    - object: bottle_3_bottle_8
+      point:
+      - 0.0
+      - 0.0
+      - 3.3e-05
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.085348
+          top: 0.120271
+          radius:
+          - 0.069723
+          - 0.089121
+          above_top: 0.087512
+    - object: bottle_4_bottle_9
+      point:
+      - 4.0e-06
+      - -1.3e-05
+      - -2.0e-06
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.085348
+          top: 0.120271
+          radius:
+          - 0.069723
+          - 0.089121
+          above_top: 0.089339
+objects:
+- name: bin_container
+  role: target
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bin_container
+    mass: 0.15
+  bounding_box:
+  - 0.17727
+  - 0.20562
+  - 0.17727
+  xy_torso:
+  - 0.42188
+  - -0.13274
+  orientation_torso_xyzw:
+  - 0.658128
+  - 0.258587
+  - 0.258587
+  - 0.658128
+  centre_z_above_table: 0.08664
+- name: bottle_0_bottle_15
+  role: main
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bottle_0_bottle_15
+    mass: 0.05
+  bounding_box:
+  - 0.04561
+  - 0.04561
+  - 0.14357
+  xy_torso:
+  - 0.54435
+  - 0.46571
+  orientation_torso_xyzw:
+  - 0.143506
+  - 0.692391
+  - -0.143506
+  - 0.692391
+  centre_z_above_table: 0.0248
+- name: bottle_1_bottle_0
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bottle_1_bottle_0
+    mass: 0.05
+  bounding_box:
+  - 0.04675
+  - 0.04676
+  - 0.15184
+  xy_torso:
+  - 0.14741
+  - 0.06192
+  orientation_torso_xyzw:
+  - -0.372657
+  - 0.600938
+  - 0.372657
+  - 0.600938
+  centre_z_above_table: 0.02538
+- name: bottle_2_bottle_15
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bottle_2_bottle_15
+    mass: 0.05
+  bounding_box:
+  - 0.04654
+  - 0.04654
+  - 0.1465
+  xy_torso:
+  - 0.53702
+  - -0.48746
+  orientation_torso_xyzw:
+  - 0.465194
+  - 0.532536
+  - -0.465194
+  - 0.532536
+  centre_z_above_table: 0.02527
+- name: bottle_3_bottle_8
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bottle_3_bottle_8
+    mass: 0.05
+  bounding_box:
+  - 0.05148
+  - 0.05148
+  - 0.14881
+  xy_torso:
+  - 0.26212
+  - -0.3905
+  orientation_torso_xyzw:
+  - -0.580067
+  - 0.404378
+  - 0.580067
+  - 0.404378
+  centre_z_above_table: 0.02774
+- name: bottle_4_bottle_9
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s5_bottle_4_bottle_9
+    mass: 0.05
+  bounding_box:
+  - 0.04994
+  - 0.04547
+  - 0.13772
+  xy_torso:
+  - 0.32289
+  - 0.3363
+  orientation_torso_xyzw:
+  - -0.412948
+  - 0.573998
+  - 0.412948
+  - 0.573998
+  centre_z_above_table: 0.02697
+prompt_variants: {}
+scene:
+  table_rgba:
+  - 0.3564
+  - 0.3544
+  - 0.2788
+  - 1.0

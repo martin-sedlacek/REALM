@@ -1,0 +1,21 @@
+Swappable robot grippers, built by scripts/build_gripper_usds.py
+Parameters and their sources: realm/config/robots/grippers/grippers.yaml; operator notes: wiki/Grippers.md
+
+specialist.usd
+  source: spec/specialist_description/specialist_description/robots/specialist_actuated @ 56985a8b32018929b07f337bb0a5602e9b8d6f7a (MIT)
+  input sha256: df6ac7aac4e48de7d23fcb8c090df46604684ad1657306d82a00c7a81390ce09  spec/specialist_description/specialist_description/robots/specialist_actuated/mjcf/specialist_actuated.xml
+  input sha256: 3d1b6e8c076a6eae7f21e873c21e6cce8c07498798babb634ddb87d4cd301020  spec/specialist_description/specialist_description/robots/specialist_actuated/cad/joint_properties.json
+  output sha256: 4553bb3ddae9b83295e9a03e89b7b9fa90d9a762af211e41762ec65e1f12285b
+
+yubi.usd
+  source: yubi/yubi-hw @ dd8bd13d2fd8e5003057243576f88be333d95fc5 (CERN-OHL-W-2.0)
+  input sha256: bd70d14869b8039cf5c0ce292c4876dc9e243e35ba8e3b8e5dd66939da40164e  render/yubi_cad/YUBI_Gripper_Assy_Dynamixel_ver2.glb
+  input sha256: 0e60bf62de970e5fae5e7cff104f547a954ef8d5d7b9dde9835b381b95f4fcc8  yubi/yubi-hw/STEP/gripper/YUBI Gripper Assy_Dynamixel_ver2.STEP
+  output sha256: 2d19ef79f3e6e78e5d7d218243ea6a385bcd672a0040863d1d263650aa4594f0
+
+yubi_g1.usd
+  source: yubi/yubi-hw @ dd8bd13d2fd8e5003057243576f88be333d95fc5 (CERN-OHL-W-2.0)
+  input sha256: bd70d14869b8039cf5c0ce292c4876dc9e243e35ba8e3b8e5dd66939da40164e  render/yubi_cad/YUBI_Gripper_Assy_Dynamixel_ver2.glb
+  input sha256: 0e60bf62de970e5fae5e7cff104f547a954ef8d5d7b9dde9835b381b95f4fcc8  yubi/yubi-hw/STEP/gripper/YUBI Gripper Assy_Dynamixel_ver2.STEP
+  input sha256: fd8e84804bf1a23e1c5ad7918e4b9d3114514468112569eae66ebe2619ea6799  yubi/yubi-hw/STL/flange/UNITREE_G1_FLANGE.STL
+  output sha256: b117662c28b627bebf6ab53cc277d415a1781c5d50976029624b22868de3426d

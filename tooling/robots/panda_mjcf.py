@@ -1,0 +1,169 @@
+"""Generate ``realm/robots/robot_ik/franka/panda.xml``, the reference Panda of DROID's IK and Coriolis term, from
+Franka Robotics' description (Apache-2.0):
+
+    git clone https://github.com/frankarobotics/franka_ros && git -C franka_ros checkout ddd2fffd9d
+    uv run python -m tooling.robots.panda_mjcf --franka-ros franka_ros [--out realm/robots/robot_ik/franka/panda.xml]
+
+It reads four files of ``franka_description`` and nothing else:
+
+- ``robots/common/franka_arm.xacro``: each joint's origin (xyz, rpy) and axis, and the flange (``joint8``);
+- ``robots/common/franka_robot.xacro``: the hand's mount on the flange (rpy);
+- ``robots/common/inertial.yaml``: mass, centre of mass and inertia of link0-7 and the hand (Gaz et al.'s
+  identification; link5's centre of mass x is -1.1953e-02 m, as Table VIII of the paper's supplementary material
+  gives c5x);
+- ``robots/panda/joint_limits.yaml``: position limits, rated velocity and effort.
+
+The MJCF keeps the names the DM Robotics adapter (``realm/robots/robot_ik/arm.py``) and ``droid_control.panda_chain``
+read: bodies ``panda_link0``-``panda_link8`` and ``panda_hand``, joints and velocity actuators ``panda_joint1``-``7``,
+sites ``base_site`` (on link0) and ``wrist_site`` (on the hand). No meshes, collision geometry, joint damping or
+friction: the model is only ever used for kinematics and the inverse-dynamics bias, never stepped.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUT = ROOT / "realm/robots/robot_ik/franka/panda.xml"
+SOURCE = "frankarobotics/franka_ros, branch develop at ddd2fffd9d, franka_description (Apache-2.0)"
+INERTIAL_KEYS = ("xx", "yy", "zz", "xy", "xz", "yz")
+
+
+def _number(token: str) -> float:
+    "A xacro scalar: a literal, or ``${pi/n}`` / ``${-pi/n}`` (the only expressions the Franka origins use)."
+    match = re.fullmatch(r"\$\{(-?)pi/(\d+)\}", token)
+    if match:
+        return (-1.0 if match.group(1) else 1.0) * math.pi / int(match.group(2))
+    return float(token)
+
+
+def _triple(text: str) -> tuple:
+    values = tuple(_number(token) for token in text.split())
+    if len(values) != 3:
+        raise ValueError(f"expected three numbers, got {text!r}")
+    return values
+
+
+def arm_joints(xacro: str) -> dict:
+    "``{joint number: (xyz, rpy, axis or None)}`` of joints 1-8 in ``franka_arm.xacro``."
+    joints = {}
+    for match in re.finditer(r'<joint name="\$\{arm_id\}_joint(\d)" type="(\w+)">(.*?)</joint>', xacro, re.S):
+        body = match.group(3)
+        origin = re.search(r'<origin rpy="([^"]*)" xyz="([^"]*)"\s*/>', body)
+        axis = re.search(r'<axis xyz="([^"]*)"\s*/>', body)
+        joints[int(match.group(1))] = (_triple(origin.group(2)), _triple(origin.group(1)),
+                                       _triple(axis.group(1)) if axis else None)
+    if sorted(joints) != list(range(1, 9)):
+        raise ValueError(f"franka_arm.xacro: expected joints 1-8, found {sorted(joints)}")
+    return joints
+
+
+def hand_mount(xacro: str) -> tuple:
+    "The hand's rpy on panda_link8 (``franka_robot.xacro``'s ``franka_hand`` call)."
+    match = re.search(r'<xacro:franka_hand[^>]*?\brpy="([^"]*)"', xacro, re.S)
+    return _triple(match.group(1))
+
+
+def _fmt(value: float) -> str:
+    "Shortest round-trip decimal; integral values without a fraction (``87``, ``0``)."
+    value = float(value)
+    return str(int(value)) if value.is_integer() else repr(value)
+
+
+def _vector(values) -> str:
+    return " ".join(_fmt(v) for v in values)
+
+
+def _euler(rpy) -> str:
+    "URDF fixed-axis rpy as an MJCF ``euler``; every Franka origin turns about one axis, where the two agree."
+    if sum(1 for v in rpy if v != 0) > 1:
+        raise ValueError(f"rpy {rpy} turns about more than one axis")
+    return f' euler="{_vector(rpy)}"' if any(rpy) else ""
+
+
+def _inertial(part: dict, pad: str) -> str:
+    origin = part["origin"]
+    if _triple(str(origin["rpy"])) != (0.0, 0.0, 0.0):
+        raise ValueError("inertial.yaml: a rotated inertia frame is not supported")
+    tensor = _vector(float(part["inertia"][key]) for key in INERTIAL_KEYS)
+    return (f'{pad}<inertial pos="{_vector(_triple(str(origin["xyz"])))}" mass="{_fmt(float(part["mass"]))}" '
+            f'fullinertia="{tensor}" />\n')
+
+
+def generate(franka_ros: Path) -> str:
+    "The MJCF text from a franka_ros checkout."
+    from realm.config.io import load_yaml
+
+    description = franka_ros / "franka_description" / "robots"
+    joints = arm_joints((description / "common/franka_arm.xacro").read_text())
+    hand_rpy = hand_mount((description / "common/franka_robot.xacro").read_text())
+    inertial = load_yaml((description / "common/inertial.yaml").read_text())
+    limits = load_yaml((description / "panda/joint_limits.yaml").read_text())
+
+    lines = [
+        "<!--",
+        "  Reference Franka Panda (arm and Franka Hand) for DROID's IK mapper and Coriolis term. Generated by",
+        "  tooling/robots/panda_mjcf.py; do not edit by hand.",
+        f"  Source: {SOURCE}:",
+        "  robots/common/franka_arm.xacro and franka_robot.xacro (kinematics), robots/common/inertial.yaml",
+        "  (inertials, from Gaz et al., \"Dynamic Identification of the Franka Emika Panda Robot With Retrieval of",
+        "  Feasible Parameters Using Penalty-Based Optimization\", IEEE RA-L 4(4), 2019; link5 centre of mass",
+        "  x = -1.1953e-02 m, supplementary material Table VIII, c5x) and robots/panda/joint_limits.yaml.",
+        "  Copyright 2023 Franka Robotics GmbH, licensed under the Apache License, Version 2.0; see LICENSE and NOTICE",
+        "  in this directory. Changed from the source: converted from URDF/xacro to MJCF; meshes, collision geometry",
+        "  and joint dynamics dropped; velocity actuators bounded by the rated joint velocity and effort; sites added.",
+        "-->",
+        "<mujoco>",
+        '  <compiler angle="radian" />',
+        "  <worldbody>",
+        '    <body name="panda_link0">',
+        '      <site name="base_site" />',
+        _inertial(inertial["link0"], "      ").rstrip("\n"),
+    ]
+    pad = "      "
+    for i in range(1, 8):
+        xyz, rpy, axis = joints[i]
+        if axis != (0.0, 0.0, 1.0):
+            raise ValueError(f"joint{i}: expected axis z, got {axis}")
+        limit = limits[f"joint{i}"]["limit"]
+        position = f' pos="{_vector(xyz)}"' if any(xyz) else ""
+        lines.append(f'{pad}<body name="panda_link{i}"{position}{_euler(rpy)}>')
+        pad += "  "
+        lines.append(_inertial(inertial[f"link{i}"], pad).rstrip("\n"))
+        lines.append(f'{pad}<joint name="panda_joint{i}" axis="0 0 1" '
+                     f'range="{_fmt(float(limit["lower"]))} {_fmt(float(limit["upper"]))}" />')
+    flange_xyz, flange_rpy, _ = joints[8]
+    lines.append(f'{pad}<body name="panda_link8" pos="{_vector(flange_xyz)}"{_euler(flange_rpy)}>')
+    lines.append(f'{pad}  <body name="panda_hand"{_euler(hand_rpy)}>')
+    lines.append(_inertial(inertial["hand"], pad + "    ").rstrip("\n"))
+    lines.append(f'{pad}    <site name="wrist_site" />')
+    lines.append(f"{pad}  </body>")
+    lines.append(f"{pad}</body>")
+    for _ in range(1, 8):
+        pad = pad[:-2]
+        lines.append(f"{pad}</body>")
+    lines += ["    </body>", "  </worldbody>", "  <actuator>"]
+    for i in range(1, 8):
+        limit = limits[f"joint{i}"]["limit"]
+        speed, effort = _fmt(float(limit["velocity"])), _fmt(float(limit["effort"]))
+        lines.append(f'    <velocity name="panda_joint{i}" joint="panda_joint{i}" ctrlrange="-{speed} {speed}" '
+                     f'forcerange="-{effort} {effort}" />')
+    lines += ["  </actuator>", "</mujoco>", ""]
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--franka-ros", type=Path, required=True, help="a franka_ros checkout at ddd2fffd9d")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args(argv)
+    args.out.write_text(generate(args.franka_ros))
+    print(f"wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

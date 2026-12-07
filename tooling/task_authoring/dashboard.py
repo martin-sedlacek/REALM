@@ -1,4 +1,4 @@
-
+"""Streamlit task-authoring workspace (1.x task schema): arrange catalogue objects on a scene support."""
 
 from __future__ import annotations
 
@@ -28,6 +28,10 @@ from save_server import start_save_server
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_ROOT = REPO_ROOT / "realm" / "config"
+TASK_CONFIG_ROOT = CONFIG_ROOT / "tasks"
+HERE = Path(__file__).parent
+SCAN_ALL = {"", "N/A", "NA", "NONE", "ALL"}
 
 
 @st.cache_data(show_spinner="Loading full DROID camera-pose pool…")
@@ -37,6 +41,7 @@ def get_camera_poses(path_text: str):
 
 @st.cache_resource
 def get_save_server(repo_root_text: str, camera_path_text: str, _camera_poses):
+    """One server per (repository, pose table): the path keys the cache, the poses are not hashed."""
     del camera_path_text
     return start_save_server(Path(repo_root_text), _camera_poses)
 
@@ -50,14 +55,7 @@ st.title("REALM Task Authoring")
 st.caption("Arrange asset bounding boxes on a scene footprint and export a REALM task YAML draft.")
 
 roots = default_dataset_roots(REPO_ROOT)
-camera_path = (
-    REPO_ROOT
-    / "realm"
-    / "config"
-    / "env"
-    / "external_sensors"
-    / "camera_extrinsics_droid_realm.yaml"
-)
+camera_path = CONFIG_ROOT / "env" / "external_sensors" / "camera_extrinsics.yaml"
 all_camera_extrinsics = get_camera_poses(str(camera_path))
 save_server, save_url, camera_sample_url = get_save_server(
     str(REPO_ROOT), str(camera_path), all_camera_extrinsics
@@ -71,7 +69,7 @@ with limit_column:
     scan_limit_text = st.text_input("Maximum USD files", value="N/A")
 
 normalized_limit = scan_limit_text.strip().upper()
-if normalized_limit in {"", "N/A", "NA", "NONE", "ALL"}:
+if normalized_limit in SCAN_ALL:
     scan_limit = None
 else:
     try:
@@ -96,9 +94,7 @@ if using_demo:
 else:
     st.success(f"Indexed {len(assets):,} USD assets from `{dataset_text}`.")
 
-task_config_root = REPO_ROOT / "realm" / "config" / "tasks"
-task_paths = sorted(task_config_root.rglob("*.yaml"))
-task_options = {str(path.relative_to(task_config_root)): path for path in task_paths}
+task_options = {str(path.relative_to(TASK_CONFIG_ROOT)): path for path in sorted(TASK_CONFIG_ROOT.rglob("*.yaml"))}
 load_column, upload_column = st.columns(2)
 with load_column:
     selected_task = st.selectbox(
@@ -125,49 +121,39 @@ except (OSError, ValueError, yaml.YAMLError) as error:
 if initial_task_source and initial_task is not None:
     st.success(f"Loaded editable draft from `{initial_task_source}`.")
 
-asset_json = json.dumps(assets).replace("</", "<\\/")
-scene_regions = load_scene_regions(REPO_ROOT / "realm" / "config" / "scenes" / "scenes.yaml")
-scene_json = json.dumps(scene_regions).replace("</", "<\\/")
-task_types = discover_task_types(REPO_ROOT / "realm" / "config" / "tasks")
-task_type_options = "".join(f'<option value="{value}">{value}</option>' for value in task_types)
-existing_task_names = discover_existing_task_names(REPO_ROOT / "realm" / "config" / "tasks")
-drawer_models = load_drawer_cabinet_models(
-    REPO_ROOT / "realm" / "environments" / "perturbations" / "object_sampling.py"
-)
-droid_categories = load_droid_categories(REPO_ROOT / "realm" / "config" / "objects" / "categories.yaml")
+
+def script_json(value) -> str:
+    """JSON safe to inline in a <script> element."""
+    return json.dumps(value).replace("</", "<\\/")
+
+
 camera_extrinsics = sample_opposite_camera_pair(all_camera_extrinsics, random.SystemRandom())
 if initial_task:
     for value in (initial_task.get("camera_extrinsics") or {}).values():
         if isinstance(value, str) and value in all_camera_extrinsics:
             camera_extrinsics[value] = all_camera_extrinsics[value]
-robot_mesh_root = (
-    REPO_ROOT
-    / "data"
-    / "datasets_og391"
-    / "omnigibson-robot-assets"
-    / "source"
-    / "franka"
-    / "meshes"
-    / "collision"
-)
-robot_mesh_json = json.dumps(load_panda_preview_meshes(robot_mesh_root), separators=(",", ":"))
-template_path = Path(__file__).with_name("workspace.html")
-workspace = template_path.read_text(encoding="utf-8")
-workspace = workspace.replace("__ASSET_CATALOG__", asset_json).replace("__SCENE_REGIONS__", scene_json)
-workspace = workspace.replace("__TASK_TYPE_OPTIONS__", task_type_options)
-workspace = workspace.replace("__EXISTING_TASK_NAMES__", json.dumps(existing_task_names))
-workspace = workspace.replace("__DRAWER_MODELS__", json.dumps(drawer_models))
-workspace = workspace.replace("__DROID_CATEGORIES__", json.dumps(droid_categories))
-workspace = workspace.replace("__CAMERA_EXTRINSICS__", json.dumps(camera_extrinsics))
-workspace = workspace.replace("__INITIAL_TASK__", json.dumps(initial_task).replace("</", "<\\/"))
-workspace = workspace.replace("__SAVE_URL__", json.dumps(save_url))
-workspace = workspace.replace("__CAMERA_SAMPLE_URL__", json.dumps(camera_sample_url))
-workspace = workspace.replace("__ROBOT_MESHES__", robot_mesh_json)
-workspace = workspace.replace("__THREE_JS__", Path(__file__).with_name("three.min.js").read_text(encoding="utf-8"))
-workspace = workspace.replace(
-    "__ORBIT_CONTROLS_JS__",
-    Path(__file__).with_name("OrbitControls.js").read_text(encoding="utf-8"),
-)
+robot_mesh_root = REPO_ROOT / "data/datasets_og391/omnigibson-robot-assets/source/franka/meshes/collision"
+# Placeholders of workspace.html, substituted in this order.
+placeholders = {
+    "__ASSET_CATALOG__": script_json(assets),
+    "__SCENE_REGIONS__": script_json(load_scene_regions(CONFIG_ROOT / "scenes" / "scenes.yaml")),
+    "__TASK_TYPE_OPTIONS__": "".join(f'<option value="{value}">{value}</option>'
+                                     for value in discover_task_types(TASK_CONFIG_ROOT)),
+    "__EXISTING_TASK_NAMES__": json.dumps(discover_existing_task_names(TASK_CONFIG_ROOT)),
+    "__DRAWER_MODELS__": json.dumps(load_drawer_cabinet_models(
+        REPO_ROOT / "realm" / "environments" / "perturbations" / "object_sampling.py")),
+    "__DROID_CATEGORIES__": json.dumps(load_droid_categories(CONFIG_ROOT / "objects" / "categories.yaml")),
+    "__CAMERA_EXTRINSICS__": json.dumps(camera_extrinsics),
+    "__INITIAL_TASK__": script_json(initial_task),
+    "__SAVE_URL__": json.dumps(save_url),
+    "__CAMERA_SAMPLE_URL__": json.dumps(camera_sample_url),
+    "__ROBOT_MESHES__": json.dumps(load_panda_preview_meshes(robot_mesh_root), separators=(",", ":")),
+    "__THREE_JS__": (HERE / "three.min.js").read_text(encoding="utf-8"),
+    "__ORBIT_CONTROLS_JS__": (HERE / "OrbitControls.js").read_text(encoding="utf-8"),
+}
+workspace = (HERE / "workspace.html").read_text(encoding="utf-8")
+for placeholder, value in placeholders.items():
+    workspace = workspace.replace(placeholder, value)
 components.html(workspace, height=940, scrolling=True)
 
 with st.expander("How coordinates map to REALM"):

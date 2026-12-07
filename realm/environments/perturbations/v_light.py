@@ -1,77 +1,42 @@
+"""V-LIGHT: one log-uniform brightness, then one colour temperature (uniform in mired), on every light."""
 from __future__ import annotations
-from realm.config.shared import LIGHT_INTENSITY_RANGE, LIGHT_COLOR_MEAN, LIGHT_COLOR_STD
 
 import numpy as np
-from typing import TYPE_CHECKING
 
-import omnigibson as og
-import omnigibson.lazy as lazy
-
-if TYPE_CHECKING:
-    from realm.environments.env_dynamic import RealmEnvironmentDynamic
-
-#: Intensity draw (lux): spans dim indoor lighting to studio-bright.
-
-#: Color noise: per-channel normal around a warm white (8-bit RGB), then normalised to [0, 1].
+from realm import plan_math as pm
+from realm.config.shared import LIGHT_SCALE_RANGE, LIGHT_TEMPERATURE_RANGE_K
 
 
-def v_light(env: "RealmEnvironmentDynamic", intensity=None) -> None:
-    """Set every scene light to one shared random intensity and a slightly noised warm color.
+def blackbody_rgb(kelvin: float) -> list:
+    """RGB of a blackbody at ``kelvin`` (1000-40000 K), largest channel 1 (Tanner Helland's CIE 1964 fit)."""
+    t = float(np.clip(kelvin, 1000.0, 40000.0)) / 100.0
+    if t <= 66.0:
+        red = 255.0
+        green = 99.4708025861 * pm.log(t) - 161.1195681661
+        blue = 0.0 if t <= 19.0 else 138.5177312231 * pm.log(t - 10.0) - 305.0447927307
+    else:
+        red = 329.698727446 * pm.power(t - 60.0, -0.1332047592)
+        green = 288.1221695283 * pm.power(t - 60.0, -0.0755148492)
+        blue = 255.0
+    rgb = np.clip([red, green, blue], 0.0, 255.0)
+    return [float(v) for v in rgb / rgb.max()]
 
-    Mutates only the scene's light prims (via USD writes); nothing on @env changes. Raises if the
-    scene exposes no light prims, rather than silently leaving the scene unperturbed.
-    """
-    if intensity is None:
-        intensity = np.random.uniform(*LIGHT_INTENSITY_RANGE)
 
-    def find_lights_recursive(obj): # TODO: move the search to new scene instantiation, pointless to call it everytime unless we are swapping scene
-        lights = []
-        if "light" in obj.name:
-            lights.append(obj)
+def draw_light(rng) -> dict:
+    """The V-LIGHT draw both engines record: ``scale`` then ``kelvin`` (two uniform draws)."""
+    scale = pm.exp(rng.uniform(pm.log(LIGHT_SCALE_RANGE[0]), pm.log(LIGHT_SCALE_RANGE[1])))
+    lo, hi = (1e6 / k for k in LIGHT_TEMPERATURE_RANGE_K)
+    kelvin = float(1e6 / rng.uniform(hi, lo))
+    return {"scale": scale, "kelvin": kelvin, "color": blackbody_rgb(kelvin)}
 
-        if hasattr(obj, "_links"):
-            for link in obj._links.values():
-                lights.extend(find_lights_recursive(link))
 
-        return lights
-
-    all_lights = []
-    for obj in env.omnigibson_env.scene.objects:
-        all_lights.extend(find_lights_recursive(obj))
-
-    color = np.random.normal(loc=np.array(LIGHT_COLOR_MEAN), scale=LIGHT_COLOR_STD, size=(3,))
-    color = np.clip(color, 0, 255).astype(float) / 255.0
-
-    # Collect the actual light prims under each candidate link.
-    #
-    # This used to build the path by hand as "/World/scene_0" + <relative link path> + "/light_0".
-    # In OG 3.9.1 the light sits one level deeper -- ".../<link>/lights/light_0" -- so every lookup
-    # returned an invalid prim, the `continue` below swallowed it, and V-LIGHT silently did nothing
-    # while still passing the integrity test. Searching the link's subtree for prims that actually
-    # carry `inputs:intensity` avoids depending on that layout at all, and also drops the hardcoded
-    # scene index (which was already flagged as wrong for vectorized envs).
-    light_prims = []
-    for light_link in all_lights:
-        link_prim = lazy.omni.isaac.core.utils.prims.get_prim_at_path(light_link.prim_path)
-        if link_prim is None or not link_prim.IsValid():
-            # The recursive search also returns links that do not contain a light; skip those.
-            continue
-        for prim in lazy.pxr.Usd.PrimRange(link_prim):
-            if prim.HasAttribute("inputs:intensity"):
-                light_prims.append(prim)
-
-    # Fail loudly rather than returning a silently unperturbed scene -- a no-op here would quietly
-    # turn every V-LIGHT evaluation into a duplicate of the Default condition.
-    if not light_prims:
-        raise RuntimeError(
-            f"V-LIGHT found {len(all_lights)} light link(s) but no light prims carrying "
-            "'inputs:intensity' underneath them -- the scene's light prim layout has changed."
-        )
-
-    # OG 3.9.1 (Fabric Scene Delegate) requires USD writes to be inside this context, and the
-    # context must not be nested, so every light is written in one block.
-    with og.sim.editing_usd():
-        for light_prim in light_prims:
-            light_prim.GetAttribute("inputs:intensity").Set(intensity)
-            if light_prim.HasAttribute("inputs:color"):
-                light_prim.GetAttribute("inputs:color").Set(lazy.pxr.Gf.Vec3f(*color))
+def v_light(spec, rng, ctx) -> None:
+    light = draw_light(rng)
+    if not spec.lights:
+        raise RuntimeError("V-LIGHT found no LightSpec on the stage -- the scene would be unperturbed")
+    for entry in spec.lights:
+        entry.intensity = float(entry.intensity) * light["scale"]
+        entry.color = list(light["color"])
+    spec.extras["light"] = dict(scale=light["scale"], kelvin=light["kelvin"], color=list(light["color"]))
+    spec.notes.append(f"V-LIGHT: intensity x{light['scale']:.2f} colour {light['kelvin']:.0f} K "
+                      f"{[round(c, 3) for c in light['color']]}")

@@ -1,156 +1,77 @@
-import ast
+from __future__ import annotations
+
+import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 import plotly.graph_objects as go
 
-from ._markers import mpl_marker_to_plotly
+from ..columns import parse_list, timestep_column
+from ._common import group_decorations, model_marker
+from .stage_analysis import without_per_task_excluded
+
+
+def _stage_durations(timesteps, n_stages):
+    """Steps spent in each stage from cumulative stage-completion steps, NaN-padded to ``n_stages``."""
+    durations = list(np.diff(timesteps, prepend=0)) if isinstance(timesteps, list) and timesteps else []
+    return durations + [np.nan] * (n_stages - len(durations))
 
 
 def plot_task_progression_timesteps_per_task(df, model_to_marker=None, model_to_color=None, title=None, fontsize=12):
-    col_name = None
-    for col in ['task_progression_timesteps', 'task_progression_timestamps', 'task_progression_timstamps']:
-        if col in df.columns:
-            col_name = col
-            break
-
+    """One bar per (task, model), stacked by the mean number of steps spent in each stage."""
+    col_name = timestep_column(df)
     if col_name is None or 'task' not in df.columns:
         return go.Figure()
-
-    if 'perturbation' in df.columns:
-        df_filtered = df[~df['perturbation'].astype(str).str.contains('SB-VRB')].copy()
-    else:
-        df_filtered = df.copy()
-
-    if df_filtered.empty:
+    df_plot = without_per_task_excluded(df)
+    if df_plot.empty:
         return go.Figure()
 
-    df_plot = df_filtered.copy()
     unique_models = sorted(df_plot['model'].unique()) if 'model' in df_plot.columns else ['Unknown']
     unique_tasks = sorted(df_plot['task'].unique())
-
     try:
-        df_plot['parsed_ts'] = df_plot[col_name].apply(
-            lambda x: ast.literal_eval(x) if isinstance(x, str) else x
-        )
-
+        df_plot['parsed_ts'] = df_plot[col_name].apply(parse_list)
         max_stages = df_plot['parsed_ts'].apply(lambda x: len(x) if isinstance(x, list) else 0).max()
         if max_stages == 0:
             return go.Figure()
-
-        def get_durations(ts_list):
-            if not isinstance(ts_list, list) or len(ts_list) == 0:
-                return []
-            durations = []
-            prev_ts = 0
-            for ts in ts_list:
-                durations.append(ts - prev_ts)
-                prev_ts = ts
-            return durations
-
-        # Build stage color list from viridis
         cmap = plt.get_cmap('viridis')
         stage_colors = [mcolors.to_hex(cmap(i / max_stages)) for i in range(max_stages)]
 
-        n_models = len(unique_models)
-        n_tasks = len(unique_tasks)
-        x_offset_width = 0.8 / n_models
-
-        # Compute mean durations per (task, model, stage)
-        mean_durations = {}  # (model, stage_idx) -> list of mean durations per task
+        # (model, stage) -> mean steps in that stage, per task
+        mean_durations = {}
         for model in unique_models:
-            model_df = df_plot[df_plot['model'] == model].copy()
-            if model_df.empty:
-                for s in range(max_stages):
-                    mean_durations[(model, s)] = [0.0] * n_tasks
-                continue
-
-            model_df['durations'] = model_df['parsed_ts'].apply(get_durations)
-            model_df['durations'] = model_df['durations'].apply(
-                lambda x: x + [np.nan] * (max_stages - len(x))
-            )
-            durations_df = pd.DataFrame(model_df['durations'].tolist(), index=model_df.index)
-            durations_df['task'] = model_df['task']
-
-            task_means = durations_df.groupby('task').mean().reindex(unique_tasks).fillna(0)
+            model_df = df_plot[df_plot['model'] == model]
+            durations = pd.DataFrame([_stage_durations(ts, max_stages) for ts in model_df['parsed_ts']],
+                                     index=model_df.index)
+            durations['task'] = model_df['task']
+            task_means = durations.groupby('task').mean().reindex(unique_tasks).fillna(0)
             for s in range(max_stages):
-                mean_durations[(model, s)] = task_means[s].values.tolist() if s in task_means.columns else [0.0] * n_tasks
+                mean_durations[(model, s)] = task_means[s].values.tolist() if s in task_means.columns else [0.0] * len(unique_tasks)
 
-        # Build (task, model) pairs for x positions
-        task_model_pairs = [(task, model) for task in unique_tasks for model in unique_models]
+        task_model_pairs = [(t_idx, task, model) for t_idx, task in enumerate(unique_tasks) for model in unique_models]
         n_bars = len(task_model_pairs)
-        x_positions = np.arange(n_bars)
-
         fig = go.Figure(layout=dict(title=dict(text='')))
-
         for stage_idx in range(max_stages):
-            y_vals = []
-            for task, model in task_model_pairs:
-                t_idx = unique_tasks.index(task)
-                y_vals.append(mean_durations[(model, stage_idx)][t_idx])
-
+            y_vals = [mean_durations[(model, stage_idx)][t_idx] for t_idx, _, model in task_model_pairs]
             fig.add_trace(go.Bar(
-                x=x_positions.tolist(),
+                x=list(range(n_bars)),
                 y=y_vals,
                 name=f'Stage {stage_idx + 1}',
                 marker_color=stage_colors[stage_idx],
                 marker_line_width=0,
                 opacity=0.8,
-                hovertemplate=[
-                    f'{task} / {model}<br>Stage {stage_idx + 1}: {y_vals[j]:.1f} steps<extra></extra>'
-                    for j, (task, model) in enumerate(task_model_pairs)
-                ],
+                hovertemplate=[f'{task} / {model}<br>Stage {stage_idx + 1}: {y:.1f} steps<extra></extra>'
+                               for (_, task, model), y in zip(task_model_pairs, y_vals)],
             ))
 
-        # Markers above stacked bars
         if model_to_marker:
-            bar_totals = []
-            for j, (task, model) in enumerate(task_model_pairs):
-                t_idx = unique_tasks.index(task)
-                total = sum(mean_durations[(model, s)][t_idx] for s in range(max_stages))
-                bar_totals.append(total)
-
-            for j, (task, model) in enumerate(task_model_pairs):
+            bar_totals = [sum(mean_durations[(model, s)][t_idx] for s in range(max_stages))
+                          for t_idx, _, model in task_model_pairs]
+            for j, (_, _, model) in enumerate(task_model_pairs):
                 if model in model_to_marker and bar_totals[j] > 0:
-                    fig.add_trace(go.Scatter(
-                        x=[int(x_positions[j])],
-                        y=[bar_totals[j] + max(bar_totals) * 0.02 + 1],
-                        mode='markers',
-                        marker=dict(symbol=mpl_marker_to_plotly(model_to_marker[model]), color='black', size=7),
-                        showlegend=False,
-                        hoverinfo='skip',
-                    ))
+                    fig.add_trace(model_marker(j, bar_totals[j] + max(bar_totals) * 0.02 + 1,
+                                               model_to_marker[model], size=7))
 
-        # Task group separators and labels
-        shapes = []
-        annotations = []
-        for t_idx, task in enumerate(unique_tasks):
-            bar_start = t_idx * n_models
-
-            if t_idx > 0:
-                shapes.append(dict(
-                    type='line',
-                    x0=float(x_positions[bar_start]) - 0.5,
-                    x1=float(x_positions[bar_start]) - 0.5,
-                    y0=0, y1=1,
-                    line=dict(color='gray', width=0.8, dash='dash'),
-                    xref='x', yref='paper',
-                ))
-
-            center_x = float(bar_start + (n_models - 1) / 2)
-            annotations.append(dict(
-                x=center_x,
-                y=-0.12,
-                xref='x', yref='paper',
-                text=task,
-                showarrow=False,
-                textangle=-45,
-                font=dict(size=max(8, fontsize - 2)),
-                xanchor='right',
-                yanchor='top',
-            ))
-
+        shapes, annotations = group_decorations(unique_tasks, range(0, n_bars, len(unique_models)), n_bars, fontsize)
         fig.update_layout(
             barmode='stack',
             shapes=shapes,
@@ -169,9 +90,7 @@ def plot_task_progression_timesteps_per_task(df, model_to_marker=None, model_to_
         )
         if title:
             fig.update_layout(title=dict(text=title, font=dict(size=fontsize + 2)))
-
         return fig
-
     except Exception as e:
         import streamlit as st
         st.error(f"Error plotting average timesteps: {e}")

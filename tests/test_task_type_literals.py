@@ -2,18 +2,18 @@
 
 WHY THIS EXISTS
 ---------------
-`realm/config/tasks/REALM_DROID10/*/default.yaml` is the only producer of `task_type`. Ten configs
-declare seven distinct values. A comparison against anything else is silently constant False --
+The task configs under `realm/config/tasks/` (the REALM10 twins, the shared suites) are the only
+producers of `task_type` (the planners read nothing else). A comparison against anything else is silently constant False --
 Python does not warn, the branch simply never runs, and nothing downstream can tell "this condition
 is never true" apart from "this condition happens not to hold right now".
 
 That is not hypothetical. `"open_close_drawer"` was compared against at two live sites and is not a
 value any config has ever produced, in this checkout OR in the pre-port 1.1.1 tree
-(`realm/environments/env_base.py` and `realm/eval.py` in the original implementation):
+(the 1.x `realm/environments/env_base.py` and `realm/eval.py`):
 
   * `realm/rollout.py` -- selects the SECOND exterior camera for the drawer tasks. Constant False
     means `--multi-view` drawer runs fed the policy the first camera, for every run ever recorded.
-  * `realm/environments/task_progression.py::check_reach_condition` -- the touch-only REACH branch
+  * `realm/environments/task_progression.py` (1.x `check_reach_condition`) -- the touch-only REACH branch
     for cabinets. Constant False means drawer REACH was scored by centre-to-centre distance to the
     cabinet origin, which is not a point the robot can reach for.
 
@@ -21,9 +21,9 @@ The second one also compared `self.task_progression` -- an `OrderedDict` of stag
 a list of strings, which cannot be True for a reason unrelated to the string being wrong. Both
 failure modes are checked below.
 
-STATIC, and deliberately so: no container, no simulator, no GPU, ~0.05 s on the login python. The
-run-time behaviour of the fixed predicate is covered by tests/test_rollout_camera_selection.py,
-which needs the container because `realm.rollout` imports omnigibson.
+STATIC, and deliberately so: no container, no simulator, no GPU, ~0.05 s on the login python.
+The 1.x task suites archived under realm/config/tasks/_legacy_1x/ are not consulted: only the
+configs the 2.0 planner can load produce a task_type.
 
 WHAT IT DOES NOT SEE. Only `==`, `!=`, `in` and `not in` against a string constant or a
 list/tuple/set of them, with the name reached as `x.task_type`, `task_type`, `d["task_type"]` or
@@ -43,6 +43,8 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 TASK_CFG_GLOB = "realm/config/tasks/**/*.yaml"
+# 1.x suites kept for reference; the planner refuses them (schema 1), so they declare nothing.
+LEGACY_DIR = "_legacy_1x"
 # Scanned trees. tests/ is excluded on purpose: a test is allowed to name a task type that no
 # config declares, in order to assert what happens to it.
 SCAN_ROOTS = ("realm", "examples")
@@ -58,6 +60,8 @@ def _declared_task_types():
 
     declared = {}
     for path in sorted(PROJECT_ROOT.glob(TASK_CFG_GLOB)):
+        if LEGACY_DIR in path.parts:
+            continue
         try:
             cfg = yaml.safe_load(path.read_text())
         except Exception:

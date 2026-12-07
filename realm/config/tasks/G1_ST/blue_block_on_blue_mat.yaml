@@ -1,0 +1,210 @@
+name: blue_block_on_blue_mat
+suite: G1_ST
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_ST/blocks/blue_block_on_blue_mat.yaml
+task_type: put
+prompt: Put the blue block on the blue mat.
+nouns:
+  object: blue block
+  target: blue mat
+  verb: Put
+rubric:
+  place_check: 'on'
+  move_close_to: aabb
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PLACE_INTO: 15
+objects:
+- name: blue_block
+  role: main
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.15
+    - 0.35
+    - 0.8
+    - 1.0
+  bounding_box:
+  - 0.045
+  - 0.045
+  - 0.045
+  xy_torso:
+  - 0.28
+  - 0.1396
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.953717
+  - 0.3007058
+  centre_z_above_table: 0.0325
+  scale:
+  - 0.045
+  - 0.045
+  - 0.045
+- name: blue_mat
+  role: target
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.15
+    - 0.35
+    - 0.8
+    - 1.0
+  bounding_box:
+  - 0.1
+  - 0.1
+  - 0.008
+  xy_torso:
+  - 0.35
+  - 0.2596
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.014
+  scale:
+  - 0.1
+  - 0.1
+  - 0.008
+- name: red_block
+  role: distractor
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.8
+    - 0.12
+    - 0.12
+    - 1.0
+  bounding_box:
+  - 0.045
+  - 0.045
+  - 0.045
+  xy_torso:
+  - 0.37
+  - 0.0996
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0325
+  scale:
+  - 0.045
+  - 0.045
+  - 0.045
+- name: green_block
+  role: distractor
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.2
+    - 0.66
+    - 0.32
+    - 1.0
+  bounding_box:
+  - 0.045
+  - 0.045
+  - 0.045
+  xy_torso:
+  - 0.29
+  - -0.0604
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.9848078
+  - 0.1736482
+  centre_z_above_table: 0.0325
+  scale:
+  - 0.045
+  - 0.045
+  - 0.045
+- name: yellow_block
+  role: distractor
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.92
+    - 0.8
+    - 0.15
+    - 1.0
+  bounding_box:
+  - 0.045
+  - 0.045
+  - 0.045
+  xy_torso:
+  - 0.38
+  - -0.0004
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.9961947
+  - -0.0871557
+  centre_z_above_table: 0.0325
+  scale:
+  - 0.045
+  - 0.045
+  - 0.045
+- name: red_mat
+  role: distractor
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.8
+    - 0.12
+    - 0.12
+    - 1.0
+  bounding_box:
+  - 0.1
+  - 0.1
+  - 0.008
+  xy_torso:
+  - 0.47
+  - 0.1796
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.014
+  scale:
+  - 0.1
+  - 0.1
+  - 0.008
+- name: green_mat
+  role: distractor
+  asset:
+    source: primitive
+    primitive_type: Cube
+    rgba:
+    - 0.2
+    - 0.66
+    - 0.32
+    - 1.0
+  bounding_box:
+  - 0.1
+  - 0.1
+  - 0.008
+  xy_torso:
+  - 0.42
+  - -0.1204
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.014
+  scale:
+  - 0.1
+  - 0.1
+  - 0.008
+prompt_variants:
+  S-LANG:
+  - Pick up the blue block and place it on the blue mat.
+  - Move the blue block on the blue mat.
+realm_scene: Pomaria_1_int/Table

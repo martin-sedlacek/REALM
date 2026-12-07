@@ -1,0 +1,32 @@
+name: pick_soda_can
+suite: GRASP_BENCH
+source: synthetic grasp-physics benchmark
+task_type: pick
+prompt: Pick up the can.
+nouns:
+  object: can
+  target: null
+  verb: Pick
+rubric:
+  lift_requires_grasp: true
+objects:
+- name: obj
+  role: main
+  asset:
+    source: registry
+    key: food_beverage_can_b01
+    category: can_of_soda
+  bounding_box:
+  - 0.066
+  - 0.066
+  - 0.12
+  xy_torso:
+  - 0.32
+  - 0.12
+  orientation_torso_xyzw:
+  - 0
+  - 0
+  - 0
+  - 1
+  centre_z_above_table: 0.062
+prompt_variants: {}

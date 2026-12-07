@@ -52,3 +52,85 @@ turn_faucet:
   - MOVE_JOINT_SMALL
   - MOVE_JOINT_LARGE
   - MOVE_JOINT_FULL
+put_all:
+  - REACH
+  - GRASP
+  - PLACE_INTO
+  - PLACE_ALL
+yubi_eval:                # a YUBI-Real2Sim task scored by its own headline test (rubric.yubi)
+  - YUBI_EVAL
+arrange:
+  - REACH
+  - GRASP
+  - ARRANGED
+stack_pyramid:
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - PYRAMID
+upright:
+  - REACH
+  - GRASP
+  - UPRIGHT
+push_to:
+  - REACH
+  - TOUCH
+  - ON_TARGET
+place_on_mark:            # picked and set down, released, over a flat mark (Specialist pick-and-place)
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - ON_TARGET
+hang:
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - MOVE_CLOSE
+  - HUNG
+open_lid:
+  - REACH
+  - OPEN_JOINT_SMALL
+  - OPEN_JOINT_LARGE
+close_lid:
+  - REACH
+  - CLOSE_JOINT_SMALL
+  - CLOSE_JOINT_LARGE
+  - CLOSE_JOINT_FULL
+put_into_open:
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - MOVE_CLOSE
+  - PLACE_INTO
+pick_from_open:
+  - REACH
+  - GRASP
+  - LIFT_LARGE
+put_and_close:
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - MOVE_CLOSE
+  - PLACE_INTO
+  - CLOSE_JOINT_LARGE
+carry_two_hands:          # a part too wide for one hand, carried with both (G1-D msv-demo-simple)
+  - REACH
+  - GRASP_BOTH
+  - LIFT_LARGE
+  - MOVE_CLOSE
+  - PLACE_INTO
+handover_put_all:         # objects passed right -> left in mid-air, then put away (G1 Store_Coins)
+  - REACH
+  - GRASP
+  - PLACE_INTO
+  - PLACE_ALL
+conveyor_sort:            # G1-D conveyor recordings: crate off the belt, emptied into one bin, put into another
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - PLACE_ALL
+cap_pen:                  # the cap put back on the pen with both hands (G1 Cap_The_Pen)
+  - REACH
+  - GRASP
+  - LIFT_SLIGHT
+  - CAPPED

@@ -1,0 +1,48 @@
+# Hint phrases of REALM's one mass rule (realm/assets/mass_rule.py; loaded by mass_rule.phrase_tables).
+# Hand-maintained. A phrase is lower-case words as mass_rule.normalise writes a hint ("can_of_soda" ->
+# "can of soda"); a hint matches a phrase as whole words. Order matters: the first override class that
+# matches wins, and of noun phrases of equal length at the same place the first listed wins.
+# The class names are mass_rule.CLASSES keys. tests/test_mass_rule.py checks that every catalogue and
+# registry noun resolves to a class (or is a listed gap). Editing this file changes spawned masses (both
+# engines) and plans: rerun tooling/placement/plan_masses.py and review its diff.
+
+# Hint phrases that override the material bindings: what is inside dominates the mass.
+override_phrases:
+  liquid_filled: [can, soda, bottle, jar, carton, juice, juice box, milk, yogurt, beverage, drink, condiment, ketchup,
+                  sauce, puree, disinfectant, soap dispenser, spray bottle, thermos, canned, tin can, jug]
+  packaged: [chips, crisps, bag of, snack, cereal, wipes, sugar packet, packet]
+  inflated: [soccer ball, football, basketball, volleyball, beach ball, balloon, inflatable]
+  foam: [sponge]
+
+# Hint phrases that look like an override but are not (an empty bin is no liquid).
+not_override_phrases: [trash can, garbage can, watering can, can opener, bottle opener, bottle cap, jar lid, ball pen,
+                       ballpoint]
+
+# Colour words that are also nouns: before another word they are adjectives ("orange block" is a block), unless
+# the other words name no noun ("lemon half" stays a lemon).
+colour_words: [orange, lime, lemon, peach, plum, chocolate, brick]
+
+# Category nouns (catalogue / registry categories and instruction nouns) -> class, when no material binding
+# names one.
+noun_classes:
+  steel: [spoon, teaspoon, tablespoon, fork, knife, cutlery, wrench, spanner, screwdriver, pliers, pruner, scissors,
+          hammer, corkscrew, trowel, pan, frying pan, saucepan, pot, kettle, key, hex key, ratchet, socket, coin,
+          ladle, whisk, tongs, nail, screw, bolt, padlock, can opener, bottle opener]
+  glass: [glass, wineglass, goblet, beaker, test tube, flask, light bulb, bulb]
+  ceramic: [mug, cup, teacup, coffee cup, plate, bowl, saucer, teapot, dish, vase, flowerpot, pot plant]
+  paper: [paper, box, book, notebook, envelope, napkin, tissue, paper towel, paper cup, newspaper, magazine, card, ticket]
+  plastic: [pen, marker, pen cap, bottle cap, jar lid, tray, klt, bin, crate, container, bucket, toy, dice, glue stick,
+            tape, cellulose tape, remote, keyboard, mouse, inhaler, brush, ball, toothbrush, comb, eyeglasses,
+            glasses, cup holder, desk organizer, pencil holder, lunch box, toolbox, storage box,
+            shopping basket, trash can, garbage can, watering can, helmet, lid, switch, camera, digital camera,
+            pitcher, dental floss]
+  wood: [pencil, chopsticks, cutting board, rolling pin, wicker basket, basket, toy box, spatula, block, drawer]
+  fabric: [hat, towel, cloth, glove, sock, shirt, pillow, plush, bandage, bag]
+  produce: [apple, half apple, banana, orange, lemon, lime, tangerine, plum, peach, pear, grape, kiwi, mango,
+            strawberry, carrot, potato, tomato, onion, garlic, pepper, bell pepper, avocado, cucumber, eggplant,
+            mushroom, fruit, vegetable, egg, corn, broccoli, flower, dahlia flower]
+  baked: [bread, loaf, muffin, cupcake, cookie, croissant, donut, doughnut, cake, bagel, bun, pastry, toast, waffle]
+  food: [chocolate, chocolate bar, cheese, butter, granola bar, sandwich, candy, sugar]
+  wax: [candle, crayon, soap, bar soap]
+  stone: [rock, stone, brick, pebble]
+  cork: [cork]

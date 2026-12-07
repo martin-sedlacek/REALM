@@ -1,0 +1,117 @@
+name: spoon_in_organizer
+suite: G1_ST
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_ST/shopping/spoon_in_organizer.yaml
+task_type: put
+prompt: Put the spoon into the organizer.
+nouns:
+  object: spoon
+  target: organizer
+  verb: Put
+rubric:
+  place_check: inside
+  move_close_to: aabb
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PLACE_INTO: 15
+  rim_margin: 0.0
+objects:
+- name: tablespoon
+  role: main
+  asset:
+    source: registry
+    key: palatial_d00785_spoon_w
+    category: tablespoon
+  bounding_box:
+  - 0.158
+  - 0.044
+  - 0.022
+  xy_torso:
+  - 0.29
+  - -0.1704
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.021
+- name: organizer
+  role: target
+  asset:
+    source: registry
+    key: palatial_d00414_drawer_organizer
+    category: desk_organizer
+  bounding_box:
+  - 0.14
+  - 0.1953
+  - 0.0476
+  xy_torso:
+  - 0.42
+  - -0.1304
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0338
+- name: basket
+  role: distractor
+  asset:
+    source: registry
+    key: storage_basket_plastic_mini_a01
+    category: shopping_basket
+  bounding_box:
+  - 0.1845
+  - 0.119
+  - 0.091
+  xy_torso:
+  - 0.46
+  - 0.0996
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0555
+- name: juice_box
+  role: distractor
+  asset:
+    source: registry
+    key: food_beverage_boxedDrink_a01
+    category: box_of_apple_juice
+  bounding_box:
+  - 0.045
+  - 0.066
+  - 0.1
+  xy_torso:
+  - 0.3
+  - 0.0496
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.06
+- name: toothbrush
+  role: distractor
+  asset:
+    source: registry
+    key: realm_toothbrush
+    category: toothbrush
+  bounding_box:
+  - 0.17
+  - 0.014
+  - 0.019
+  xy_torso:
+  - 0.27
+  - 0.2196
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0195
+prompt_variants:
+  S-LANG:
+  - Pick up the spoon and place it into the organizer.
+  - Move the spoon into the organizer.
+realm_scene: Pomaria_1_int/Table

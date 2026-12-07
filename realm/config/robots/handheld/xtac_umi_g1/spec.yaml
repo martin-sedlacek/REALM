@@ -1,0 +1,1118 @@
+# Xense XTac-UMI-G1 handheld master pair: the realm.handheld/1 device spec (schema: realm/robots/handheld/README.md,
+# "Device spec schema"). Device lane umi-xtac. This file is the single source for the device: the top-level blocks
+# are what realm.robots.handheld.spec.load_spec reads; `extras.device` keeps every value with its source, status
+# (measured / derived / assumed / reference) or `missing` marker, and the analysis results behind them
+# (tooling/handheld/xtac/README.md; `python -m tooling.handheld.xtac.spec` checks that the two agree).
+#
+# Frames: B = <side>_base_link of the master URDF (origin at the shell's rear face centre, +Z tool axis, +Y the
+# device's left finger). Both hands are separate CAD models (`sides`), with the same link and joint names here:
+# base_link, left_finger (<side>_left_link, +Y; joint <side>_left_joint), right_finger (<side>_right_link, -Y, the
+# driven <side>_right_joint).
+# Values the sources do not give are `{missing: ...}` and take realm/config/robots/handheld/defaults.yaml at load.
+# Meshes are read from an XTac-UMI-Description clone at ${REALM_XTAC_DESCRIPTION} (MIT; never copied into the tree).
+schema: realm.handheld/1
+device: xtac_umi_g1
+profile: UMI_xtac_g1
+description: Xense XTac-UMI-G1 handheld master pair (left + right), the TacVerse collection device
+provenance: ['XTac-UMI-Description 7ddf6d2 (v0.2.0, MIT): master URDFs, meshes, frames, tracker datum', 'TacCap-Gripper SDK 56bcb1a (Apache-2.0):
+    wrist fisheye model and the 640x480 REFERENCE intrinsics (not per unit)', 'TacVerse card + TacVerse-Samples on ModelScope (CC BY-SA 4.0),
+    read 2026-11-27: 6D wire, mirrored-v1, extrinsics, envelopes', 'tooling/handheld/xtac (cad.py, analyze.py, silhouette.py): every derived value;
+    per-value sources in extras.device', jaw.map is the CAD pad gap vs finger angle (derived); gripper.pos -> finger angle is ASSUMED linear (endpoints
+    sourced), 'mass, com, inertia, jaw force limit and camera latency are missing from every source: the framework defaults fill them']
+mesh_root: ${REALM_XTAC_DESCRIPTION}
+base_link: base_link
+tcp:
+  position: [0.036575, 0.0, 0.181924]
+  quat_xyzw: [0, 0, 0, 1]
+sides:
+  left:
+    urdf: ros/taccap_master_description/urdf/taccap_g1_master_left.urdf
+    links:
+      base_link:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.077266, 0.086322, 0.082682]
+          pose:
+            position: [-0.014983, -0.004156, 0.031359]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link3.STL
+          size: [0.033462, 0.039182, 0.064225]
+          pose:
+            position: [-0.032054, -0.023651, 0.014053]
+            quat_xyzw: [-0.544120602, 0.720176226, 0.3290249, 0.277527635]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/base_link.STL
+          size: [0.09583, 0.094633, 0.148532]
+          pose:
+            position: [0.02065, 0.0, 0.024785]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.82, 0.81, 0.79, 1.0]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link3.STL
+          size: [0.033462, 0.039182, 0.064225]
+          pose:
+            position: [-0.032054, -0.023651, 0.014053]
+            quat_xyzw: [-0.544120602, 0.720176226, 0.3290249, 0.277527635]
+          rgba: [0.82, 0.81, 0.79, 1.0]
+        visual_fallback: collision
+      left_finger:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.015945, 0.011651, 0.014996]
+          pose:
+            position: [0.021989, -0.01413, 0.144924]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link2.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link2.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.65, 0.7, 0.71, 1.0]
+        visual_fallback: collision
+      right_finger:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.015945, 0.011651, 0.014996]
+          pose:
+            position: [0.021861, 0.01413, 0.144924]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link1.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/left/link1.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.65, 0.7, 0.71, 1.0]
+        visual_fallback: collision
+    jaw_joints:
+      left:
+        name: left_finger_joint
+        child: left_finger
+        axis: [1.0, 0.0, 0.0]
+        origin:
+          position: [0.01465, 0.019955, 0.037]
+          quat_xyzw: [0, 0, 0, 1]
+        limit: [-0.5047492196767601, 0.0]
+      right:
+        name: right_finger_joint
+        child: right_finger
+        axis: [1.0, 0.0, 0.0]
+        origin:
+          position: [0.01464997155193993, -0.0199448287448794, 0.0369999972236626]
+          quat_xyzw: [0, 0, 0, 1]
+        limit: [0.0, 0.5047492196767601]
+  right:
+    urdf: ros/taccap_master_description/urdf/taccap_g1_master_right.urdf
+    links:
+      base_link:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.09269, 0.086122, 0.082683]
+          pose:
+            position: [-0.007995, 0.004056, 0.031359]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link3.STL
+          size: [0.063681, 0.039046, 0.032283]
+          pose:
+            position: [-0.032782, 0.024077, 0.013155]
+            quat_xyzw: [0.394868603, -0.182854753, 0.678332748, 0.592036831]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/base_link.STL
+          size: [0.095842, 0.094234, 0.14998]
+          pose:
+            position: [0.02065, 0.0, 0.024779]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.82, 0.81, 0.79, 1.0]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link3.STL
+          size: [0.063681, 0.039046, 0.032283]
+          pose:
+            position: [-0.032782, 0.024077, 0.013155]
+            quat_xyzw: [0.394868603, -0.182854753, 0.678332748, 0.592036831]
+          rgba: [0.82, 0.81, 0.79, 1.0]
+        visual_fallback: collision
+      left_finger:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.015945, 0.011651, 0.014996]
+          pose:
+            position: [0.021989, -0.01413, 0.144924]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link2.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link2.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.65, 0.7, 0.71, 1.0]
+        visual_fallback: collision
+      right_finger:
+        mass_kg: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's part masses
+            describe a different body}
+        com: {missing: no <inertial> in the master URDF}
+        inertia: {missing: no <inertial> in the master URDF}
+        collision:
+        - kind: box
+          size: [0.015945, 0.011651, 0.014996]
+          pose:
+            position: [0.021861, 0.01413, 0.144924]
+            quat_xyzw: [0, 0, 0, 1]
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link1.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+        visual:
+        - kind: mesh
+          mesh: ros/taccap_master_description/meshes/right/link1.STL
+          size: [0.304843, 0.047351, 0.1]
+          pose:
+            position: [0.0, 0.0, 0.0]
+            quat_xyzw: [0.0, -0.707106781, 0.0, 0.707106781]
+          rgba: [0.65, 0.7, 0.71, 1.0]
+        visual_fallback: collision
+    jaw_joints:
+      left:
+        name: left_finger_joint
+        child: left_finger
+        axis: [1.0, 0.0, 0.0]
+        origin:
+          position: [0.01465, 0.019945, 0.037]
+          quat_xyzw: [0, 0, 0, 1]
+        limit: [-0.5047492196767601, 0.0]
+      right:
+        name: right_finger_joint
+        child: right_finger
+        axis: [1.0, 0.0, 0.0]
+        origin:
+          position: [0.01465, -0.019955, 0.037]
+          quat_xyzw: [0, 0, 0, 1]
+        limit: [0.0, 0.5047492196767601]
+jaw:
+  type: revolute
+  map:
+  - [0.0, -0.0, 0.0]
+  - [0.015406, -0.050475, 0.050475]
+  - [0.029671, -0.10095, 0.10095]
+  - [0.043758, -0.151425, 0.151425]
+  - [0.057834, -0.2019, 0.2019]
+  - [0.071865, -0.252375, 0.252375]
+  - [0.085814, -0.30285, 0.30285]
+  - [0.099647, -0.353324, 0.353324]
+  - [0.113327, -0.403799, 0.403799]
+  - [0.126821, -0.454274, 0.454274]
+  - [0.140092, -0.504749, 0.504749]
+  map_status: derived
+  map_note: pad gap between the distal 15 mm pads vs the driven finger angle, sampled from the master meshes (tooling/handheld/xtac/cad.py); both
+    hands equal to 1e-6
+  force_limit_n:
+    missing: 'the handheld master is passive (card 4.1): the operator''s hand closes it and no grip force is published or recorded'
+    candidates: ['1.1 N m finger effort of the arm-mounted SLAVE (RobStride EL05), ~7.6 N at a pad over the 0.146 m lever: not this device']
+  max_speed_m_s: 0.4
+  coupling: mimic
+  pad_links: [left_finger, right_finger]
+wrist_camera:
+  mount:
+    position: [-0.02285, 0, 0.04975]
+    quat_xyzw: [0.0, 0.0, -0.707106781, 0.707106781]
+  size: [640, 480]
+  lens:
+    model: opencv_fisheye
+    fx: 213.0303
+    fy: 212.7928
+    cx: 321.4
+    cy: 239.95
+    k: [-0.0172, 0.0091, -0.0146, 0.0051]
+    max_fov_deg: 180.0
+    circle_fov_deg: 182.0
+  near_m: 0.01
+  stream:
+    rate_hz: 30.0
+    latency_s: {missing: 'not published; the devices file''s camera-to-row offsets (+-16 ms) are alignment, not latency'}
+controller:
+  position: {natural_freq_hz: 4.0, damping_ratio: 1.0, max_speed: 1.0, max_accel: 10.0}
+  rotation: {natural_freq_hz: 4.0, damping_ratio: 1.0, max_speed: 6.0, max_accel: 90.0}
+  workspace_half_extent_m: [0.6, 0.45, 0.75]
+dataset:
+  name: TacVerse
+  rotation: rot6d
+  head: true
+  head_rotation:
+  - [0, -1, 0]
+  - [0, 0, -1]
+  - [1, 0, 0]
+  world_rotation:
+  - [1, 0, 0]
+  - [0, 1, 0]
+  - [0, 0, 1]
+  world_origin: [0.0, 0.0, 0.0]
+  sides:
+    left:
+      tcp_rotation:
+      - [0, 0, 1]
+      - [0, -1, 0]
+      - [1, 0, 0]
+      tcp_offset: [0.007573, -0.004444, 0.001928]
+    right:
+      tcp_rotation:
+      - [0, 0, -1]
+      - [0, 1, 0]
+      - [1, 0, 0]
+      tcp_offset: [0.007573, 0.005575, 0.003059]
+  opening_angle: {finger: right, offset: 0.0, scale: 0.5047492196767601, status: assumed, note: 'gripper.pos -> driven finger angle: 0 closed
+      and 1 full open are sourced, linearity between is not (the encoder-to-finger linkage is unpublished)'}
+embodiment:
+  torso_position: [0.0, 0.0, 1.37]
+  table_height_m: 0.75
+  start:
+    left:
+      position: [0.194, 0.1694, -0.4614]
+      quat_xyzw: [0.0, 0.861629, 0.0, 0.507538]
+    right:
+      position: [0.207, -0.1536, -0.4719]
+      quat_xyzw: [0.0, 0.861629, 0.0, 0.507538]
+  start_opening_m: 0.136
+  control_hz: 30
+  # REALM's choice, not the device's: the PICO lens is no defensible pinhole (extras.head_camera)
+  head_camera:
+    source: realm_choice
+    size: [640, 480]
+    hfov_deg: 90.0
+    mount: dataset_head
+    # the head at the dataset world origin (v4 exports: the head at the episode start), its gaze (+X) pitched 60 deg down
+    pose: {position: [0.0, 0.0, 0.0], quat_xyzw: [0.0, 0.5, 0.0, 0.866025404]}
+    near_m: 0.01
+    note: 'REALM-chosen pinhole at the recorded head start (TacVerse head: +X gaze, +Y left, +Z up; dataset.head_rotation). 640x480 like the
+      recorded head view, hfov 90 deg (vfov 73.7 deg), gaze 60 deg below horizontal (the recorded head gaze is ~70 deg down, the start TCPs ~67
+      deg below the head). Projected: left/right start TCPs at (211, 280) / (416, 275) px; the table top (0.62 m below) from 0.15 m to 0.65 m
+      ahead and +-0.4 m wide is inside the frame.'
+extras:
+  realm_choices: {note: 'REALM embodiment choices, not device values: the sources do not fix them', torso_position: 'O = the dataset world (the
+      headset at the episode start, v4 exports): table_height_m + 0.62 m, the recorded head-to-lowest-TCP drop (extras.device.start_pose.table_height)',
+    table_height_m: '0.75 m, the staged replay''s table; the data has no floor reference', start: 'REALM T from the pooled mean start TCP minus
+      head (extras.device.start_pose.measured_start_minus_head_mean), standard grip pitched 29 deg down (the recorded p50), through dataset.sides',
+    start_opening_m: 'the CAD pad gap at gripper.pos 0.97 (the recorded start openings, p50 0.94-1.0)', controller: 'limits above the recorded
+      raw maxima / p99.9 (extras.device.motion_envelope; raw max 0.75 m/s, 5.7 rad/s; raw p99.9 9.7 m/s^2, 81 rad/s^2); natural_freq_hz and damping_ratio
+      are the framework''s (its example''s 4 Hz, critical)', workspace_half_extent_m: covers the recorded TCP-minus-head extents (extras.device.realm_frames.workspace_tcp_minus_head)
+      about O, jaw.max_speed_m_s: above the recorded opening-rate maximum (2.48 /s x 0.140 m = 0.35 m/s under the assumed map), wrist_camera.lens.max_fov_deg: '180:
+      the reference calibration''s valid field is not published; circle_fov_deg 182 is the recorded image circle (r 324-334 px) under the reference
+      lens', mesh sizes: '2 x the largest |vertex| per axis of each STL in its own frame, so the box about the shape pose holds the mesh'}
+  head_camera: 'realm_choice (embodiment.head_camera): the TacVerse head frame is +X gaze / +Y left / +Z up (hands'' midpoint on head +X for
+    99 % of samples, so dataset.head_rotation), but the PICO head intrinsics in the v4 devices file are a fisheye (equiDis62) flagged
+    raw_coordinate_scale_unknown at 1280x960 against the recorded 640x480: no defensible calibrated pinhole, so REALM chooses one (pose and fov
+    checked by projecting the start TCPs and the table top; tests/test_handheld_xtac.py).'
+  singularity_margin_deg: 'opening axis from vertical over all 194637 sample frames, both hands: min 1.44, p0.1 4.15, p1 31.1, p50 86.2'
+  device:
+    schema: realm.handheld_device
+    schema_version: 1
+    device: xtac_umi_g1
+    display_name: XTac-UMI-G1 (Xense Robotics), handheld master, left + right
+    sides: [left, right]
+    sources:
+      description: {what: 'XTac-UMI-Description, master (handheld) URDF, meshes and frame docs', url: 'https://github.com/XenseRobotics-AI/XTac-UMI-Description',
+        commit: 7ddf6d20f832dc8a4e8b8f0a7a905cd9fbcb5f09, license: 'MIT (LICENSE); master meshes relicensed MIT from an Apache-2.0 source, notice
+          in ros/taccap_master_description/NOTICE.md and LICENSES/apache-2.0.txt'}
+      sdk: {what: 'TacCap-Gripper SDK (device firmware protocol, calibration, wrist fisheye model)', url: 'https://github.com/XenseRobotics-AI/TacCap-Gripper',
+        commit: 56bcb1a526dde0bad7e93004081ed254507534ee, license: Apache-2.0}
+      card: {what: TacVerse dataset card (README of XenseRobotics/TacVerse on ModelScope; same text as TacVerse/TacVerse on Hugging Face), url: 'https://www.modelscope.cn/datasets/XenseRobotics/TacVerse',
+        license: CC BY-SA 4.0, read: 2026-11-27}
+      sample: {what: 'TacVerse Samples, 13 head-view (xtac-umi-g1) tasks, 131 episodes (no access application needed)', url: 'https://www.modelscope.cn/datasets/XenseRobotics/TacVerse-Samples',
+        license: CC BY-SA 4.0, read: 2026-11-27, note: the full TacVerse repositories (HF and ModelScope) need a logged-in access request; not
+          used}
+      analysis: {what: tooling/handheld/xtac/analyze.py over the sample; tables in tooling/handheld/xtac/README.md}
+      cad: {what: tooling/handheld/xtac/cad.py over the description at its commit (meshes sampled every 2 mm)}
+    mesh:
+      root_env: REALM_XTAC_DESCRIPTION
+      urdf: {left: ros/taccap_master_description/urdf/taccap_g1_master_left.urdf, right: ros/taccap_master_description/urdf/taccap_g1_master_right.urdf}
+      mesh_dir: {left: ros/taccap_master_description/meshes/left, right: ros/taccap_master_description/meshes/right}
+      sha256_manifest: ros/taccap_master_description/config/master.json#mesh_sha256
+      units: m
+      note: the master URDF is "visualization_and_kinematics_only" (config/master.json#status) -- visuals only, no <collision>, no <inertial>
+    state_layout:
+      per_hand: [tcp.x, tcp.y, tcp.z, tcp.r1, tcp.r2, tcp.r3, tcp.r4, tcp.r5, tcp.r6, gripper.pos]
+      order: [left, right]
+      head: [head.x, head.y, head.z, head.r1, head.r2, head.r3, head.r4, head.r5, head.r6]
+      dims:
+        value: {base: 20, head_view: 29}
+        source: card:README#5.2; sample:meta/info.json#features.observation.state.shape (29 on 13/13 tasks)
+      rotation_6d: {value: first two columns of R_world_tcp, c3 = c1 x c2: null, source: 'card:README#5.2; analysis:rot6d (max deviation 7.7e-08
+          over 194637 frames)'}
+      action: {value: 'action[t] == state[t+1] within an episode (exact, 0.0 on the sample)', source: 'card:README#5.3; analysis:action_shift'}
+      last_action: {value: 'NOT the final state: one sample beyond the episode''s last row', source: 'analysis:action_shift (max |action-state|
+          at the last frame 0.012, the size of a normal step)', note: the card (5.3) says the last action holds the final state; the sample contradicts
+          it on 13/13 tasks}
+      fps: {value: 30, unit: Hz, source: 'sample:meta/info.json#fps'}
+    world_frame:
+      axes: {value: 'X forward, Y left, Z up, gravity-aligned, right-handed', source: 'card:README#5.4'}
+      anchor: {value: per episode at the headset (export v4) or per collection session (export v3), source: 'sample:meta/xumi_collection_devices.json#exports.*.world_frame
+          (= head_yaw_at_episode_start on the 3 v4 tasks) + analysis:world_anchor', note: 'card 5.4 says once per session. v4 tasks: the head
+          starts every episode at exactly (0, 0, 0), heading std 0.5-0.9 deg. v3 tasks: head start spread 1-22 cm. Absolute heights are relative
+          to that anchor, not to a floor (tables sit 0.5-0.85 m below it).'}
+    axis_convention:
+      name: mirrored-v1
+      tag: {value: mirrored-v1, source: 'sample:meta/info.json#tcp_frame_convention (13/13 tasks)'}
+      rule: {value: 'both hands: +X tool axis to the fingertips, +Y back of hand to palm; left = right convention rotated 180 deg about X', source: 'card:README#5.4'}
+      R_body_tcp:
+        right:
+          value:
+          - [0, 0, -1]
+          - [0, 1, 0]
+          - [1, 0, 0]
+          source: description:scripts/_frames.py#TRACKER_EE_RELABEL (Ry(-90 deg))
+          note: tcp +X = body +Z (tool axis), +Y = body +Y, +Z = body -X (wrist-camera side, up in the standard grip)
+        left:
+          value:
+          - [0, 0, 1]
+          - [0, -1, 0]
+          - [1, 0, 0]
+          source: 'derived: Ry(-90 deg) Rx(180 deg); = sample:meta/taccap_extrinsics.json left tracker_to_ee composed with the URDF tracker frame
+            (exact)'
+      standard_grip_world: {value: right TCP X fwd / Y left / Z up; left TCP X fwd / Y right / Z down, source: 'card:README#5.4'}
+      verified: {value: '13/13 tasks: right TCP +Z world-up component p50 0.72..0.99, left -0.73..-0.99; tool axis points away from the head on
+          97-100% of frames with the column reading of r1..r6 (row reading 3-99%)', source: 'analysis:axes'}
+      to_same_axes_v0: {value: negate left_tcp.r4..r6, source: 'card:README#5.4 (git tag same-axes-v0 for releases before October 2026)'}
+    jaw:
+      dof: one per hand, passive on the device (the operator drives it; nothing is commanded)
+      opening:
+        name: gripper.pos
+        range:
+          value: [0.0, 1.0]
+          source: card:README#5.2; analysis:gripper (sample min 0.0, max 1.0, both ends reached)
+        meaning: {value: 'encoder angle / per-unit calibrated travel, clamped to [0, 1]; 0 = closed (encoder zero), 1 = the mechanical full-open
+            limit', source: 'sdk:cpp/include/taccap/gripper_position.hpp#to_position + sdk:docs/CALIBRATION.md (calibrate.py steps 4-5)'}
+        per_unit_encoder_travel:
+          value:
+          - left: TCGU01A24Z0021m
+            right: TCGU01A24Z0024m
+            rad: [1.1949708, 1.2264175]
+          - left: TCGU01A28Z0021m
+            right: TCGU01A24Z0026m
+            rad: [1.1451168, 1.2091603]
+          - left: TCGU01A28Z0069m
+            right: TCGU01A28Z0070m
+            rad: [1.1742625, 1.1861506]
+          unit: rad
+          source: sample:meta/taccap_extrinsics.json#episodes[].gripper_open_rad | profiles.*.gripper_open_rad + sample:meta/xumi_collection_devices.json#grippers
+          note: the encoder is not on the finger hinge (1.15-1.23 rad of encoder vs 0.5047 rad of finger)
+      finger_joints:
+        driven: {value: <side>_right_joint, source: 'description:docs/TACCAP_FLANGE_FRAMES.md#Links and joints'}
+        mimic: {value: <side>_left_joint = -1 x <side>_right_joint, source: 'description:ros/taccap_master_description/config/master.json#mimic'}
+        axis_in_body:
+          value: [1, 0, 0]
+          source: description:urdf/taccap_g1_master_<side>.urdf#<side>_right_joint/axis
+        range:
+          value: [0.0, 0.5047492196767601]
+          unit: rad
+          source: description:config/master.json#opening_range_rad
+      opening_to_finger_angle: {value: finger = gripper.pos x 0.5047492196767601, status: assumed, source: 'endpoints: card:README#5.2 (0 closed,
+          1 fully open) + description:config/master.json#opening_range_rad', note: 'only the endpoints are sourced (and only if the URDF''s 0.5047
+          rad is the same full-open stop the calibration measures). The encoder-to-finger linkage is not published, so linearity between them
+          is unverified. Fitting it needs jaw positions seen in the wrist video against gripper.pos, or the linkage CAD.'}
+      width_curve_cad:
+        value:
+        - [0.0, 0.0]
+        - [0.050475, 0.015406]
+        - [0.10095, 0.029671]
+        - [0.151425, 0.043758]
+        - [0.2019, 0.057834]
+        - [0.252375, 0.071865]
+        - [0.30285, 0.085814]
+        - [0.353324, 0.099647]
+        - [0.403799, 0.113327]
+        - [0.454274, 0.126821]
+        - [0.504749, 0.140092]
+        unit: [rad, m]
+        status: derived
+        source: derived:cad.py#jaw_curve (both sides equal to 1e-6)
+      stroke_at_pads: {value: 0.140092, unit: m, status: derived, source: 'derived:cad.py#jaw_curve at the upper limit'}
+      force_limit:
+        missing: 'the handheld master has no actuator: the human hand closes it (card 4.1 "The device is passive"), and no grip force is published
+          or recorded (the tactile force_resultant streams are in sensor units, not calibrated newtons). A simulated jaw needs a chosen limit.'
+        candidates:
+        - {value: 1.1, unit: N m, what: finger joint effort limit of the arm-mounted SLAVE (RobStride EL05), not this device: null, source: 'description:README.md#Key
+            parameters + CHANGELOG.md#Unchanged'}
+    motion_envelope:
+      lin_speed:
+        value:
+          p99: [0.243, 0.217]
+          p99_9: [0.429, 0.319]
+          max: [0.593, 0.501]
+        unit: m/s
+        status: derived
+        source: analysis:envelopes (left, right)
+      lin_acc:
+        value:
+          p99: [1.313, 1.272]
+          p99_9: [2.168, 2.081]
+          max: [3.929, 4.336]
+        unit: m/s^2
+        status: derived
+        source: analysis:envelopes (left, right)
+      ang_speed:
+        value:
+          p99: [1.219, 1.238]
+          p99_9: [1.965, 1.77]
+          max: [2.642, 2.637]
+        unit: rad/s
+        status: derived
+        source: analysis:envelopes (left, right)
+      ang_acc:
+        value:
+          p99: [9.416, 8.932]
+          p99_9: [16.823, 14.68]
+          max: [41.133, 25.238]
+        unit: rad/s^2
+        status: derived
+        source: analysis:envelopes (left, right)
+      opening_rate:
+        value:
+          p99: [0.694, 0.83]
+          p99_9: [1.136, 1.459]
+          max: [1.812, 2.477]
+        unit: 1/s
+        status: derived
+        source: analysis:envelopes (left, right)
+    start_pose:
+      bounds_used_at_collection:
+        value:
+          left:
+            x: [0.1, 0.5]
+            y: [0.05, 0.4]
+            z: [-0.7, -0.3]
+          right:
+            x: [0.1, 0.5]
+            y: [-0.4, -0.05]
+            z: [-0.7, -0.3]
+        unit: m
+        source: sample:meta/xumi_collection_devices.json#initial_pose_bounds.initial_pose_bounds_0 (v4 tasks; world frame at the head)
+      measured_start_xyz_mean:
+        value:
+          left: [0.268, 0.216, -0.625]
+          right: [0.283, -0.098, -0.636]
+        unit: m
+        status: derived
+        source: analysis:start_poses (pooled)
+      measured_start_minus_head_mean:
+        value:
+          left: [0.192, 0.165, -0.469]
+          right: [0.206, -0.148, -0.48]
+        unit: m
+        status: derived
+        source: analysis:start_poses (pooled)
+      measured_start_tool_pitch_down:
+        value: [28.4, 29.9]
+        unit: deg
+        status: derived
+        source: analysis:start_poses p50 (left, right)
+      table_height:
+        missing: no floor or table reference is recorded; heights are relative to the world anchor (the head)
+        candidates:
+        - {value: 'lowest TCP z per episode, p50 -0.81 m (session-anchored tasks) / 0.62-0.63 m below the head start', unit: m, source: 'analysis:start_poses#episode_min_z,
+            episode_min_z_below_head'}
+    realm_frames:
+      T_in_body:
+        xyz:
+          value: [0.036575, 0.0, 0.181924]
+          unit: m
+          status: derived
+          source: 'derived: midpoint of the two pad box centres (hands.<side>.collision pad_left/pad_right) at zero jaw travel; both sides within
+            5e-6 m'
+        R_body_T:
+          value:
+          - [1, 0, 0]
+          - [0, 1, 0]
+          - [0, 0, 1]
+          status: derived
+          source: 'derived: T +z approach = body +Z, T +y opening axis with the left finger (body +Y finger) moving to +y, x = y cross z = body
+            +X'
+      dataset_tcp_in_T:
+        right:
+          R_T_tcp:
+            value:
+            - [0, 0, -1]
+            - [0, 1, 0]
+            - [1, 0, 0]
+            status: derived
+            source: 'derived: R_body_T^T x hands.right.tcp_data.R_body_tcp'
+          xyz:
+            value: [0.007573, 0.005575, 0.003059]
+            unit: m
+            status: derived
+            source: 'derived: hands.right.tcp_data.xyz - T_in_body.xyz'
+        left:
+          R_T_tcp:
+            value:
+            - [0, 0, 1]
+            - [0, -1, 0]
+            - [1, 0, 0]
+            status: derived
+            source: 'derived: R_body_T^T x hands.left.tcp_data.R_body_tcp'
+          xyz:
+            value: [0.007573, -0.004444, 0.001928]
+            unit: m
+            status: derived
+            source: 'derived: hands.left.tcp_data.xyz - T_in_body.xyz'
+        note: 'the left rotation is the right one times Rx(180 deg) (mirrored-v1 is a rotation, not a reflection) and the offsets are not mirror
+          images, so a single tcp_rotation/tcp_offset with a per-side reflection cannot express them: the framework needs them per side.'
+      workspace_tcp_minus_head:
+        value:
+          left:
+            min: [-0.063, -0.107, -0.671]
+            max: [0.453, 0.393, -0.184]
+          right:
+            min: [-0.068, -0.275, -0.631]
+            max: [0.513, 0.157, -0.224]
+        unit: m
+        status: derived
+        source: 'analysis: TCP position minus head position over all 194637 sample frames (world axes)'
+    wrist_camera_optics:
+      resolution:
+        value: [640, 480]
+        unit: px
+        source: sample:meta/info.json#features.observation.images.<side>_wrist.shape + card:README#4.1
+      stored: {value: 'unrectified fisheye, H.264 yuv420p, 30 fps', source: 'card:README#5.1 + sample:meta/info.json#features.observation.images.<side>_wrist.info'}
+      model: {value: 'OpenCV fisheye (equidistant Kannala-Brandt, k1..k4)', source: 'sdk:cpp/src/components/fisheye_undistorter.cpp (cv::fisheye::initUndistortRectifyMap
+          with k1..k4)'}
+      intrinsics:
+        per_unit: {missing: 'each unit''s fx, fy, cx, cy, k1..k4 live in its firmware (SDK Cmd 0x2B, docs/CALIBRATION.md) and are not published
+            or recorded in the sample''s meta/ (only the wrist camera serials are: XCA24Z0021m, XCA24Z0024m, XCA28Z0021m, XCA24Z0026m, XCA28Z0069m,
+            XCA28Z0070m). The SDK documents per-unit principal-point offsets of up to ~39 px, so the reference below is approximate.'}
+        reference_640x480:
+          value: {fx: 213.0303, fy: 212.7928, cx: 321.4, cy: 239.95, k1: -0.0172, k2: 0.0091, k3: -0.0146, k4: 0.0051}
+          unit: px (fx, fy, cx, cy)
+          status: reference
+          source: sdk:cpp/include/taccap/components/fisheye_undistorter.hpp#FISHEYE_FALLBACK_CAL (one sample TC-GU-01 unit at 640x480)
+        reference_fov_deg:
+          value: {horizontal: 176.2, vertical: 132.6}
+          status: derived
+          source: 'derived: equidistant model of reference_640x480 inverted at the image edges through (cx, cy)'
+      image_circle_recorded:
+        value:
+          right: {cx: 318.6, cy: 232.3, r: 334.1}
+          left: {cx: 319.8, cy: 210.3, r: 323.6}
+        unit: px
+        status: derived
+        source: derived:wrist_video.py#image_circle on 3 sample tasks (insert-rubber-stopper, stack-three-blocks, clean-blackboard; wrist cameras
+          XCA24Z0021m+XCA28Z0021m left, XCA24Z0024m+XCA24Z0026m right, pooled)
+        note: about 182 deg full angle under reference_640x480; the two units' centres differ by 22 px vertically
+      cad_vs_recorded_jaw_shift:
+        value:
+          right: [-5, 19]
+          left: [1.5, 22]
+        unit: px (du, dv), median over opening bins
+        status: derived
+        source: derived:silhouette.py (fingers of the master URDF, mount_in_body, reference_640x480, assumed opening map) vs the recorded per-opening
+          mean images
+        note: the CAD-predicted jaws sit ~20 px higher than recorded on both units (~5 deg of pitch, or cy ~20 px larger); not applied to any
+          value here
+    hands:
+      right:
+        body_link: right_base_link
+        links:
+        - name: right_right_link
+          parent: right_base_link
+          joint: right_right_joint
+          type: revolute
+          xyz: [0.01465, -0.019955, 0.037]
+          rpy: [0, 0, 0]
+          axis: [1, 0, 0]
+          limits: [0.0, 0.5047492196767601]
+          source: description:urdf/taccap_g1_master_right.urdf#right_right_joint
+        - name: right_left_link
+          parent: right_base_link
+          joint: right_left_joint
+          type: revolute
+          xyz: [0.01465, 0.019945, 0.037]
+          rpy: [0, 0, 0]
+          axis: [1, 0, 0]
+          limits: [-0.5047492196767601, 0.0]
+          mimic: {joint: right_right_joint, multiplier: -1, offset: 0}
+          source: description:urdf/taccap_g1_master_right.urdf#right_left_joint
+        - name: right_pico_link
+          parent: right_base_link
+          joint: right_pico_joint
+          type: fixed
+          xyz: [-0.032782, 0.024077, 0.013155]
+          rpy: [0.33958373456889773, -0.8514219456851909, 1.551281704353287]
+          source: description:urdf/taccap_g1_master_right.urdf#right_pico_joint
+          note: PICO puck mesh frame only (a CAD export artefact
+          not the tracker datum): null
+        - name: right_eef_link
+          parent: right_base_link
+          joint: right_eef_joint
+          type: fixed
+          xyz: [0.036575, 0, 0.1894217]
+          rpy: [0, 0, 0]
+          source: description:urdf/taccap_g1_master_right.urdf#right_eef_joint
+        - name: right_camera_link
+          parent: right_base_link
+          joint: right_camera_joint
+          type: fixed
+          xyz: [-0.02285, 0, 0.04975]
+          rpy: [0, 0, 0]
+          source: description:urdf/taccap_g1_master_right.urdf#right_camera_joint
+        - name: right_camera_optical_link
+          parent: right_camera_link
+          joint: right_camera_optical_joint
+          type: fixed
+          xyz: [0, 0, 0]
+          rpy: [0, 0, -1.5707963267948966]
+          source: description:urdf/taccap_g1_master_right.urdf#right_camera_optical_joint
+        - name: right_tracker_link
+          parent: right_base_link
+          joint: right_tracker_joint
+          type: fixed
+          xyz: [-0.035075794, 0.029203296, 0.010155299]
+          rpy: [1.855768178207, 0.742430111242, 1.979704154721]
+          source: description:urdf/taccap_g1_master_right.urdf#right_tracker_joint
+        tcp_cad:
+          xyz:
+            value: [0.036575, 0, 0.1894217]
+            unit: m
+            source: description:urdf/taccap_g1_master_right.urdf#right_eef_joint (centre of the closed fingertips' distal face)
+          R_body_tcp:
+            value:
+            - [0, 0, -1]
+            - [0, 1, 0]
+            - [1, 0, 0]
+            source: axis_convention.R_body_tcp.right
+        tcp_data:
+          xyz:
+            value: [0.044147887, 0.005570123, 0.18498323]
+            unit: m
+            status: derived
+            source: derived:cad.py#data_tcp from description:urdf#right_tracker_joint + sample:meta/taccap_extrinsics.json#tracker_to_ee.right
+            note: 7.6 mm (+X), 5.6 mm (+Y), -4.4 mm (Z) from tcp_cad; one tracker_to_ee for every sample episode
+          R_body_tcp:
+            value:
+            - [0, 0, -1]
+            - [0, 1, 0]
+            - [1, 0, 0]
+            status: derived
+            source: derived:cad.py#data_tcp (equals axis_convention.R_body_tcp.right to 1e-9)
+        tracker_in_body:
+          xyz:
+            value: [-0.035075794, 0.029203296, 0.010155299]
+            unit: m
+            source: description:urdf/taccap_g1_master_right.urdf#right_tracker_joint
+          rpy:
+            value: [1.855768178207, 0.742430111242, 1.979704154721]
+            unit: rad
+            source: description:urdf/taccap_g1_master_right.urdf#right_tracker_joint
+        tracker_to_tcp_data:
+          xyz:
+            value: [-0.157385698, 0.106910099, 0.034636636]
+            unit: m
+            source: sample:meta/taccap_extrinsics.json#tracker_to_ee.right.position_m
+          quat_wxyz:
+            value: [0.13683904594819174, 0.3784637838567109, 0.9136882706540711, 0.056692008978536004]
+            source: sample:meta/taccap_extrinsics.json#tracker_to_ee.right.quaternion_wxyz
+          sdk_constant_xyz:
+            value: [-0.161933698, 0.106110099, 0.025322636]
+            unit: m
+            source: description:scripts/_frames.py#_TRACKER_TO_EE_POS_M.right
+            note: the description's (and SDK's) built-in extrinsic; the sample's differs by (4.548, 0.800, 9.314) mm, same rotation
+        collision:
+          note: boxes are axis-aligned in the named link's frame (the closed pose for fingers), from the meshes' surfaces; finger boxes overlap
+            ~2 mm across y = 0 when closed, so finger-finger contact must be filtered. For contact fidelity use the convex hull (or a decomposition)
+            of the finger meshes from mesh.root_env and keep the pad boxes as the contact patch.
+          primitives:
+          - name: body
+            link: right_base_link
+            shape: box
+            center:
+              value: [-0.007995, 0.004056, 0.031359]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_base_link.box
+            size:
+              value: [0.09269, 0.086122, 0.082683]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_base_link.box
+          - name: tracker_puck
+            link: right_pico_link
+            shape: box
+            center:
+              value: [3.6e-05, -0.00021, -0.001952]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_pico_link.box
+            size:
+              value: [0.063609, 0.038627, 0.028378]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_pico_link.box
+          - name: finger_right
+            link: right_right_link
+            shape: box
+            center:
+              value: [0.02, -0.001352, 0.065725]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_right_link.box
+            size:
+              value: [0.06, 0.044647, 0.173393]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_right_link.box
+          - name: finger_left
+            link: right_left_link
+            shape: box
+            center:
+              value: [0.02, 0.001338, 0.065711]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_left_link.box
+            size:
+              value: [0.06, 0.044676, 0.173422]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_left_link.box
+          - name: pad_right
+            link: right_right_link
+            part: pad
+            shape: box
+            center:
+              value: [0.021861, 0.01413, 0.144924]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_right_link.pad_box
+            size:
+              value: [0.015945, 0.011651, 0.014996]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_right_link.pad_box
+          - name: pad_left
+            link: right_left_link
+            part: pad
+            shape: box
+            center:
+              value: [0.021989, -0.01413, 0.144924]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_left_link.pad_box
+            size:
+              value: [0.015945, 0.011651, 0.014996]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.right_left_link.pad_box
+        mass: {missing: the master URDF has no <inertial> (config/master.json status visualization_and_kinematics_only); the slave's 0.750 kg
+            is a different body}
+        wrist_camera:
+          optics: wrist_camera_optics
+          mount_in_body:
+            xyz:
+              value: [-0.02285, 0, 0.04975]
+              unit: m
+              source: description:urdf/taccap_g1_master_right.urdf#right_camera_joint
+            R_body_optical:
+              value:
+              - [0, 1, 0]
+              - [-1, 0, 0]
+              - [0, 0, 1]
+              source: 'description:urdf#right_camera_optical_joint (rpy 0 0 -pi/2, REP-103: +X image right, +Y image down towards the fingers,
+                +Z optical axis = tool axis)'
+          mount_in_tcp_cad:
+            xyz:
+              value: [-0.139672, 0, 0.059425]
+              unit: m
+              status: derived
+              source: 'derived: inv(tcp_cad) x mount_in_body'
+            R_tcp_optical:
+              value:
+              - [0, 0, 1]
+              - [-1, 0, 0]
+              - [0, -1, 0]
+              status: derived
+              source: 'derived: inv(tcp_cad) x mount_in_body'
+          mount_in_tcp_data:
+            xyz:
+              value: [-0.135233, -0.00557, 0.066998]
+              unit: m
+              status: derived
+              source: 'derived: inv(tcp_data) x mount_in_body'
+            R_tcp_optical:
+              value:
+              - [0, 0, 1]
+              - [-1, 0, 0]
+              - [0, -1, 0]
+              status: derived
+              source: 'derived: inv(tcp_data) x mount_in_body'
+      left:
+        body_link: left_base_link
+        links:
+        - name: left_right_link
+          parent: left_base_link
+          joint: left_right_joint
+          type: revolute
+          xyz: [0.01464997155193993, -0.0199448287448794, 0.0369999972236626]
+          rpy: [0, 0, 0]
+          axis: [1, 0, 0]
+          limits: [0.0, 0.5047492196767601]
+          source: description:urdf/taccap_g1_master_left.urdf#left_right_joint
+        - name: left_left_link
+          parent: left_base_link
+          joint: left_left_joint
+          type: revolute
+          xyz: [0.01465, 0.019955, 0.037]
+          rpy: [0, 0, 0]
+          axis: [1, 0, 0]
+          limits: [-0.5047492196767601, 0.0]
+          mimic: {joint: left_right_joint, multiplier: -1, offset: 0}
+          source: description:urdf/taccap_g1_master_left.urdf#left_left_joint
+        - name: left_pico_link
+          parent: left_base_link
+          joint: left_pico_joint
+          type: fixed
+          xyz: [-0.032054, -0.023651, 0.014053]
+          rpy: [2.8750023051296245, 0.8599287316238766, -1.9703474638774119]
+          source: description:urdf/taccap_g1_master_left.urdf#left_pico_joint
+          note: PICO puck mesh frame only (a CAD export artefact
+          not the tracker datum): null
+        - name: left_eef_link
+          parent: left_base_link
+          joint: left_eef_joint
+          type: fixed
+          xyz: [0.036575, 0, 0.1894217]
+          rpy: [0, 0, 0]
+          source: description:urdf/taccap_g1_master_left.urdf#left_eef_joint
+        - name: left_camera_link
+          parent: left_base_link
+          joint: left_camera_joint
+          type: fixed
+          xyz: [-0.02285, 0, 0.04975]
+          rpy: [0, 0, 0]
+          source: description:urdf/taccap_g1_master_left.urdf#left_camera_joint
+        - name: left_camera_optical_link
+          parent: left_camera_link
+          joint: left_camera_optical_joint
+          type: fixed
+          xyz: [0, 0, 0]
+          rpy: [0, 0, -1.5707963267948966]
+          source: description:urdf/taccap_g1_master_left.urdf#left_camera_optical_joint
+        - name: left_tracker_link
+          parent: left_base_link
+          joint: left_tracker_joint
+          type: fixed
+          xyz: [-0.035075794, -0.029203296, 0.010155299]
+          rpy: [-1.855768178207, 0.742430111242, -1.979704154721]
+          source: description:urdf/taccap_g1_master_left.urdf#left_tracker_joint
+        tcp_cad:
+          xyz:
+            value: [0.036575, 0, 0.1894217]
+            unit: m
+            source: description:urdf/taccap_g1_master_left.urdf#left_eef_joint
+          R_body_tcp:
+            value:
+            - [0, 0, 1]
+            - [0, -1, 0]
+            - [1, 0, 0]
+            source: axis_convention.R_body_tcp.left
+        tcp_data:
+          xyz:
+            value: [0.044147919, -0.004438759, 0.183851852]
+            unit: m
+            status: derived
+            source: derived:cad.py#data_tcp from description:urdf#left_tracker_joint + sample:meta/taccap_extrinsics.json#tracker_to_ee.left
+            note: '7.6 mm (+X), -4.4 mm (Y), -5.6 mm (Z) from tcp_cad: not the mirror image of the right hand''s offset'
+          R_body_tcp:
+            value:
+            - [0, 0, 1]
+            - [0, -1, 0]
+            - [1, 0, 0]
+            status: derived
+            source: derived:cad.py#data_tcp (equals axis_convention.R_body_tcp.left to 1e-9)
+        tracker_in_body:
+          xyz:
+            value: [-0.035075794, -0.029203296, 0.010155299]
+            unit: m
+            source: description:urdf/taccap_g1_master_left.urdf#left_tracker_joint
+          rpy:
+            value: [-1.855768178207, 0.742430111242, -1.979704154721]
+            unit: rad
+            source: description:urdf/taccap_g1_master_left.urdf#left_tracker_joint
+        tracker_to_tcp_data:
+          xyz:
+            value: [-0.157385698, -0.105310099, 0.034636636]
+            unit: m
+            source: sample:meta/taccap_extrinsics.json#tracker_to_ee.left.position_m
+          quat_wxyz:
+            value: [0.3784637838567109, 0.13683904594819174, -0.056692008978536004, -0.9136882706540711]
+            source: sample:meta/taccap_extrinsics.json#tracker_to_ee.left.quaternion_wxyz
+            note: the SDK left quaternion times Rx(180 deg) (mirrored-v1 baked in); the v4 file stores its negative, the same rotation
+          sdk_constant_xyz:
+            value: [-0.161933698, -0.106110099, 0.025322636]
+            unit: m
+            source: description:scripts/_frames.py#_TRACKER_TO_EE_POS_M.left
+            note: 'the sample''s differs by (4.548, 0.800, 9.314) mm: the same offset as the right hand, not mirrored'
+        collision:
+          note: see hands.right.collision.note
+          primitives:
+          - name: body
+            link: left_base_link
+            shape: box
+            center:
+              value: [-0.014983, -0.004156, 0.031359]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_base_link.box
+            size:
+              value: [0.077266, 0.086322, 0.082682]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_base_link.box
+          - name: tracker_puck
+            link: left_pico_link
+            shape: box
+            center:
+              value: [0.002364, 0.000284, 0.000408]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_pico_link.box
+            size:
+              value: [0.028734, 0.038614, 0.063409]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_pico_link.box
+          - name: finger_right
+            link: left_right_link
+            shape: box
+            center:
+              value: [0.02, -0.001352, 0.065725]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_right_link.box
+            size:
+              value: [0.06, 0.044647, 0.173393]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_right_link.box
+          - name: finger_left
+            link: left_left_link
+            shape: box
+            center:
+              value: [0.02, 0.001338, 0.065711]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_left_link.box
+            size:
+              value: [0.06, 0.044676, 0.173422]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_left_link.box
+          - name: pad_right
+            link: left_right_link
+            part: pad
+            shape: box
+            center:
+              value: [0.021861, 0.01413, 0.144924]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_right_link.pad_box
+            size:
+              value: [0.015945, 0.011651, 0.014996]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_right_link.pad_box
+          - name: pad_left
+            link: left_left_link
+            part: pad
+            shape: box
+            center:
+              value: [0.021989, -0.01413, 0.144924]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_left_link.pad_box
+            size:
+              value: [0.015945, 0.011651, 0.014996]
+              unit: m
+              status: derived
+              source: derived:cad.py#links.left_left_link.pad_box
+        mass: {missing: the master URDF has no <inertial>; see hands.right.mass}
+        wrist_camera:
+          optics: wrist_camera_optics
+          mount_in_body:
+            xyz:
+              value: [-0.02285, 0, 0.04975]
+              unit: m
+              source: description:urdf/taccap_g1_master_left.urdf#left_camera_joint
+            R_body_optical:
+              value:
+              - [0, 1, 0]
+              - [-1, 0, 0]
+              - [0, 0, 1]
+              source: description:urdf#left_camera_optical_joint (rpy 0 0 -pi/2)
+          mount_in_tcp_cad:
+            xyz:
+              value: [-0.139672, 0, -0.059425]
+              unit: m
+              status: derived
+              source: 'derived: inv(tcp_cad) x mount_in_body'
+            R_tcp_optical:
+              value:
+              - [0, 0, 1]
+              - [1, 0, 0]
+              - [0, 1, 0]
+              status: derived
+              source: 'derived: inv(tcp_cad) x mount_in_body'
+          mount_in_tcp_data:
+            xyz:
+              value: [-0.134102, -0.004439, -0.066998]
+              unit: m
+              status: derived
+              source: 'derived: inv(tcp_data) x mount_in_body'
+            R_tcp_optical:
+              value:
+              - [0, 0, 1]
+              - [1, 0, 0]
+              - [0, 1, 0]
+              status: derived
+              source: 'derived: inv(tcp_data) x mount_in_body'

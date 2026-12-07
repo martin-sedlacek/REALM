@@ -1,0 +1,145 @@
+name: pour_from_bottle__g1_yellow
+suite: DROID10
+source: REALM_agentic_v2/realm/config/tasks/REALM_DROID10/pour_from_bottle/g1_yellow.yaml
+task_type: pour_proxy
+prompt: pour the water from the bottle into the bowl
+nouns:
+  object: bottle
+  target: bowl
+  verb: pour
+rubric:
+  n_foam_balls: 8
+  foam_balls_ride_source: true
+objects:
+- name: cola_bottle
+  role: main
+  asset:
+    source: registry
+    key: realm_bottle_v3
+  bounding_box:
+  - 0.05
+  - 0.05
+  - 0.2
+  xy_torso:
+  - 0.4196
+  - -0.1002
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.11
+  scale:
+  - 0.1143
+  - 0.1143
+  - 0.1755
+- name: bowl
+  role: target
+  asset:
+    source: registry
+    key: kitchenware_bowl_c01
+    category: bowl
+  bounding_box:
+  - 0.13
+  - 0.15
+  - 0.06
+  xy_torso:
+  - 0.3396
+  - 0.0898
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.04
+- name: dental_floss
+  role: distractor
+  asset:
+    source: registry
+    key: realm_dental_floss
+    category: dental_floss
+  bounding_box:
+  - 0.04
+  - 0.04
+  - 0.02
+  xy_torso:
+  - 0.4966
+  - 0.3198
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.02
+- name: hat
+  role: distractor
+  asset:
+    source: registry
+    key: ppe_helmet_hardHat_a01
+    category: hat
+  bounding_box:
+  - 0.2
+  - 0.2
+  - 0.08
+  xy_torso:
+  - 0.5096
+  - -0.2602
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.05
+prompt_variants:
+  S-LANG:
+  - Pour the water from the bottle into the bowl.
+  - Empty the bottle into the bowl.
+  - Tip the bottle so its contents go into the bowl.
+  - Transfer what is in the bottle to the bowl.
+  - Pour out the bottle into the bowl.
+  - Fill the bowl from the bottle.
+  - Pour the bottle's contents into the bowl.
+  - Decant the bottle into the bowl.
+  S-AFF:
+  - Pour the water into the bowl as if serving a meal.
+  - Tip the cup into the bowl, like pouring a drink.
+  - Empty the water into the bowl as you would when watering a plant.
+  - Pour the water into the bowl, like rinsing a fruit.
+  - Pour the water into the bowl, as if filling a pet's dish.
+  - Tip the cup into the bowl as if measuring an ingredient.
+  - Pour the water into the bowl like preparing soup.
+  - Empty the cup into the bowl, as if cleaning out a glass.
+  - Pour the water into the bowl as if topping up a saucer.
+  - Pour the water into the bowl, like a barista refilling water.
+  S-INT:
+  - Pour the H2O from the drinking vessel into the deeper container.
+  - Transfer the liquid from the cylindrical glass into the rounded ceramic dish.
+  - Empty the contents of the transparent vessel into the bowl-shaped container.
+  - Pour the colorless fluid from the glass into the open ceramic vessel.
+  - Tip the drinking glass so its liquid contents end up in the bowl.
+  - Move the water, a polar liquid, from the cup to the receiving dish.
+  - Pour the potable liquid from the small vessel into the larger one.
+  - Empty the contents of the cup, a hydration vessel, into the bowl.
+  - Pour the aqueous content from the cup into the porcelain dish.
+  - Transfer the liquid in the drinking cup to the eating bowl.
+  S-PROP:
+  - pour from the tall blue bottle into the woven brown bowl
+  - empty the tall cylindrical bottle into the small oval bowl
+  - tip the narrow-necked blue container into the shallow brown dish
+  - pour the contents of the upright blue bottle into the bowl beside it
+  - transfer what is in the tall plastic bottle into the open brown bowl
+  - pour from the slender blue vessel into the wide low container
+  - empty the tall narrow bottle into the open oval dish
+  - tip the blue plastic bottle over the woven bowl
+  S-MO:
+  - Pour the water from the cup nearest the corkscrew into the bowl.
+  - Tip the cup that is to the left of the wineglass and pour into the bowl.
+  - Empty the cup standing closer to the robot arm into the bowl on the table.
+  - Pour from the cup near the wine bottle into the bowl across from it.
+  - Tip the upright cup beside the corkscrew into the bowl behind it.
+  - Pour the water from the cup near the center of the table into the far bowl.
+  - Empty the cup nearer the front of the table into the bowl on the back side.
+  - Pour from the cup that sits between the corkscrew and the wineglass into the bowl.
+  - Tip the cup closer to the wine bottle into the bowl in the back of the table.
+  - Pour from the cup beside the wineglass into the bowl that's across from it.
+realm_scene: office_cubicles_left/Office_Desk

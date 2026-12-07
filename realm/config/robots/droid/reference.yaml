@@ -1,0 +1,29 @@
+# DROID's published joint and gripper numbers and where the spawn overrides its USD limits: robot data for
+# tooling/physics/value_census.py `robots` (simulated against real limits). One file per robot family,
+# realm/config/robots/<family>/reference.yaml; `rank` orders the report's robot and gripper sections.
+rank: {robots: 0, grippers: 0}
+robots:
+  DROID:
+    usd: DROID (franka.usd, Gripper=Robotiq_2F_85)   # the robot's key in the USD limit dump
+    # the arm joints' velocity and effort limits from the definition's actuator groups (the USD keeps the range)
+    overrides:
+      kind: actuator_groups
+      settings: realm/robots/definitions/droid.yaml
+      joints: panda_joint
+      where: USD pos; droid.yaml actuators
+    real:
+      source: https://raw.githubusercontent.com/frankaemika/docs/master/source/control-parameters-joint-fer.csv
+      joints:
+        panda_joint1: {pos: [-2.8973, 2.8973], vel: 2.175, effort: 87.0}
+        panda_joint2: {pos: [-1.7628, 1.7628], vel: 2.175, effort: 87.0}
+        panda_joint3: {pos: [-2.8973, 2.8973], vel: 2.175, effort: 87.0}
+        panda_joint4: {pos: [-3.0718, -0.0698], vel: 2.175, effort: 87.0}
+        panda_joint5: {pos: [-2.8973, 2.8973], vel: 2.61, effort: 12.0}
+        panda_joint6: {pos: [-0.0175, 3.7525], vel: 2.61, effort: 12.0}
+        panda_joint7: {pos: [-2.8973, 2.8973], vel: 2.61, effort: 12.0}
+grippers:
+  Robotiq 2F-85 (DROID):
+    stroke: 0.085
+    speed: [0.020, 0.150]
+    force: [20.0, 235.0]
+    source: https://blog.robotiq.com/hubfs/Product-sheets/Adaptive%20Grippers/Product-sheet-Adaptive-Grippers-EN.pdf

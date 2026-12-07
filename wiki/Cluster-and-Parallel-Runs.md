@@ -1,61 +1,77 @@
-# Cluster and Parallel Runs
+# Cluster runs
 
-REALM supports two forms of parallelism:
+This page covers running many cells: one Slurm job per (task, setting) cell, several environments per simulator,
+and keeping outputs separate. The generic Slurm templates are in `scripts/cluster_evals/`; add your site's account,
+partition and resources when submitting.
 
-- **Vectorization** runs multiple environments in one simulator process.
-- **Sweeping** runs task and perturbation pairs as separate jobs.
+## Prepare
 
-The repository includes scheduler-neutral Slurm templates in `scripts/cluster_evals/`. Site-specific
-launchers, partitions, account names and filesystem paths are intentionally not included.
-
-## Interactive runs
-
-Request a GPU allocation using your cluster's normal workflow and enter the compute node. Then set
-`REALM_SIF` and `REALM_DATA_PATH` and run `./scripts/run_apptainer.sh` as shown in
-[Quick Start](Quick-Start).
-
-## Batch runs
-
-`scripts/cluster_evals/run_evals_for_ckpt.sh` submits one job per task and perturbation pair through
-`scripts/cluster_evals/run_single_eval.sh`. Set the image and data paths through environment
-variables, then pass any site-specific `sbatch` options from your shell or configure them for your
-cluster. The templates do not select a partition or account.
-
-A batch script should:
-
-1. check the image, dataset, logs and checkpoint paths;
-2. start the policy server when needed;
-3. wait until the policy port is available;
-4. run the single or vectorized evaluation script;
-5. check the number of output rollouts.
-
-Use a different port for each parallel policy server. Record the image checksum, repository commit,
-task config, model name and full evaluation command.
-
-Isaac can exit with status 0 after an exception and can segfault during shutdown after a successful
-run. Check the report files and logs instead of using only the scheduler status.
-
-## Sweeps
-
-Task and perturbation IDs are defined in `realm/eval.py`. Read them from the code instead of keeping
-a second list in the batch scripts.
-
-Give each task and perturbation pair a unique run ID. A resumed sweep should skip a pair only when
-all expected report rows already exist.
-
-## Vectorized evaluation
+Install the full asset set, including the Nucleus mirror, before using offline compute nodes
+([Installation](Installation.md)). Then, on the submitting host:
 
 ```sh
-python -u examples/04_vector_evaluate.py --num_envs 4 ...
+export REALM_SIF=/path/to/realm.sif
+export REALM_DATA_PATH=/path/to/realm/data
+export REALM_LOG_DIR=/path/to/results
 ```
 
-`--repeats` are processed in waves of `--num_envs`. Four environments is a reasonable starting
-point on a high-memory GPU. Measure memory and throughput before increasing it.
+Jobs run through `scripts/run_apptainer.sh` ([Docker and Apptainer](Containers.md)); give each job its own
+real-disk `REALM_TMP_DIR` (the batch launcher uses `tmp/<jobid>` and keeps it for diagnosis).
 
-`V-SC`, `VB-MOBJ`, `VSB-NOBJ` and `SB-VRB` add or remove objects and need a simulator stop/play
-cycle. The vector environment performs one cycle for the whole wave, so these perturbations still
-support vectorized evaluation but have slower resets.
+## Submit a DROID sweep
 
-## See also
+```sh
+export OPENPI_SIF=/path/to/openpi.sif
+scripts/cluster_evals/run_evals_for_ckpt.sh \
+  --model_type openpi --policy_config pi05_droid --checkpoint_path /path/to/ckpt \
+  --policy_run_dir /path/to/openpi --task_ids 0-7 --perturbation_ids 0-16 \
+  --repeats 25 --max_steps 800 --horizon 8 --num_envs 1 --sim_preset physx --seed 1234
+```
 
-- [Running evaluations](Running-Evaluations)
+| Behaviour | Detail |
+|---|---|
+| Cells | One job per (task, setting). IDs take comma lists and inclusive ranges. Without lists: tasks 0-7 and settings 0-15; pass `--perturbation_ids 0-16` to include V-BG |
+| Refused cells | Skipped (`UNSUPPORTED_BY_PERTURBATION`) |
+| Policy server | Each job starts openpi in its own environment on port `--base_port` (8000) `+ perturbation_id + 100 * task_id`, waits up to 300 s for it and fails early if it exits |
+| Check | Each job ends with `realm check-run` on its cell |
+| Pass-through | `--perf`, `--background`, `--batched_inference`, `--robot`, `--control`, `--rendering_mode`, `--multi-view`, `--no_record`, `--no_render`, `--resume`; `--debug` uses the holding policy and no server |
+| Defaults | `--sim_preset physx`, `--repeats 25`, `--max_steps 800`, `--horizon 8`, `--num_envs 1`, `--seed 1234` |
+
+`--batched_inference` starts REALM's batch server ([Evaluating policies](Running-Evaluations.md#batching-and-parallel-calls)).
+DreamZero needs a separately started server: its wrapper `scripts/clara/run_dreamzero_eval.sh` calls the deleted
+`scripts/run_dreamzero_server.sh` and does not work.
+
+## Isolate outputs
+
+- Each cell owns `<run_id>/t<task_id>_p<perturbation_id>/`; never let two processes write one cell.
+- The experiment's `metadata.json` records the expanded ID lists and settings for the viewer.
+- Keep the command, image, asset and policy identities with the results.
+- Resume uses each cell's identity file and committed artifacts, not CSV row counts
+  ([Results and artifacts](Logging.md#commit-boundary-and-resume)). Scheduler status and Kit exit codes do not
+  establish success; check the verdicts and artifacts.
+
+## Clean up after each job
+
+Inside a Slurm job the wrapper puts a per-job Kit cache (3-9 GB) and per-container overlays on the node's `/tmp`.
+Every batch script that starts containers should remove them on exit (only this job's directories are touched):
+
+```sh
+source scripts/slurm_job_cleanup.sh
+trap realm_job_cleanup EXIT
+```
+
+## Several environments per simulator
+
+```sh
+python -u examples/04_vector_evaluate.py --num_envs 16 --repeats 32 ...
+```
+
+`--repeats` rollouts run in waves of `--num_envs`; each slot has its own plan, policy state and action queue, and
+rendering is wave-wide ([How an episode runs](Simulation-101.md#waves)).
+
+- Plans do not depend on the wave size, but the journal records it: do not change `--num_envs` when resuming.
+- V-BG, `room:` backgrounds, V-LIGHT and the shared engine's structural settings run one environment per wave
+  ([the full rule](Tasks-and-Perturbations.md#parallel-waves---num_envs--1)).
+- Try 1, 4 and 16 environments and increase only while throughput improves and memory allows; camera buffers and
+  RTX scene memory usually limit before physics. Measured limits on a 48 GB L40S are in [Robots](Robots.md).
+- Different tasks never share a wave: run one job per task.

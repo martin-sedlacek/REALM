@@ -1,55 +1,54 @@
-from realm.config.shared import SIGMA_RANGE, ALPHA_RANGE
+"""V-AUG: blur (sigma > 0) or sharpen (< 0), then a log-uniform gain, on every rendered image; scene untouched."""
+from __future__ import annotations
 
-import cv2
 import numpy as np
-import torch
 
-from realm.inference.utils import wrist_camera_obs_key
+from realm import plan_math as pm
+from realm.config.shared import GAIN_RANGE, SIGMA_ABS_RANGE
 
 
+def draw_image_aug(rng) -> dict:
+    """The V-AUG draw both engines record: sigma, then alpha (two uniform draws in (-1, 1))."""
+    sigma = signed_magnitude(rng.uniform(-1.0, 1.0), *SIGMA_ABS_RANGE)
+    alpha = pm.exp(signed_magnitude(rng.uniform(-1.0, 1.0), *pm.log(GAIN_RANGE)))
+    return {"sigma": sigma, "alpha": alpha}
 
-def apply_blur_and_contrast(obs, sigma=None, alpha=None, robot_name='DROID'):
-    if sigma is None:
-        sigma = np.random.uniform(*SIGMA_RANGE)
-    if alpha is None:
-        alpha = np.random.uniform(*ALPHA_RANGE)
 
-    def apply_random_image_augmentations(image_float):
-        ksize_val = int(sigma * 4 + 1)
-        if ksize_val % 2 == 0:
-            ksize_val += 1
+def signed_magnitude(u: float, low: float, high: float) -> float:
+    """``u`` in (-1, 1) -> sign(u) * (low + |u| (high - low)): the direction and a magnitude in [low, high]."""
+    return float((1.0 if u >= 0 else -1.0) * (low + abs(u) * (high - low)))
 
-        ksize_val = max(1, ksize_val)
-        blurred_image = cv2.GaussianBlur(image_float, (ksize_val, ksize_val), sigma)
 
-        contrasted_image = np.clip(blurred_image * alpha, 0, 255)
+def v_aug(spec, rng, ctx) -> None:
+    spec.image_aug = draw_image_aug(rng)
+    spec.notes.append(f"V-AUG: sigma={spec.image_aug['sigma']:.3f} alpha={spec.image_aug['alpha']:.3f}")
 
-        return contrasted_image.astype(np.uint8)
 
-    for base_cam in list(obs['external'].keys()):
-        base_im = obs['external'][base_cam]['rgb']
-        obs['external'][base_cam]['rgb'][..., :3] = torch.tensor(
-            apply_random_image_augmentations(
-                base_im.cpu().numpy()[..., :3].astype(np.float32)
-            )
-        ).to(base_im.device)
+def blur_kernel_size(sigma: float) -> int:
+    ksize = int(abs(sigma) * 4 + 1)
+    if ksize % 2 == 0:
+        ksize += 1
+    return max(1, ksize)
 
-    wrist_key = wrist_camera_obs_key(robot_name)
-    robot_obs = obs.get(robot_name, {})
-    if wrist_key not in robot_obs:
-        cam_keys = [k for k in robot_obs if ":Camera:" in k]
-        if not cam_keys:
-            print(f"[V-AUG] WARNING: no camera on '{robot_name}' in obs; augmenting the external "
-                  f"views only.")
-            return obs
-        print(f"[V-AUG] WARNING: no '{wrist_key}' in obs; augmenting '{cam_keys[0]}' instead. "
-              f"Update ROBOT_OBS_PROFILES for '{robot_name}'.")
-        wrist_key = cam_keys[0]
 
-    wrist_im = robot_obs[wrist_key]['rgb']
-    robot_obs[wrist_key]['rgb'][..., :3] = torch.tensor(
-        apply_random_image_augmentations(
-            wrist_im.cpu().numpy()[..., :3].astype(np.float32)
-        )
-    ).to(wrist_im.device)
-    return obs
+def augment_image(image_uint8, sigma: float, alpha: float):
+    """HxWx3 uint8 image blurred (``sigma`` > 0) or unsharp-masked (< 0), then scaled by ``alpha``."""
+    import cv2
+
+    img = np.asarray(image_uint8)[..., :3].astype(np.float32)
+    ksize = blur_kernel_size(sigma)
+    if ksize > 1:
+        blurred = cv2.GaussianBlur(img, (ksize, ksize), abs(sigma))
+        img = blurred if sigma > 0 else 2.0 * img - blurred
+    return np.clip(img * alpha, 0, 255).astype(np.uint8)
+
+
+def augment_frames(images, augs):
+    """Frame ``i`` of one camera's batch gets ``augs[i]``; ``images`` is never modified (copy, or itself if none)."""
+    if not any(augs):
+        return images
+    out = np.array(images, copy=True)
+    for i, aug in enumerate(augs):
+        if aug:
+            out[i] = augment_image(out[i], float(aug["sigma"]), float(aug["alpha"]))
+    return out

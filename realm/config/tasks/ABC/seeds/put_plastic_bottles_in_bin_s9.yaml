@@ -1,0 +1,191 @@
+# ABC's put_plastic_bottles_in_bin (amazon-far/abc d0832d1, abc_sim), written by scripts/build_abc_scene.py: its objects,
+# the layout its randomizer draws for seed 9, relative to ABC's arm bases, and the prompt the ABC-DiT
+# multi-task checkpoint trained this scene under. Run it on the crank YAM (ABC's arm and cell). The table
+# top is the real cell's colour (versor-tech/versor-abc-sim; scripts/build_abc_scene.py REAL_TABLE).
+name: put_plastic_bottles_in_bin_s9
+suite: ABC
+source: amazon-far/abc d0832d1 abc_sim task put_plastic_bottles_in_bin (scene put_bottles), seed 9
+task_type: put_all
+prompt: sim throw plastic bottles in bin
+nouns:
+  object: plastic bottles
+  target: bin
+  verb: Put
+rubric:
+  place_check: inside
+  lift_requires_grasp: true
+  placements:
+  - - bottle_0_bottle_16
+    - bin_container
+  - - bottle_1_bottle_18
+    - bin_container
+  - - bottle_2_bottle_5
+    - bin_container
+  - - bottle_3_bottle_2
+    - bin_container
+  success:
+    source: abc_sim task_eval put_bottles_in_bin
+    all:
+    - object: bottle_0_bottle_16
+      point:
+      - 0.0
+      - 0.0
+      - 2.9e-05
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.114464
+          top: 0.161301
+          radius:
+          - 0.093508
+          - 0.119523
+          above_top: 0.086943
+    - object: bottle_1_bottle_18
+      point:
+      - 0.0
+      - 0.0
+      - 0.0
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.114464
+          top: 0.161301
+          radius:
+          - 0.093508
+          - 0.119523
+          above_top: 0.091093
+    - object: bottle_2_bottle_5
+      point:
+      - 0.0
+      - 0.0
+      - 0.0
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.114464
+          top: 0.161301
+          radius:
+          - 0.093508
+          - 0.119523
+          above_top: 0.108104
+    - object: bottle_3_bottle_2
+      point:
+      - 1.0e-06
+      - 0.0
+      - 8.5e-05
+      inside:
+        target: bin_container
+        frustum:
+          axis: 1
+          bottom: -0.114464
+          top: 0.161301
+          radius:
+          - 0.093508
+          - 0.119523
+          above_top: 0.101273
+objects:
+- name: bin_container
+  role: target
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s9_bin_container
+    mass: 0.15
+  bounding_box:
+  - 0.23774
+  - 0.27576
+  - 0.23774
+  xy_torso:
+  - 0.38746
+  - -0.00753
+  orientation_torso_xyzw:
+  - 0.663002
+  - -0.245823
+  - -0.245823
+  - 0.663002
+  centre_z_above_table: 0.11585
+- name: bottle_0_bottle_16
+  role: main
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s9_bottle_0_bottle_16
+    mass: 0.05
+  bounding_box:
+  - 0.05705
+  - 0.05689
+  - 0.14933
+  xy_torso:
+  - 0.14713
+  - 0.38299
+  orientation_torso_xyzw:
+  - 0.692346
+  - 0.143728
+  - -0.692346
+  - 0.143728
+  centre_z_above_table: 0.03052
+- name: bottle_1_bottle_18
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s9_bottle_1_bottle_18
+    mass: 0.05
+  bounding_box:
+  - 0.04703
+  - 0.04703
+  - 0.1582
+  xy_torso:
+  - 0.25191
+  - 0.26602
+  orientation_torso_xyzw:
+  - -0.425154
+  - 0.565017
+  - 0.425154
+  - 0.565017
+  centre_z_above_table: 0.02552
+- name: bottle_2_bottle_5
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s9_bottle_2_bottle_5
+    mass: 0.05
+  bounding_box:
+  - 0.04904
+  - 0.04904
+  - 0.17329
+  xy_torso:
+  - 0.48445
+  - 0.53194
+  orientation_torso_xyzw:
+  - 0.451159
+  - 0.544477
+  - -0.451159
+  - 0.544477
+  centre_z_above_table: 0.02652
+- name: bottle_3_bottle_2
+  role: distractor
+  asset:
+    source: registry
+    key: abc_put_plastic_bottles_in_bin_s9_bottle_3_bottle_2
+    mass: 0.05
+  bounding_box:
+  - 0.04415
+  - 0.0441
+  - 0.16781
+  xy_torso:
+  - 0.37357
+  - 0.464
+  orientation_torso_xyzw:
+  - -0.430237
+  - 0.561156
+  - 0.430237
+  - 0.561156
+  centre_z_above_table: 0.02407
+prompt_variants: {}
+scene:
+  table_rgba:
+  - 0.3564
+  - 0.3544
+  - 0.2788
+  - 1.0

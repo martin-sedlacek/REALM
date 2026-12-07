@@ -1,0 +1,181 @@
+{
+ "physx/construction": {
+  "writes": 0,
+  "values": []
+ },
+ "newton/construction": {
+  "writes": 0,
+  "values": []
+ },
+ "physx/reset": {
+  "writes": 26,
+  "values": [
+   "cd19add52131 3259cf9ac6ac 9d62f4d5d539 3259cf9ac6ac e6d40ae14b27 3259cf9ac6ac fd8d3c1a1490 3259cf9ac6ac",
+   "9a9b3711f3e1 9bb8bda24cc1 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91"
+  ]
+ },
+ "physx/blind_step": {
+  "writes": 1,
+  "values": [
+   "f795270a87a5"
+  ]
+ },
+ "physx/filmed_step": {
+  "writes": 1,
+  "values": [
+   "f795270a87a5"
+  ]
+ },
+ "physx/query_step": {
+  "writes": 1,
+  "values": [
+   "f795270a87a5"
+  ]
+ },
+ "newton/reset": {
+  "writes": 261,
+  "values": [
+   "a7fca03fef5a 898fe75d291a 6e923f9760d2 898fe75d291a f4e87e17b4c4 898fe75d291a 133e7fd29207 898fe75d291a",
+   "571f4e0326a5 898fe75d291a 83aa57493504 898fe75d291a c49206eda1e5 2180c770244c f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 898fe75d291a",
+   "898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a"
+  ]
+ },
+ "newton/blind_step": {
+  "writes": 4,
+  "values": [
+   "b4d42ade89d2 38f7e5025e69 5711e9ffb058 1cfe0b56fd2c"
+  ]
+ },
+ "newton/query_step": {
+  "writes": 4,
+  "values": [
+   "b12b5c3f3ad1 198dffe0fd27 bb08b9af56d4 8478069fcef6"
+  ]
+ },
+ "physx/reset VB-POSE": {
+  "writes": 26,
+  "values": [
+   "a6f867236ea6 3259cf9ac6ac 9d62f4d5d539 3259cf9ac6ac e6d40ae14b27 3259cf9ac6ac fd8d3c1a1490 3259cf9ac6ac",
+   "9a9b3711f3e1 9bb8bda24cc1 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91"
+  ]
+ },
+ "physx/reset B-HOBJ": {
+  "writes": 28,
+  "values": [
+   "cd19add52131 3259cf9ac6ac 9d62f4d5d539 3259cf9ac6ac e6d40ae14b27 3259cf9ac6ac fd8d3c1a1490 3259cf9ac6ac",
+   "9a9b3711f3e1 9bb8bda24cc1 caff34793e91 8d28bc7feeac 68a780ed294a caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91 caff34793e91",
+   "caff34793e91 caff34793e91 caff34793e91 caff34793e91"
+  ]
+ },
+ "newton/reset V-VIEW": {
+  "writes": 262,
+  "values": [
+   "a7fca03fef5a 898fe75d291a 6e923f9760d2 898fe75d291a f4e87e17b4c4 898fe75d291a 133e7fd29207 898fe75d291a",
+   "571f4e0326a5 898fe75d291a 83aa57493504 898fe75d291a c49206eda1e5 2180c770244c f25abc0d4cc3 9d1b4ab9a047",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a"
+  ]
+ },
+ "newton/reset B-HOBJ": {
+  "writes": 263,
+  "values": [
+   "a7fca03fef5a 898fe75d291a 6e923f9760d2 898fe75d291a f4e87e17b4c4 898fe75d291a 133e7fd29207 898fe75d291a",
+   "571f4e0326a5 898fe75d291a 83aa57493504 898fe75d291a c49206eda1e5 2180c770244c f25abc0d4cc3 d72ab4d6d617",
+   "be6a9fb76a53 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3 f25abc0d4cc3",
+   "f25abc0d4cc3 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a 898fe75d291a"
+  ]
+ }
+}

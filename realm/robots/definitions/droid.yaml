@@ -1,0 +1,182 @@
+# RobotDefinition for DROID: Franka Panda + Robotiq 2F-85 from the Isaac Sim asset pack
+# ({ISAAC_NUCLEUS_DIR}/Robots/FrankaRobotics/FrankaPanda/franka.usd, variant Gripper=Robotiq_2F_85),
+# the lineage of isaaclab_assets.FRANKA_ROBOTIQ_GRIPPER_CFG (3.0.0: isaaclab_assets/robots/franka.py).
+#
+# Loaded by realm/robots/definition.py (host) and turned into an ArticulationCfg by
+# realm/robots/robot_cfg.py (container). Schema: wiki/Architecture.md, "Robots".
+#
+# Joint names below are the ones FRANKA_ROBOTIQ_GRIPPER_CFG drives (finger_joint,
+# .*_inner_finger_joint, .*_inner_finger_knuckle_joint, right_outer_knuckle_joint) and match the
+# 1.x REALM asset droid.usd (no longer in the repository) exactly. LINK names of the Robotiq variant
+# cannot be read on a host without the Nucleus pack; the values are the 1.x asset's link names,
+# which share the joint naming and therefore very likely the link naming. Verify with
+#   python tests/test_env_smoke.py --print-robot   (prints robot.body_names / joint_names)
+# and fix the three VERIFY-IN-CONTAINER lines if they differ -- nothing else needs to change.
+
+name: DROID
+usd_path: "${ISAAC_NUCLEUS_DIR}/Robots/FrankaRobotics/FrankaPanda/franka.usd"
+variants: {Gripper: Robotiq_2F_85}
+# Extra variant selections per physics family (only if the asset has a Physics variant set;
+# franka.usd's Robotiq variant file has none, so this stays empty).
+variants_by_physics: {}
+
+# Arm mounting height above RobotSpec.position (the reference floor point).
+# ArticulationCfg uses position.z + base_height; a separate black scene desk supports it.
+base_height: 0.863891
+# The static support under the arm (realm/sim/droid_support.py builds it per env; scene furniture, never a task
+# object). Its decomposition pieces are reduced to sub-hulls of their own vertices within hull_tolerance_m of the
+# full hull, on both engines (P5c D: Newton 1.22x; PhysX unchanged where compared).
+support:
+  package: desk_a01
+  hull_tolerance_m: 0.0005
+  # PhysX's GPU convex limits (GuCookingConvexMesh.cpp): 64 vertices and 64 polygons (PhysX re-hulls a larger piece
+  # itself), and the "oblong shape" check, internal extent / internal radius < 100 (else CPU narrow phase). Faces
+  # are hull triangles, an upper bound on polygons; the ratio is REALM's estimate of PhysX's (it agreed on 8 of the
+  # 10 pieces PhysX rejected), hence 50. A piece over a limit within the tolerance is split.
+  max_hull_vertices: 64
+  max_hull_faces: 64
+  max_hull_extent_ratio: 50
+  # CoACD as Newton's importer runs it, plus merge, REALM's piece cap and a fixed seed (run on one thread).
+  decomposition: {threshold: 0.05, mcts_nodes: 20, mcts_iterations: 5, mcts_max_depth: 1, merge: true, seed: 0,
+                  max_pieces: 32}
+column: {size: [0.15, 0.15], rgba: [0.35, 0.35, 0.38, 1.0]}
+
+base_link: panda_link0
+arm_joints: [panda_joint1, panda_joint2, panda_joint3, panda_joint4, panda_joint5, panda_joint6, panda_joint7]
+# franka.usd has no panda_link8 body: panda_hand is fixed to panda_link7 at the flange (0.107 m),
+# rotated -45 deg about z (measured with pxr, Isaac Sim 6.2 asset). Same origin, so the impedance
+# Jacobian is identical; ee_offset_rot restores the panda_link8 orientation for EE commands/observations.
+ee_link: panda_hand
+ee_offset_rot: [0.0, 0.0, 0.3826834323650898, 0.9238795325112867]
+# Robotiq links are nested (Robotiq_2F_85_edit/Robotiq_2F_85/<link>); realm/robots/robot_cfg.py resolves them.
+finger_links: [left_inner_finger, right_inner_finger]
+# franka.usd authors every Robotiq link frame at the gripper base (the joints carry the offsets), so
+# the inner-finger origins are the base, not the fingers. These points (inner_finger frame = base frame
+# at rest) are where droid.usd's inner_finger origins sit, the 1.x REACH point: measured with pxr on both
+# assets, 1.x base frame (x along the gripper, left +y) -> franka base frame (z along the gripper, left -y).
+finger_offsets: [[0.0, -0.05733, 0.12143], [0.0, 0.05704, 0.12166]]
+
+# Robotiq finger_joint: 0 rad open, 0.7854 rad closed (GRIPPER_OPEN_QPOS / GRIPPER_CLOSED_QPOS).
+gripper_joint: finger_joint
+gripper_open: 0.0
+gripper_closed: 0.7853982
+gripper_passive_joints: [".*_inner_finger_joint", ".*_inner_finger_knuckle_joint", "right_outer_knuckle_joint"]
+# franka.usd leaves the Robotiq's inner finger / knuckle joints unlimited (+-180 deg); each gets the finger joint's own
+# 0..47 deg (0.8203 rad) range in the direction it travels over the stroke (PhysX free-space open/close, 16 envs,
+# 2026-11-21: finger_joint 0..0.787, left_inner_finger -0.787..0, right_inner_finger 0..0.787, both
+# inner_finger_knuckle -0.787..0). Unlimited, ~50 N on the open fingertips folded the linkage and blew it apart on
+# PhysX (DROID push probe: 10/16 envs, objects thrown at up to 73 m/s; limited: 0/16). Authored at spawn
+# (realm/sim/articulation_usd.py author_joint_limits); measured on this asset only.
+gripper_linkage_limits:
+  left_inner_finger_joint: [-0.8203047, 0.0]
+  right_inner_finger_joint: [0.0, 0.8203047]
+  left_inner_finger_knuckle_joint: [-0.8203047, 0.0]
+  right_inner_finger_knuckle_joint: [-0.8203047, 0.0]
+
+# DEFAULT_RESET_JOINTPOS (config/shared.py): [0, -pi/5, 0, -4pi/5, 0, 3pi/5, 0]. Task YAMLs may
+# override it per task (the planner writes RobotSpec.reset_joint_pos).
+reset_joint_pos: [0.0, -0.6283185307179586, 0.0, -2.5132741228718345, 0.0, 1.8849555921538759, 0.0]
+
+# Robotiq mount. franka.usd fixes Robotiq base_link straight onto panda_hand (the flange, -45 deg
+# about z): no adapter, fingers opening along the link7 diagonal, and the gripper base inside
+# panda_link7 (~800 N of contact at rest on Newton, wrist joint driven +-1.5 rad). REALM 1.x and
+# the real DROID mount it on a 17.8 mm adapter with the fingers along link7 y (left finger at -y).
+# Measured on the 1.x asset: base_link 18.2 mm beyond the flange; the base geometry starts 3.5 mm
+# behind base_link in both assets. Rotation -135 deg about the hand axis = 1.x finger layout.
+joint_frame_overrides:
+  Robotiq_2F_85_edit/Robotiq_2F_85/base_link/AssemblerFixedJoint:
+    pos: [0.0, 0.0, 0.0182]
+    rot: [0.0, 0.0, -0.9238795325112867, 0.38268343236508984]
+
+# The adapter itself, which franka.usd lacks (the gripper base otherwise floats 18 mm off the
+# flange). REALM 1.x droid.usd: panda_link8/gripper_adapter, a 75 mm x 18 mm cylinder collider from
+# the flange along the tool axis, no material and no mass of its own (link8 carries the mass).
+# Authored on panda_hand (same origin and tool axis as panda_link8) by realm/sim/articulation.py
+# add_flange_coupler; black, as the real anodized coupling.
+flange_coupler: {link: panda_hand, radius: 0.0375, length: 0.018, rgba: [0.08, 0.08, 0.08, 1.0]}
+
+# REALM 1.x wrist camera: droid.usd /panda/gripper_link_camera/Camera, fixed to panda_link8 by
+# camera_joint (original REALM repo asset; read with pxr on 2026-11-04), re-expressed in panda_hand
+# (panda_link8's origin rotated -45 deg about z). USD-camera (opengl) convention; 1280x720,
+# focal 2.8 mm, apertures 5.376 x 3.024 mm.
+wrist_camera:
+  mount_link: panda_hand
+  offset_pos: [-0.074246, -0.030406, 0.026496]
+  offset_rot: [0.9125050424, -0.3779719643, -0.059864878, 0.1445266004]
+  width: 1280
+  height: 720
+  focal_length: 2.8
+  horizontal_aperture: 5.376
+  clipping_range: [0.02, 20.0]   # informational; realm/config/env/cameras.yaml is what the planner uses
+
+# The gripper and its flange are one rigid hand: collisions between these bodies are filtered at
+# spawn (realm/sim/articulation.py robot_spawner) and their contacts are not self-collisions.
+# Unfiltered, the Robotiq linkage parts pressed on each other at rest (20-35 N on PhysX, up to
+# 127 N on Newton, where they overpowered the soft mimic equalities and folded the linkage) and
+# the unmounted gripper base pressed on panda_link7. Arm-vs-gripper contacts still count.
+self_contact_unit: [panda_link7, panda_link8, panda_hand, base_link, left_outer_knuckle, left_outer_finger,
+                    left_inner_finger, left_inner_knuckle, right_outer_knuckle, right_outer_finger,
+                    right_inner_finger, right_inner_knuckle]
+
+self_collisions: true
+disable_gravity: true     # original DROID compensation assumes gravity is disabled
+
+# Arm PD is disabled: droid_control.py applies the original joint/task impedance effort.
+# Gripper drives, armature and effort limits retain the DROID settings.
+# Arm friction is 0 N m. 1.x set physxJoint:jointFriction = (.05 .10 .05 .10 .75 .425 .20), a
+# unitless coefficient bounding friction by the wrench the joint transmits (PhysxSchema, Isaac Sim
+# <= 5), which is near zero for this gravity-free arm in free space. Isaac Lab 3.0.0 `friction` is
+# an absolute Coulomb effort (actuators/actuator_base_cfg.py:131; Newton dof_frictionloss), so the
+# same numbers became a stiction band of up to friction/Kq = 1.0-1.2 deg on joints 5-7 that small
+# ee_delta steps never crossed. In free space, legacy PhysX coefficients and 0 N m move the EE alike.
+actuators:
+  panda_shoulder:
+    joints: ["panda_joint[1-4]"]
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 87.0
+    velocity_limit: 2.175
+    armature: {panda_joint1: 0.25, panda_joint2: 0.50, panda_joint3: 0.25, panda_joint4: 0.50}
+    friction: 0.0
+  panda_forearm:
+    joints: ["panda_joint[5-7]"]
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 12.0
+    velocity_limit: 2.61
+    armature: {panda_joint5: 0.25, panda_joint6: 0.15, panda_joint7: 0.03}   # see below
+    friction: 0.0
+  gripper_drive:
+    joints: ["finger_joint"]                 # right_outer_knuckle_joint is its mimic
+    stiffness: 17.0
+    damping: 0.02
+    # 1650 N m let the 17 N m/rad drive squeeze a held object with its full position error (about 8 N m at
+    # the knuckle on a 7 cm apple, over 100 N at the pads); on Newton's stiff contacts the stored
+    # penetration then flung the apple off the plate at release in about one run in five. 4 N m bounds the
+    # pad force near the Dex1's 40 N; the real 2F-85 grips at 20-235 N. 2026-11-08.
+    effort_limit: 4.0
+    # Real DROID episodes (droid_1.0.1 ep 0/1/3/7) close and open in 0.4-0.8 s (10-90 %); at 10 rad/s the
+    # sim did it in 0.07-0.13 s. 1.6 rad/s covers the 0.785 rad stroke in 0.5 s (replays: 0.6 s at 1.3; PhysX solver limit,
+    # the Newton gripper target is slewed at this rate in RealmEnv.step). 2026-11-08.
+    velocity_limit: 1.6
+  gripper_finger:                            # parallel closing
+    joints: [".*_inner_finger_joint"]
+    stiffness: 0.2
+    damping: 0.001
+    effort_limit: 50.0
+    velocity_limit: 10.0
+  gripper_passive:                           # closed-loop linkage: no PD
+    joints: [".*_inner_finger_knuckle_joint", "right_outer_knuckle_joint"]
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 1.0
+    velocity_limit: 10.0
+
+# panda_joint7 needs armature: the impedance damping is applied explicitly once per physics tick, and a
+# near-massless joint7 rotor chatters at its 2.61 rad/s velocity limit. One value for both engines, PhysX's
+# since ce41383: on PhysX (120 Hz) 1.x's 0.0 was masked only by the joint7 friction effort; 0.01 still
+# chatters; 0.03 holds (zero-command drift <= 0.0002 rad over 15 steps). Newton held with 0.01 at 240 Hz;
+# 0.03 there moves hold and sweep tracking by < 0.5 deg, and at 120 Hz 0.01 chatters as on PhysX (P5c).
+
+notes:
+  - "Link names, EE frame and wrist mount measured on the Isaac Sim 6.2 asset (2026-11-03)."

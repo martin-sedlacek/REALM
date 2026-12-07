@@ -1,0 +1,54 @@
+# Copyright (c) 2025, Unitree Robotics Co., Ltd. Apache-2.0.
+# Port of robots/unitree.py:178-326 at e30c25b, G129_CFG_WITH_DEX1_BASE_FIX.
+source: https://github.com/unitreerobotics/unitree_sim_isaaclab
+commit: e30c25b1dffdf92ada1d6c8c1fe9a47bdde0fecc
+asset: g1_29dof_with_dex1_base_fix1.usd
+root_position: [0.0, 0.0, 0.75]
+# Table top relative to the torso origin. Upstream tasks (tasks/common_scene/base_scene_pickplace_cylindercfg.py)
+# put PackingTable.usd (top surface z=0.994, measured with pxr) at z=-0.2 and the robot root at 0.76, i.e.
+# 0.794 - (0.76 + 0.044) = -0.01. The hybrid G1's +0.03 put both zero-pose forearms on the table.
+table_z_in_torso: -0.01
+# Canonical start pose per arm (shoulder pitch/roll/yaw, elbow, wrist roll/pitch/yaw). Upstream resets to all
+# zeros, which hangs both Dex1 hands 6 cm over the REALM G1 task workspace (apple/plate pressed at reset).
+# Here the upper arms stay near vertical (small shoulder roll: little gravity load at the upstream kp=25) and
+# shoulder yaw + elbow swing the hands out to (0.236, +-0.264) m, 0.10 m above the table, fingers level --
+# clear of the workspace like the hybrid G1 start. Solved with CPU FK (realm.assets.usd_kinematics).
+start_arm:
+  left: [-0.09, 0.07, 0.46, -0.19, 0.0, 0.36, 0.0]
+  right: [-0.09, -0.07, -0.46, -0.19, 0.0, 0.36, 0.0]
+arm_kp: [25, 25, 25, 50, 40, 40, 40]
+arm_kd: [2, 2, 2, 2, 2, 2, 2]
+hand_kp: 800
+hand_kd: 3
+hand_friction_coefficient: 200
+# Dex1 finger velocity limit (m/s): upstream leaves the USD value, which snaps the hand shut in one step;
+# the Unitree recordings close in 0.1-0.2 s (10-90 %), 0.0445 m / 0.2 = 0.22 m/s.
+hand_velocity: 0.22
+waist_kp: 10000
+waist_kd: 10000
+waist_effort: 1000
+# Upstream's waist `velocity_limit=0.0` never reached PhysX: Isaac Lab 2.x ImplicitActuator discards
+# `velocity_limit` (only `velocity_limit_sim` is written; actuators/actuator_pd.py:79-89 at v2.2.0), so the
+# USD limits (32/30 rad/s) applied. Isaac Lab 3's `joint_velocity_limit` is the solver limit, so 0 gave the
+# waist a PhysX max joint velocity of 0, a deviation from upstream. null keeps the USD values.
+# Measured (gravity off, +0.15 rad step): shoulder pitch tau63 1.2 s with 0 -> 0.13 s with null.
+waist_velocity: null
+soft_limits: 0.9
+native_control_hz: 100
+native_physics_hz: 200
+cameras:
+  head_left:
+    link: d435_link
+    position: [0, 0, 0]
+    quaternion_wxyz: [0.5, -0.5, 0.5, -0.5]
+    focal_length: 7.6
+  left_wrist:
+    link: left_hand_base_link
+    position: [0.02541028, 0.045, 0.135]
+    quaternion_wxyz: [-0.34202, 0.93969, 0, 0]
+    focal_length: 12
+  right_wrist:
+    link: right_hand_base_link
+    position: [-0.02541028, 0.045, 0.135]
+    quaternion_wxyz: [-0.34202, 0.93969, 0, 0]
+    focal_length: 12

@@ -1,0 +1,191 @@
+# ABC's load_plates_into_dish_rack (amazon-far/abc d0832d1, abc_sim), written by scripts/build_abc_scene.py: its objects,
+# the layout its randomizer draws for seed 4, relative to ABC's arm bases, and the prompt the ABC-DiT
+# multi-task checkpoint trained this scene under. Run it on the crank YAM (ABC's arm and cell). The table
+# top is the real cell's colour (versor-tech/versor-abc-sim; scripts/build_abc_scene.py REAL_TABLE).
+name: load_plates_into_dish_rack_s4
+suite: ABC
+source: amazon-far/abc d0832d1 abc_sim task load_plates_into_dish_rack (scene dishrack), seed 4
+task_type: put_all
+prompt: sim load plates into tabletop dish rack
+nouns:
+  object: plates
+  target: dish rack
+  verb: Load
+rubric:
+  place_check: inside
+  lift_requires_grasp: true
+  placements:
+  - - plate_0_plate_10
+    - dish_rack_0_dish_rack_12
+  - - plate_1_plate_19
+    - dish_rack_0_dish_rack_12
+  - - plate_2_plate_20
+    - dish_rack_0_dish_rack_12
+  success:
+    source: abc_sim task_eval dishrack_plates_in_rack
+    all:
+    - object: plate_0_plate_10
+      point:
+      - 0.0
+      - 0.0
+      - -0.009731
+      inside:
+        target: dish_rack_0_dish_rack_12
+        frame:
+          position:
+          - 0.00051
+          - -2.2e-05
+          - -0.072334
+        box:
+        - - -0.349589
+          - -0.323426
+          - -0.06
+        - - 0.349589
+          - 0.323426
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_1_plate_19
+      point:
+      - 0.0
+      - 0.0
+      - -0.007869
+      inside:
+        target: dish_rack_0_dish_rack_12
+        frame:
+          position:
+          - 0.00051
+          - -2.2e-05
+          - -0.072334
+        box:
+        - - -0.349589
+          - -0.323426
+          - -0.06
+        - - 0.349589
+          - 0.323426
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_2_plate_20
+      point:
+      - 0.0
+      - 0.0
+      - -0.004963
+      inside:
+        target: dish_rack_0_dish_rack_12
+        frame:
+          position:
+          - 0.00051
+          - -2.2e-05
+          - -0.072334
+        box:
+        - - -0.349589
+          - -0.323426
+          - -0.06
+        - - 0.349589
+          - 0.323426
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+objects:
+- name: dish_rack_0_dish_rack_12
+  role: target
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s4_dish_rack_0_dish_rack_12
+    mass: 0.5
+  bounding_box:
+  - 0.4314
+  - 0.20545
+  - 0.14323
+  xy_torso:
+  - 0.38845
+  - 0.15886
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.993961
+  - -0.109735
+  centre_z_above_table: 0.07233
+- name: plate_0_plate_10
+  role: main
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s4_plate_0_plate_10
+    mass: 0.075
+  bounding_box:
+  - 0.1888
+  - 0.1888
+  - 0.01943
+  xy_torso:
+  - 0.20167
+  - -0.5242
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.999234
+  - 0.039128
+  centre_z_above_table: 0.00973
+- name: plate_1_plate_19
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s4_plate_1_plate_19
+    mass: 0.0416
+  bounding_box:
+  - 0.18271
+  - 0.18272
+  - 0.01574
+  xy_torso:
+  - 0.43506
+  - -0.43431
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.975811
+  - 0.218614
+  centre_z_above_table: 0.00787
+- name: plate_2_plate_20
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s4_plate_2_plate_20
+    mass: 0.0245
+  bounding_box:
+  - 0.18028
+  - 0.18028
+  - 0.00993
+  xy_torso:
+  - 0.2323
+  - -0.26064
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.923356
+  - 0.383944
+  centre_z_above_table: 0.00496
+prompt_variants: {}
+scene:
+  table_rgba:
+  - 0.3103
+  - 0.308
+  - 0.2407
+  - 1.0

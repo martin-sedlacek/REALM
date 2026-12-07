@@ -1,0 +1,7 @@
+{
+ "_about": "Outlines of the two Dex1 finger pads in Unitree G1_Dex1 wrist frames (640x480, RealSense colour, fx 436.4), traced by eye off the grid overlays of tmp/g1_calib/g1_cluster282/G1_Dex1_Put_Fruit_On_Plate; image edges close the polygons. Used by tooling/g1/wrist_overlay.py --fit with the recorded focal length.",
+ "ep400_f0026": {
+  "left": [[[0, 445], [40, 400], [95, 340], [150, 272], [218, 260], [207, 330], [195, 400], [180, 455], [175, 480], [0, 480]],
+           [[490, 262], [560, 280], [600, 290], [640, 330], [640, 480], [565, 480], [545, 430], [525, 370], [505, 300]]]
+ }
+}

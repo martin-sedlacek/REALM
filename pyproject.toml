@@ -1,23 +1,129 @@
 [project]
 name = "realm-host-tools"
 version = "0.0.0"
-description = "Host-only quality tools for REALM; simulation runs in Docker or Apptainer"
+description = "Host-only tools for REALM: lint, the tier-1 tests, the planner/catalogue, the result viewer. Simulation runs in Docker or Apptainer (Isaac Lab 3.0.0)."
 requires-python = ">=3.9"
 dependencies = [
+    "huggingface-hub>=0.30.0",
     "matplotlib>=3.7.0",
     "numpy>=1.24.0",
     "pandas>=2.0.0",
     "plotly>=5.0.0",
+    "pyyaml>=6,<7",
+    "realm-policy-clients",
     "scipy>=1.10.0",
     "streamlit>=1.40.0",
 ]
 
 [dependency-groups]
 dev = [
+    "coverage>=7.6",
     "pytest>=8.4,<9",
-    "pyyaml>=6,<7",
     "ruff==0.16.3",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+# REALM's own wire clients (packages/realm-policy-clients), editable so the host tests see the checkout.
+# The image does not install it: .docker/realm-entrypoint.sh puts its src/ on PYTHONPATH beside REALM.
+realm-policy-clients = { path = "packages/realm-policy-clients", editable = true }
+
+[tool.coverage.run]
+# `make coverage` scope: assets and robots are left out of the number; their tests still run in `make check`.
+omit = [
+    "realm/assets/*",
+    "realm/robots/*",
+]
+
+[tool.ruff]
+exclude = [".claude"]
+
+[tool.ruff.lint]
+# F: Pyflakes (unused code, undefined names, invalid constructs). PLC0415: imports at module scope
+# (wiki/Code-Quality-Plan.md, design rule 2); the files below predate it and shrink as tracks land.
+select = ["F", "PLC0415"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/**" = ["PLC0415"]
+"scripts/**" = ["PLC0415"]
+"tests/**" = ["PLC0415"]
+"tooling/**" = ["PLC0415"]
+"realm/__main__.py" = ["PLC0415"]
+"realm/artifacts.py" = ["PLC0415"]
+"realm/assets/registry_fetch.py" = ["PLC0415"]
+"realm/assets/fetch.py" = ["PLC0415"]
+"realm/assets/isaac.py" = ["PLC0415"]
+"realm/assets/mass_rule.py" = ["PLC0415"]
+"realm/assets/nucleus.py" = ["PLC0415"]
+"realm/assets/shipped.py" = ["PLC0415"]
+"realm/assets/usd_inspect.py" = ["PLC0415"]
+"realm/assets/usd_kinematics.py" = ["PLC0415"]
+"realm/assets/wrappers.py" = ["PLC0415"]
+"realm/benchmark_audit.py" = ["PLC0415"]
+"realm/shared_eval.py" = ["PLC0415"]
+"realm/environments/availability.py" = ["PLC0415"]
+"realm/environments/capabilities.py" = ["PLC0415"]
+"realm/environments/plan_coverage.py" = ["PLC0415"]
+"realm/environments/shared_planner.py" = ["PLC0415"]
+"realm/environments/shared_scoring.py" = ["PLC0415"]
+"realm/environments/twin_transfer.py" = ["PLC0415"]
+"realm/environments/masses.py" = ["PLC0415"]
+"realm/environments/perturbations/out_of_domain.py" = ["PLC0415"]
+"realm/environments/perturbations/v_aug.py" = ["PLC0415"]
+"realm/environments/planner.py" = ["PLC0415"]
+"realm/environments/spec.py" = ["PLC0415"]
+"realm/environments/view_setup.py" = ["PLC0415"]
+"realm/environments/waves.py" = ["PLC0415"]
+"realm/eval.py" = ["PLC0415"]
+"realm/evaluation_cli.py" = ["PLC0415"]
+"realm/inference/airoa0_client.py" = ["PLC0415"]
+"realm/inference/yubi_real2sim_client.py" = ["PLC0415"]
+"realm/inference/openpi_g1_client.py" = ["PLC0415"]
+"realm/inference/lbm_client.py" = ["PLC0415"]
+"realm/inference/yam_client.py" = ["PLC0415"]
+"realm/inference/chunks.py" = ["PLC0415"]
+"realm/inference/client.py" = ["PLC0415"]
+"realm/inference/unifolm_client.py" = ["PLC0415"]
+"packages/realm-policy-clients/src/realm_policy_clients/dreamzero.py" = ["PLC0415"]
+"realm/performance.py" = ["PLC0415"]
+"realm/realm_logging.py" = ["PLC0415"]
+"realm/robots/cameras.py" = ["PLC0415"]
+"realm/robots/definition.py" = ["PLC0415"]
+"realm/robots/droid_control.py" = ["PLC0415"]
+"realm/robots/ee_control.py" = ["PLC0415"]
+"realm/robots/g1.py" = ["PLC0415"]
+"realm/robots/g1_spec.py" = ["PLC0415"]
+"realm/robots/grippers.py" = ["PLC0415"]
+"realm/robots/ik_worker.py" = ["PLC0415"]
+"realm/robots/robot_cfg.py" = ["PLC0415"]
+"realm/robots/robot_ik/robot_ik_solver.py" = ["PLC0415"]
+"realm/robots/unitree_g1.py" = ["PLC0415"]
+"realm/robots/yam.py" = ["PLC0415"]
+"realm/run_state.py" = ["PLC0415"]
+"realm/sim/arrays.py" = ["PLC0415"]
+"realm/sim/articulation_usd.py" = ["PLC0415"]
+"realm/sim/shared_backend.py" = ["PLC0415"]
+"realm/sim/contact_topology.py" = ["PLC0415"]
+"realm/sim/fluid.py" = ["PLC0415"]
+"realm/sim/bimanual/perturb.py" = ["PLC0415"]
+"realm/sim/shared_physics.py" = ["PLC0415"]
+"realm/sim/colliders/__init__.py" = ["PLC0415"]
+"realm/sim/colliders/author.py" = ["PLC0415"]
+"realm/sim/colliders/newton_coacd.py" = ["PLC0415"]
+"realm/sim/launcher.py" = ["PLC0415"]
+"realm/sim/lights.py" = ["PLC0415"]
+"realm/sim/newton_access.py" = ["PLC0415"]
+"realm/sim/newton_cfg.py" = ["PLC0415"]
+"realm/sim/newton_pad_friction.py" = ["PLC0415"]
+"realm/sim/newton_setup.py" = ["PLC0415"]
+"realm/sim/presets.py" = ["PLC0415"]
+"realm/sim/render_cfg.py" = ["PLC0415"]
+"realm/sim/relight.py" = ["PLC0415"]
+"realm/sim/render_schedule.py" = ["PLC0415"]
+"realm/sim/scene_builder.py" = ["PLC0415"]
+"realm/sim/spawn_normalize.py" = ["PLC0415"]
+"realm/stats.py" = ["PLC0415"]
+"realm/validate.py" = ["PLC0415"]
+"realm/video.py" = ["PLC0415"]

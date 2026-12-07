@@ -1,0 +1,101 @@
+name: stack_cup_on_two
+suite: G1_B
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_B/paper_cups/stack_cup_on_two.yaml
+task_type: stack_pyramid
+prompt: Stack the paper cup on top of the two cups.
+nouns:
+  object: paper cup
+  target: two cups
+  verb: Stack
+rubric:
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PYRAMID: 15
+  pyramid:
+    top: cup_3
+    bottom:
+    - cup_1
+    - cup_2
+objects:
+- name: cup_3
+  role: main
+  asset:
+    source: registry
+    key: dishware_cup_paper_a01
+    category: paper_cup
+  bounding_box:
+  - 0.074
+  - 0.07
+  - 0.105
+  xy_torso:
+  - 0.3
+  - 0.0596
+  orientation_torso_xyzw:
+  - 0.0
+  - -1.0
+  - 0.0
+  - 0.0
+  centre_z_above_table: 0.0625
+- name: cup_rack
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00398_mug_tree
+    category: cup_holder
+  bounding_box:
+  - 0.1215
+  - 0.1818
+  - 0.1827
+  xy_torso:
+  - 0.445
+  - 0.1046
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0924
+  fixed_base: true
+- name: cup_1
+  role: distractor
+  asset:
+    source: registry
+    key: dishware_cup_paper_a01
+    category: paper_cup
+  bounding_box:
+  - 0.074
+  - 0.07
+  - 0.105
+  xy_torso:
+  - 0.42
+  - -0.0454
+  orientation_torso_xyzw:
+  - 0.0
+  - -1.0
+  - 0.0
+  - 0.0
+  centre_z_above_table: 0.0625
+- name: cup_2
+  role: distractor
+  asset:
+    source: registry
+    key: dishware_cup_paper_a01
+    category: paper_cup
+  bounding_box:
+  - 0.074
+  - 0.07
+  - 0.105
+  xy_torso:
+  - 0.425
+  - -0.1234
+  orientation_torso_xyzw:
+  - 0.0
+  - -1.0
+  - 0.0
+  - 0.0
+  centre_z_above_table: 0.0625
+prompt_variants:
+  S-LANG:
+  - Put the paper cup across the two cups.
+  - Place the paper cup on the two cups.
+realm_scene: Pomaria_1_int/Table

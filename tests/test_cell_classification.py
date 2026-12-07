@@ -27,12 +27,13 @@ sys.path.insert(0, str(PROJECT_ROOT / "tests"))
 
 # Safe at collection time: test_vector_integrity is a DRIVER. It reads SUPPORTED_TASKS /
 # SUPPORTED_PERTURBATIONS out of realm/eval.py with ast.literal_eval precisely so it never imports
-# omnigibson -- see its _const_list docstring. If that ever changes, this import starts failing on the
-# host and the change is the bug, not this test.
-import test_vector_integrity as tvi  # noqa: E402
+# the simulator. If that ever changes, this import starts failing on the host and the change is the
+# bug, not this test. The driver itself is owned by the evaluation engine; when it is absent the
+# classifier it carries cannot be pinned, so this module skips rather than errors.
+tvi = pytest.importorskip("test_vector_integrity")
 
 TRACEBACK = "Traceback (most recent call last):"
-FRAME = '  File "/app/realm/environments/perturbations/sb_vrb.py", line 99, in sb_vrb'
+FRAME = '  File "/app/realm/environments/planner.py", line 330, in gate_perturbation'
 
 # THE FORMAT ISAAC ACTUALLY EMITS, captured verbatim from
 # logs/drawerpert_0819/_runlogs/t8_SBVRB.log lines 905-912 (2026-08-19). omni.kit routes Python's
@@ -53,20 +54,18 @@ def isaac(*lines):
 
 
 SB_VRB_REFUSAL = "\n".join([
-    "[0m[00:02:18.326] [INFO] [omnigibson.simulator] -------- Welcome to OmniGibson! --------[0m",
+    "[0m[00:02:18.326] [INFO] [realm.sim.launcher] -------- Isaac Lab 3.0.0 ready --------[0m",
     isaac(
         TRACEBACK,
-        '  File "/app/realm/environments/env_vector.py", line 130, in <listcomp>',
-        "    obss = [env.apply_perturbations(res[0]) for env, res in zip(self.envs, results)]",
-        "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        '  File "/app/realm/environments/env_dynamic.py", line 233, in apply_perturbations',
-        "    self.supported_pertrubations[p]()",
+        '  File "/app/realm/eval.py", line 130, in evaluate',
+        "    plan = build_plan(task_cfg_path, perturbation, num_envs, rng, run_ids=run_ids)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        '  File "/app/realm/environments/planner.py", line 350, in build_plan',
+        "    gate_perturbation(perturbation, task_cfg[\"task_type\"])",
         FRAME,
         "    raise NotImplementedError(",
-        "NotImplementedError: SB-VRB does not support task_type 'open_drawer': the drawer configs "
-        "declare target_objects: [], so the perturbation would inject a 'receiver' object that has no "
-        "placeable position in these scenes and gets dropped from the air. Deliberate refusal, not an "
-        "unimplemented branch -- do not 'fix' this by making it a no-op.",
+        "NotImplementedError: SB-VRB does not support task_type 'open_drawer' -- deliberate refusal "
+        "listed in realm/config/shared.py UNSUPPORTED_BY_PERTURBATION (see the comment there for why).",
     ),
     "2026-08-19T11:08:59Z [524,977ms] [Warning] [omni.graph.core.plugin] Could not find category "
     "'Replicator:Annotators' for removal",
@@ -75,25 +74,25 @@ SB_VRB_REFUSAL = "\n".join([
 # The same refusal WITHOUT the Isaac prefix. Kept as its own case because the classifier has to handle
 # both: a cell that dies before omni.kit takes over stderr writes a plain Python traceback.
 SB_VRB_REFUSAL_UNPREFIXED = "\n".join([
-    "[INFO] [omnigibson] Loading scene",
+    "[INFO] [realm.sim.scene_builder] Building scene",
     TRACEBACK,
     FRAME,
     "    raise NotImplementedError(",
-    "NotImplementedError: SB-VRB does not support task_type 'close_drawer': the drawer configs "
-    "declare target_objects: [], so the perturbation would inject a 'receiver' object",
+    "NotImplementedError: SB-VRB does not support task_type 'close_drawer' -- deliberate refusal "
+    "listed in realm/config/shared.py UNSUPPORTED_BY_PERTURBATION",
 ])
 
-# vb_mobj.py:71 raises bare `NotImplementedError()`, which Python renders with NO colon and no
-# message. The two spellings are why NOT_IMPL_LINE has to accept an end-of-line as well as a colon.
+# A bare `raise NotImplementedError()` renders with NO colon and no message (1.x vb_mobj did this).
+# The two spellings are why NOT_IMPL_LINE has to accept an end-of-line as well as a colon.
 VB_MOBJ_REFUSAL = isaac(
     TRACEBACK,
-    '  File "/app/realm/environments/perturbations/vb_mobj.py", line 71, in vb_mobj',
+    '  File "/app/realm/environments/perturbations/vb_mobj.py", line 60, in vb_mobj',
     "    raise NotImplementedError()",
     "NotImplementedError",
 )
 
 CLEAN = "\n".join([
-    "[INFO] [omnigibson] Loading scene",
+    "[INFO] [realm.sim.scene_builder] Building scene",
     "Saved report to /logs/x/debug/t9_Default/reports/close_drawer_Default.csv",
     "[INFO] done",
 ])
@@ -142,7 +141,7 @@ def test_raise_echo_alone_is_not_proof_the_exception_propagated():
     for the prefix bug strips the prefix rather than switching match() for search()."""
     log = isaac(
         TRACEBACK,
-        '  File "/app/realm/environments/perturbations/sb_vrb.py", line 99, in sb_vrb',
+        '  File "/app/realm/environments/perturbations/sb_vrb.py", line 40, in sb_vrb',
         "    raise NotImplementedError(",
         "KeyError: 'close_drawer'",     # what ACTUALLY ended the process
     )
@@ -202,15 +201,17 @@ def test_expected_not_implemented_keys_are_real_cells():
 
 
 def test_every_declared_refusal_names_a_real_raise_site():
-    """Each reason cites a file, e.g. 'vb_mobj.py:71'. The line number will drift; the requirement
-    pinned here is that the named file exists and really does raise NotImplementedError -- so the
-    citation cannot point at a module that stopped refusing."""
-    perts = PROJECT_ROOT / "realm/environments/perturbations"
+    """Each reason cites a file, e.g. 'vb_mobj.py:60' or 'planner.py:330'. The line number will
+    drift; the requirement pinned here is that the named file exists (a perturbation module or the
+    planner, which gates on UNSUPPORTED_BY_PERTURBATION) and really does raise NotImplementedError
+    -- so the citation cannot point at a module that stopped refusing."""
+    envs = PROJECT_ROOT / "realm/environments"
+    perts = envs / "perturbations"
     for cid, reason in tvi.EXPECTED_NOT_IMPLEMENTED.items():
         m = re.search(r"(\w+\.py):(\d+)", reason)
         assert m, f"{cid}'s reason must cite its raise site as <file>.py:<line>, got: {reason!r}"
-        src = perts / m.group(1)
-        assert src.is_file(), f"{cid} cites {m.group(1)}, which does not exist under {perts}"
+        src = perts / m.group(1) if (perts / m.group(1)).is_file() else envs / m.group(1)
+        assert src.is_file(), f"{cid} cites {m.group(1)}, which does not exist under {perts} or {envs}"
         assert "NotImplementedError" in src.read_text(), (
             f"{cid} cites {m.group(1)}, but that file no longer raises NotImplementedError -- either "
             f"the refusal moved or the cell should not be declared any more")

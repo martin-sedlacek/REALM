@@ -1,0 +1,11 @@
+YUBI-Real2Sim task objects: airoa-org/yubi-real2sim c1d5d41 (Apache-2.0) MJCF, meshes from
+huggingface.co/datasets/airoa-org/yubi-real2sim-assets assets/trellis_cup_plate and assets/trellis_office
+(Apache-2.0, AI Robot Association; TRELLIS.2 meshes from AIRoA's photographs, CoACD collision parts).
+Written by scripts/build_yubi_real2sim_assets.py.
+
+yubi_real2sim_cup.usd: from robosuite_env/assets/cup.xml (sha256 8fbb1c593fdeca0d), 38 convex parts, 0.0280 kg, extent [0.0731, 0.0732, 0.085] m
+yubi_real2sim_plate.usd: from robosuite_env/assets/plate.xml (sha256 20bdeeaa75bc9e40), 20 convex parts, 0.0500 kg, extent [0.18, 0.18, 0.0203] m
+yubi_real2sim_box.usd: from robosuite_env/assets/box.xml (sha256 eba23584a0cb64f9), 24 convex parts, 0.1000 kg, extent [0.2886, 0.3182, 0.2393] m
+yubi_real2sim_tape.usd: from robosuite_env/assets/tape.xml (sha256 303e453f37b7aced), 17 convex parts, 0.0240 kg, extent [0.0805, 0.0806, 0.0517] m
+yubi_real2sim_pen.usd: from robosuite_env/assets/pen.xml (sha256 e3a4caeb6e32638d), 2 convex parts, 0.0100 kg, extent [0.0178, 0.1465, 0.0176] m
+yubi_real2sim_lan.usd: from robosuite_env/assets/lan.xml (sha256 bbfb4ec5026a4c31), 10 convex parts, 0.0100 kg, extent [0.0994, 0.1071, 0.0118] m

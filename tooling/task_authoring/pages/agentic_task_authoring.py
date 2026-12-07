@@ -1,4 +1,4 @@
-
+"""Help page of the task-authoring dashboard: the instruction-to-draft planner."""
 
 import streamlit as st
 

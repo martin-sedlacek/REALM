@@ -16,6 +16,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+!scripts/clara/lib/
+!scripts/clara/lib/*.sh
 lib64/
 parts/
 sdist/
@@ -118,6 +120,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.control-venv/
 env/
 venv/
 ENV/
@@ -155,6 +158,15 @@ cython_debug/
 .DS_Store
 
 # REALM Project specific
+custom_assets/bimanual/assets/third_party/hf/
+custom_assets/bimanual/assets/third_party/isaac/
+custom_assets/bimanual/assets/third_party/polyhaven/
+custom_assets/bimanual/tmp/
+outputs/
+imagined_videos/
+val_videos/
+wiki-check/
+python_cache/
 logs/
 data/
 datasets/
@@ -185,8 +197,6 @@ suite_results.json
 # host-only lint and static-test tools; REALM itself still runs from Docker / Apptainer via
 # PYTHONPATH and is not installed into that uv environment.
 environment.yml
-Makefile
-wiki/Known-Issues.md
 realm/config/tasks/REALM_DROID100/
 
 # Robot assets awaiting proper integration (owner decision 2026-08-18: keep local, do not commit).
@@ -196,3 +206,11 @@ realm/config/tasks/REALM_DROID100/
 realm/robots/r1lite/
 realm/robots/widowx/
 
+# Simulator configuration is source, not a local Python environment.
+!realm/config/env/
+!realm/config/env/**
+/hdri.zip
+
+# YUBI-Real2Sim task objects: ~150 MB of TRELLIS meshes, rebuilt by scripts/build_yubi_real2sim_assets.py
+custom_assets/yubi_real2sim/*
+!custom_assets/yubi_real2sim/PROVENANCE

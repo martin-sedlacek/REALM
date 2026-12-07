@@ -1,0 +1,12 @@
+{
+  "repository": "unitreerobotics/unitree_sim_isaaclab_usds",
+  "revision": "394cf2448f8a9ed815c77c701a761f3d1ff1c8fb",
+  "archive_size": 1305090539,
+  "member": "assets/robots/g1-29dof-dex1-base-fix-usd/g1_29dof_with_dex1_base_fix1.usd",
+  "offset": 1150032945,
+  "entry_size": 7208413,
+  "compressed_size": 7208262,
+  "sha256": "347bee47bce7b1f983b8aebaf64a2ae147de2b1439199ce461c4d72a51ba4694",
+  "crc32": "44fc55c5",
+  "modifications": "None; original USD extracted byte-for-byte from the pinned public archive."
+}

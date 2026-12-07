@@ -1,0 +1,6 @@
+{
+ "_about": "Table surface relative to the G1's torso_link in the Unitree G1_Dex1 recordings of the camera cluster fx 282.4 (tmp/g1/table_rel_g1.py: FK at grasp onsets of 7 datasets, 1206 grasps). Datasets with table grasps put the lowest fingertip-plate corner at the 10th percentile 0.035 (ArrangePlates, Organize_Desk), 0.043 (PickOutBatteries); OrganizeTools -0.10 is another setup; Put_Fruit_On_Plate grasps are human hand-overs in the air. The table sits ~3 cm ABOVE the torso origin: the 1.32 m humanoid stands at desk-height tables.",
+ "table_z_in_torso": 0.03,
+ "grasp_x_range": [0.30, 0.48],
+ "grasp_y_range": [-0.32, 0.33]
+}

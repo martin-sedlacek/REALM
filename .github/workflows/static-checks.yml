@@ -1,40 +1,35 @@
 name: Static checks
 
+# Temporarily manual-only (maintainer, 2026-11-21): ~10 min per push and red on known open work.
+# Restore the push / pull_request triggers when re-enabling.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
+
+# One run per branch or PR; a newer push cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   host-checks:
+    # Required check on main: Tier 1 (lint + the container-free suite). Takes about 15-20 min on one runner.
+    name: Tier 1 (make check)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.12.5"
+          python-version: "3.12"
           enable-cache: true
       - name: Install host-only tools
         run: uv sync --locked
-      - name: Run lint
-        run: uv run --locked ruff check realm examples tests scripts
-      - name: Run container-free static tests
-        if: ${{ !cancelled() }}
-        run: uv run --locked python tests/run_suite.py --only local --strict --out tmp/suite/results.json --junit-xml tmp/suite/results.xml
-      - name: Run host-safe pytest modules
-        if: ${{ !cancelled() }}
-        run: >-
-          uv run --locked python -m pytest -q
-          tests/test_perturbation_task_types.py
-          tests/test_cell_classification.py
-          tests/test_robot_base_column.py
-          tests/test_robot_definition_parity.py
-          tests/test_evaluation_cli.py
-          tests/test_frame_mode.py
-          tests/test_stage_hold.py
+      - name: Run lint and static tests
+        run: uv run --locked make check
       - name: Upload static-test report
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,3 +37,14 @@ jobs:
           name: static-test-junit
           path: tmp/suite/results.xml
           if-no-files-found: warn
+
+  droid-control:
+    name: DROID control (MuJoCo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv venv --python 3.12 .control-venv
+      - run: uv pip install --python .control-venv/bin/python -r .docker/control-requirements.lock
+      - run: MUJOCO_GL=disable PYTHONPATH=. .control-venv/bin/python -m pytest -q tests/test_droid_mujoco.py

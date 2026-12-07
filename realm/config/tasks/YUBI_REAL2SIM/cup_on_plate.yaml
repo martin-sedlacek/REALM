@@ -1,0 +1,72 @@
+# YUBI-Real2Sim's cup-on-plate (airoa-org/yubi-real2sim c1d5d41, release profiles
+# config/release/fr3/flat/*_cup_cup1trim.yaml) for the bimanual robots with YUBI grippers and AIRoA's
+# pi05_cup policy (--policy yubi_real2sim). Objects: AIRoA's TRELLIS cup and plate with the MJCF's size,
+# mass and friction (scripts/build_yubi_real2sim_assets.py). Layout: assets/initpose/fr3/flat/cup_cup1trim.json
+# puts the cup 0.17 m ahead of the right hand root and 0.05 m outside it and the plate 0.175 m ahead,
+# between the hands, at the grip07 start (hand roots 0.12 m either side of the middle); here against the
+# client's start (realm/inference/bimanual/yubi_real2sim_client.py READY_X: 0.25 m ahead of the torso on
+# the YAMs). On the G1s, whose hands reach the grip07 pose only from 0.35 m out, the same objects lie
+# 0.07 m ahead of the hands, inside their reach (0.43 m at the table).
+# Success follows the release's cup_on_plate: the cup resting on the plate (realm.environments.ladder YUBI_EVAL).
+name: cup_on_plate
+suite: YUBI_REAL2SIM
+source: airoa-org/yubi-real2sim c1d5d41 assets/initpose/fr3/flat/cup_cup1trim.json, task cup_plate
+task_type: yubi_eval
+bimanual: true  # UMI policies: both hand cameras and the hands' relative pose
+prompt: Pick up the cup with your right hand and set it on the plate.
+nouns:
+  object: cup
+  target: plate
+  verb: Pick up
+rubric:
+  # YUBI-Real2Sim's headline (robosuite_env/tasks/success/cup_on_plate.py resting_on_plate, the Flat release's
+  # cup_above_plate_test lowest): the cup touching the plate, its middle over the plate disc, its lowest point not
+  # below the plate's floor; any orientation, no release. Plate disc from YUBI-Real2Sim's own bbox measure
+  # (scripts/build_yubi_real2sim_assets.py PLATE_DISC): radius 90.27 mm, floor -0.65 mm in the plate frame.
+  yubi:
+    kind: cup_on_plate
+    plate_radius: 0.09027
+    plate_floor: -0.00065
+    slack: 0.003
+    plane_tol: 0.002
+  stage_hold_steps:
+    YUBI_EVAL: 1
+objects:
+- name: cup
+  role: main
+  asset:
+    source: registry
+    key: yubi_real2sim_cup
+    mass: 0.028
+  bounding_box:
+  - 0.0731
+  - 0.0732
+  - 0.085
+  xy_torso:
+  - 0.42
+  - -0.17
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.003
+- name: plate
+  role: target
+  asset:
+    source: registry
+    key: yubi_real2sim_plate
+    mass: 0.05
+  bounding_box:
+  - 0.18
+  - 0.18
+  - 0.0203
+  xy_torso:
+  - 0.425
+  - 0.07
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  centre_z_above_table: 0.003

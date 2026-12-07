@@ -1,0 +1,114 @@
+{
+  "asset_sha256": "347bee47bce7b1f983b8aebaf64a2ae147de2b1439199ce461c4d72a51ba4694",
+  "joints": [
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "left_elbow_joint",
+    "left_hand_Joint1_1",
+    "left_hand_Joint2_1",
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_yaw_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "right_elbow_joint",
+    "right_hand_Joint1_1",
+    "right_hand_Joint2_1",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_yaw_joint",
+    "waist_pitch_joint",
+    "waist_roll_joint",
+    "waist_yaw_joint"
+  ],
+  "finger_limits": {
+    "left_hand_Joint1_1": [
+      -0.019999999552965164,
+      0.02449999935925007
+    ],
+    "left_hand_Joint2_1": [
+      -0.019999999552965164,
+      0.02449999935925007
+    ],
+    "right_hand_Joint1_1": [
+      -0.019999999552965164,
+      0.02449999935925007
+    ],
+    "right_hand_Joint2_1": [
+      -0.019999999552965164,
+      0.02449999935925007
+    ]
+  },
+  "torso_pose": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.003963499795645475
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.04399999976158142
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "hands_in_torso": [
+    [
+      0.34289459416140755,
+      0.2651670063750047,
+      0.09760137276958489
+    ],
+    [
+      0.30459385482010587,
+      0.34665319991155014,
+      0.0998637221749906
+    ],
+    [
+      0.23494014078037195,
+      0.26439857850169046,
+      0.0904907038404009
+    ],
+    [
+      0.30465916105464846,
+      -0.3465883256669226,
+      0.09985959352527413
+    ],
+    [
+      0.3428951525222436,
+      -0.2650716091654384,
+      0.09760161139415285
+    ],
+    [
+      0.23494014078037195,
+      -0.2643885798225294,
+      0.0904907038404009
+    ]
+  ]
+}

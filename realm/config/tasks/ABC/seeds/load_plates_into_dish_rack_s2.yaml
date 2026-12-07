@@ -1,0 +1,239 @@
+# ABC's load_plates_into_dish_rack (amazon-far/abc d0832d1, abc_sim), written by scripts/build_abc_scene.py: its objects,
+# the layout its randomizer draws for seed 2, relative to ABC's arm bases, and the prompt the ABC-DiT
+# multi-task checkpoint trained this scene under. Run it on the crank YAM (ABC's arm and cell). The table
+# top is the real cell's colour (versor-tech/versor-abc-sim; scripts/build_abc_scene.py REAL_TABLE).
+name: load_plates_into_dish_rack_s2
+suite: ABC
+source: amazon-far/abc d0832d1 abc_sim task load_plates_into_dish_rack (scene dishrack), seed 2
+task_type: put_all
+prompt: sim load plates into tabletop dish rack
+nouns:
+  object: plates
+  target: dish rack
+  verb: Load
+rubric:
+  place_check: inside
+  lift_requires_grasp: true
+  placements:
+  - - plate_0_plate_6
+    - dish_rack_0_dish_rack_3
+  - - plate_1_plate_8
+    - dish_rack_0_dish_rack_3
+  - - plate_2_plate_17
+    - dish_rack_0_dish_rack_3
+  - - plate_3_plate_9
+    - dish_rack_0_dish_rack_3
+  success:
+    source: abc_sim task_eval dishrack_plates_in_rack
+    all:
+    - object: plate_0_plate_6
+      point:
+      - 0.0
+      - 0.0
+      - -0.009848
+      inside:
+        target: dish_rack_0_dish_rack_3
+        frame:
+          position:
+          - -0.000796
+          - -0.000326
+          - -0.088524
+        box:
+        - - -0.347661
+          - -0.346633
+          - -0.06
+        - - 0.347661
+          - 0.346633
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_1_plate_8
+      point:
+      - 0.0
+      - 0.0
+      - -0.006967
+      inside:
+        target: dish_rack_0_dish_rack_3
+        frame:
+          position:
+          - -0.000796
+          - -0.000326
+          - -0.088524
+        box:
+        - - -0.347661
+          - -0.346633
+          - -0.06
+        - - 0.347661
+          - 0.346633
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_2_plate_17
+      point:
+      - 0.0
+      - 0.0
+      - -0.00841
+      inside:
+        target: dish_rack_0_dish_rack_3
+        frame:
+          position:
+          - -0.000796
+          - -0.000326
+          - -0.088524
+        box:
+        - - -0.347661
+          - -0.346633
+          - -0.06
+        - - 0.347661
+          - 0.346633
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_3_plate_9
+      point:
+      - 2.0e-06
+      - 0.0
+      - -0.006284
+      inside:
+        target: dish_rack_0_dish_rack_3
+        frame:
+          position:
+          - -0.000796
+          - -0.000326
+          - -0.088524
+        box:
+        - - -0.347661
+          - -0.346633
+          - -0.06
+        - - 0.347661
+          - 0.346633
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+objects:
+- name: dish_rack_0_dish_rack_3
+  role: target
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s2_dish_rack_0_dish_rack_3
+    mass: 0.5
+  bounding_box:
+  - 0.42356
+  - 0.19678
+  - 0.18191
+  xy_torso:
+  - 0.39322
+  - -0.22103
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.019303
+  - 0.999814
+  centre_z_above_table: 0.08852
+- name: plate_0_plate_6
+  role: main
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s2_plate_0_plate_6
+    mass: 0.075
+  bounding_box:
+  - 0.19106
+  - 0.19106
+  - 0.01966
+  xy_torso:
+  - 0.35444
+  - 0.52721
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.46526
+  - 0.885174
+  centre_z_above_table: 0.00985
+- name: plate_1_plate_8
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s2_plate_1_plate_8
+    mass: 0.075
+  bounding_box:
+  - 0.18103
+  - 0.18103
+  - 0.01393
+  xy_torso:
+  - 0.49966
+  - 0.30111
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.90764
+  - 0.419749
+  centre_z_above_table: 0.00697
+- name: plate_2_plate_17
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s2_plate_2_plate_17
+    mass: 0.075
+  bounding_box:
+  - 0.17745
+  - 0.17745
+  - 0.0168
+  xy_torso:
+  - 0.23972
+  - 0.3305
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.592729
+  - 0.805402
+  centre_z_above_table: 0.00841
+- name: plate_3_plate_9
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s2_plate_3_plate_9
+    mass: 0.075
+  bounding_box:
+  - 0.17194
+  - 0.17213
+  - 0.01234
+  xy_torso:
+  - 0.16818
+  - 0.09916
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.036125
+  - 0.999347
+  centre_z_above_table: 0.00628
+prompt_variants: {}
+scene:
+  table_rgba:
+  - 0.3103
+  - 0.308
+  - 0.2407
+  - 1.0

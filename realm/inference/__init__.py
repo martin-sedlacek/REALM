@@ -1,4 +1,4 @@
-from realm.inference.client import InferenceClient
-from realm.inference.utils import extract_from_obs
+"""REALM's policy interface: the adapters both engines query, their chunk queues and observation helpers.
 
-__all__ = ["InferenceClient", "extract_from_obs"]
+Wire clients for servers with their own protocols live in ``packages/realm-policy-clients``.
+"""

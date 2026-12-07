@@ -1,84 +1,80 @@
-
+"""VB-POSE: switch dz then lateral (env y); otherwise the main's yaw (three normal draws) before its placement."""
 from __future__ import annotations
-from realm.config.shared import SWITCH_DZ_RANGE, SWITCH_DXY_RANGE, DRAWER_YAW_NOISE_STD, DRAWER_YAW_NOISE_MEAN, DRAWER_YAW_CLIP_MIN, DRAWER_YAW_CLIP_MAX, TABLETOP_YAW_NOISE_STD, DRAWER_Z_OFFSET
 
 import numpy as np
-from typing import TYPE_CHECKING
 
-from realm.environments.perturbations._helpers import backfill_object_cfgs, settle
-from realm.geometry import add_rotation_noise
+from realm.config.shared import (
+    DISTRACTOR_MAX_DIM,
+    DRAWER_TASK_TYPES,
+    DRAWER_YAW_NOISE_MEAN,
+    DRAWER_YAW_NOISE_STD,
+    DRAWER_YAW_OFFSET_MAX,
+    DRAWER_YAW_OFFSET_MIN,
+    PLACEMENT_MAX_ATTEMPTS,
+    SUPPORT_EDGE_MARGIN,
+    SWITCH_DXY_RANGE,
+    SWITCH_DZ_RANGE,
+    TABLETOP_YAW_NOISE_STD,
+)
+from realm.environments.footprints import env_extent, fixed_obstacles, placement_region
+from realm.environments.object_specs import apply_cfg_positions, object_cfgs
+from realm.geometry import add_rotation_noise, compose_pose, euler_xyz_to_quat
 from realm.placement import place_within
 
-if TYPE_CHECKING:
-    from realm.environments.env_dynamic import RealmEnvironmentDynamic
 
-
-
-
-
-
-
-def _place(obj, position=None, orientation=None, frame="scene"):
-
-    obj.set_position_orientation(position=position, orientation=orientation, frame=frame)
-    obj.keep_still()
-
-
-def vb_pose(env: "RealmEnvironmentDynamic") -> None:
-    if env.task_type == "push":
-        _perturb_switch(env)
+def vb_pose(spec, rng, ctx) -> None:
+    workspace = getattr(ctx, "pose_workspace", None)
+    if workspace is not None:
+        spec.extras["pose_workspace"] = dict(workspace)
+        spec.notes.append(f"VB-POSE: constrained to {workspace['robot']}'s recorded hand workspace")
+    if spec.task_type == "push":
+        _perturb_switch(spec, rng)
     else:
-        _perturb_tabletop(env)
-
-    settle(env)
+        _perturb_tabletop(spec, rng, workspace)
 
 
-def _perturb_switch(env: "RealmEnvironmentDynamic") -> None:
-
-    delta_z = np.random.uniform(-SWITCH_DZ_RANGE, SWITCH_DZ_RANGE)
-    delta_xy = np.random.uniform(-SWITCH_DXY_RANGE, SWITCH_DXY_RANGE)
-    for obj_cfg in env.cfg["objects"]:
-        if obj_cfg["name"] == "electric_switch":
-            obj = env.omnigibson_env.scene.object_registry("name", obj_cfg["name"])
-            # Clone so repeated resets do not mutate the stored initial pose.
-            new_pos = env.init_poses[obj._relative_prim_path]["pos"].clone()
-            new_pos[2] += delta_z
-            new_pos[0] += delta_xy
-            _place(obj, position=new_pos, frame="world")
+def _perturb_switch(spec, rng) -> None:
+    delta_z = float(rng.uniform(-SWITCH_DZ_RANGE, SWITCH_DZ_RANGE))
+    delta_lateral = float(rng.uniform(-SWITCH_DXY_RANGE, SWITCH_DXY_RANGE))
+    main = spec.main_object()
+    main.position = [main.position[0], main.position[1] + delta_lateral, main.position[2] + delta_z]
+    spec.notes.append(f"VB-POSE: switch dz={delta_z:.3f} dlateral={delta_lateral:.3f}")
 
 
-def _perturb_tabletop(env: "RealmEnvironmentDynamic") -> None:
+def _perturb_tabletop(spec, rng, workspace=None) -> None:
+    main = spec.main_object()
+    if spec.task_type in DRAWER_TASK_TYPES:
+        noise = rng.normal(loc=np.asarray(DRAWER_YAW_NOISE_MEAN, float),
+                           scale=np.asarray(DRAWER_YAW_NOISE_STD, float))
+        noise = np.clip(noise, a_min=DRAWER_YAW_OFFSET_MIN, a_max=DRAWER_YAW_OFFSET_MAX)   # 1.x's offset window
+        _, main.orientation = compose_pose([0, 0, 0], euler_xyz_to_quat(noise), [0, 0, 0], main.orientation)
+        turned = f"yaw+={noise[2]:.3f}"
+    else:
+        main.orientation = add_rotation_noise(rng, main.orientation, TABLETOP_YAW_NOISE_STD)
+        turned = "+ yaw noise"
 
-    backfill_object_cfgs(env.main_objects + env.distractors + env.target_objects,
-                         env.cfg["objects"])
-
-    env.cfg["objects"] = place_within(
-        env.spawn_bbox,
-        env.cfg["objects"],
-        objects_to_skip=[obj.name for obj in env.distractors + env.target_objects],
-        main_object_names=[],
-        max_attempts_per_object=25000
-    )
-
-    for obj_cfg in env.cfg["objects"]:
-        if env.task_type in ["open_drawer", "close_drawer"] and obj_cfg["name"] == "drawer":
-            obj_cfg["position"][-1] -= DRAWER_Z_OFFSET
-        _place(env.omnigibson_env.scene.object_registry("name", obj_cfg["name"]),
-               position=obj_cfg["position"])
-
-    for o in env.main_objects:
-        if env.task_type in ["open_drawer", "close_drawer"]:
-            drawer_cfg = next((c for c in env.cfg["objects"] if c["name"] == "drawer"), None)
-            if drawer_cfg is None:
-                raise RuntimeError(
-                    "VB-POSE on a drawer task found no 'drawer' entry in cfg['objects']")
-            current = drawer_cfg["orientation"] if "orientation" in drawer_cfg else [0, 0, 0, 1]
-            new_rot = add_rotation_noise(current, DRAWER_YAW_NOISE_STD,
-                                         DRAWER_YAW_CLIP_MIN, DRAWER_YAW_CLIP_MAX,
-                                         DRAWER_YAW_NOISE_MEAN)
-            _place(o, orientation=new_rot)
-        else:
-            current = o.get_position_orientation(frame="scene")[1]
-            _place(o, orientation=add_rotation_noise(current, TABLETOP_YAW_NOISE_STD))
-
-    env.reset_joints()
+    # A fixed-base main is not dropped: no edge margin for it.
+    footprint = env_extent(main)
+    region, support = placement_region(spec, margin=0.0 if main.fixed_base else SUPPORT_EDGE_MARGIN,
+                                       grow=max(footprint[0], footprint[1]))
+    if workspace is not None:
+        # Clip every sampling rung, including the whole-support fallbacks.
+        region = dict(region, x_min=max(region["x_min"], workspace["x_min"]),
+                      x_max=min(region["x_max"], workspace["x_max"]),
+                      y_min=max(region["y_min"], workspace["y_min"]),
+                      y_max=min(region["y_max"], workspace["y_max"]))
+        support = support.clipped(workspace["x_min"], workspace["x_max"],
+                                  workspace["y_min"], workspace["y_max"])
+    obstacles = fixed_obstacles(spec, support)
+    movables = spec.movable_objects() + obstacles
+    cfgs = object_cfgs(movables)         # env-frame footprints: the main's is the turned one
+    keep = [o.name for o in spec.distractors()] + [o.name for o in obstacles]
+    target = spec.target_object()
+    if target is not None:
+        keep.append(target.name)
+    cfgs = place_within(region, cfgs, rng, main_object_names=keep,
+                        max_attempts_per_object=PLACEMENT_MAX_ATTEMPTS,
+                        maximum_dim=DISTRACTOR_MAX_DIM, support=support)
+    apply_cfg_positions(spec, cfgs)
+    what = "drawer" if spec.task_type in DRAWER_TASK_TYPES else "main"
+    spec.notes.append(f"VB-POSE: {what} placed at {[round(v, 3) for v in main.position]} {turned}")

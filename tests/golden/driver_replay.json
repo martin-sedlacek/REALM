@@ -1,0 +1,90 @@
+{
+ "droid_one_wave": {
+  "actions/put_green_block_into_bowl.parquet": "6e81d9c48f393bc0",
+  "plans/put_green_block_into_bowl_Default.jsonl": "7c8b4da57876e5da",
+  "plans/put_green_block_into_bowl_Default.run.json": "9abf49ea634ad906",
+  "qpos/put_green_block_into_bowl.parquet": "2b2ab17f2676fae6",
+  "reports/put_green_block_into_bowl_Default.csv": "7d9167560334fd64",
+  "reports/put_green_block_into_bowl_Default.summary.json": "95341cf8ed3666f9",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "9a7290b9d8ea1e46",
+  "env_calls": "88db6f2eefded998",
+  "returned_rows": "252b7b9c9b04f62a"
+ },
+ "droid_two_waves": {
+  "actions/put_green_block_into_bowl.parquet": "0ff07d3455fa52e1",
+  "plans/put_green_block_into_bowl_Default.jsonl": "9dd2c2aa05ec08c8",
+  "plans/put_green_block_into_bowl_Default.run.json": "eff68c680911cb06",
+  "qpos/put_green_block_into_bowl.parquet": "d731f7c74aee05d6",
+  "reports/put_green_block_into_bowl_Default.csv": "df62345124e282b4",
+  "reports/put_green_block_into_bowl_Default.summary.json": "c49c2d1d397757b6",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "f5e7291d1c3b594a",
+  "videos/put_green_block_into_bowl.parquet": "c4128e23866c5667",
+  "env_calls": "ad875480cd8265a0",
+  "returned_rows": "f927ce8a825bcebd"
+ },
+ "droid_partial_last_wave": {
+  "actions/put_green_block_into_bowl.parquet": "c00920ae33ce04fb",
+  "plans/put_green_block_into_bowl_Default.jsonl": "c3ffe93c1a4c0efe",
+  "plans/put_green_block_into_bowl_Default.run.json": "39a7365e2c5fa163",
+  "qpos/put_green_block_into_bowl.parquet": "7106c4c6a66e9edd",
+  "reports/put_green_block_into_bowl_Default.csv": "60ccdb544e8dfe58",
+  "reports/put_green_block_into_bowl_Default.summary.json": "f8d16810abe83593",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "032b62e5e63ec769",
+  "env_calls": "874fc963a67fad26",
+  "returned_rows": "2c1c2e9ac69f1ae6"
+ },
+ "droid_resume": {
+  "actions/put_green_block_into_bowl.parquet": "c00920ae33ce04fb",
+  "plans/put_green_block_into_bowl_Default.jsonl": "55f52bec920ef53a",
+  "plans/put_green_block_into_bowl_Default.run.json": "913297123315a63e",
+  "qpos/put_green_block_into_bowl.parquet": "7106c4c6a66e9edd",
+  "reports/put_green_block_into_bowl_Default.csv": "60ccdb544e8dfe58",
+  "reports/put_green_block_into_bowl_Default.summary.json": "f8d16810abe83593",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "69bab5a11b202735",
+  "videos/put_green_block_into_bowl.parquet": "3fbbb4bfc3c74076",
+  "env_calls": "e117d4b1d801fce3",
+  "returned_rows": "80cc8b65d025d963"
+ },
+ "shared_one_wave": {
+  "actions/put_fruit_on_plate.parquet": "7f2748ba2380872b",
+  "plans/put_fruit_on_plate_Default.jsonl": "cc131f441b540518",
+  "plans/put_fruit_on_plate_Default.run.json": "5a803515e46f4c26",
+  "qpos/put_fruit_on_plate.parquet": "ff8aa03cf436d042",
+  "reports/put_fruit_on_plate_Default.csv": "ce586ab72644bb63",
+  "reports/put_fruit_on_plate_Default.summary.json": "dc2720528dc66997",
+  "env_calls": "16ea886386b7f908",
+  "returned_rows": "5eafc15c7dc802d6"
+ },
+ "shared_two_waves": {
+  "actions/put_fruit_on_plate.parquet": "baff9d49ac5e08d0",
+  "plans/put_fruit_on_plate_Default.jsonl": "aa13e8720dbbb327",
+  "plans/put_fruit_on_plate_Default.run.json": "bddd59b3e8040ad2",
+  "qpos/put_fruit_on_plate.parquet": "966c53cdd95f8ffa",
+  "reports/put_fruit_on_plate_Default.csv": "55611884969a917a",
+  "reports/put_fruit_on_plate_Default.summary.json": "be7418390e5c63ee",
+  "videos/put_fruit_on_plate.parquet": "6a7ed193fc0a653f",
+  "env_calls": "2e4aaaabca75d86e",
+  "returned_rows": "24f3add5009dda53"
+ },
+ "shared_partial_last_wave": {
+  "actions/put_fruit_on_plate.parquet": "d4ccd2d420d731aa",
+  "plans/put_fruit_on_plate_Default.jsonl": "06b1fa4e807570e1",
+  "plans/put_fruit_on_plate_Default.run.json": "b3327584823d1c54",
+  "qpos/put_fruit_on_plate.parquet": "b9f3f09f73c97ebd",
+  "reports/put_fruit_on_plate_Default.csv": "cb31807c581d7fdc",
+  "reports/put_fruit_on_plate_Default.summary.json": "575154247d6d9631",
+  "env_calls": "39e0ef83b3405a42",
+  "returned_rows": "b19d9533a02a841b"
+ },
+ "shared_resume": {
+  "actions/put_fruit_on_plate.parquet": "d4ccd2d420d731aa",
+  "plans/put_fruit_on_plate_Default.jsonl": "9d1cda49efa92c79",
+  "plans/put_fruit_on_plate_Default.run.json": "57403a70f3dcdc0a",
+  "qpos/put_fruit_on_plate.parquet": "b9f3f09f73c97ebd",
+  "reports/put_fruit_on_plate_Default.csv": "cb31807c581d7fdc",
+  "reports/put_fruit_on_plate_Default.summary.json": "575154247d6d9631",
+  "videos/put_fruit_on_plate.parquet": "3797719828f1b0cb",
+  "env_calls": "1201f4f9d9801eea",
+  "returned_rows": "d3499ff14307897b"
+ }
+}

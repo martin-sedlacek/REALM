@@ -1,4 +1,4 @@
-
+"""Local HTTP endpoints of the authoring workspace: save a task config, sample a camera pair."""
 
 from __future__ import annotations
 
@@ -18,10 +18,11 @@ except ImportError:  # Streamlit executes dashboard.py with this directory on sy
 
 
 TASK_NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+MAX_PAYLOAD_BYTES = 2_000_000
 
 
 def save_task_config(repo_root: Path, task_name: str, yaml_text: str) -> Path:
-
+    """Write ``realm/config/tasks/REALM_DROID10/<task_name>/default.yaml``; never overwrites."""
     if not TASK_NAME_PATTERN.fullmatch(task_name):
         raise ValueError("Task name may contain only lowercase letters, numbers, underscores, and hyphens.")
     document = yaml.safe_load(yaml_text)
@@ -41,22 +42,14 @@ def save_task_config(repo_root: Path, task_name: str, yaml_text: str) -> Path:
 def start_save_server(
     repo_root: Path, camera_poses: dict[str, dict[str, list[float]]]
 ) -> tuple[ThreadingHTTPServer, str, str]:
-
+    """Serve ``POST /save`` and ``GET /camera-pair`` on a free localhost port; returns the server and both URLs."""
 
     class SaveHandler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path != "/camera-pair":
                 self.send_error(404)
                 return
-            body = json.dumps(
-                sample_opposite_camera_pair(camera_poses, random.SystemRandom())
-            ).encode("utf-8")
-            self.send_response(200)
-            self._cors_headers()
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            self._send_json(200, sample_opposite_camera_pair(camera_poses, random.SystemRandom()))
 
         def do_OPTIONS(self):
             self.send_response(204)
@@ -69,16 +62,16 @@ def start_save_server(
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
-                if length <= 0 or length > 2_000_000:
+                if length <= 0 or length > MAX_PAYLOAD_BYTES:
                     raise ValueError("Save payload is empty or too large.")
                 payload = json.loads(self.rfile.read(length))
                 output_path = save_task_config(repo_root, payload["task_name"], payload["yaml"])
-                response = {"ok": True, "path": str(output_path.relative_to(repo_root))}
-                status = 200
+                self._send_json(200, {"ok": True, "path": str(output_path.relative_to(repo_root))})
             except (ValueError, KeyError, json.JSONDecodeError, FileExistsError) as error:
-                response = {"ok": False, "error": str(error)}
-                status = 400
-            body = json.dumps(response).encode("utf-8")
+                self._send_json(400, {"ok": False, "error": str(error)})
+
+        def _send_json(self, status, value):
+            body = json.dumps(value).encode("utf-8")
             self.send_response(status)
             self._cors_headers()
             self.send_header("Content-Type", "application/json")

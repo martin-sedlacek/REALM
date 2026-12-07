@@ -1,0 +1,240 @@
+# Swappable robot grippers (Specialist actuated, YUBI Dynamixel) and their mounts on each arm.
+# Read by realm/robots/grippers.py (host) and tooling/assets/build_gripper_usds.py (asset build).
+# Numbers and their sources: chiral docs/PLAN.md section 20.3 (2026-11-10); none is identified on
+# hardware. Geometry, masses, hinges, cameras and grasp points measured from the sources are in
+# realm/robots/grippers/measured.json, written by the build script.
+#
+# Gripper frame D: origin at the mount face centre, +z the approach direction (towards the
+# fingertips), +y the finger opening axis. `left` is the finger at +y; a positive joint angle opens
+# it, the right finger mirrors it. Both finger joints are driven to mirrored targets (as the
+# shared engine drives the Dex1 and YAM fingers), so each joint carries half of the single servo:
+# half its torque limit, gains, reflected inertia and friction.
+
+grippers:
+  specialist:
+    # specialist-ai/specialist_description 56985a8 (MIT), robots/specialist_actuated; Feetech
+    # STS3215 at 12 V. Opening is the left finger angle: SDK closed stop -0.262 rad, pads meet at
+    # -0.1518 rad, open 0.698 rad.
+    source_dir: spec/specialist_description/specialist_description/robots/specialist_actuated
+    license: MIT
+    open: 0.698132
+    closed: -0.262
+    pads_meet: -0.1518        # where the jaws stop on each other
+    limits: [-0.349066, 0.698132]
+    servo:
+      stiffness: 116.0          # N m/rad, specialist_sim "robot" gains
+      damping: 1.27             # N m s/rad, specialist_sim kv
+      back_emf_damping: 0.62    # N m s/rad, from the STS3215 stall torque and no-load speed (PhysX drive)
+      stall_torque: 2.94        # N m: STS3215 at 12 V, 30 kg cm (Feetech datasheet)
+      effort: 1.96              # N m: the SDK's 667 permille cap of the 2.94 N m stall torque
+      velocity: 4.72            # rad/s: 0.222 s per 60 deg
+      armature: 0.023           # kg m^2, specialist_description joint_properties.json (no source given)
+      friction: 0.02            # N m, specialist_description joint_properties.json
+    # Newton: the engine's one rate for every robot, DROID's 120 Hz x 4 substeps (2026-11-22; 8 before, set when a
+    # held 200 g cube slid at 4 before Newton's grasp fixes).
+    # pad friction: realm/config/robots/grippers/pad_materials.yaml (specialist)
+    # the pads resist twisting about the contact normal: condim 4 on every tip hull of the source
+    # MJCF. The coefficient is a length [m]: torque <= coefficient x normal force. The source
+    # leaves it at MuJoCo's default, 0.005, which holds a carried 30 mm cube to 0.2 deg under the
+    # makers' solver (elliptic cones, impratio 100, 1200 Hz) and lets it turn 3-4 deg under this
+    # engine's (pyramidal, impratio 1, 480 Hz). 0.01 holds it to 1 deg here (0.02 does no better);
+    # unmeasured, like the default. PhysX gets the same length as its torsional patch radius.
+    pad_torsion: 0.01
+    body_friction: 1.0          # MuJoCo's default: the source MJCF sets no friction on any geom
+    # PhysX: the larger of the two frictions, MuJoCo's rule for geoms of equal priority, so the pads
+    # (priority 1 in specialist_sim 9a6a4d4 env._physics) grip with their own 1.0 against every
+    # object of friction up to 1. Gripper.configure authors it and both frictions on the composed
+    # stage, over the module's built values.
+    friction_combine: max
+    # PhysX: the physics rate of a robot carrying this gripper. At the rigs' 120 Hz a closing jaw
+    # travels 0.04 rad in a step, so it reaches a held object a step late, sinks in and springs back
+    # out (0.041 rad past rest, ringing 3 control steps). Past rest at 240 / 480 / 1200 Hz: 0.020 /
+    # 0.0006 / 0.0009 rad; 480 Hz is the lowest rate without the recoil, at under half the physics
+    # cost of specialist_sim's own 1200 Hz (PHYSICS_DT), and held objects shift less in the hand
+    # there (wiki/Grippers.md). The makers' soft contact (SOLREF 0.002 s) cannot stand in for it at
+    # 120 Hz: PhysX compliant contact with their spring bounces harder, and softer springs let the
+    # pads sink through a 30 mm cube (2026-11-14). REALM_GRIPPER_PHYSX_HZ overrides it (A/B).
+    physx_hz: 480
+    # Insta360 X3, one of its two lenses: 114 x 46 x 33.1 mm, 180 g (published; the description's
+    # CAD has 138 g), f/1.9, 1/2" sensor, a 2880 px image circle per lens. `mei` is the calibrated
+    # lens of specialist_sim 9a6a4d4 (camera/lens.py; fx, cx, cy in image widths, `mask` the kept
+    # disc's radius): about 208 deg across the inscribed disc of the 720 x 720 frame the rear lens
+    # streams (insta360_driver; an exact 4x downscale of the 2880 px calibration). The simulator
+    # traces it as an f-theta lens fitted to the MEI law by the build script (errors in
+    # measured.json). `stream` is the camera's own clock (realm.sim.camera_stream): it exposes at
+    # 30000/1001 Hz from a phase each episode draws (specialist_sim camera/shutter.py) and a frame
+    # reaches the host 0.12 s after its shutter (specialist_sim Cfg.camera_latency, "the sensor's
+    # own delay"; insta360_driver measures 148 ms glass to arrival, which is that plus half a
+    # frame period and the test monitor). The host's 6 ms of decode and handoff are not added.
+    # What a policy reads (`policy`): `wide` is specialist_camera.image.to_image, the frame
+    # block-averaged to 360 x 360 (scale 8 of the 2880 px lens, 2 of the 720 px stream) and blanked
+    # outside the disc of radius 0.5 widths. `zoom` is the second, flat view of the fingertips in
+    # the makers' state-layer recordings (observation.images.<hand>_zoom); no repository defines
+    # it, so its geometry is fitted to the finger tags detected in that video: a pinhole along the
+    # lens axis, 82.5 deg across (focal 0.57 widths; 1.7 px rms of 281 on both hands).
+    camera:
+      size: [720, 720]
+      stream: {rate_hz: 29.97002997002997, latency: 0.12}
+      policy:
+        wide: {size: 360, mask_radius: 0.5}
+        zoom: {size: 360, fov_deg: 82.5}
+      mass: 0.180
+      near: 0.01
+      mei: {fx: 0.78125, cx: 0.5058803763440861, cy: 0.5035282258064516, k1: 0.61060095, k2: 0.17060375,
+            k3: -2.69401383, xi: 1.94817, mask: 0.5}
+  yubi:
+    # Toyota/yubi-hw dd8bd13 (CERN-OHL-W v2), YUBI Gripper Assy_Dynamixel_ver2 with its stock
+    # UR5e flange stack; Dynamixel XM430-W350-R at 12 V through a 1:1 spur-gear pair. AIRoA's
+    # range (openarm-pipeline gripper.yaml): 0 rad pads touching, 0.7854 rad open.
+    source_dir: yubi/yubi-hw
+    cad: render/yubi_cad/YUBI_Gripper_Assy_Dynamixel_ver2.glb
+    license: CERN-OHL-W-2.0
+    open: 0.7854
+    closed: 0.0
+    pads_meet: 0.0
+    limits: [0.0, 0.94]
+    servo:
+      # The Toyota design (yubi-hw BoM: one XM430-W350-R) in current-based position control (operating mode
+      # 5), as YUBI-Real2Sim emulates it (airoa-org/yubi-real2sim c1d5d41 robots/yubi/control/configs/
+      # spec_nominal.yaml): kp 120 / kd 6 N m(s)/rad per hand (sim-tuned there), torque capped at the
+      # XM430-W350's 1.783 N m/A times the real driver's 400 mA goal current. The stiff loop saturates the cap
+      # 6 mrad past contact: a UMI policy closes the jaws to about the contact angle (what its demonstrator
+      # squeezed the pads to), and only a loop that stiff grips there with the full torque. With the soft
+      # loop below (`openarm`) policy grasps of AIRoA's cup let go (tooling/grippers/grasp_replay.py,
+      # 2026-11-16: 23 of 28 G1-D grasps held, 28 of 28 with this servo and the compliant pads).
+      stiffness: 120.0          # N m/rad
+      damping: 5.15             # N m s/rad: kd 6 less the motor's own back-EMF
+      back_emf_damping: 0.85    # N m s/rad, from the XM430 stall torque and no-load speed (PhysX drive)
+      stall_torque: 4.1         # N m: XM430-W350 at 12 V (ROBOTIS e-manual), through the 1:1 gear pair
+      effort: 0.7132            # N m: 1.783 N m/A x 0.400 A
+      velocity: 4.82            # rad/s: 46 rpm
+      armature: 0.015           # kg m^2, guess (rotor inertia unpublished): 0.01-0.02
+      friction: 0.0
+    # Other builds, over `servo`, selected with REALM_GRIPPER_SERVO=<name> (any gripper that has it).
+    servo_variants:
+      # OmakaseAI's YUBI v5 (OmakaseAI/yubi_d1_v5_bimanual_20260622, 187 episodes) closes free jaws to
+      # 95 % in 0.13-0.15 s median (p10 0.10 s), peaking at about 10 rad/s, beyond an XM430-W350:
+      # their unit has a faster drive. Velocity is that peak, back-EMF 4.1 / 10; the position loop is
+      # critically damped so the stroke stops without overshoot (their jaws read at most 0.799 rad
+      # against 0.785 open): kp 40, 2 sqrt(40 x 0.015) = 1.55 N m s/rad in all. A free stroke reaches
+      # 95 % in 0.13 s (PhysX) / 0.14 s (Newton). Torque and current limit are not measured.
+      omakase_v5: {stiffness: 40.0, damping: 1.14, back_emf_damping: 0.41, velocity: 10.0}
+      # The earlier default: AIRoA's openarm-pipeline driver, P gain 500 to an order-of-magnitude stiffness and
+      # its 1500 mA goal current (2.67 N m). Which goal current the real YUBI runs (400 or 1500 mA) is open.
+      openarm: {stiffness: 11.8, damping: 0.0, back_emf_damping: 0.85, effort: 2.67}
+    # Robot-side parts that replace the UR5e_FLANGE on an arm with its own (yubi-hw STL/flange, the
+    # README's "Supported Robot Flanges"): Toyota's assembly guide bolts BRACKET_GRIPPER to the upper
+    # plate and the arm's flange to the bracket. Each part's pose is in the CAD axes at frame D's origin
+    # (mm; `rotation` row by row, applied before `offset_mm`), found from its holes: every hole of a
+    # part lands on a BRACKET_GRIPPER hole of the same diameter (G1 flange: 4) and its counterbores
+    # face away from the bracket. `arm_face_mm` is where the arm's flange face meets the part, on the
+    # arm's axis (the G1 flange's 12 mm bore), in the same axes; its z is the stack below the bracket
+    # (UR5e: 16.5 mm). Printed PLA, 3 walls and 50 % infill (the build's strong parts). The arm axis
+    # lands 1.7 mm from the grasp point.
+    flanges:
+      g1:
+        parts:
+          - {stl: UNITREE_G1_FLANGE, rotation: [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], offset_mm: [0.0, 15.5, 8.5]}
+        arm_face_mm: [0.0, 16.5, 8.5]
+    # Newton: the engine's one rate for every robot, DROID's 120 Hz x 4 substeps (2026-11-22; 8 before, set when a
+    # held 200 g cube slid at 4 before Newton's grasp fixes).
+    # Hyper V rubber PX-10H15 pads. YUBI-Real2Sim gives them friction 4 at contact priority 1, so the pad's
+    # value governs every contact (yubi_right.xml finger_*_pad_collision); PhysX takes the larger of the two
+    # (`friction_combine: max`). At 1.0 (averaged) half of the policy grasps of AIRoA's cup slipped out.
+    # pad friction 4.0: realm/config/robots/grippers/pad_materials.yaml (yubi)
+    friction_combine: max
+    # The give of a real grasp (rubber pads, printed fingers, the object) as PhysX compliant pad contact, a
+    # spring [N/m] (critically damped for 50 g unless `pad_damping`): a jaw closed past contact loads it the
+    # way a squeezed pad does. 3000 N/m held every replayed G1-D grasp (1000: 26 of 28); a 2 mm rigid rest
+    # offset held fewer (21). Unmeasured on hardware: squeeze force against jaw overshoot fits it.
+    pad_stiffness: 3000.0
+    # condim 4 and torsional coefficient 0.05 m on the finger hulls of yubi-real2sim c1d5d41
+    # (robosuite_env/assets/yubi_left.xml, friction "0.5 0.05 0.0001")
+    pad_torsion: 0.05
+    body_friction: 0.5
+    # PhysX: the Specialist's rate (see there). At 120 Hz these jaws brake before a held object and
+    # rebound once at 0.85 rad/s; at 480 Hz 0.015 rad/s (2026-11-15).
+    physx_hz: 480
+    # ELP-USBFHD01M-L180: OmniVision OV2710 (1/2.7", 1920 x 1080, 3.0 um pixels), M12 fisheye
+    # f = 1.67 mm, 38 x 38 mm board, about 30 g. AIRoA runs it at 640 x 480 MJPEG, 120 Hz (yubi-sw
+    # yubi_devices.yaml). `kb4` is the wrist camera of airoa-org/yubi-real2sim c1d5d41 (Apache-2.0;
+    # rendering/wrist_render_profiles.py, `elp-mean-wrist-rgb`): the mean OpenCV-fisheye board
+    # calibration of 9 ELP wrist units at 640 x 480, r = fx t (1 + k1 t^2 + .. + k4 t^8), valid to
+    # 100 deg off the axis (the corners are black), with the view point 10 mm behind the lens
+    # front (`setback`). That point lies inside the lens barrel, which their renderer culls and
+    # ours cannot, so the build moves it forward until the camera module is out of view
+    # (`lens_advance` in measured.json). The pose is the module in Toyota's CAD: 2 mm and under a
+    # degree from yubi-real2sim's registered wrist camera. Their policies read the frame padded
+    # to 224 x 224.
+    camera:
+      size: [640, 480]
+      near: 0.01
+      kb4: {fx: 270.47, fy: 270.47, cx: 320.5, cy: 242.5, k: [-0.0426, -0.002615, -0.0013373, 0.00012556]}
+      max_fov_deg: 200.0
+      # the lens's own image circle, blanked outside. The L180 is nominally 180 deg (367 px from the
+      # centre), but real YUBI wrist frames are lit further: in OmakaseAI/yubi_d1_v5_bimanual_20260622
+      # (640 x 480, both wrists, 2026-11-13) the brightest-ever pixel stays lit to 392-396 px in one
+      # top corner and to the 400 px corner in the other, about 105 deg off the axis. The field
+      # traced here ends at the calibration's 100 deg (387 px), so the circle is all of it: black
+      # only in the corners' last ~15 px.
+      circle_fov_deg: 200.0
+      setback: 0.010
+      # The frame's own clock (realm.sim.camera_stream). In OmakaseAI/yubi_d1_v5_bimanual_20260622
+      # the wrist video follows the recorded opening by 3-4 frames at 30 Hz in every episode where the
+      # fingertips can be tracked (mostly 4, mean 3.6: 0.12 s); a frame here is `latency` plus up to
+      # one period old, 0.117 s on average. AIRoA runs the module at 120 Hz (yubi-sw); the latency is
+      # the recorded one, the rate the dataset's.
+      stream: {rate_hz: 30.0, latency: 0.10}
+      # What the module does to the light (realm.sim.cameras.FisheyePhotometry; REALM_CAMERA_PHOTOMETRY=0
+      # turns it off), measured on OmakaseAI/yubi_d1_v5_bimanual_20260622 (tooling/bimanual/
+      # grippers/real/photometry.py, 29k frames of both wrists).
+      # - vignetting: per frame, each ring's linear-light mean (top half) over the centre's; the 95th
+      #   percentile over frames, over its own centre plateau, is the lens's falloff (evenly lit
+      #   scenes). Angles from the kb4 law; the last ring reaches the circle's edge.
+      # - exposure: the real frames' median sRGB mean inside the circle (p10-p90 116-144). Clipping
+      #   follows from the scene: the auto-exposure blows out what is about 5x brighter than the
+      #   frame's mean in linear light (real: 3.6 % of pixels at 250+, median; mostly a white tub under
+      #   lab lights against a dark room). A tone curve fitted to the real level histogram on our
+      #   studio scenes needed a luminance power of 4-5, which crushed the jaws and shifted colours;
+      #   it is not used (`contrast`, `flare` stay 1 and 0).
+      photometry:
+        vignetting:
+          theta_deg: [0.0, 32.2, 41.2, 45.8, 50.5, 55.3, 60.3, 65.6, 71.1, 77.0, 83.6, 91.3, 100.0]
+          gain: [1.0, 1.0, 0.986, 0.951, 0.892, 0.835, 0.798, 0.742, 0.658, 0.568, 0.471, 0.415, 0.286]
+        exposure: {target_srgb_mean: 126.0}
+
+# Where frame D sits on each arm's flange link: `position` (m) and `quat_wxyz` in the link frame.
+# An `adapter` is a plain cylinder along the link's `axis` between `span` (m), our stand-in for a
+# flange part that is not designed yet; its mass is carried by the link it is authored on.
+mounts:
+  yam:
+    # Replaces the whole stock I2RT gripper (link_6 geometry, fingers, D405 and its bracket).
+    # D z along link_6 z, D y along link_6 x (the stock fingers' slide axis).
+    link: link_6
+    position: [0.0, 0.0, 0.0]
+    quat_wxyz: [0.7071067811865476, 0.0, 0.0, -0.7071067811865476]
+    adapter: {axis: z, span: [-0.012, 0.0], radius: 0.031, mass: 0.05, rgb: [0.55, 0.57, 0.6]}
+    remove_links: [left_finger, right_finger, camera_mount, camera_d405, camera_frame]
+    strip_link: true
+    eef: eef_link
+  g1:
+    # At the Dex1 base joint on the wrist yaw link. D z along wrist +x, D y along wrist y. The YUBI sits
+    # on yubi-hw's UNITREE_G1_FLANGE (grippers.yaml yubi.flanges.g1) with its arm face at the joint and
+    # the wrist axis through its bore: D lies 8.5 mm back toward the wrist and 16.5 mm to wrist -z (the
+    # UR5e stack had D at the joint, on the axis).
+    link: "{side}_wrist_yaw_link"
+    face: [0.0415, 0.0, 0.0]   # the wrist's flange face on its axis (the Dex1 base joint)
+    position: {specialist: [0.0415, 0.0, 0.0], yubi: [0.033, 0.0, -0.0165]}
+    quat_wxyz: [0.7071067811865476, 0.0, 0.7071067811865476, 0.0]
+    remove_links: ["{side}_dex1_base_link", "{side}_dex1_finger_link_1", "{side}_dex1_finger_link_2"]
+    eef: "{side}_eef_link"
+
+# Embodiment layers written by the build script: thin USD layers that reference the arm asset,
+# deactivate its stock gripper and attach the gripper module.
+embodiments:
+  yam: {arm: realm/robots/yam/yam.usd, mount: yam, prefixes: [""]}
+  yam_bimanual: {arm: realm/robots/yam/yam_bimanual.usd, mount: yam, prefixes: [left_, right_]}
+  yam_crank: {arm: realm/robots/yam/yam_crank.usd, mount: yam, prefixes: [""]}  # ABC's YAM
+  yam_crank_bimanual: {arm: realm/robots/yam/yam_crank_bimanual.usd, mount: yam, prefixes: [left_, right_]}
+  g1d: {arm: custom_assets/bimanual/assets/robots/g1/g1d_waist.usd, mount: g1, prefixes: [left_, right_]}  # G1D's runtime asset (with the waist joint)
+  g1s: {arm: custom_assets/bimanual/assets/robots/g1/g1s.usd, mount: g1, prefixes: [left_, right_]}

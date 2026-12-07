@@ -1,0 +1,36 @@
+name: pick_cylinder_30mm
+suite: GRASP_BENCH
+source: synthetic grasp-physics benchmark
+task_type: pick
+prompt: Pick up the cylinder.
+nouns:
+  object: cylinder
+  target: null
+  verb: Pick
+rubric:
+  lift_requires_grasp: true
+objects:
+- name: obj
+  role: main
+  asset:
+    source: primitive
+    primitive_type: Cylinder
+    rgba:
+    - 0.85
+    - 0.35
+    - 0.2
+    - 1
+  bounding_box:
+  - 0.03
+  - 0.03
+  - 0.07
+  xy_torso:
+  - 0.32
+  - 0.12
+  orientation_torso_xyzw:
+  - 0
+  - 0
+  - 0
+  - 1
+  centre_z_above_table: 0.037
+prompt_variants: {}

@@ -1,0 +1,21 @@
+name: store_coins
+suite: BIMANUAL
+source: lerobot G1_Dex1_Store_Coins (G1)
+task_type: handover_put_all
+prompt: Put the coins into the piggy bank.
+nouns: {object: coins, target: piggy bank, verb: Put}
+rubric:
+  place_check: inside
+  placements: [[coin_1, piggy_bank], [coin_2, piggy_bank]]
+  lift_requires_grasp: true
+objects:
+- {name: coin_1, role: main, asset: {source: primitive, primitive_type: Cylinder, rgba: [0.85, 0.68, 0.22, 1]},
+   bounding_box: [0.040, 0.040, 0.008], xy_torso: [0.32, -0.15], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.005}
+- {name: coin_2, role: distractor, asset: {source: primitive, primitive_type: Cylinder, rgba: [0.85, 0.68, 0.22, 1]},
+   bounding_box: [0.040, 0.040, 0.008], xy_torso: [0.30, -0.06], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.005}
+- {name: piggy_bank, role: target, asset: {source: generated, kind: slot_box, opening: [0.06, 0.06],
+   rgba: [0.93, 0.55, 0.66, 1]}, bounding_box: [0.12, 0.12, 0.12], xy_torso: [0.45, 0.22],
+   orientation_torso_xyzw: [0, 0, 0, 1], centre_z_above_table: 0.061}
+prompt_variants: {}

@@ -1,43 +1,42 @@
-from realm.config.shared import (  # noqa: F401
+"""DROID's side of the one wave loop (``realm.wave``): the command convention, the policy, the reads and the result row.
+
+Host-importable: numpy and scipy only. What this module reads of a DROID env (``realm.environments.env.Env`` over its
+``DroidReader``, ``env_logic.DroidWaveLogic``): ``plan.env_specs``, ``definition.name``, ``ee_control`` and, per env
+``i`` of the last state read, ``ee_pose(i)`` -> (pos[3], quat_xyzw[4]), ``collision_read(active)``,
+``grasping(i)``, ``placed_on_target(i)``, ``stage_done(i)`` ({stage: done}), ``to_robot_frame(i, pose6)``.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from realm.config.shared import (  # noqa: F401  (re-exported: callers import the tables from here)
+    DROID_SUITE,
     CONTROL_DT,
     CONTROL_HZ,
+    DRAWER_TASK_TYPES,
     GRIPPER_OPEN_ABOVE_HALF,
     GRIPPER_OPEN_BELOW_HALF,
     PLACEMENT_TASK_TYPES,
-    SHORT_TRAJECTORY_SAMPLES,
     TERMINAL_STEPS,
 )
-
-from queue import Queue
-from typing import Any, NamedTuple
-
-import numpy as np
-import omnigibson as og
-from scipy.spatial.transform import Rotation
-
-from realm.environments.task_progression import DRAWER_TASK_TYPES
-from realm.inference import extract_from_obs
-from realm.realm_logging import append_trajectory, append_video
-from realm.scoring_geometry import current_geometry
-
-
-
-
+from realm.inference.utils import DROID_ARM_DOF, extract_from_obs
+from realm.policy_conventions import policy_convention
+from realm.metrics import failing_stage, failure_events, motion_fields, result_row
+from realm.run_config import CameraSetup  # noqa: F401  (re-exported: droid_env's callers import it from here)
 
 
 def wants_base_im_second(task_type, base_im_second):
-
+    """Whether this step hands the policy the SECOND exterior view: drawer tasks only, and only when it exists."""
     return task_type in DRAWER_TASK_TYPES and base_im_second is not None
 
 
-# Policy and REALM gripper conventions differ.
-
-
 def resolve_task(task_id, task_cfg_path, supported_tasks, name_includes_config):
-
+    """(artifact task name, config path); an explicit path's name gets the config stem when not `default` and
+`name_includes_config`, so two configs of one task keep separate parquets."""
     if task_cfg_path is None:
         task = supported_tasks[task_id]
-        return task, f"REALM_DROID10/{task}/default.yaml"
+        return task, f"{DROID_SUITE}/{task}/default.yaml"
 
     task = task_cfg_path.split("/")[-2]
     if name_includes_config:
@@ -48,324 +47,161 @@ def resolve_task(task_id, task_cfg_path, supported_tasks, name_includes_config):
 
 
 def gripper_is_inverted(model_type):
-
-    if model_type in GRIPPER_OPEN_ABOVE_HALF:
-        return False
-    if model_type in GRIPPER_OPEN_BELOW_HALF:
-        return True
-    raise NotImplementedError()
+    """Policies emit the gripper in (0, 1); which half means OPEN is a per-model convention."""
+    return policy_convention(model_type).action_gripper == "closure"
 
 
 def binarize_gripper(gripper_value, inverted=False):
+    """Policy gripper value in (0, 1) -> the environment's {1 (open), -1 (closed)}."""
     is_open = gripper_value < 0.5 if inverted else gripper_value > 0.5
     return 1 if is_open else -1
 
 
-def enqueue_action_chunk(buffer, chunk, horizon):
-    if len(chunk.shape) == 2:
-        for action in chunk[:horizon]:
-            buffer.put(np.squeeze(action))
-    elif len(chunk.shape) < 2:
-        buffer.put(chunk)
-    else:
-        assert len(chunk.shape) <= 2, (
-            f"Unsupported number of dimensions in action chunk with shape: {chunk.shape}. "
-            "The chunk is expected to be 2D."
-        )
+def droid_commands(actions, inverted=False):
+    "Policy actions (N, A), gripper last in (0, 1) -> the environment's commands, gripper in {1 open, -1 closed}."
+    commands = np.array(actions, dtype=np.float64, copy=True)
+    gripper = np.asarray(actions)[:, -1]
+    commands[:, -1] = np.where(gripper < 0.5 if inverted else gripper > 0.5, 1.0, -1.0)
+    return commands
 
 
-def robot_frame_ee_pose(env, ee_pos, ee_quat):
-
-    position = ee_pos.cpu().numpy() if hasattr(ee_pos, "cpu") else np.array(ee_pos)
-    quaternion = ee_quat.cpu().numpy() if hasattr(ee_quat, "cpu") else np.array(ee_quat)
-    world_pose = np.concatenate([position, Rotation.from_quat(quaternion).as_euler("xyz")])
-    return env._world2robot(world_pose).astype(np.float32)
+def _float_array(value):
+    "A tensor's numpy copy as it is, anything else as float64."
+    return value.cpu().numpy() if hasattr(value, "cpu") else np.asarray(value, dtype=np.float64)
 
 
-def is_placed_on_target(env):
-    if getattr(env, "task_type", None) not in PLACEMENT_TASK_TYPES or len(env.target_objects) == 0:
+def robot_frame_ee_pose(env, i, ee_pos, ee_quat):
+    """World EE pose (position + xyzw quaternion) -> [x, y, z, roll, pitch, yaw] in env ``i``'s robot frame."""
+    world_pose = np.concatenate([_float_array(ee_pos), Rotation.from_quat(_float_array(ee_quat)).as_euler("xyz")])
+    return np.asarray(env.to_robot_frame(i, world_pose), dtype=np.float32)
+
+
+def is_placed_on_target(env, i):
+    """Placement tasks only: env ``i``'s main object rests on / inside the target (drops are not counted then)."""
+    if env.plan.env_specs[i].task_type not in PLACEMENT_TASK_TYPES:
         return False
-    main_object, target = env.main_objects[0], env.target_objects[0]
-    placed = bool(main_object.states[og.object_states.Inside].get_value(target)
-                  or main_object.states[og.object_states.OnTop].get_value(target))
-    # A bidirectional task (see RealmEnvironmentDynamic) is placed either way round, so releasing
-    # the target onto the main object is a completed placement, not a dropped object.
-    if not placed and getattr(env, "bidirectional", False):
-        placed = bool(target.states[og.object_states.OnTop].get_value(main_object))
-    return placed
+    return bool(env.placed_on_target(i))
 
 
-class RenderSchedule:
-    """Which control steps render, in render-on-demand mode.
-
-    Inference only runs at action-chunk boundaries, so the cameras only have to be rendered on the
-    step whose observation feeds the next inference; every other control step runs physics only. OG
-    3.9.1 provides this natively through the `og.sim.render_on_step()` context manager, and
-    `og.sim.step()` with rendering off still runs the full physics substeps plus
-    `_non_physics_step()`. Before 3.9.1 it needed OG-lite (`gm.RENDER_ON_STEP` + `env.render_obs()`).
-
-    `max_render_interval` bounds how far the renderer may lag physics. Letting it drift arbitrarily
-    far was a source of instability on the pre-3.9.1 OG-lite path.
-
-    `n_pre_obs_renders` is how many render passes a rendering step makes before its observation is
-    read (the in-step render plus explicit `og.sim.render()` calls). One gives the current frame
-    (`realm.frame_mode`); more change the shading, so the count moves numbers.
-
-    `obs_is_fresh` says whether the observation the most recent step returned carries a new camera
-    frame. It starts True because both entry points warm up with rendering on every step.
-    """
-
-    def __init__(self, max_render_interval, n_pre_obs_renders):
-        self.max_render_interval = max_render_interval
-        self.n_pre_obs_renders = n_pre_obs_renders
-        self.obs_is_fresh = True
-        self._steps_since_render = 0
-
-    def schedule(self, needs_fresh_obs):
-        """Advance the schedule one control step; returns (render, n_render_iterations).
-
-        Renders iff the NEXT iteration needs fresh images -- i.e. an action buffer just ran dry, so
-        inference runs next -- or the drift fallback is due.
-        """
-        render = needs_fresh_obs or (self._steps_since_render + 1) >= self.max_render_interval
-        self._steps_since_render = 0 if render else self._steps_since_render + 1
-        self.obs_is_fresh = render
-        return render, self.n_pre_obs_renders if render else 1
+def inference_request(env, i, extracted, ee_pose):
+    """Env ``i``'s policy request from its ``Observation`` slice and its EE pose (position, xyzw) this step."""
+    base_im, _, base_im_second, _, wrist_im, robot_state, gripper_state = extracted
+    ee_pos, ee_quat = ee_pose
+    spec = env.plan.env_specs[i]
+    return dict(instruction=spec.instruction, base_im=base_im, base_im_second=base_im_second, wrist_im=wrist_im,
+                robot_state=robot_state, gripper_state=gripper_state,
+                use_base_im_second=wants_base_im_second(spec.task_type, base_im_second),
+                ee_control=env.ee_control, control_mode=spec.robot.control,
+                cartesian_position=robot_frame_ee_pose(env, i, ee_pos, ee_quat))
 
 
-class RolloutMetrics:
+class DroidPolicy:
+    """The wave's chunk queues as a policy: a dry active env queries, an inactive one repeats its ``hold`` row; a
+request's EE pose is the one ``obs`` carries (``Observation.ee_pos`` / ``ee_quat``)."""
+
+    def __init__(self, chunks, reads):
+        self.chunks, self.reads = chunks, reads
+        self._active = None
+
+    def act(self, obs, *, active, hold):
+        self._active = active
+        reads = self.reads
+        self.chunks.refill(self.chunks.needs(active), lambda i: inference_request(
+            reads.env, i, reads.extracted(obs, i), (obs.ee_pos[i], obs.ee_quat[i])))
+        return np.stack([self.chunks.pop(i) if active[i] else hold[i] for i in range(reads.count)])
+
+    def steps_to_query(self):
+        return self.chunks.steps_to_query(self._active)
 
 
-    def __init__(self):
-        self.qpos = []
-        self.actions = []
-        self.ee_positions = []
-        self.task_progression = 0.0
-        self.progression_timestamps = []
-        self.terminal_steps = TERMINAL_STEPS
-        self.collisions_self = 0
-        self.collisions_env = 0
-        self.drops = 0
-        self.steps = 0
-        self._self_collision_active = False
-        self._env_collision_active = False
-        self._was_grasping = False
+class DroidReads:
+    """DROID's ``WaveReads`` of an env (``realm.environments.env.Env``): each active env once per step."""
 
-    def record_step(self, env, obs, robot_state, gripper_state):
-        ee_pos, ee_quat = env.get_ee_pose()
-        self.ee_positions.append(ee_pos)
+    def __init__(self, env):
+        self.env, self.count = env, env.plan.num_envs
+        self._obs, self._extracted = None, {}
 
-        is_self_collision, is_env_collision = env.check_collisions()
-        if is_self_collision and not self._self_collision_active:
-            self.collisions_self += 1
-        self._self_collision_active = is_self_collision
-        if is_env_collision and not self._env_collision_active:
-            self.collisions_env += 1
-        self._env_collision_active = is_env_collision
+    def extracted(self, obs, i):
+        "``extract_from_obs`` of env ``i``'s slice of ``obs``, sliced once per observation."
+        if obs is not self._obs:
+            self._obs, self._extracted = obs, {}
+        if i not in self._extracted:
+            self._extracted[i] = extract_from_obs(obs.member(i), robot_name=self.env.definition.name)
+        return self._extracted[i]
 
-        is_grasping = env.check_grasp_condition(obs)
-        if self._was_grasping and not is_grasping:
-            with current_geometry(env):   # PhysX poses unless the last step rendered (realm.scoring_geometry)
-                placed = is_placed_on_target(env)
-            if not placed:
-                self.drops += 1
-        self._was_grasping = is_grasping
+    def state(self, obs):
+        "The arm joints and the gripper closure in [0, 1], per env: what ``extract_from_obs`` gives the policy."
+        count = self.count
+        joints = np.asarray(obs.joint_pos, dtype=np.float64).reshape(count, -1)[:, :DROID_ARM_DOF]
+        gripper = np.clip(np.asarray(obs.gripper, dtype=np.float64).reshape(count, -1)[:, :1], 0.0, 1.0)
+        return np.concatenate((joints, gripper), axis=1)
 
-        self.qpos.append(np.concatenate((robot_state, np.atleast_1d(np.array(gripper_state)))))
-        return ee_pos, ee_quat
+    def hands(self, active):
+        ee = np.zeros((self.count, 3))
+        for i in np.flatnonzero(active):
+            ee[i] = self.env.ee_pose(i)[0]
+        return ee
 
-    def record_action(self, action):
-        self.actions.append(action)
+    def contacts(self, active):
+        return self.env.collision_read(active)
 
-    def record_progression(self, task_progression, step):
-        if task_progression > self.task_progression:
-            self.task_progression = task_progression
-            self.progression_timestamps.append(step)
-        if self.task_progression >= 1.0:
-            self.terminal_steps -= 1
-        self.steps += 1
+    def status(self, active):
+        grasping = np.zeros(self.count, bool)
+        for i in np.flatnonzero(active):
+            grasping[i] = bool(self.env.grasping(i))
 
-    @property
-    def is_finished(self):
-        return self.terminal_steps <= 0
+        def placed(released):
+            return np.array([bool(r) and is_placed_on_target(self.env, i) for i, r in enumerate(released)])
+        return grasping, placed
 
+    def unrendered(self, obs):
+        return obs
 
-class PolicyObservation(NamedTuple):
-    base_im: Any
-    base_im_second: Any
-    wrist_im: Any
-    robot_state: Any
-    gripper_state: Any
-    ee_pos: Any
-    ee_quat: Any
+    def held(self, obs, blown):
+        return obs
 
+    def faults(self):
+        "Envs whose finger or EE pose the last state read could not use (``Env.pose_faults``)."
+        return self.env.pose_faults
 
-class Rollout:
+    def blanked(self):
+        "Envs whose views stayed blank too long (``Env.blank_faults``)."
+        return self.env.blank_faults
 
+    def diverged(self):
+        "Envs whose finite state left what physics allows (``Env.divergence``, a ``realm.sim.divergence`` reason)."
+        return self.env.divergence
 
-    def __init__(self, env, run_id, recorder=None, gripper_inverted=False, late_frames=False):
-        self.env = env
-        self.run_id = run_id
-        self.recorder = recorder
-        self.gripper_inverted = gripper_inverted
-        # --no-render_on_demand: a step's frame shows the step before, so the video lags one obs.
-        self.late_frames = late_frames
-        self._observed = 0
-        self.metrics = RolloutMetrics()
-        self.action_buffer = Queue()
-        self.last_command = None
-        self.active = True
+    def placed_fraction(self):
+        return None
 
-    def observe(self, obs, obs_is_fresh, current_obs=None):
-        """Record `obs` (metrics, video); the policy's camera frames come from `current_obs` if given.
-
-        With `late_frames` the first, pre-rollout frame is left out of the video; `finish` adds the last.
-        """
-        base_im, _, base_im_second, _, wrist_im, robot_state, gripper_state = extract_from_obs(
-            obs, robot_name=self.env.robot.name)
-        ee_pos, ee_quat = self.metrics.record_step(self.env, obs, robot_state, gripper_state)
-
-        if self.recorder is not None and obs_is_fresh and not (
-                self.late_frames and self._observed == 0):
-            self.recorder.add_frame(base_im, wrist_im, base_im_second)
-        self._observed += 1
-
-        if current_obs is not None:
-            base_im, _, base_im_second, _, wrist_im, _, _ = extract_from_obs(
-                current_obs, robot_name=self.env.robot.name)
-
-        return PolicyObservation(base_im, base_im_second, wrist_im, robot_state, gripper_state,
-                                 ee_pos, ee_quat)
-
-    def finish(self, obs):
-        """With `late_frames`, add the last step's frame to the video. Call once, when the rollout ends."""
-        if self.recorder is not None and self.late_frames:
-            base_im, _, base_im_second, _, wrist_im, _, _ = extract_from_obs(
-                obs, robot_name=self.env.robot.name)
-            self.recorder.add_frame(base_im, wrist_im, base_im_second)
-
-    def act(self, observation, client, horizon):
-        if self.action_buffer.empty():
-            env = self.env
-            chunk = client.infer(
-                env.instruction, observation.base_im, observation.base_im_second,
-                observation.wrist_im, observation.robot_state, observation.gripper_state,
-                use_base_im_second=wants_base_im_second(getattr(env, "task_type", None),
-                                                        observation.base_im_second),
-                ee_control=env.ee_control,
-                cartesian_position=robot_frame_ee_pose(env, observation.ee_pos,
-                                                       observation.ee_quat),
-            )
-            enqueue_action_chunk(self.action_buffer, chunk, horizon)
-
-        action = self.action_buffer.get()
-        self.metrics.record_action(action)
-        command = action.copy()
-        command[-1] = binarize_gripper(action[-1], self.gripper_inverted)
-        self.last_command = command
-        return command
-
-    def record_progression(self, task_progression, step):
-        self.metrics.record_progression(task_progression, step)
-        if self.metrics.is_finished:
-            self.active = False
-        return self.active
-
-    def needs_fresh_obs(self):
-        return self.action_buffer.empty()
+    def film(self, recorder, obs, i):
+        base_im, _, base_im_second, _, wrist_im, _, _ = self.extracted(obs, i)
+        recorder.add_frame(base_im, wrist_im, base_im_second)
 
 
-def joint_space_metrics(qpos):
-    joints = qpos[:, :7]
-    if len(joints) <= SHORT_TRAJECTORY_SAMPLES:
-        return {"joint_vel_var": 0.0, "joint_acc_var": 0.0,
-                "joint_jerk": 0.0, "joint_path_length": 0.0}
-
-    velocity = np.diff(joints, axis=0) / CONTROL_DT
-    acceleration = np.diff(velocity, axis=0) / CONTROL_DT
-    jerk = np.diff(acceleration, axis=0) / CONTROL_DT
-    return {
-        "joint_vel_var": np.mean(np.var(velocity, axis=0) * len(velocity)),
-        "joint_acc_var": np.mean(np.var(acceleration, axis=0) * len(acceleration)),
-        "joint_jerk": np.mean(np.linalg.norm(jerk, axis=1)),
-        "joint_path_length": np.sum(np.linalg.norm(np.diff(joints, axis=0), axis=1)),
-    }
-
-
-def cartesian_metrics(ee_positions):
-    positions = np.stack(ee_positions)
-    if len(positions) <= SHORT_TRAJECTORY_SAMPLES:
-        return {"cart_jerk": 0.0, "cart_path_length": 0.0}
-
-    velocity = np.diff(positions, axis=0) / CONTROL_DT
-    acceleration = np.diff(velocity, axis=0) / CONTROL_DT
-    jerk = np.diff(acceleration, axis=0) / CONTROL_DT
-    return {
-        "cart_jerk": np.mean(np.linalg.norm(jerk, axis=1)),
-        "cart_path_length": np.sum(np.linalg.norm(np.diff(positions, axis=0), axis=1)),
-    }
-
-
-def first_incomplete_stage(env):
-    if env.task_progression is None:
-        return "N/A"
-    for stage, is_completed in env.task_progression.items():
-        if not is_completed:
-            return stage
-    return "SUCCESS"
-
-
-def corrected_drops(metrics, env):
-    if metrics.task_progression == 1.0 and getattr(env, "task_type", None) in PLACEMENT_TASK_TYPES:
-        return max(0, metrics.drops - 1)
-    return metrics.drops
-
-
-def build_result_entry(rollout, task, perturbation, model_type):
-
-    env, metrics = rollout.env, rollout.metrics
-    qpos = np.stack(metrics.qpos)
-    joint = joint_space_metrics(qpos)
-    cartesian = cartesian_metrics(metrics.ee_positions)
-
-    return {
-        "run_id": rollout.run_id,
-        "task": task,
-        "perturbation": perturbation,
-        "instruction": env.instruction,
-        "model": model_type,
-        "real2sim": "Simulated",
-        "env": "REALM",
-        "task_progression": metrics.task_progression,
-        "task_progression_timestamps": metrics.progression_timestamps,
-        "stage": first_incomplete_stage(env),
-        "binary_SR": 1.0 if metrics.task_progression == 1.0 else 0.0,
-        "joint_vel_var": joint["joint_vel_var"],
-        "joint_acc_var": joint["joint_acc_var"],
-        "joint_jerk": joint["joint_jerk"],
-        "joint_path_length": joint["joint_path_length"],
-        "cart_path_length": cartesian["cart_path_length"],
-        "cart_jerk": cartesian["cart_jerk"],
-        "collisions_self": metrics.collisions_self,
-        "collisions_env": metrics.collisions_env,
-        "object_drops": corrected_drops(metrics, env),
-        "qpos": qpos.tolist(),
-        "actions": np.stack(metrics.actions).tolist(),
-    }
-
-
-def write_rollout_artifacts(rollout, entry, log_dir, task, perturbation):
-    """Write one rollout's video and trajectory parquets, and attach the video bytes to `entry`.
-
-    The layout is frozen -- downstream tooling and tests/test_vector_integrity.py look for
-    `reports/{task}_{perturbation}.csv` and `{qpos,actions,videos}/{task}.parquet`. The report
-    itself is written by the caller, which rewrites it in full after every rollout.
-    """
-    metrics = rollout.metrics
-    if rollout.recorder is not None:
-        video_bytes = rollout.recorder.get_video_bytes()
-        entry["video"] = video_bytes
-        append_video(log_dir, task, perturbation, rollout.run_id, video_bytes)
-        rollout.recorder.cleanup()
-    append_trajectory(log_dir, task, perturbation, rollout.run_id,
-                      np.stack(metrics.qpos), np.stack(metrics.actions))
+def droid_row(env, run, i, run_id, model_type, task, perturbation):
+    """Env ``i``'s report row of the finished ``run`` (realm.metrics.RESULT_COLUMNS)."""
+    qpos, actions, ee = (run.trajectory(channel, i) for channel in ("qpos", "actions", "hands"))
+    flags, reached = env.stage_done(i), run.progress.timestamps[i]
+    succeeded = list(flags)[-1] in reached
+    spec, metrics = env.plan.env_specs[i], run.metrics
+    fault, reason = run.sim_fault(i, succeeded)
+    return result_row(
+        run_id=run_id, task=task, perturbation=perturbation, instruction=spec.instruction,
+        model=model_type, robot=env.definition.name,
+        task_progression=len(reached) / len(flags),
+        task_progression_timestamps=reached,
+        stage=fault or failing_stage(flags, succeeded), sim_fault_reason=reason,
+        binary_SR=1.0 if succeeded else 0.0,
+        steps=int(run.lengths[i]),
+        **motion_fields(qpos[:, :DROID_ARM_DOF], actions[:, :DROID_ARM_DOF], ee, CONTROL_DT,
+                        track=not env.ee_control),
+        collisions_self=int(metrics.collisions[i, 0]), collisions_env=int(metrics.collisions[i, 1]),
+        **metrics.contact_force_fields(i),
+        object_drops=metrics.object_drops(
+            i, succeeded and spec.task_type in PLACEMENT_TASK_TYPES),
+        **failure_events(metrics.initial_poses[i], metrics.final_poses[i], {o.name: o.role for o in spec.objects},
+                         float(spec.spawn_bbox["z"])),
+        qpos=qpos.tolist(), actions=actions.tolist(), **run.overflow_fields(i),
+    )

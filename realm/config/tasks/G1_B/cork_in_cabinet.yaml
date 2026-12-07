@@ -1,0 +1,101 @@
+name: cork_in_cabinet
+suite: G1_B
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_B/cabinet/cork_in_cabinet.yaml
+task_type: put_into_open
+prompt: Put the cork into the cabinet.
+nouns:
+  object: cork
+  target: cabinet
+  verb: Put
+rubric:
+  place_check: inside
+  articulated_joint: j_link_1
+  place_link: base_link
+  move_close_to: aabb
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PLACE_INTO: 15
+  open_state: 0.9
+objects:
+- name: cork
+  role: main
+  asset:
+    source: registry
+    key: misc_bottle_corked_a01
+    category: cork
+  bounding_box:
+  - 0.019
+  - 0.018
+  - 0.03
+  xy_torso:
+  - 0.28
+  - -0.2204
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.025
+- name: cabinet
+  role: target
+  asset:
+    source: registry
+    key: forgecad_kitchen_wall_cabinet
+    category: top_cabinet
+  bounding_box:
+  - 0.1045
+  - 0.3135
+  - 0.11
+  xy_torso:
+  - 0.455
+  - -0.1204
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0588
+  fixed_base: true
+- name: mug
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00542_mug
+    category: mug
+  bounding_box:
+  - 0.087
+  - 0.113
+  - 0.07
+  xy_torso:
+  - 0.315
+  - 0.0166
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.045
+- name: apple
+  role: distractor
+  asset:
+    source: registry
+    key: food_produce_apple_b01
+    category: apple
+  bounding_box:
+  - 0.063
+  - 0.062
+  - 0.063
+  xy_torso:
+  - 0.32
+  - 0.1196
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0415
+prompt_variants:
+  S-LANG:
+  - Pick up the cork and place it into the cabinet.
+  - Move the cork into the cabinet.
+realm_scene: Pomaria_1_int/Table

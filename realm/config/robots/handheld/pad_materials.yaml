@@ -1,0 +1,7 @@
+# The handheld pairs' pad material (realm.robots.pad_materials.table reads it with grippers/pad_materials.yaml).
+handheld:
+  mu: 1.0
+  source: the handheld pairs (realm/robots/handheld); their tactile gel pads (XTac, TacClaw) are not modelled, so no
+    material is authored and both engines' default friction applies (Newton's ShapeConfig.mu 1.0, PhysX's default
+    material); unmeasured, a REALM choice pending measured pad friction
+  applied: engine_default

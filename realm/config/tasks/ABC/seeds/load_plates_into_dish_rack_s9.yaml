@@ -1,0 +1,143 @@
+# ABC's load_plates_into_dish_rack (amazon-far/abc d0832d1, abc_sim), written by scripts/build_abc_scene.py: its objects,
+# the layout its randomizer draws for seed 9, relative to ABC's arm bases, and the prompt the ABC-DiT
+# multi-task checkpoint trained this scene under. Run it on the crank YAM (ABC's arm and cell). The table
+# top is the real cell's colour (versor-tech/versor-abc-sim; scripts/build_abc_scene.py REAL_TABLE).
+name: load_plates_into_dish_rack_s9
+suite: ABC
+source: amazon-far/abc d0832d1 abc_sim task load_plates_into_dish_rack (scene dishrack), seed 9
+task_type: put_all
+prompt: sim load plates into tabletop dish rack
+nouns:
+  object: plates
+  target: dish rack
+  verb: Load
+rubric:
+  place_check: inside
+  lift_requires_grasp: true
+  placements:
+  - - plate_0_plate_6
+    - dish_rack_0_dish_rack_11
+  - - plate_1_plate_2
+    - dish_rack_0_dish_rack_11
+  success:
+    source: abc_sim task_eval dishrack_plates_in_rack
+    all:
+    - object: plate_0_plate_6
+      point:
+      - 0.0
+      - 0.0
+      - -0.009836
+      inside:
+        target: dish_rack_0_dish_rack_11
+        frame:
+          position:
+          - -0.001671
+          - -0.001241
+          - -0.080191
+        box:
+        - - -0.439269
+          - -0.421207
+          - -0.06
+        - - 0.439269
+          - 0.421207
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+    - object: plate_1_plate_2
+      point:
+      - 0.0
+      - 0.0
+      - -0.005776
+      inside:
+        target: dish_rack_0_dish_rack_11
+        frame:
+          position:
+          - -0.001671
+          - -0.001241
+          - -0.080191
+        box:
+        - - -0.439269
+          - -0.421207
+          - -0.06
+        - - 0.439269
+          - 0.421207
+          - 0.45
+      tilt:
+        axis:
+        - 0.0
+        - 0.0
+        - 1.0
+        abs_max: 0.55
+      target_contact: true
+      no_finger_contact: true
+objects:
+- name: dish_rack_0_dish_rack_11
+  role: target
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s9_dish_rack_0_dish_rack_11
+    mass: 0.5
+  bounding_box:
+  - 0.5234
+  - 0.33888
+  - 0.1599
+  xy_torso:
+  - 0.34264
+  - 0.24722
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.999652
+  - -0.026384
+  centre_z_above_table: 0.08019
+- name: plate_0_plate_6
+  role: main
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s9_plate_0_plate_6
+    mass: 0.075
+  bounding_box:
+  - 0.19083
+  - 0.19083
+  - 0.01964
+  xy_torso:
+  - 0.20968
+  - -0.46662
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - 0.991889
+  - 0.127107
+  centre_z_above_table: 0.00984
+- name: plate_1_plate_2
+  role: distractor
+  asset:
+    source: registry
+    key: abc_load_plates_into_dish_rack_s9_plate_1_plate_2
+    mass: 0.075
+  bounding_box:
+  - 0.19268
+  - 0.19268
+  - 0.01155
+  xy_torso:
+  - 0.45864
+  - -0.24506
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.948109
+  - 0.317946
+  centre_z_above_table: 0.00578
+prompt_variants: {}
+scene:
+  table_rgba:
+  - 0.3103
+  - 0.308
+  - 0.2407
+  - 1.0

@@ -1,26 +1,23 @@
 import streamlit as st
 import plotly.graph_objects as go
 
-from ._markers import mpl_marker_to_plotly
+from ._common import mpl_marker_to_plotly
 
 
 def plot_model_legend(model_to_marker, model_to_color):
+    """A legend-only figure: one marker per model."""
     if not model_to_marker:
         return go.Figure()
 
-    unique_models = sorted(model_to_marker.keys())
     fig = go.Figure()
-
-    for m in unique_models:
-        color = model_to_color[m]
-        marker_symbol = mpl_marker_to_plotly(model_to_marker[m])
+    for model in sorted(model_to_marker):
         fig.add_trace(go.Scatter(
             x=[None], y=[None],
             mode='markers',
-            name=m,
+            name=model,
             marker=dict(
-                symbol=marker_symbol,
-                color=color,
+                symbol=mpl_marker_to_plotly(model_to_marker[model]),
+                color=model_to_color[model],
                 size=14,
                 line=dict(color='black', width=1),
             ),
@@ -43,7 +40,6 @@ def plot_model_legend(model_to_marker, model_to_color):
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
     )
-
     return fig
 
 

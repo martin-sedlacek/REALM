@@ -1,0 +1,135 @@
+name: put_plum_in_basket
+suite: G1_ST
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_ST/fruit_basket/put_plum_in_basket.yaml
+task_type: put
+prompt: Put the plum into the fruit basket.
+nouns:
+  object: plum
+  target: fruit basket
+  verb: Put
+rubric:
+  place_check: inside
+  move_close_to: aabb
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PLACE_INTO: 15
+objects:
+- name: plum
+  role: main
+  asset:
+    source: registry
+    key: palatial_d00407_apricot
+    category: plum
+  bounding_box:
+  - 0.061
+  - 0.04
+  - 0.039
+  xy_torso:
+  - 0.36
+  - 0.0496
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0295
+- name: basket
+  role: target
+  asset:
+    source: registry
+    key: palatial_d00376_herb_basket
+    category: wicker_basket
+  bounding_box:
+  - 0.129
+  - 0.206
+  - 0.097
+  xy_torso:
+  - 0.45
+  - 0.2096
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0585
+- name: juicer
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00618_pitcher
+    category: pitcher
+  bounding_box:
+  - 0.1253
+  - 0.0907
+  - 0.1757
+  xy_torso:
+  - 0.45
+  - -0.1604
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0979
+- name: apple
+  role: distractor
+  asset:
+    source: registry
+    key: food_produce_apple_b01
+    category: apple
+  bounding_box:
+  - 0.052
+  - 0.051
+  - 0.052
+  xy_torso:
+  - 0.28
+  - 0.1696
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.036
+- name: banana
+  role: distractor
+  asset:
+    source: registry
+    key: food_produce_banana_a01
+    category: banana
+  bounding_box:
+  - 0.2
+  - 0.063
+  - 0.032
+  xy_torso:
+  - 0.245
+  - -0.0004
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.026
+- name: lemon
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00487_lemon
+    category: lemon
+  bounding_box:
+  - 0.057
+  - 0.048
+  - 0.045
+  xy_torso:
+  - 0.34
+  - -0.0404
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.0325
+prompt_variants:
+  S-LANG:
+  - Pick up the plum and place it into the fruit basket.
+  - Move the plum into the fruit basket.
+realm_scene: Pomaria_1_int/Table

@@ -1,0 +1,37 @@
+#usda 1.0
+(
+    defaultPrim = "yam_bimanual"
+    doc = """YAM_default_bimanual_aligned_pd_control's rig: YAMLab's bimanual YAM with its default fingers
+    (yam_bimanual.usd, unchanged) with the arm bases 0.31 m either side of the centre, as ABC's crank rig
+    (yam_crank_bimanual.usd) mounts them, so the two rigs differ only in their grippers (arm links identical)."""
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "yam_bimanual" (
+    prepend references = @./yam_bimanual.usd@
+)
+{
+    over "left_base_link"
+    {
+        double3 xformOp:translate = (0, 0.31, 0)
+    }
+
+    over "right_base_link"
+    {
+        double3 xformOp:translate = (0, -0.31, 0)
+    }
+
+    over "joints"
+    {
+        over "left_mount"
+        {
+            point3f physics:localPos0 = (0, 0.31, 0)
+        }
+
+        over "right_mount"
+        {
+            point3f physics:localPos0 = (0, -0.31, 0)
+        }
+    }
+}

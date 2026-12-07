@@ -1,0 +1,95 @@
+name: switch_lamp_on
+suite: G1_ST
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_ST/desk_tech/switch_lamp_on.yaml
+task_type: push
+prompt: Turn on the desk lamp.
+nouns:
+  object: desk lamp
+  target: ''
+  verb: Turn on
+rubric:
+  lift_requires_grasp: true
+  stage_hold_steps:
+    TOGGLED_ON: 15
+objects:
+- name: lamp
+  role: main
+  asset:
+    source: registry
+    key: forgecad_desk_lamp
+    category: table_lamp
+  bounding_box:
+  - 0.28
+  - 0.08
+  - 0.175
+  xy_torso:
+  - 0.425
+  - 0.1896
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0975
+- name: phone_box
+  role: distractor
+  asset:
+    source: registry
+    key: palatial_d00820_storage_container_tray
+    category: toy_box
+  bounding_box:
+  - 0.1089
+  - 0.1595
+  - 0.0539
+  xy_torso:
+  - 0.42
+  - -0.1704
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.037
+- name: marker
+  role: distractor
+  asset:
+    source: registry
+    key: realm_dry_erase_marker
+    category: marker
+  bounding_box:
+  - 0.165
+  - 0.019
+  - 0.019
+  xy_torso:
+  - 0.31
+  - 0.1296
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7660444
+  - 0.6427876
+  centre_z_above_table: 0.0195
+- name: glue_stick
+  role: distractor
+  asset:
+    source: registry
+    key: consumable_threadlocker_blue_stick_a01
+    category: glue_stick
+  bounding_box:
+  - 0.095
+  - 0.019
+  - 0.019
+  xy_torso:
+  - 0.3
+  - -0.0604
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -0.7071068
+  - 0.7071068
+  centre_z_above_table: 0.0195
+prompt_variants:
+  S-LANG:
+  - Switch on the desk lamp.
+  - Turn the desk lamp on.
+realm_scene: Pomaria_1_int/Table

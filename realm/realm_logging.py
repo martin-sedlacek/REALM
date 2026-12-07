@@ -1,34 +1,40 @@
-"""Run artifacts: CSV reports, consolidated parquet trajectories/videos, and the video recorder.
+"""Run artifacts: CSV reports, consolidated parquet trajectories/videos, plans, and the video recorder.
 
-Layout contract (frozen -- downstream tooling and tests/test_vector_integrity.py read it):
+Layout contract (frozen -- downstream tooling and tests/_paths.py read it):
     reports/{task}_{perturbation}.csv          one row per rollout, written by save_results
     {qpos,actions}/{task}.parquet              one row per rollout, appended by append_trajectory
     videos/{task}.parquet                      one row per rollout, appended by append_video
+    plans/{task}_{perturbation}.jsonl          one JSON line per rollout (both engines), appended by append_plan_line
 
-The parquet "append" is read-concat-rewrite, so cost grows with rows already written -- fine at 25
-repeats, worth a real row-group append if repeats ever grow by an order of magnitude.
+A parquet "append" rewrites the file (through ``<file>.tmp``) from this process's rows plus those it held when
+first touched (--resume), so every parquet stays readable while a run is going. PIL loads only for video.
 """
-from realm.config.shared import VIDEO_TARGET_HEIGHT
-import numpy as np
-import os
+from __future__ import annotations
+
 import csv
-import shutil
+import json
+import logging
+import os
+
+import numpy as np
 import pandas as pd
 from PIL import Image
-from moviepy.video.io.ImageSequenceClip import ImageSequenceClip
-import omnigibson as og
 
-#: Recorded videos are downscaled to this height (keeping aspect) before encoding.
+from realm.config.knobs import BimanualKnobs
+from realm.config.shared import VIDEO_ROW_HEIGHT, VIDEO_TARGET_HEIGHT
+from realm.environments.spec import env_spec_dict
+from realm.version import file_sha256, git_revision, realm_version, source_sha256
+
+log = logging.getLogger("realm")
+
+#: Frame rate of DROID rollout videos.
+DROID_VIDEO_FPS = 15
+#: Report-row columns that go to the parquets, not the CSV.
+PARQUET_COLUMNS = ("qpos", "actions", "video")
 
 
 def save_results(results, log_dir, task, perturbation, filename=None):
-    """Write the run report CSV: one row per rollout, minus the large array/bytes columns.
-
-    Rewrites the file in full each call (the caller invokes this after every rollout, so a run that
-    dies part way leaves a readable prefix). Column order comes from the entry dicts -- see
-    realm/rollout.py::build_result_entry. Returns the CSV path, which the caller passes back in as
-    @filename to keep appending to the same report.
-    """
+    """Rewrite the run report CSV, one row per rollout minus the array columns; returns the path to pass back."""
     if filename is None:
         os.makedirs(log_dir, exist_ok=True)
         base_filename = f"{log_dir}/{task}_{perturbation}"
@@ -37,50 +43,51 @@ def save_results(results, log_dir, task, perturbation, filename=None):
         os.makedirs(os.path.dirname(base_filename), exist_ok=True)
 
     csv_filename = f"{base_filename}.csv"
-    if len(results) > 0:
-        # The trajectories and video bytes go to the parquets, not the report.
-        csv_results = []
-        for r in results:
-            csv_row = {k: v for k, v in r.items() if k not in ["qpos", "actions", "video"]}
-            csv_results.append(csv_row)
+    if results:
+        from realm.stats import summarize
 
-        if csv_results:
-            keys = csv_results[-1].keys()
-            with open(csv_filename, 'w', newline='') as output_file:
-                dict_writer = csv.DictWriter(output_file, fieldnames=keys)
-                dict_writer.writeheader()
-                dict_writer.writerows(csv_results)
-    og.log.info(f"Saved run report to {csv_filename}")
+        csv_rows = [{k: v for k, v in r.items() if k not in PARQUET_COLUMNS} for r in results]
+        with open(csv_filename + ".tmp", "w", newline="") as output_file:
+            writer = csv.DictWriter(output_file, fieldnames=csv_rows[-1].keys())
+            writer.writeheader()
+            writer.writerows(csv_rows)
+
+        summary_path = f"{base_filename}.summary.json"
+        with open(summary_path + ".tmp", "w") as fh:
+            json.dump(summarize(results), fh, indent=1)
+        os.replace(summary_path + ".tmp", summary_path)
+        os.replace(csv_filename + ".tmp", csv_filename)
+    log.info(f"Saved run report to {csv_filename}")
     return csv_filename
 
 
+_ROWS: dict = {}          # path -> every row the file holds
+
+
+def _existing_frame(parquet_path):
+    if not os.path.exists(parquet_path):
+        return None
+    return pd.read_parquet(parquet_path)
+
+
 def _append_parquet_row(parquet_path, row):
-    """Append one row (a plain dict) to @parquet_path, creating it if absent.
+    """Append one row (a plain dict) to @parquet_path, creating it if absent (see the module doc)."""
+    if parquet_path not in _ROWS:
+        os.makedirs(os.path.dirname(parquet_path), exist_ok=True)
+        existing = _existing_frame(parquet_path)
+        _ROWS[parquet_path] = [] if existing is None else existing.to_dict("records")
+    _ROWS[parquet_path].append(row)
+    pd.DataFrame(_ROWS[parquet_path]).to_parquet(parquet_path + ".tmp", index=False)
+    os.replace(parquet_path + ".tmp", parquet_path)
 
-    Read-concat-rewrite, because parquet has no in-place append. A corrupted existing file is
-    replaced rather than crashing a long eval on its final write.
-    """
-    os.makedirs(os.path.dirname(parquet_path), exist_ok=True)
-    new_row = pd.DataFrame([row])
 
-    if os.path.exists(parquet_path):
-        try:
-            existing = pd.read_parquet(parquet_path)
-            combined = pd.concat([existing, new_row], ignore_index=True)
-        except Exception as e:
-            og.log.warning(f"Corrupted parquet at {parquet_path}, starting fresh: {e}")
-            combined = new_row
-    else:
-        combined = new_row
-
-    combined.to_parquet(parquet_path, index=False)
+def close_parquets():
+    """Drop the row caches: the next append re-reads its file (a resumed or re-prepared cell)."""
+    _ROWS.clear()
 
 
 def append_trajectory(log_dir, task, perturbation, repeat, qpos_arr, actions_arr):
-    """Append one repeat's qpos and actions to {qpos,actions}/{task}.parquet.
-
-    Columns: task, perturbation, repeat, data (the trajectory as a nested list).
-    """
+    """Append one repeat's qpos and actions (task, perturbation, repeat, data) to {qpos,actions}/{task}.parquet."""
     for subdir, arr in [("qpos", qpos_arr), ("actions", actions_arr)]:
         _append_parquet_row(
             os.path.join(log_dir, subdir, f"{task}.parquet"),
@@ -88,8 +95,87 @@ def append_trajectory(log_dir, task, perturbation, repeat, qpos_arr, actions_arr
         )
 
 
-def append_video(log_dir, task, perturbation, repeat, video_bytes):
+def plans_path(log_dir, task, perturbation):
+    return os.path.join(log_dir, "plans", f"{task}_{perturbation}.jsonl")
 
+
+def scenes_path(log_dir, task, perturbation):
+    """The DROID scene journal (one line per wave: built or rebound). Kept out of plans/, whose *.jsonl
+    files are each one cell's plan journal to every reader that globs them."""
+    return os.path.join(log_dir, "scenes", f"{task}_{perturbation}.jsonl")
+
+
+def append_plan_line(log_dir, task, perturbation, line):
+    """Append one rollout's plan record (``env_spec`` or ``plan``) to plans/{task}_{perturbation}.jsonl."""
+    write_plan_line(plans_path(log_dir, task, perturbation), line)
+
+
+def write_plan_line(path, line):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "a") as fh:
+        fh.write(json.dumps(line, sort_keys=True) + "\n")
+
+
+def plan_line(run_id, task, perturbation, seed, version, wave_index, num_envs, **record):
+    """One plans/*.jsonl record: rollout, seed, version, wave slot, then ``record`` (plan_version, simulation, plan)."""
+    return dict(run_id=int(run_id), task=task, perturbation=perturbation, seed=int(seed), version=version,
+                wave_index=int(wave_index), num_envs=int(num_envs), **record)
+
+
+def droid_plan_line(plan, wave_index, run_id, task, perturbation, seed, version, simulation=None):
+    "DROID's record for env ``wave_index`` of the ``ScenePlan``: its EnvSpec as ``env_spec``."
+    return plan_line(run_id, task, perturbation, seed, version, wave_index, plan.num_envs,
+                     plan_version=plan.version, simulation=simulation,
+                     env_spec=env_spec_dict(plan.env_specs[wave_index]))
+
+
+def bimanual_plan_line(plan, wave_index, seed, simulation, task=None, source=None):
+    """The shared engine's record of episode ``wave_index``: the plan reduced to it plus provenance (not modified).
+    A twin wave records ``source``, the ``ScenePlan`` (one env) its wave dict ``plan`` was read from."""
+    episode = plan["episodes"][wave_index]
+    one = dict(plan, episodes=[episode])
+    one.setdefault("configuration", BimanualKnobs.from_env().as_dict())
+    return plan_line(episode["run_id"], task or plan["task"]["name"], plan["perturbation"], seed, realm_version(),
+                     wave_index, len(plan["episodes"]), plan_version=plan.get("schema_version"),
+                     simulation=dict(simulation, git_commit=git_revision(), source_sha256=source_sha256(),
+                                     registry_sha256=registry_sha256()),
+                     plan=one if source is None else source)
+
+
+def registry_sha256():
+    "Hash of the object registry (the repo copy every build reads)."
+    from realm.assets.wrappers import REGISTRY_FILE
+
+    return file_sha256(REGISTRY_FILE)
+
+
+def plan_records(lines):
+    """Per-rollout plan records from journal lines; a pre-2.5 shared-engine per-wave line is split per episode."""
+    records = []
+    for line in lines:
+        if "run_id" in line or "episodes" not in line:
+            records.append(line)
+            continue
+        wave = {k: v for k, v in line.items()
+                if k not in ("seed", "version", "git_commit", "source_sha256", "registry_sha256", "simulation")}
+        for i, episode in enumerate(line["episodes"]):
+            records.append(dict(
+                run_id=int(episode["run_id"]), task=line["task"]["name"], perturbation=line["perturbation"],
+                seed=line.get("seed"), version=line.get("version"), plan_version=line.get("schema_version"),
+                wave_index=i, num_envs=len(line["episodes"]),
+                simulation=dict(line.get("simulation") or {}, **{k: line.get(k) for k in (
+                    "git_commit", "source_sha256", "registry_sha256")}),
+                plan=dict(wave, episodes=[episode])))
+    return records
+
+
+def read_plan_lines(path):
+    """The per-rollout plan records of a plans/*.jsonl file, in file order, blank lines skipped."""
+    with open(path) as fh:
+        return plan_records(json.loads(ln) for ln in fh if ln.strip())
+
+
+def append_video(log_dir, task, perturbation, repeat, video_bytes):
     if video_bytes is None:
         return
     _append_parquet_row(
@@ -99,7 +185,6 @@ def append_video(log_dir, task, perturbation, repeat, video_bytes):
 
 
 def _to_uint8(img):
-
     if img.dtype.kind == 'f':
         return (img * 255).astype(np.uint8)
     if img.dtype != np.uint8:
@@ -107,116 +192,80 @@ def _to_uint8(img):
     return img
 
 
+def tile_views(views, columns=None):
+    """One video frame: views at the first one's size, row-major ``columns`` wide, scaled to
+``VIDEO_TARGET_HEIGHT`` when taller, trimmed to even dimensions (H.264)."""
+    views = [_to_uint8(np.asarray(view)) for view in views]
+    h, w = views[0].shape[:2]
+    views = [view if view.shape[:2] == (h, w) else np.array(Image.fromarray(view).resize((w, h)))
+             for view in views]
+    columns = len(views) if columns is None else columns
+    rows = -(-len(views) // columns)
+    if rows == 1:
+        frame_img = np.concatenate(views, axis=1)
+    else:
+        frame_img = np.zeros((rows * h, columns * w, 3), dtype=views[0].dtype)
+        for k, view in enumerate(views):
+            r, c = divmod(k, columns)
+            frame_img[r * h:(r + 1) * h, c * w:(c + 1) * w] = view
+
+    h, w = frame_img.shape[:2]
+    if h > VIDEO_TARGET_HEIGHT:
+        new_w = int(w * (VIDEO_TARGET_HEIGHT / h))
+        frame_img = np.array(Image.fromarray(frame_img).resize((new_w, VIDEO_TARGET_HEIGHT)))
+
+    # H.264 requires even dimensions.
+    h, w = frame_img.shape[:2]
+    if h % 2 != 0 or w % 2 != 0:
+        frame_img = np.array(Image.fromarray(frame_img).resize((w - w % 2, h - h % 2)))
+    return frame_img
+
+
+def view_row(views, max_height=VIDEO_ROW_HEIGHT):
+    """One video frame: ``views`` side by side, each at its own aspect ratio, scaled to the tallest one's height (at
+    most ``max_height``); height and every width even (H.264)."""
+    views = [_to_uint8(np.asarray(view)) for view in views]
+    h = min(max(view.shape[0] for view in views), max_height)
+    h = max(2, h - h % 2)
+    row = []
+    for view in views:
+        w = int(round(view.shape[1] * h / view.shape[0]))
+        w = max(2, w - w % 2)
+        row.append(view if view.shape[:2] == (h, w) else np.array(Image.fromarray(view).resize((w, h))))
+    return np.concatenate(row, axis=1)
+
+
 class VideoRecorder:
-    """Accumulates one rollout's camera frames and encodes them to H.264 on demand.
+    """One rollout's camera frames, streamed to H.264 through the bounded ffmpeg queue (realm.video.FfmpegPipe)."""
 
-    Frames are tiled per step: base | wrist side by side, or a 2x2 grid (base | second exterior /
-    wrist | black) when a second exterior view is recorded. `disk_mode` spools frames to PNGs under
-    @log_dir instead of holding them in memory -- call cleanup() afterwards to remove them.
-    """
+    def __init__(self, fps):
+        from realm.video import FfmpegPipe
 
-    def __init__(self, log_dir, timestamp, run_id, task=None, perturbation=None, disk_mode=False):
-        self.disk_mode = disk_mode
+        self.pipe = FfmpegPipe(fps)
         self.count = 0
 
-        if self.disk_mode:
-            suffix = ""
-            if task:
-                suffix += f"_{task}"
-            if perturbation:
-                suffix += f"_{perturbation}"
-            self.temp_frame_dir = os.path.join(log_dir, f"{timestamp}_frames_{run_id}{suffix}")
-            os.makedirs(self.temp_frame_dir, exist_ok=True)
-            self.frame_filenames = []
-        else:
-            self.frames = []
-
-    def _build_frame(self, base_im, wrist_im, base_im_second=None):
-
-        base_im = _to_uint8(base_im)
-        wrist_im = _to_uint8(wrist_im)
-        if base_im_second is not None:
-            base_im_second = _to_uint8(base_im_second)
-
-        # All tiles are brought to the base image's size before concatenation.
-        target_size = (base_im.shape[1], base_im.shape[0])  # (width, height)
-
-        if wrist_im.shape[:2] != base_im.shape[:2]:
-            wrist_im = np.array(Image.fromarray(wrist_im).resize(target_size))
-
-        if base_im_second is not None and base_im_second.shape[:2] != base_im.shape[:2]:
-            base_im_second = np.array(Image.fromarray(base_im_second).resize(target_size))
-
-        if base_im_second is not None:
-            padding = np.zeros_like(base_im)
-            top_row = np.concatenate((base_im, base_im_second), axis=1)
-            bottom_row = np.concatenate((wrist_im, padding), axis=1)
-            frame_img = np.concatenate((top_row, bottom_row), axis=0)
-        else:
-            frame_img = np.concatenate((base_im, wrist_im), axis=1)
-
-        h, w = frame_img.shape[:2]
-        if h > VIDEO_TARGET_HEIGHT:
-            new_w = int(w * (VIDEO_TARGET_HEIGHT / h))
-            frame_img = np.array(Image.fromarray(frame_img).resize((new_w, VIDEO_TARGET_HEIGHT)))
-
-        # H.264 requires even dimensions.
-        h, w = frame_img.shape[:2]
-        if h % 2 != 0 or w % 2 != 0:
-            new_h = h if h % 2 == 0 else h - 1
-            new_w = w if w % 2 == 0 else w - 1
-            frame_img = np.array(Image.fromarray(frame_img).resize((new_w, new_h)))
-
-        return frame_img
-
     def add_frame(self, base_im, wrist_im, base_im_second=None):
-        frame_img = self._build_frame(base_im, wrist_im, base_im_second)
-
-        if self.disk_mode:
-            frame_path = os.path.join(self.temp_frame_dir, f"frame_{self.count:05d}.png")
-            Image.fromarray(frame_img).save(frame_path)
-            self.frame_filenames.append(frame_path)
+        "DROID: base | wrist, or base | second exterior over wrist | black."
+        if base_im_second is None:
+            self.add_views([base_im, wrist_im])
         else:
-            self.frames.append(frame_img)
+            self.add_views([base_im, base_im_second, wrist_im], columns=2)
 
+    def add_views(self, views, columns=None):
+        self.add_tiled_frame(tile_views(views, columns))
+
+    def add_row(self, views):
+        "Shared engine: every view at its own resolution and aspect ratio, in one row (:func:`view_row`)."
+        self.add_tiled_frame(view_row(views))
+
+    def add_tiled_frame(self, frame_img):
+        """Append a frame whose camera tiles have already been arranged."""
+        self.pipe.append(_to_uint8(frame_img))
         self.count += 1
 
-    def _build_clip(self, fps):
-
-        source = self.frame_filenames if self.disk_mode else self.frames
-        if not source:
-            return None
-        return ImageSequenceClip(source, fps=fps)
-
-    def save_video(self, save_filename, fps=15):
-        save_dir = os.path.dirname(save_filename)
-        if save_dir:
-            os.makedirs(save_dir, exist_ok=True)
-
-        clip = self._build_clip(fps)
-        if clip is None:
-            return
-        clip.write_videofile(save_filename + ".mp4", codec="libx264")
-
-    def get_video_bytes(self, fps=15):
-
-        clip = self._build_clip(fps)
-        if clip is None:
-            return None
-
-        import tempfile
-        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
-            tmp_name = tmp.name
-
-        try:
-            clip.write_videofile(tmp_name, codec="libx264", logger=None)
-            with open(tmp_name, "rb") as f:
-                return f.read()
-        finally:
-            if os.path.exists(tmp_name):
-                os.remove(tmp_name)
+    def get_video_bytes(self):
+        "The finished MP4, or None when no frame was added."
+        return self.pipe.read()
 
     def cleanup(self):
-
-        if self.disk_mode and os.path.exists(self.temp_frame_dir):
-            shutil.rmtree(self.temp_frame_dir)
+        self.pipe.close()

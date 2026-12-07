@@ -1,0 +1,43 @@
+{
+ "desk_a01": {
+  "asset": {
+   "sha256": "fa9b578aaad95e1de1f03bf2015970549a455b4a99ea43c9cd3fcabef8dda375",
+   "usd": "simready_usd/sm_desk_a01_01.usd"
+  },
+  "bytes": 238214,
+  "desk_scale": [
+   0.8104738154613467,
+   0.5549389567147613,
+   1.1378964699683878
+  ],
+  "geometry": "f55fa53bd15dd1a616e0dfba03044bd33fae6c202870b12b11c770ecc04f4dfa",
+  "hash": "c4c9c250397e77de",
+  "key": "e0c7c7df40a28aef96aaf141dadaa2a48fa0152d49e23c61ec2dd4cee94b5f1e",
+  "params": {
+   "decomposition": {
+    "max_pieces": 32,
+    "mcts_iterations": 5,
+    "mcts_max_depth": 1,
+    "mcts_nodes": 20,
+    "merge": true,
+    "seed": 0,
+    "threshold": 0.05
+   },
+   "depth": 0.01,
+   "frame_scale": [
+    0.810474,
+    0.554939,
+    1.137896
+   ],
+   "hull_tolerance_m": 0.0005,
+   "max_hull_extent_ratio": 50.0,
+   "max_hull_faces": 64,
+   "max_hull_vertices": 64,
+   "min_piece_volume": 1e-09,
+   "version": "support-v2"
+  },
+  "pieces": 323,
+  "source_pieces": 151,
+  "vertices": 4649
+ }
+}

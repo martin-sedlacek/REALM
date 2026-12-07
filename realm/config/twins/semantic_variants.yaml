@@ -1,0 +1,212 @@
+# Reviewed against tmp/gallery/full_992d308 Default images and drawer reset sheets, 2026-11-12.
+# Properties / verb synonyms without articles / spatial relations / human uses / world knowledge.
+pick_spoon:
+  S-PROP:
+  - Pick up the narrow silver utensil with an oval scoop.
+  - Pick up the slender reflective object with a long handle and a rounded hollow end.
+  - Pick up the silver object shaped like a small bowl on a thin handle.
+  S-LANG:
+  - Lift spoon.
+  - Grasp spoon.
+  - Take hold of spoon.
+  S-MO:
+  - Pick up the utensil beside the plate holding the lemon half.
+  - Pick up the utensil on the tabletop outside the tray.
+  - Pick up the utensil near the plate, away from the can and cup.
+  S-AFF:
+  - Pick up the utensil I could use to eat soup.
+  - Pick up what I could use to stir a cup of tea.
+  - Pick up the utensil I could use to eat yogurt.
+  S-INT:
+  - Pick up the utensil used for a five-millilitre measure in recipes.
+  - Pick up the utensil used to carry an egg in a traditional balance race.
+  - Pick up the utensil that pairs with chopsticks in Korean table settings.
+pick_water_bottle:
+  S-PROP:
+  - Pick up the tall transparent container with a blue cap.
+  - Pick up the clear cylindrical container with the blue top.
+  - Pick up the upright clear container with a narrow capped neck.
+  S-LANG:
+  - Lift water bottle.
+  - Grasp water bottle.
+  - Take hold of water bottle.
+  S-MO:
+  - Pick up the container standing in the frying pan.
+  - Pick up the upright container inside the pan beside the orange.
+  - Pick up the container in the pan, away from the separate lid.
+  S-AFF:
+  - Pick up what I could drink from to quench my thirst.
+  - Pick up what I could take along to stay hydrated on a walk.
+  - Pick up the container of drinking water for someone who is thirsty.
+  S-INT:
+  - Pick up the container of the liquid whose chemical formula is H2O.
+  - Pick up the container of the drink that freezes at zero degrees Celsius at standard pressure.
+  - Pick up the container of the drink that is the main component of human sweat.
+push_switch:
+  S-PROP:
+  - Push the white rectangular control on the wall.
+  - Press the white rocker in the rectangular wall plate.
+  - Push the raised white tab in the white wall fitting.
+  S-LANG:
+  - Press light switch.
+  - Depress light switch.
+  - Push light switch.
+  S-MO:
+  - Push the wall-mounted control above the small table.
+  - Push the control on the wall beside the robot.
+  - Push the control attached to the wall above the tabletop.
+  S-AFF:
+  - Push the control I could use to change the room lighting.
+  - Press the control someone would use when entering a dark room.
+  - Push the control used to turn a room light on or off.
+  S-INT:
+  - Push the wall control that opens or closes an electrical circuit for a lamp.
+  - Push the wall control that interrupts the flow of current to a light.
+  - Push the wall control commonly wired in series with a room light.
+put_banana_into_box:
+  S-PROP:
+  - Put the curved yellow fruit into the open brown rectangular container.
+  - Put the long yellow fruit with dark tips into the open cardboard container.
+  - Put the crescent-shaped yellow fruit into the brown container with upright walls.
+  S-LANG:
+  - Place banana in box.
+  - Set banana inside box.
+  - Deposit banana in box.
+  S-MO:
+  - Put the fruit beside the lemon into the container holding the orange.
+  - Put the curved fruit outside the container into the container with the orange.
+  - Put the long fruit near the white block into the container holding the orange.
+  S-AFF:
+  - Put the fruit I could peel in long strips for a snack into the packing container.
+  - Put the fruit I could hold by its peel while eating into the packing container.
+  - Pack the fruit I could peel lengthwise and slice onto cereal in the open container.
+  S-INT:
+  - Put the fruit associated with potassium into the container made from corrugated paperboard.
+  - Put the fruit produced by giant herbaceous plants rather than trees into the container made from corrugated paperboard.
+  - Put the fruit whose peel is a classic slapstick slipping hazard into the container made from corrugated paperboard.
+put_green_block_into_bowl:
+  S-PROP:
+  - Put the small green cube into the round blue-rimmed dish.
+  - Put the mint-green cuboid into the shallow round dish with the blue rim.
+  - Put the small green object with flat square faces into the round blue-and-white container.
+  S-LANG:
+  - Place green block in bowl.
+  - Set green block inside bowl.
+  - Deposit green block in bowl.
+  S-MO:
+  - Put the block beside the table knife into the dish near the water glass.
+  - Put the block near the knife into the round dish beside the cup.
+  - Put the block beside the knife into the round dish beside the water glass.
+  S-AFF:
+  - Put the green block into the dish I could use to serve soup.
+  - Put the green block into the dish I could eat cereal from.
+  - Put the green block into the open dish I could use to mix ingredients.
+  S-INT:
+  - Put the block the colour of emeralds into the dish used to serve soup.
+  - Put the block the colour associated with chlorophyll into the dish used to serve soup.
+  - Put the block the colour of a go traffic signal into the dish used to serve soup.
+rotate_marker:
+  S-PROP:
+  - Rotate the long white object with black ends.
+  - Turn the white cylindrical object with a black cap.
+  - Rotate the elongated white object with dark ends lying flat on the table.
+  S-LANG:
+  - Turn marker.
+  - Reorient marker.
+  - Rotate marker.
+  S-MO:
+  - Rotate the writing implement beside the yellow card.
+  - Rotate the writing implement near the card, away from the teaspoon.
+  - Rotate the writing implement beside the card and opposite the plate.
+  S-AFF:
+  - Rotate the implement I could use to label a cardboard package.
+  - Rotate the implement I could use to make a thick handwritten sign.
+  - Rotate the capped implement I could use to write on a whiteboard.
+  S-INT:
+  - Rotate the writing implement whose tip delivers ink through a porous felt-like material.
+  - Rotate the writing implement named after its ability to leave broad ink marks.
+  - Rotate the writing implement used for erasable annotations on a whiteboard.
+rotate_mug:
+  S-PROP:
+  - Rotate the tall cream-coloured vessel with a handle.
+  - Turn the light-coloured cylindrical drinking vessel with a side handle.
+  - Rotate the cream-coloured handled vessel with a brown decoration.
+  S-LANG:
+  - Turn mug.
+  - Reorient mug.
+  - Rotate mug.
+  S-MO:
+  - Rotate the drinking vessel beside the bag of chips.
+  - Rotate the drinking vessel between the chips and the chocolate bar.
+  - Rotate the drinking vessel near the white block and bag of chips.
+  S-AFF:
+  - Rotate the handled vessel I could drink hot coffee from.
+  - Rotate the handled vessel I could use for a cup of tea.
+  - Rotate the vessel with a handle I could use to hold a hot drink comfortably.
+  S-INT:
+  - Rotate the handled vessel commonly used to serve a latte.
+  - Rotate the handled vessel traditionally printed with a souvenir design for drinking coffee.
+  - Rotate the handled vessel whose name is also informal English for a person's face.
+stack_cubes:
+  S-PROP:
+  - Stack the small green cube on the small yellow cube.
+  - Put the green object with square faces on top of the yellow one.
+  - Stack the mint-green cube on the yellow cube of the same size.
+  S-LANG:
+  - Pile green block onto yellow block.
+  - Place green block atop yellow block.
+  - Set green block on top of yellow block.
+  S-MO:
+  - Stack the small block closest to the blue block on the yellow block beside the larger white block.
+  - Stack the green block near the centre of the group on the yellow block next to the larger white block.
+  - Stack the green block nearest the blue block on the yellow block near the white blocks.
+  S-AFF:
+  - Stack the green block on the yellow block to build a two-piece tower.
+  - Make a tower by placing the green block on the yellow block.
+  - Use the yellow block as a base and put the green block above it to build a tower.
+  S-INT:
+  - Stack the block the colour of chlorophyll on the block the colour of ripe lemons.
+  - Stack the block the colour of emeralds on the block the colour of a ripe banana peel.
+  - Stack the block the colour of a go traffic light on the block the colour of sunflowers.
+open_drawer:
+  S-PROP:
+  - Open the uppermost wooden-fronted drawer with a white horizontal handle.
+  - Open the highest wooden compartment with a white bar handle.
+  - Open the top wooden drawer below the cabinet top.
+  S-LANG:
+  - Pull open top drawer.
+  - Slide top drawer out.
+  - Extend top drawer.
+  S-MO:
+  - Open the drawer above all the other drawers.
+  - Open the drawer immediately below the cabinet top.
+  - Open the drawer whose handle is above the other handles.
+  S-AFF:
+  - Open the uppermost sliding compartment used to store small belongings.
+  - Open the highest pull-out compartment used to keep stationery.
+  - Open the uppermost compartment someone could use to put small possessions away.
+  S-INT:
+  - Open the uppermost sliding compartment on runners, as found in a chest of drawers.
+  - Open the uppermost compartment whose motion follows a linear drawer slide.
+  - Open the uppermost compartment that is pulled out rather than swung on hinges.
+close_drawer:
+  S-PROP:
+  - Close the uppermost wooden-fronted drawer with a white horizontal handle.
+  - Close the highest wooden compartment with a white bar handle.
+  - Close the top wooden drawer below the cabinet top.
+  S-LANG:
+  - Shut top drawer.
+  - Slide top drawer in.
+  - Push top drawer closed.
+  S-MO:
+  - Close the drawer above all the other drawers.
+  - Close the drawer immediately below the cabinet top.
+  - Close the drawer whose handle is above the other handles.
+  S-AFF:
+  - Close the uppermost sliding compartment used to store small belongings.
+  - Close the highest pull-out compartment used to keep stationery.
+  - Close the uppermost compartment someone could use to put small possessions away.
+  S-INT:
+  - Close the uppermost sliding compartment on runners, as found in a chest of drawers.
+  - Close the uppermost compartment whose motion follows a linear drawer slide.
+  - Close the uppermost compartment that is pulled out rather than swung on hinges.

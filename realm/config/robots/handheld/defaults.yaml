@@ -1,0 +1,20 @@
+# MAINTAINER DEFAULTS, NOT DEVICE VALUES. What a handheld device spec (realm.handheld/1) may mark
+# `{missing: <why>}` because its sources do not give it gets these values at run time; every use is recorded on
+# the spec (`HandheldSpec.defaulted`) and in the robot's provenance in every plan, with `status`.
+#
+# status: proposed (the framework lane's stand-ins, NOT signed off by the maintainer) | signed_off
+# A device lane never edits this file: the maintainer chooses these values (realm/robots/handheld/README.md,
+# "Missing values").
+status: proposed
+# per link role: the base link (shell, electronics, camera, tracker) and each finger
+link_mass_kg: {base: 0.5, finger: 0.05}
+# collision_centroid: the link's collision boxes' volume-weighted centre; or an [x, y, z]
+link_com: collision_centroid
+# collision_boxes: the mass spread uniformly over the collision boxes; or [ixx, iyy, izz, ixy, ixz, iyz]
+link_inertia: collision_boxes
+# the squeeze force between the pads at which the jaw saturates [N] (a firm human pinch)
+jaw_force_limit_n: 20.0
+# shutter-to-host latency of the wrist camera [s]; 0: frames as fresh as the camera clock allows
+stream_latency_s: 0.0
+# the distortion of a lens whose spec marks k missing: none (an equidistant fisheye, theta = r / f)
+lens_k: [0.0, 0.0, 0.0, 0.0]

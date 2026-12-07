@@ -1,0 +1,110 @@
+"""Reads of an env's private names from outside ``realm/`` must name something the env defines (F5, A49).
+
+``tooling/``, ``tests/`` and ``packages/`` reach into the env (``env._origins``, ``env._parking``, ...); when a refactor
+removes or renames the private name, the read fails only on the GPU (``twin_cell`` read ``env._progress`` after commit 6
+removed it: every DROID twin cell errored on both presets). This AST pass, with no import of the code, collects every
+``env._name`` load in those trees and accepts it when ``_name`` is
+
+* defined on the env classes: a method, class attribute or ``self._name =`` in a class of
+  ``realm/environments/env.py`` or ``env_logic.py`` (``Env``, its readers and ``DroidWaveLogic``; ``Env.__getattr__``
+  hands the reader's names through), or an ``env._name =`` store anywhere in ``realm/``;
+* stored or defined in the same file (a tool's own marker on the env, a test fake's field); or
+* in ``ALLOWED``, each entry with its reason.
+"""
+from __future__ import annotations
+
+import ast
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ENV_MODULES = ("realm/environments/env.py", "realm/environments/env_logic.py")
+SCANNED = ("tooling/*.py", "tests/*.py", "packages/*.py")
+#: name -> why a read outside the defining file is right although no realm class defines it.
+ALLOWED = {
+    "_progress_values": "a test-fake field: tests/test_scoring_env.py (fake_env, score_step) creates and writes it; "
+                        "tests/test_step_faults.py reads it from that fake",
+}
+
+
+def _files(*patterns):
+    return subprocess.check_output(["git", "-C", str(ROOT), "ls-files", *patterns], text=True).split()
+
+
+def _tree(path):
+    return ast.parse((ROOT / path).read_text(), filename=path)
+
+
+def _class_names(tree) -> set:
+    names = set()
+    for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
+        for node in ast.walk(cls):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                names.add(node.name)
+            elif (isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store)
+                  and isinstance(node.value, ast.Name) and node.value.id == "self"):
+                names.add(node.attr)
+        for node in cls.body:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(
+                node, ast.AnnAssign) else []
+            names |= {n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name)}
+    return names
+
+
+def _env_stores(tree) -> set:
+    return {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
+            and isinstance(n.value, ast.Name) and n.value.id == "env"}
+
+
+def env_defined() -> set:
+    names = set()
+    for path in ENV_MODULES:
+        names |= _class_names(_tree(path))
+    for path in _files("realm/*.py"):
+        names |= _env_stores(_tree(path))
+    return names
+
+
+def private_reads(tree):
+    """(line, name) of every ``env._name`` / ``<x>.env._name`` load (dunders excluded)."""
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load) and node.attr.startswith("_")
+                and not node.attr.startswith("__")):
+            owner = node.value
+            if (isinstance(owner, ast.Name) and owner.id == "env") or (
+                    isinstance(owner, ast.Attribute) and owner.attr == "env"):
+                yield node.lineno, node.attr
+
+
+def own_names(tree) -> set:
+    "Attributes stored and functions defined in the file itself."
+    return ({n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)}
+            | {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))})
+
+
+def undefined_reads(tree, defined) -> list:
+    own = own_names(tree)
+    return [(line, name) for line, name in private_reads(tree)
+            if name not in defined and name not in own and name not in ALLOWED]
+
+
+def test_every_private_env_read_outside_realm_names_a_defined_attribute():
+    defined = env_defined()
+    found = [f"{path}:{line} env.{name}" for path in _files(*SCANNED)
+             for line, name in undefined_reads(_tree(path), defined)]
+    assert not found, "reads of env names no env class defines:\n" + "\n".join(found)
+
+
+def test_each_allowed_name_is_still_read_and_still_undefined():
+    defined = env_defined()
+    read = {name for path in _files(*SCANNED) for _, name in private_reads(_tree(path))}
+    assert set(ALLOWED) <= read, f"stale ALLOWED entries: {sorted(set(ALLOWED) - read)}"
+    assert not set(ALLOWED) & defined, f"ALLOWED names an env now defines: {sorted(set(ALLOWED) & defined)}"
+
+
+def test_the_check_finds_the_f5_read():
+    "7371fff's twin_cell.task_binding read, against today's env classes."
+    snippet = ast.parse("def task_binding(payload, env):\n    progress = env._progress[0]\n"
+                        "    return env._origins, self.env._park_rows, env._own_marker\n"
+                        "def mark(env):\n    env._own_marker = 1\n")
+    assert undefined_reads(snippet, env_defined()) == [(2, "_progress")]

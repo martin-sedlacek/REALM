@@ -1,12 +1,17 @@
-"""One task's slice of tests/test_integrity.py, for when you only care about one task.
+"""One task through examples/02_evaluate.py end to end, on the cheapest preset. Or all ten.
 
     ./scripts/run_apptainer.sh python -u tests/test_single_task.py --task_id 4
+    ./scripts/run_apptainer.sh python -u tests/test_single_task.py --all
 
-Same coverage limits as tests/test_integrity.py -- read that module's docstring. In short:
 `--model_type debug` commands a hold-still action with the gripper open, `--max_steps 1` skips
-every metric formula, and `--no_render` drops the EXTERNAL sensors only, so the recorded frame is
-extract_from_obs's synthetic black fallback for base_im beside a real wrist view. This checks that
-the plumbing runs, nothing else.
+every metric formula, `--sim_preset smoke` is Newton + the Warp rasterizer (no Kit, no RTX) and
+`--no_render` builds no cameras at all, so the recorded video is black frames. This checks that
+the plumbing runs -- plan, scene build, reset, warmup, one step, every artifact including the
+plan line -- and nothing about the task itself. Every report row has task_progression 0.
+
+WHAT THIS DOES NOT COVER: grasping, placement, progression, success, the photoreal renderers,
+Kit. tests/test_vector_integrity.py runs with rendering on; tests/test_pi0_integration.py is the
+only test with a real policy.
 """
 import argparse
 import os
@@ -17,66 +22,65 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from tests._paths import eval_const_list, run_eval_cell, scratch_log_root, summarize
+from tests._paths import (  # noqa: E402
+    DEFAULT_SIM_PRESET, droid_task_available, eval_const_list, print_verdict, run_eval_cell, scratch_log_root,
+    summarize,
+)
 
-# ast-parsed, not imported: `from realm.eval import SUPPORTED_TASKS` boots Isaac in this DRIVER,
-# on top of the one the child boots. See eval_const_list.
 SUPPORTED_TASKS = eval_const_list("SUPPORTED_TASKS")
 
 REPEATS = 1
 MAX_STEPS = 1
-
-#: The robot asset this test drives. Passed EXPLICITLY rather than inherited from
-#: examples/02_evaluate.py's own default, which is what happened until 2026-08-16 -- so half of
-#: tests/ ran DROID_mounted (test_vector_integrity, test_scene_object_placement, which set it)
-#: and half ran stock DROID (this file, test_integrity), and nothing in either said so. The value
-#: is unchanged: "DROID" is exactly what 02_evaluate.py's default gave this test before. What
-#: changes is that the choice is now visible and overridable with --robot.
-#:
-#: Which asset this SHOULD be is a separate question, and not one this test can settle: with
-#: --model_type debug and --max_steps 1 no rollout moves, so no success condition is reachable on
-#: any asset. This threshold was measured during the OmniGibson 3.9.1 port; this test cannot tell
-#: the assets apart.
 DEFAULT_ROBOT = "DROID"
 
 
-def run_test(task_id=0, robot=DEFAULT_ROBOT):
+def run_task(task_id, robot, sim_preset, base_log_dir, experiment_name):
     task_name = SUPPORTED_TASKS[task_id]
-    experiment_name = "single_task_test"
-    model_name = "debug"
-    model_type = "debug"
-    port = 8000
-    run_id = "test_run"
-    base_log_dir = scratch_log_root("single_task_test_tmp")
-
-    if os.path.exists(base_log_dir):
-        shutil.rmtree(base_log_dir)
-    os.makedirs(base_log_dir, exist_ok=True)
-
-    print(f"Running single-task integrity test: task {task_id} ({task_name})")
-    print(f"log root: {base_log_dir}", flush=True)
-
+    print(f"\n--- task {task_id} ({task_name}) ---", flush=True)
     checks = run_eval_cell(
         task_name, base_log_dir,
         task_id=task_id, pert_id=0, task_name=task_name, pert_name="Default",
         repeats=REPEATS, max_steps=MAX_STEPS,
         experiment_name=experiment_name, robot=robot, no_render=True,
-        run_id=run_id, model_name=model_name, model_type=model_type, port=port,
+        run_id=f"t{task_id}", model_name="debug", model_type="debug", port=8000,
+        sim_preset=sim_preset,
     )
+    if checks == "EXECUTION_FAILED":
+        print("  -> EXECUTION_FAILED", flush=True)
+        return f"task {task_id} ({task_name}): the child crashed (see its log)"
+    ok, detail = summarize(checks)
+    print(f"  -> {'PASS' if ok else 'FAIL'}: {detail}", flush=True)
+    return None if ok else f"task {task_id} ({task_name}): {detail}"
 
-    if checks != "EXECUTION_FAILED":
-        all_pass, _ = summarize(checks)
-        if all_pass:
-            print(f"\nTask {task_id} ({task_name}) PASSED!")
-            return
-    print(f"\nTask {task_id} ({task_name}) FAILED!")
-    sys.exit(1)
+
+def main():
+    parser = argparse.ArgumentParser(description="Single-task (or all-task) integrity test")
+    parser.add_argument("--task_id", type=int, default=0, help="Task ID to test (0-9)")
+    parser.add_argument("--all", action="store_true", help="run every task in SUPPORTED_TASKS")
+    parser.add_argument("--robot", type=str, default=DEFAULT_ROBOT)
+    parser.add_argument("--sim_preset", type=str, default=DEFAULT_SIM_PRESET)
+    args = parser.parse_args()
+
+    task_ids = list(range(len(SUPPORTED_TASKS))) if args.all else [args.task_id]
+    parked = [t for t in task_ids if not droid_task_available(SUPPORTED_TASKS[t])]
+    if parked and args.all:   # the parked drawers: no cell, not a failure
+        print("skipping parked tasks (realm/environments/availability.py): "
+              + ", ".join(f"{t} {SUPPORTED_TASKS[t]}" for t in parked), flush=True)
+        task_ids = [t for t in task_ids if t not in parked]
+    experiment_name = "all_tasks_test" if args.all else "single_task_test"
+    base_log_dir = scratch_log_root(experiment_name + "_tmp")
+    if os.path.exists(base_log_dir):
+        shutil.rmtree(base_log_dir)
+    os.makedirs(base_log_dir, exist_ok=True)
+
+    print(f"Running {len(task_ids)} task(s) x {REPEATS} repeat x {MAX_STEPS} step on preset "
+          f"{args.sim_preset}, robot {args.robot}")
+    print(f"log root: {base_log_dir}", flush=True)
+
+    failures = [f for f in (run_task(t, args.robot, args.sim_preset, base_log_dir, experiment_name)
+                            for t in task_ids) if f]
+    return print_verdict(failures, f"{len(task_ids)} task(s) ran and wrote every artifact")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Single-task integrity test")
-    parser.add_argument("--task_id", type=int, default=0, help="Task ID to test (0-9)")
-    parser.add_argument("--robot", type=str, default=DEFAULT_ROBOT,
-                        help="robot config to evaluate (default: %(default)s)")
-    args = parser.parse_args()
-    run_test(args.task_id, args.robot)
+    sys.exit(main())

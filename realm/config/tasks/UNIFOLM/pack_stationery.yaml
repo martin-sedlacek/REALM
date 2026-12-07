@@ -1,0 +1,25 @@
+name: pack_stationery
+suite: UNIFOLM
+source: testbed/lerobot_raw/G1_Dex1_Pack_PencilBox (first / last head frames)
+task_type: put_all
+prompt: Pack the stationery into the pencil case.
+nouns: {object: glue stick, target: pencil case, verb: Pack}
+rubric:
+  place_check: inside
+  placements: [[glue_stick, pencil_case], [eraser, pencil_case], [sharpener, pencil_case]]
+  lift_requires_grasp: true
+  stage_hold_steps: {PLACE_ALL: 15}
+objects:
+- {name: glue_stick, role: main, asset: {source: registry, key: consumable_threadlocker_blue_stick_a01, category: glue_stick},
+   bounding_box: [0.095, 0.019, 0.019], xy_torso: [0.33, 0.17], orientation_torso_xyzw: [0, 0, 0.38, 0.92],
+   centre_z_above_table: 0.0195}
+- {name: pencil_case, role: target, fixed_base: true, asset: {source: generated, kind: open_box, rgba: [0.93, 0.93, 0.92, 1.0]},
+   bounding_box: [0.13, 0.24, 0.045], xy_torso: [0.40, 0.0], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.0235}
+- {name: eraser, role: distractor, asset: {source: primitive, primitive_type: Cube, rgba: [0.95, 0.95, 0.95, 1.0]},
+   bounding_box: [0.045, 0.025, 0.02], xy_torso: [0.30, -0.15], orientation_torso_xyzw: [0, 0, 0.26, 0.966],
+   centre_z_above_table: 0.01}
+- {name: sharpener, role: distractor, asset: {source: primitive, primitive_type: Cube, rgba: [0.35, 0.36, 0.40, 1.0]},
+   bounding_box: [0.03, 0.025, 0.025], xy_torso: [0.28, -0.06], orientation_torso_xyzw: [0, 0, 0, 1],
+   centre_z_above_table: 0.0125}
+prompt_variants: {}

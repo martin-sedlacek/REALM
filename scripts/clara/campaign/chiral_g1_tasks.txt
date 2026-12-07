@@ -1,0 +1,12 @@
+--task collect_eggs --torso_pitch 0.18 --table_z 0.0 --object_scale egg=0.65
+--task find_green_blocks --torso_pitch 0.18 --table_z 0.015 --block_size 0.029
+--task put_fruit_on_plate --torso_pitch 0.18 --table_z 0.0
+--task put_pens_in_box --torso_pitch 0.16 --table_z -0.01
+--task store_camera --torso_pitch 0.16 --table_z -0.005
+--task stack_rgy_blocks --torso_pitch 0.14 --table_z 0.007 --block_size 0.036 --head_k 282.37,282.75,335.5,278.6
+--task put_green_block_into_bowl
+--task rotate_mug
+--task pick_water_bottle
+--task put_apple_in_basket
+--task banana_on_yellow_plate
+--task battery_in_green_box

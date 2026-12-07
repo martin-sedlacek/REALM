@@ -1,0 +1,59 @@
+# An AIRoA-0 evaluation scene: not a benchmark task.
+# The orange pyramid of AIRoA's clips with room for the jaws: four mandarin-sized oranges in a row in a
+# 17 x 25 cm tub (the jaws open across the row), the pyramid to be built on the table to the tub's right.
+name: orange_pyramid_tub_row
+suite: DEMO
+source: AIRoA-0 post-trained example "orange_pyramid" (task instruction verbatim); layout after AIRoA's demonstration clips
+task_type: stack_pyramid
+prompt: Stack four oranges into a pyramid.
+nouns:
+  object: orange
+  target: oranges
+  verb: Stack
+scene:
+  table_rgba: [0.55, 0.37, 0.22, 1.0]   # the wooden table top in the clips
+rubric:
+  lift_requires_grasp: true
+  stage_hold_steps:
+    PYRAMID: 15
+  pyramid:
+    top: orange_4
+    bottom: [orange_1, orange_2, orange_3]
+objects:
+- name: tub
+  role: distractor
+  fixed_base: true   # the arms' joint-space moves must not drag it
+  asset: {source: generated, kind: open_box, rgba: [0.86, 0.89, 0.9, 1]}
+  bounding_box: [0.17, 0.25, 0.065]
+  xy_torso: [0.41, 0.08]
+  orientation_torso_xyzw: [0, 0, 0, 1]
+  centre_z_above_table: 0.0325
+- name: orange_4
+  role: main
+  asset: {source: registry, key: food_produce_orange_c01, category: orange}
+  bounding_box: [0.055, 0.055, 0.051]
+  xy_torso: [0.41, 0.17]
+  orientation_torso_xyzw: [0, 0, 0, 1]
+  centre_z_above_table: 0.032
+- name: orange_1
+  role: target
+  asset: {source: registry, key: food_produce_orange_c01, category: orange}
+  bounding_box: [0.055, 0.055, 0.051]
+  xy_torso: [0.41, 0.11]
+  orientation_torso_xyzw: [0, 0, 0, 1]
+  centre_z_above_table: 0.032
+- name: orange_2
+  role: distractor
+  asset: {source: registry, key: food_produce_orange_c01, category: orange}
+  bounding_box: [0.055, 0.055, 0.051]
+  xy_torso: [0.41, 0.05]
+  orientation_torso_xyzw: [0, 0, 0, 1]
+  centre_z_above_table: 0.032
+- name: orange_3
+  role: distractor
+  asset: {source: registry, key: food_produce_orange_c01, category: orange}
+  bounding_box: [0.055, 0.055, 0.051]
+  xy_torso: [0.41, -0.01]
+  orientation_torso_xyzw: [0, 0, 0, 1]
+  centre_z_above_table: 0.032
+prompt_variants: {}

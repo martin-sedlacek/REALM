@@ -1,0 +1,59 @@
+name: take_muffin_out
+suite: G1_B
+source: REALM_agentic_v2/realm/config/tasks/REALM_G1_B/oven_take/take_muffin_out.yaml
+task_type: pick_from_open
+prompt: Take the muffin out of the oven.
+nouns:
+  object: muffin
+  target: oven
+  verb: Take
+rubric:
+  articulated_joint: j_door
+  lift_requires_grasp: true
+  stage_hold_steps:
+    LIFT_LARGE: 15
+objects:
+- name: muffin
+  role: main
+  asset:
+    source: registry
+    key: palatial_d00535_muffin
+    category: muffin
+  bounding_box:
+  - 0.05
+  - 0.052
+  - 0.04
+  xy_torso:
+  - 0.37
+  - 0.0596
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.06
+- name: oven
+  role: target
+  asset:
+    source: registry
+    key: forgecad_microwave_oven
+    category: toaster_oven
+  bounding_box:
+  - 0.1575
+  - 0.2205
+  - 0.126
+  xy_torso:
+  - 0.41
+  - 0.0596
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.0
+  - -1.0
+  - 0.0
+  centre_z_above_table: 0.067
+  fixed_base: true
+prompt_variants:
+  S-LANG:
+  - Remove the muffin from the oven.
+  - Pick the muffin up out of the oven.
+realm_scene: Pomaria_1_int/Table

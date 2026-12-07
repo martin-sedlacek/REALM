@@ -1,0 +1,93 @@
+name: open_drawer
+suite: DROID10
+source: REALM 2.5 shared articulation port
+task_type: open_drawer
+prompt: open the top drawer
+nouns:
+  object: top drawer
+  target: ''
+  verb: open
+rubric:
+  articulated: main
+  open_state: -1.0
+  joint_damping: 0.4
+objects:
+- name: cabinet
+  role: main
+  asset:
+    source: registry
+    key: realm_cabinet
+  bounding_box:
+  - 0.4347
+  - 0.5508
+  - 0.6195
+  xy_torso:
+  - 0.61
+  - 0.0
+  orientation_torso_xyzw:
+  - 0.0
+  - 0.7071067811865475
+  - 0.7071067811865475
+  - 0.0
+  centre_z_above_table: 0.2754
+  fixed_base: true
+prompt_variants:
+  S-LANG:
+  - Pull open the uppermost drawer.
+  - Get the top-most drawer into the open position.
+  - Initiate the opening action on the upper sliding compartment.
+  - Unseal the topmost receptacle.
+  - Extend the uppermost cabinet receptacle.
+  - Draw out the highest storage container.
+  - Cause the top drawer to be open.
+  - Perform the action of opening the highest drawer.
+  - Slide the top drawer out.
+  - Unlock and extend the highest storage unit.
+  S-AFF:
+  - Open the top drawer to access the personal items stored inside.
+  - Open the top drawer to retrieve a common office tool, like a pen.
+  - Open the top drawer, typically used for frequently accessed small supplies.
+  - Access the contents of the highest storage drawer for a quick need.
+  - Open the top drawer so it can be utilized for temporary storage.
+  - Open the top drawer where one keeps their essential daily supplies.
+  - Slide out the top drawer to organize its contents.
+  - Open the drawer that requires the least vertical effort to reach.
+  - Open the top drawer, often the default place for new items.
+  - Make the highest drawer usable for either storage or retrieval.
+  S-INT:
+  - Open the top, horizontally sliding box of the furniture unit.
+  - Open the uppermost rectangular compartment of the cabinet.
+  - Pull out the top wooden, metal, or plastic storage unit.
+  - Open the highest sliding mechanism designed for containing objects.
+  - Extend the top container, typically having a handle, used for organization.
+  - Slide the highest furniture component that moves on runners or glides.
+  - Open the top storage vessel that is part of a larger cabinet structure.
+  - Access the highest mobile tray component of the desk or dresser.
+  - Actuate the opening of the top portion of the stacked storage modules.
+  - Uncover the interior of the highest retractable furniture element.
+  S-PROP:
+  - Open the uppermost wood-colored drawer.
+  - Pull out the drawer that has a light surface directly above it.
+  - Open the top drawer with the silver handle.
+  - Extend the topmost rectangular drawer of the cabinet.
+  - Grasp the handle and open the highest of the three stacked drawers.
+  - Open the only drawer that is currently closest to the robot hand.
+  - Slide open the drawer directly beneath the tabletop.
+  - Open the drawer that is physically highest on the storage unit.
+  - Open the top compartment of the three-drawer cabinet.
+  - Pull out the highest drawer on the wooden unit.
+  S-MO:
+  - Open the drawer below the countertop.
+  - Open the drawer closest to the robot's gripper.
+  - Open the drawer that is above the middle drawer.
+  - Open the top drawer of the cabinet next to the other wooden furniture on the left.
+  - Open the drawer on the cabinet positioned near the corner formed by the two other
+    objects.
+  - Open the drawer on the cabinet that is to the right of the lighter wooden cupboard.
+  - Open the drawer above the one with the handle that is second from the top.
+  - Open the top drawer on the cabinet that is partially occluded by the dark object
+    on the right.
+  - Open the drawer on the cabinet whose top edge is near the bottom of the robot's
+    arm.
+  - Open the drawer on the cabinet which is directly below the object the robot is
+    currently over.

@@ -1,0 +1,4437 @@
+# The object list: one row per source mesh, keyed by a neutral name from its source (realm/assets/wrappers.py
+# says what each field means). native_extent, colliders, approximation, articulated and centre_offset are
+# measured in source axes by `uv run --with usd-core python -m tooling.assets.record_wrappers` -- rerun it after
+# adding a row or changing a row's inputs; tests/test_wrappers.py fails while a recorded field disagrees.
+abc_hang_mug_on_mug_rack_mug_0_mug_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.08927
+  - 0.11352
+  - 0.0541
+  source: amazon-far/abc d0832d1 abc_sim body mug_0_mug_12_object (abc_hang_mug_on_mug_rack_mug_0_mug_12)
+  usd: ${REALM_REPO}/custom_assets/abc/hang_mug_on_mug_rack/abc_hang_mug_on_mug_rack_mug_0_mug_12.usd
+abc_hang_mug_on_mug_rack_mug_1_mug_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.07854
+  - 0.1084
+  - 0.08119
+  source: amazon-far/abc d0832d1 abc_sim body mug_1_mug_9_object (abc_hang_mug_on_mug_rack_mug_1_mug_9)
+  usd: ${REALM_REPO}/custom_assets/abc/hang_mug_on_mug_rack/abc_hang_mug_on_mug_rack_mug_1_mug_9.usd
+abc_hang_mug_on_mug_rack_mug_2_mug_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.08346
+  - 0.11689
+  - 0.09233
+  source: amazon-far/abc d0832d1 abc_sim body mug_2_mug_5_object (abc_hang_mug_on_mug_rack_mug_2_mug_5)
+  usd: ${REALM_REPO}/custom_assets/abc/hang_mug_on_mug_rack/abc_hang_mug_on_mug_rack_mug_2_mug_5.usd
+abc_hang_mug_on_mug_rack_mug_tree:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug_tree
+  centre_offset:
+  - -0.018
+  - -0.00013
+  - 0.00017
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18442
+  - 0.30324
+  - 0.16791
+  source: amazon-far/abc d0832d1 abc_sim body mug_tree (abc_hang_mug_on_mug_rack_mug_tree)
+  usd: ${REALM_REPO}/custom_assets/abc/hang_mug_on_mug_rack/abc_hang_mug_on_mug_rack_mug_tree.usd
+abc_load_plates_into_dish_rack_dish_rack_0_dish_rack_7:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - 0.0004
+  - 0.00219
+  - 0.00024
+  colliders: 171
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.39344
+  - 0.38577
+  - 0.25113
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_7_object (abc_load_plates_into_dish_rack_dish_rack_0_dish_rack_7)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_dish_rack_0_dish_rack_7.usd
+abc_load_plates_into_dish_rack_plate_0_plate_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.00013
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19407
+  - 0.19338
+  - 0.03156
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_5_object (abc_load_plates_into_dish_rack_plate_0_plate_5)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_plate_0_plate_5.usd
+abc_load_plates_into_dish_rack_plate_1_plate_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18879
+  - 0.18879
+  - 0.01943
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_6_object (abc_load_plates_into_dish_rack_plate_1_plate_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_plate_1_plate_6.usd
+abc_load_plates_into_dish_rack_plate_2_plate_0_model:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 1.0e-05
+  - -8.0e-05
+  - 0.01446
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.2285
+  - 0.22855
+  - 0.03105
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_0_model (abc_load_plates_into_dish_rack_plate_2_plate_0_model)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_plate_2_plate_0_model.usd
+abc_load_plates_into_dish_rack_plate_3_plate_1:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 1.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18755
+  - 0.18755
+  - 0.02632
+  source: amazon-far/abc d0832d1 abc_sim body plate_3_plate_1_object (abc_load_plates_into_dish_rack_plate_3_plate_1)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_plate_3_plate_1.usd
+abc_load_plates_into_dish_rack_s1_dish_rack_0_dish_rack_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.00012
+  - -0.00068
+  - -0.00271
+  colliders: 138
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.47557
+  - 0.24236
+  - 0.18866
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_6_object (abc_load_plates_into_dish_rack_s1_dish_rack_0_dish_rack_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s1_dish_rack_0_dish_rack_6.usd
+abc_load_plates_into_dish_rack_s1_plate_0_plate_19:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18152
+  - 0.18152
+  - 0.01564
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_19_object (abc_load_plates_into_dish_rack_s1_plate_0_plate_19)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s1_plate_0_plate_19.usd
+abc_load_plates_into_dish_rack_s1_plate_1_plate_0_model:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 1.0e-05
+  - -7.0e-05
+  - 0.01403
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.22166
+  - 0.22171
+  - 0.03012
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_0_model (abc_load_plates_into_dish_rack_s1_plate_1_plate_0_model)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s1_plate_1_plate_0_model.usd
+abc_load_plates_into_dish_rack_s2_dish_rack_0_dish_rack_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.0008
+  - -0.00033
+  - 0.00243
+  colliders: 66
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.42356
+  - 0.19678
+  - 0.18191
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_3_object (abc_load_plates_into_dish_rack_s2_dish_rack_0_dish_rack_3)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s2_dish_rack_0_dish_rack_3.usd
+abc_load_plates_into_dish_rack_s2_plate_0_plate_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19106
+  - 0.19106
+  - 0.01966
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_6_object (abc_load_plates_into_dish_rack_s2_plate_0_plate_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s2_plate_0_plate_6.usd
+abc_load_plates_into_dish_rack_s2_plate_1_plate_8:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18103
+  - 0.18103
+  - 0.01393
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_8_object (abc_load_plates_into_dish_rack_s2_plate_1_plate_8)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s2_plate_1_plate_8.usd
+abc_load_plates_into_dish_rack_s2_plate_2_plate_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -1.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17745
+  - 0.17745
+  - 0.0168
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_17_object (abc_load_plates_into_dish_rack_s2_plate_2_plate_17)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s2_plate_2_plate_17.usd
+abc_load_plates_into_dish_rack_s2_plate_3_plate_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.00012
+  colliders: 14
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17194
+  - 0.17213
+  - 0.01234
+  source: amazon-far/abc d0832d1 abc_sim body plate_3_plate_9_object (abc_load_plates_into_dish_rack_s2_plate_3_plate_9)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s2_plate_3_plate_9.usd
+abc_load_plates_into_dish_rack_s3_dish_rack_0_dish_rack_1:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - 0.00012
+  - -0.00145
+  - -0.0003
+  colliders: 109
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.3892
+  - 0.30298
+  - 0.15926
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_1_object (abc_load_plates_into_dish_rack_s3_dish_rack_0_dish_rack_1)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s3_dish_rack_0_dish_rack_1.usd
+abc_load_plates_into_dish_rack_s3_plate_0_plate_4:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -5.0e-05
+  colliders: 13
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17473
+  - 0.17473
+  - 0.01909
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_4_object (abc_load_plates_into_dish_rack_s3_plate_0_plate_4)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s3_plate_0_plate_4.usd
+abc_load_plates_into_dish_rack_s3_plate_1_plate_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17616
+  - 0.17616
+  - 0.01572
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_3_object (abc_load_plates_into_dish_rack_s3_plate_1_plate_3)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s3_plate_1_plate_3.usd
+abc_load_plates_into_dish_rack_s3_plate_2_plate_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -7.0e-05
+  - -0.00042
+  - -0.00552
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18528
+  - 0.18348
+  - 0.05488
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_16_object (abc_load_plates_into_dish_rack_s3_plate_2_plate_16)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s3_plate_2_plate_16.usd
+abc_load_plates_into_dish_rack_s3_plate_3_plate_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 5.0e-05
+  - 0.0
+  - -0.00016
+  colliders: 14
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18012
+  - 0.18011
+  - 0.01151
+  source: amazon-far/abc d0832d1 abc_sim body plate_3_plate_18_object (abc_load_plates_into_dish_rack_s3_plate_3_plate_18)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s3_plate_3_plate_18.usd
+abc_load_plates_into_dish_rack_s4_dish_rack_0_dish_rack_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - 0.00051
+  - -2.0e-05
+  - -0.00072
+  colliders: 211
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.4314
+  - 0.20545
+  - 0.14323
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_12_object (abc_load_plates_into_dish_rack_s4_dish_rack_0_dish_rack_12)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s4_dish_rack_0_dish_rack_12.usd
+abc_load_plates_into_dish_rack_s4_plate_0_plate_10:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.1888
+  - 0.1888
+  - 0.01943
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_10_object (abc_load_plates_into_dish_rack_s4_plate_0_plate_10)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s4_plate_0_plate_10.usd
+abc_load_plates_into_dish_rack_s4_plate_1_plate_19:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18271
+  - 0.18272
+  - 0.01574
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_19_object (abc_load_plates_into_dish_rack_s4_plate_1_plate_19)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s4_plate_1_plate_19.usd
+abc_load_plates_into_dish_rack_s4_plate_2_plate_20:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18028
+  - 0.18028
+  - 0.00993
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_20_object (abc_load_plates_into_dish_rack_s4_plate_2_plate_20)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s4_plate_2_plate_20.usd
+abc_load_plates_into_dish_rack_s5_dish_rack_0_dish_rack_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.00086
+  - 7.0e-05
+  - -3.0e-05
+  colliders: 222
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.28034
+  - 0.42429
+  - 0.08966
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_9_object (abc_load_plates_into_dish_rack_s5_dish_rack_0_dish_rack_9)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s5_dish_rack_0_dish_rack_9.usd
+abc_load_plates_into_dish_rack_s5_plate_0_plate_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -6.0e-05
+  - -0.00041
+  - -0.00546
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18325
+  - 0.18147
+  - 0.05428
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_16_object (abc_load_plates_into_dish_rack_s5_plate_0_plate_16)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s5_plate_0_plate_16.usd
+abc_load_plates_into_dish_rack_s5_plate_1_plate_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.00012
+  colliders: 14
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17385
+  - 0.17404
+  - 0.01247
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_9_object (abc_load_plates_into_dish_rack_s5_plate_1_plate_9)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s5_plate_1_plate_9.usd
+abc_load_plates_into_dish_rack_s5_plate_2_plate_10:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18508
+  - 0.18508
+  - 0.01905
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_10_object (abc_load_plates_into_dish_rack_s5_plate_2_plate_10)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s5_plate_2_plate_10.usd
+abc_load_plates_into_dish_rack_s6_dish_rack_0_dish_rack_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.00011
+  - -0.00064
+  - -0.00256
+  colliders: 138
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.44944
+  - 0.22905
+  - 0.17829
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_6_object (abc_load_plates_into_dish_rack_s6_dish_rack_0_dish_rack_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s6_dish_rack_0_dish_rack_6.usd
+abc_load_plates_into_dish_rack_s6_plate_0_plate_7:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -4.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19594
+  - 0.19594
+  - 0.01198
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_7_object (abc_load_plates_into_dish_rack_s6_plate_0_plate_7)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s6_plate_0_plate_7.usd
+abc_load_plates_into_dish_rack_s6_plate_1_plate_19:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18746
+  - 0.18746
+  - 0.01615
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_19_object (abc_load_plates_into_dish_rack_s6_plate_1_plate_19)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s6_plate_1_plate_19.usd
+abc_load_plates_into_dish_rack_s7_dish_rack_0_dish_rack_7:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - 0.00038
+  - 0.00208
+  - 0.00023
+  colliders: 171
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.37386
+  - 0.36658
+  - 0.23863
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_7_object (abc_load_plates_into_dish_rack_s7_dish_rack_0_dish_rack_7)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s7_dish_rack_0_dish_rack_7.usd
+abc_load_plates_into_dish_rack_s7_plate_0_plate_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 5.0e-05
+  - 0.0
+  - -0.00016
+  colliders: 14
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18256
+  - 0.18256
+  - 0.01166
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_18_object (abc_load_plates_into_dish_rack_s7_plate_0_plate_18)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s7_plate_0_plate_18.usd
+abc_load_plates_into_dish_rack_s7_plate_1_plate_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -3.0e-05
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17746
+  - 0.17746
+  - 0.0208
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_12_object (abc_load_plates_into_dish_rack_s7_plate_1_plate_12)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s7_plate_1_plate_12.usd
+abc_load_plates_into_dish_rack_s7_plate_2_plate_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -7.0e-05
+  - -0.00045
+  - -0.0059
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19797
+  - 0.19605
+  - 0.05864
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_16_object (abc_load_plates_into_dish_rack_s7_plate_2_plate_16)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s7_plate_2_plate_16.usd
+abc_load_plates_into_dish_rack_s7_plate_3_plate_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -1.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19123
+  - 0.19123
+  - 0.0181
+  source: amazon-far/abc d0832d1 abc_sim body plate_3_plate_17_object (abc_load_plates_into_dish_rack_s7_plate_3_plate_17)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s7_plate_3_plate_17.usd
+abc_load_plates_into_dish_rack_s8_dish_rack_0_dish_rack_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.00081
+  - -0.00033
+  - 0.00248
+  colliders: 66
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.43146
+  - 0.20045
+  - 0.1853
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_3_object (abc_load_plates_into_dish_rack_s8_dish_rack_0_dish_rack_3)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s8_dish_rack_0_dish_rack_3.usd
+abc_load_plates_into_dish_rack_s8_plate_0_plate_20:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18147
+  - 0.18147
+  - 0.00999
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_20_object (abc_load_plates_into_dish_rack_s8_plate_0_plate_20)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s8_plate_0_plate_20.usd
+abc_load_plates_into_dish_rack_s8_plate_1_plate_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17461
+  - 0.17461
+  - 0.01558
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_3_object (abc_load_plates_into_dish_rack_s8_plate_1_plate_3)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s8_plate_1_plate_3.usd
+abc_load_plates_into_dish_rack_s8_plate_2_plate_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18563
+  - 0.18563
+  - 0.0191
+  source: amazon-far/abc d0832d1 abc_sim body plate_2_plate_6_object (abc_load_plates_into_dish_rack_s8_plate_2_plate_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s8_plate_2_plate_6.usd
+abc_load_plates_into_dish_rack_s9_dish_rack_0_dish_rack_11:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: dish_rack
+  centre_offset:
+  - -0.00167
+  - -0.00124
+  - -0.00024
+  colliders: 91
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.5234
+  - 0.33888
+  - 0.1599
+  source: amazon-far/abc d0832d1 abc_sim body dish_rack_0_dish_rack_11_object (abc_load_plates_into_dish_rack_s9_dish_rack_0_dish_rack_11)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s9_dish_rack_0_dish_rack_11.usd
+abc_load_plates_into_dish_rack_s9_plate_0_plate_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -2.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19083
+  - 0.19083
+  - 0.01964
+  source: amazon-far/abc d0832d1 abc_sim body plate_0_plate_6_object (abc_load_plates_into_dish_rack_s9_plate_0_plate_6)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s9_plate_0_plate_6.usd
+abc_load_plates_into_dish_rack_s9_plate_1_plate_2:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plate
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  colliders: 13
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19268
+  - 0.19268
+  - 0.01155
+  source: amazon-far/abc d0832d1 abc_sim body plate_1_plate_2_object (abc_load_plates_into_dish_rack_s9_plate_1_plate_2)
+  usd: ${REALM_REPO}/custom_assets/abc/load_plates_into_dish_rack/abc_load_plates_into_dish_rack_s9_plate_1_plate_2.usd
+abc_put_plastic_bottles_in_bin_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.02272
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.23062
+  - 0.2675
+  - 0.23062
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bin_container.usd
+abc_put_plastic_bottles_in_bin_bottle_0_bottle_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.00014
+  colliders: 10
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04687
+  - 0.04682
+  - 0.17158
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_12_object (abc_put_plastic_bottles_in_bin_bottle_0_bottle_12)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_0_bottle_12.usd
+abc_put_plastic_bottles_in_bin_bottle_1_bottle_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -1.0e-05
+  - -0.0
+  colliders: 9
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05947
+  - 0.05415
+  - 0.164
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_9_object (abc_put_plastic_bottles_in_bin_bottle_1_bottle_9)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_1_bottle_9.usd
+abc_put_plastic_bottles_in_bin_bottle_2_bottle_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04624
+  - 0.04624
+  - 0.16341
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_5_object (abc_put_plastic_bottles_in_bin_bottle_2_bottle_5)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_2_bottle_5.usd
+abc_put_plastic_bottles_in_bin_bottle_3_bottle_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04736
+  - 0.04736
+  - 0.16734
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_5_object (abc_put_plastic_bottles_in_bin_bottle_3_bottle_5)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_3_bottle_5.usd
+abc_put_plastic_bottles_in_bin_bottle_4_bottle_0:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -4.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05178
+  - 0.05179
+  - 0.16817
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_0_object (abc_put_plastic_bottles_in_bin_bottle_4_bottle_0)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_4_bottle_0.usd
+abc_put_plastic_bottles_in_bin_bottle_5_bottle_1:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05221
+  - 0.05221
+  - 0.17936
+  source: amazon-far/abc d0832d1 abc_sim body bottle_5_bottle_1_object (abc_put_plastic_bottles_in_bin_bottle_5_bottle_1)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_bottle_5_bottle_1.usd
+abc_put_plastic_bottles_in_bin_s1_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.01993
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.20234
+  - 0.2347
+  - 0.20234
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s1_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s1_bin_container.usd
+abc_put_plastic_bottles_in_bin_s1_bottle_0_bottle_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -2.0e-05
+  - -0.0
+  colliders: 9
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05986
+  - 0.05451
+  - 0.16509
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_9_object (abc_put_plastic_bottles_in_bin_s1_bottle_0_bottle_9)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s1_bottle_0_bottle_9.usd
+abc_put_plastic_bottles_in_bin_s1_bottle_1_bottle_14:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 2.0e-05
+  colliders: 7
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04577
+  - 0.04577
+  - 0.14589
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_14_object (abc_put_plastic_bottles_in_bin_s1_bottle_1_bottle_14)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s1_bottle_1_bottle_14.usd
+abc_put_plastic_bottles_in_bin_s1_bottle_2_bottle_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -0.0
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04439
+  - 0.04439
+  - 0.14932
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_18_object (abc_put_plastic_bottles_in_bin_s1_bottle_2_bottle_18)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s1_bottle_2_bottle_18.usd
+abc_put_plastic_bottles_in_bin_s1_bottle_3_bottle_0:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -4.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.0547
+  - 0.05471
+  - 0.17764
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_0_object (abc_put_plastic_bottles_in_bin_s1_bottle_3_bottle_0)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s1_bottle_3_bottle_0.usd
+abc_put_plastic_bottles_in_bin_s2_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.02098
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.21298
+  - 0.24705
+  - 0.21298
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s2_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bin_container.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_0_bottle_4:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 6.0e-05
+  colliders: 2
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04832
+  - 0.04833
+  - 0.17003
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_4_object (abc_put_plastic_bottles_in_bin_s2_bottle_0_bottle_4)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_0_bottle_4.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_1_bottle_2:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 8.0e-05
+  colliders: 6
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04306
+  - 0.04301
+  - 0.16369
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_2_object (abc_put_plastic_bottles_in_bin_s2_bottle_1_bottle_2)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_1_bottle_2.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_2_bottle_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04245
+  - 0.04245
+  - 0.15001
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_5_object (abc_put_plastic_bottles_in_bin_s2_bottle_2_bottle_5)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_2_bottle_5.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_3_bottle_7:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -3.0e-05
+  - -2.0e-05
+  - 5.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04159
+  - 0.0416
+  - 0.14727
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_7_object (abc_put_plastic_bottles_in_bin_s2_bottle_3_bottle_7)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_3_bottle_7.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_4_bottle_15:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -0.0
+  colliders: 4
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04551
+  - 0.04551
+  - 0.14325
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_15_object (abc_put_plastic_bottles_in_bin_s2_bottle_4_bottle_15)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_4_bottle_15.usd
+abc_put_plastic_bottles_in_bin_s2_bottle_5_bottle_8:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 3.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05409
+  - 0.05409
+  - 0.15635
+  source: amazon-far/abc d0832d1 abc_sim body bottle_5_bottle_8_object (abc_put_plastic_bottles_in_bin_s2_bottle_5_bottle_8)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s2_bottle_5_bottle_8.usd
+abc_put_plastic_bottles_in_bin_s3_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.01981
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.20109
+  - 0.23325
+  - 0.20109
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s3_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bin_container.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_0_bottle_1:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04413
+  - 0.04413
+  - 0.15161
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_1_object (abc_put_plastic_bottles_in_bin_s3_bottle_0_bottle_1)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_0_bottle_1.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_1_bottle_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -0.0
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05201
+  - 0.05122
+  - 0.15786
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_3_object (abc_put_plastic_bottles_in_bin_s3_bottle_1_bottle_3)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_1_bottle_3.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_2_bottle_4:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 6.0e-05
+  colliders: 2
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04718
+  - 0.04718
+  - 0.16599
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_4_object (abc_put_plastic_bottles_in_bin_s3_bottle_2_bottle_4)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_2_bottle_4.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_3_bottle_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04913
+  - 0.04838
+  - 0.14911
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_3_object (abc_put_plastic_bottles_in_bin_s3_bottle_3_bottle_3)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_3_bottle_3.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_4_bottle_15:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -0.0
+  colliders: 4
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04989
+  - 0.04989
+  - 0.15704
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_15_object (abc_put_plastic_bottles_in_bin_s3_bottle_4_bottle_15)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_4_bottle_15.usd
+abc_put_plastic_bottles_in_bin_s3_bottle_5_bottle_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 3.0e-05
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04987
+  - 0.04974
+  - 0.13055
+  source: amazon-far/abc d0832d1 abc_sim body bottle_5_bottle_16_object (abc_put_plastic_bottles_in_bin_s3_bottle_5_bottle_16)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s3_bottle_5_bottle_16.usd
+abc_put_plastic_bottles_in_bin_s4_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.0231
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.2345
+  - 0.272
+  - 0.2345
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s4_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bin_container.usd
+abc_put_plastic_bottles_in_bin_s4_bottle_0_bottle_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 1.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.0445
+  - 0.04433
+  - 0.14817
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_17_object (abc_put_plastic_bottles_in_bin_s4_bottle_0_bottle_17)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bottle_0_bottle_17.usd
+abc_put_plastic_bottles_in_bin_s4_bottle_1_bottle_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 3.0e-05
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05521
+  - 0.05506
+  - 0.14452
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_16_object (abc_put_plastic_bottles_in_bin_s4_bottle_1_bottle_16)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bottle_1_bottle_16.usd
+abc_put_plastic_bottles_in_bin_s4_bottle_2_bottle_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -1.0e-05
+  - -0.0
+  colliders: 9
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05358
+  - 0.04879
+  - 0.14775
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_9_object (abc_put_plastic_bottles_in_bin_s4_bottle_2_bottle_9)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bottle_2_bottle_9.usd
+abc_put_plastic_bottles_in_bin_s4_bottle_3_bottle_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 1.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05151
+  - 0.05131
+  - 0.1715
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_17_object (abc_put_plastic_bottles_in_bin_s4_bottle_3_bottle_17)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bottle_3_bottle_17.usd
+abc_put_plastic_bottles_in_bin_s4_bottle_4_bottle_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -0.0
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04215
+  - 0.04215
+  - 0.14178
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_18_object (abc_put_plastic_bottles_in_bin_s4_bottle_4_bottle_18)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s4_bottle_4_bottle_18.usd
+abc_put_plastic_bottles_in_bin_s5_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.01746
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.17727
+  - 0.20562
+  - 0.17727
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s5_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bin_container.usd
+abc_put_plastic_bottles_in_bin_s5_bottle_0_bottle_15:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - -0.0
+  colliders: 4
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04561
+  - 0.04561
+  - 0.14357
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_15_object (abc_put_plastic_bottles_in_bin_s5_bottle_0_bottle_15)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bottle_0_bottle_15.usd
+abc_put_plastic_bottles_in_bin_s5_bottle_1_bottle_0:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -4.0e-05
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04675
+  - 0.04676
+  - 0.15184
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_0_object (abc_put_plastic_bottles_in_bin_s5_bottle_1_bottle_0)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bottle_1_bottle_0.usd
+abc_put_plastic_bottles_in_bin_s5_bottle_2_bottle_15:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - -0.0
+  colliders: 4
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04654
+  - 0.04654
+  - 0.1465
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_15_object (abc_put_plastic_bottles_in_bin_s5_bottle_2_bottle_15)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bottle_2_bottle_15.usd
+abc_put_plastic_bottles_in_bin_s5_bottle_3_bottle_8:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 3.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05148
+  - 0.05148
+  - 0.14881
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_8_object (abc_put_plastic_bottles_in_bin_s5_bottle_3_bottle_8)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bottle_3_bottle_8.usd
+abc_put_plastic_bottles_in_bin_s5_bottle_4_bottle_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -1.0e-05
+  - -0.0
+  colliders: 9
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04994
+  - 0.04547
+  - 0.13772
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_9_object (abc_put_plastic_bottles_in_bin_s5_bottle_4_bottle_9)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s5_bottle_4_bottle_9.usd
+abc_put_plastic_bottles_in_bin_s6_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.01939
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19682
+  - 0.22831
+  - 0.19683
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s6_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s6_bin_container.usd
+abc_put_plastic_bottles_in_bin_s6_bottle_0_bottle_10:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 1.0e-05
+  - 0.00012
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04889
+  - 0.04888
+  - 0.1476
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_10_object (abc_put_plastic_bottles_in_bin_s6_bottle_0_bottle_10)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s6_bottle_0_bottle_10.usd
+abc_put_plastic_bottles_in_bin_s6_bottle_1_bottle_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -2.0e-05
+  - -0.0
+  colliders: 9
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.06029
+  - 0.0549
+  - 0.16626
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_9_object (abc_put_plastic_bottles_in_bin_s6_bottle_1_bottle_9)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s6_bottle_1_bottle_9.usd
+abc_put_plastic_bottles_in_bin_s6_bottle_2_bottle_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.00015
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05139
+  - 0.05138
+  - 0.16576
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_6_object (abc_put_plastic_bottles_in_bin_s6_bottle_2_bottle_6)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s6_bottle_2_bottle_6.usd
+abc_put_plastic_bottles_in_bin_s6_bottle_3_bottle_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 1.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05027
+  - 0.05008
+  - 0.16737
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_17_object (abc_put_plastic_bottles_in_bin_s6_bottle_3_bottle_17)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s6_bottle_3_bottle_17.usd
+abc_put_plastic_bottles_in_bin_s7_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.0192
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.19495
+  - 0.22613
+  - 0.19495
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s7_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bin_container.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_0_bottle_11:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 9.0e-05
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04464
+  - 0.04464
+  - 0.16482
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_11_object (abc_put_plastic_bottles_in_bin_s7_bottle_0_bottle_11)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_0_bottle_11.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_1_bottle_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.00014
+  colliders: 10
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04741
+  - 0.04735
+  - 0.17353
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_12_object (abc_put_plastic_bottles_in_bin_s7_bottle_1_bottle_12)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_1_bottle_12.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_2_bottle_17:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 1.0e-05
+  colliders: 3
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04377
+  - 0.0436
+  - 0.14573
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_17_object (abc_put_plastic_bottles_in_bin_s7_bottle_2_bottle_17)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_2_bottle_17.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_3_bottle_10:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 1.0e-05
+  - 0.00013
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05338
+  - 0.05336
+  - 0.16113
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_10_object (abc_put_plastic_bottles_in_bin_s7_bottle_3_bottle_10)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_3_bottle_10.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_4_bottle_14:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 2.0e-05
+  colliders: 7
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05038
+  - 0.05039
+  - 0.16061
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_14_object (abc_put_plastic_bottles_in_bin_s7_bottle_4_bottle_14)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_4_bottle_14.usd
+abc_put_plastic_bottles_in_bin_s7_bottle_5_bottle_15:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -0.0
+  colliders: 4
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04734
+  - 0.04734
+  - 0.14904
+  source: amazon-far/abc d0832d1 abc_sim body bottle_5_bottle_15_object (abc_put_plastic_bottles_in_bin_s7_bottle_5_bottle_15)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s7_bottle_5_bottle_15.usd
+abc_put_plastic_bottles_in_bin_s8_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.01786
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.18131
+  - 0.21031
+  - 0.18132
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s8_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bin_container.usd
+abc_put_plastic_bottles_in_bin_s8_bottle_0_bottle_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.00015
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05295
+  - 0.05294
+  - 0.17079
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_6_object (abc_put_plastic_bottles_in_bin_s8_bottle_0_bottle_6)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bottle_0_bottle_6.usd
+abc_put_plastic_bottles_in_bin_s8_bottle_1_bottle_4:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 7.0e-05
+  colliders: 2
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05088
+  - 0.05088
+  - 0.17902
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_4_object (abc_put_plastic_bottles_in_bin_s8_bottle_1_bottle_4)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bottle_1_bottle_4.usd
+abc_put_plastic_bottles_in_bin_s8_bottle_2_bottle_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.0
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.0441
+  - 0.0441
+  - 0.14835
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_18_object (abc_put_plastic_bottles_in_bin_s8_bottle_2_bottle_18)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bottle_2_bottle_18.usd
+abc_put_plastic_bottles_in_bin_s8_bottle_3_bottle_3:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05206
+  - 0.05127
+  - 0.15801
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_3_object (abc_put_plastic_bottles_in_bin_s8_bottle_3_bottle_3)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bottle_3_bottle_3.usd
+abc_put_plastic_bottles_in_bin_s8_bottle_4_bottle_6:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.00014
+  colliders: 8
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04878
+  - 0.04877
+  - 0.15737
+  source: amazon-far/abc d0832d1 abc_sim body bottle_4_bottle_6_object (abc_put_plastic_bottles_in_bin_s8_bottle_4_bottle_6)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s8_bottle_4_bottle_6.usd
+abc_put_plastic_bottles_in_bin_s9_bin_container:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: bin
+  centre_offset:
+  - -0.0
+  - 0.02342
+  - -0.0
+  colliders: 12
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.23774
+  - 0.27576
+  - 0.23774
+  source: amazon-far/abc d0832d1 abc_sim body bin_container (abc_put_plastic_bottles_in_bin_s9_bin_container)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s9_bin_container.usd
+abc_put_plastic_bottles_in_bin_s9_bottle_0_bottle_16:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 3.0e-05
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.05705
+  - 0.05689
+  - 0.14933
+  source: amazon-far/abc d0832d1 abc_sim body bottle_0_bottle_16_object (abc_put_plastic_bottles_in_bin_s9_bottle_0_bottle_16)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s9_bottle_0_bottle_16.usd
+abc_put_plastic_bottles_in_bin_s9_bottle_1_bottle_18:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.0
+  colliders: 11
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04703
+  - 0.04703
+  - 0.1582
+  source: amazon-far/abc d0832d1 abc_sim body bottle_1_bottle_18_object (abc_put_plastic_bottles_in_bin_s9_bottle_1_bottle_18)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s9_bottle_1_bottle_18.usd
+abc_put_plastic_bottles_in_bin_s9_bottle_2_bottle_5:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - -0.0
+  - -0.0
+  - -0.0
+  colliders: 32
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04904
+  - 0.04904
+  - 0.17329
+  source: amazon-far/abc d0832d1 abc_sim body bottle_2_bottle_5_object (abc_put_plastic_bottles_in_bin_s9_bottle_2_bottle_5)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s9_bottle_2_bottle_5.usd
+abc_put_plastic_bottles_in_bin_s9_bottle_3_bottle_2:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: plastic_bottle
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 8.0e-05
+  colliders: 6
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.04415
+  - 0.0441
+  - 0.16781
+  source: amazon-far/abc d0832d1 abc_sim body bottle_3_bottle_2_object (abc_put_plastic_bottles_in_bin_s9_bottle_3_bottle_2)
+  usd: ${REALM_REPO}/custom_assets/abc/put_plastic_bottles_in_bin/abc_put_plastic_bottles_in_bin_s9_bottle_3_bottle_2.usd
+abc_turn_mug_right_side_up_mug_0_mug_12:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug
+  centre_offset:
+  - 0.0
+  - -0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.09929
+  - 0.12626
+  - 0.06018
+  source: amazon-far/abc d0832d1 abc_sim body mug_0_mug_12_object (abc_turn_mug_right_side_up_mug_0_mug_12)
+  usd: ${REALM_REPO}/custom_assets/abc/turn_mug_right_side_up/abc_turn_mug_right_side_up_mug_0_mug_12.usd
+abc_turn_mug_right_side_up_mug_1_mug_9:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: mug
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.0
+  colliders: 16
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.08217
+  - 0.11341
+  - 0.08494
+  source: amazon-far/abc d0832d1 abc_sim body mug_1_mug_9_object (abc_turn_mug_right_side_up_mug_1_mug_9)
+  usd: ${REALM_REPO}/custom_assets/abc/turn_mug_right_side_up/abc_turn_mug_right_side_up_mug_1_mug_9.usd
+abc_turn_mug_right_side_up_tray:
+  approximation:
+  - convex hulls of abc_sim's collision meshes
+  category: tray
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.01865
+  colliders: 19
+  domain: unlisted
+  license: Apache-2.0 (amazon-far/abc abc_sim; redistributed in versor-tech/versor-abc-sim)
+  native_extent:
+  - 0.35385
+  - 0.24185
+  - 0.04031
+  source: amazon-far/abc d0832d1 abc_sim body tray (abc_turn_mug_right_side_up_tray)
+  usd: ${REALM_REPO}/custom_assets/abc/turn_mug_right_side_up/abc_turn_mug_right_side_up_tray.usd
+box_flat_a01:
+  approximation:
+  - convexDecomposition
+  category: toy_box
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.15014
+  - 0.16003
+  - 0.05795
+  package: box_flat_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/box_flat_a01
+consumable_threadlocker_blue_stick_a01:
+  approximation:
+  - convexHull
+  category: glue_stick
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.02608
+  - 0.02608
+  - 0.09358
+  package: consumable_threadlocker_blue_stick_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/consumable_threadlocker_blue_stick_a01
+container_vial_glass_a01:
+  approximation:
+  - convexHull
+  category: test_tube
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.03255
+  - 0.03255
+  - 0.08293
+  package: container_vial_glass_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/container_vial_glass_a01
+dishware_cup_paper_a01:
+  approximation:
+  - convexDecomposition
+  category: paper_cup
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08006
+  - 0.08006
+  - 0.10992
+  package: dishware_cup_paper_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/dishware_cup_paper_a01
+dishware_glass_wine_a01:
+  approximation:
+  - convexDecomposition
+  category: wineglass
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08182
+  - 0.08182
+  - 0.22706
+  package: dishware_glass_wine_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/dishware_glass_wine_a01
+food_beverage_bottledWater_c01:
+  approximation:
+  - convexHull
+  category: bottle_of_water
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.05918
+  - 0.05918
+  - 0.16672
+  package: food_beverage_bottledWater_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_bottledWater_c01
+food_beverage_boxedDrink_a01:
+  approximation:
+  - convexHull
+  category: box_of_apple_juice
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04078
+  - 0.06436
+  - 0.105
+  package: food_beverage_boxedDrink_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_boxedDrink_a01
+food_beverage_boxedDrink_b01:
+  approximation:
+  - convexHull
+  category: box_of_apple_juice
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04076
+  - 0.04591
+  - 0.10271
+  package: food_beverage_boxedDrink_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_boxedDrink_b01
+food_beverage_can_b01:
+  approximation:
+  - convexHull
+  category: can_of_soda
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06718
+  - 0.06717
+  - 0.09158
+  package: food_beverage_can_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_can_b01
+food_egg_chicken_a01:
+  approximation:
+  - convexHull
+  category: egg
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06345
+  - 0.08
+  - 0.06345
+  package: food_egg_chicken_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_egg_chicken_a01
+food_egg_chicken_b01:
+  approximation:
+  - convexHull
+  category: egg
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.05956
+  - 0.08
+  - 0.05956
+  package: food_egg_chicken_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_egg_chicken_b01
+food_processed_chips_b01:
+  approximation:
+  - convexHull
+  category: bag_of_cookies
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.10789
+  - 0.1625
+  - 0.04216
+  package: food_processed_chips_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_processed_chips_b01
+food_produce_apple_b01:
+  approximation:
+  - convexHull
+  category: apple
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07
+  - 0.06677
+  - 0.06827
+  package: food_produce_apple_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_apple_b01
+food_produce_banana_a01:
+  approximation:
+  - convexHull
+  category: banana
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.11604
+  - 0.16222
+  - 0.03162
+  package: food_produce_banana_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_banana_a01
+food_produce_banana_b01:
+  approximation:
+  - convexHull
+  category: banana
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09521
+  - 0.1692
+  - 0.03156
+  package: food_produce_banana_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_banana_b01
+food_produce_lemon_a01:
+  approximation:
+  - convexHull
+  category: lemon
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07452
+  - 0.06009
+  - 0.05943
+  package: food_produce_lemon_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_lemon_a01
+food_produce_orange_a01:
+  approximation:
+  - convexHull
+  category: orange
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09968
+  - 0.09998
+  - 0.07932
+  package: food_produce_orange_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_orange_a01
+food_produce_orange_c01:
+  approximation:
+  - convexHull
+  category: orange
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.10451
+  - 0.10008
+  - 0.09412
+  note: a whole orange (food_produce_orange_a01 and b01 are cut halves); added for AIRoA0/orange_pyramid
+  package: food_produce_orange_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_orange_c01
+forgecad_bowl:
+  approximation:
+  - convexHull
+  category: bowl
+  colliders: 62
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.1581
+  - 0.1581
+  - 0.065
+  noun: bowl
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/bowl
+forgecad_desk_lamp:
+  approximation:
+  - convexHull
+  articulated:
+    centre_in_root:
+    - 0.128709
+    - -0.005686
+    - 0.237154
+    front_yaw_deg: -0.0
+    joints:
+      switch:
+        child: src_frame/lifted_Switch
+        lower: 0.0
+        type: prismatic
+        upper: 0.003000000026077032
+    links:
+      Base: src_frame/src/Geometry/Base
+      lifted_Switch: src_frame/lifted_Switch
+    root_link: src_frame/src/Geometry/Base
+    root_quat:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    toggle:
+      joint: switch
+      on_above: 0.0015
+      start: 0.0
+  category: table_lamp
+  colliders: 87
+  domain: unlisted
+  joints:
+    merge:
+    - Turret
+    - Lower_arm
+    - Upper_arm
+    - Head
+    toggle:
+      joint: switch
+      on_above: 0.0015
+  license: CC-BY-4.0
+  native_extent:
+  - 0.43686
+  - 0.18963
+  - 0.47431
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/desk_lamp
+forgecad_drinking_glass:
+  approximation:
+  - convexHull
+  category: water_glass
+  colliders: 25
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06991
+  - 0.06991
+  - 0.15
+  noun: water glass
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/drinking_glass
+forgecad_kitchen_wall_cabinet:
+  approximation:
+  - convexHull
+  articulated:
+    centre_in_root:
+    - 0.0
+    - -0.0205
+    - 1.768
+    front_yaw_deg: 90.0
+    joints:
+      door_1:
+        child: src_frame/lifted_Door_1
+        lower: 0.0
+        type: revolute
+        upper: 110.0
+      door_2:
+        child: src_frame/lifted_Door_2
+        lower: 0.0
+        type: revolute
+        upper: 110.0
+    links:
+      Carcass: src_frame/src/Geometry/Carcass
+      lifted_Door_1: src_frame/lifted_Door_1
+      lifted_Door_2: src_frame/lifted_Door_2
+    openable:
+      closed: 0.0
+      joint: door_1
+      open: 110.0
+    root_link: src_frame/src/Geometry/Carcass
+    root_quat:
+    - 0.707107
+    - 0.0
+    - 0.0
+    - 0.707107
+  category: top_cabinet
+  colliders: 24
+  container: true
+  domain: unlisted
+  joints:
+    openable: door_1
+  license: CC-BY-4.0
+  native_extent:
+  - 0.412
+  - 0.6
+  - 0.72
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/kitchen_wall_cabinet
+forgecad_light_switch_plate:
+  approximation:
+  - convexHull
+  articulated:
+    centre_in_root:
+    - 0.0
+    - -0.0419
+    - 1.1
+    front_yaw_deg: 0.0
+    joints:
+      rocker_1:
+        child: src_frame/lifted_Rocker_1
+        lower: -4.0
+        type: revolute
+        upper: 4.0
+    links:
+      Wall_and_plates: src_frame/src/Geometry/Wall_and_plates
+      lifted_Rocker_1: src_frame/lifted_Rocker_1
+    root_link: src_frame/src/Geometry/Wall_and_plates
+    root_quat:
+    - 0.5
+    - 0.5
+    - 0.5
+    - -0.5
+    toggle:
+      joint: rocker_1
+      on_above: 0.0
+      start: -4.0
+  category: electric_switch
+  colliders: 21
+  domain: unlisted
+  joints:
+    merge:
+    - Dimmer_push_2
+    - Dimmer_knob_2
+    toggle:
+      joint: rocker_1
+      on_above: 0.0
+  license: CC-BY-4.0
+  native_extent:
+  - 0.0828
+  - 0.08
+  - 0.151
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/light_switch_plate
+  turn:
+  - - 0
+    - 1
+    - 0
+  - - 0
+    - 0
+    - -1
+  - - -1
+    - 0
+    - 0
+forgecad_microwave_oven:
+  approximation:
+  - convexHull
+  articulated:
+    centre_in_root:
+    - -0.0
+    - -0.003
+    - 0.14
+    front_yaw_deg: 90.0
+    joints:
+      door:
+        child: src_frame/lifted_Door
+        lower: 0.0
+        type: revolute
+        upper: 100.0
+    links:
+      Body: src_frame/src/Geometry/Body
+      lifted_Door: src_frame/lifted_Door
+    openable:
+      closed: 0.0
+      joint: door
+      open: 100.0
+    root_link: src_frame/src/Geometry/Body
+    root_quat:
+    - 0.707107
+    - 0.0
+    - 0.0
+    - 0.707107
+  category: toaster_oven
+  colliders: 55
+  container: true
+  domain: unlisted
+  joints:
+    merge:
+    - Turntable
+    - Roller_ring
+    - Release_button
+    openable: door
+  license: CC-BY-4.0
+  native_extent:
+  - 0.366
+  - 0.48
+  - 0.28
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/microwave_oven
+handTool_screwdriver_phillips_ph2_a01:
+  approximation:
+  - convexHull
+  category: screwdriver
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.18795
+  - 0.03394
+  - 0.03239
+  package: handTool_screwdriver_phillips_ph2_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/handTool_screwdriver_phillips_ph2_a01
+handTool_wrench_combination_a01:
+  approximation:
+  - convexHull
+  category: open_end_wrench
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.25959
+  - 0.04599
+  - 0.01746
+  package: handTool_wrench_combination_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/handTool_wrench_combination_a01
+kitchenware_bowl_c01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.14669
+  - 0.14669
+  - 0.06289
+  package: kitchenware_bowl_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_c01
+kitchenware_bowl_d01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.19474
+  - 0.19474
+  - 0.06966
+  package: kitchenware_bowl_d01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_d01
+kitchenware_bowl_e01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09969
+  - 0.09969
+  - 0.04967
+  package: kitchenware_bowl_e01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_e01
+kitchenware_mug_a01:
+  approximation:
+  - convexDecomposition
+  category: coffee_cup
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.1179
+  - 0.13487
+  - 0.06347
+  package: kitchenware_mug_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_mug_a01
+kitchenware_mug_b01:
+  approximation:
+  - convexDecomposition
+  category: coffee_cup
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08762
+  - 0.12759
+  - 0.10039
+  package: kitchenware_mug_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_mug_b01
+kitchenware_mug_c01:
+  approximation:
+  - convexDecomposition
+  category: mug
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09688
+  - 0.14451
+  - 0.1219
+  noun: mug
+  package: kitchenware_mug_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_mug_c01
+kitchenware_spoon_b01:
+  approximation:
+  - convexHull
+  category: teaspoon
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.03499
+  - 0.19096
+  - 0.01359
+  noun: teaspoon
+  package: kitchenware_spoon_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_spoon_b01
+kitchenware_tray_a01:
+  approximation:
+  - convexDecomposition
+  category: tray
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.26731
+  - 0.44968
+  - 0.07136
+  noun: tray
+  package: kitchenware_tray_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_tray_a01
+lamp_table_bedside_a01:
+  approximation:
+  - convexHull
+  articulated:
+    centre_in_root:
+    - 0.004636
+    - 0.0
+    - 0.185859
+    front_yaw_deg: 0.0
+    joints:
+      joint_powerButton_01_joint_00:
+        child: src_frame/src/Geometry/powerButton_01_obj_00
+        lower: -0.0013840002939105034
+        type: prismatic
+        upper: 0.0
+    links:
+      base_01_obj_00: src_frame/src/Geometry/base_01_obj_00
+      powerButton_01_obj_00: src_frame/src/Geometry/powerButton_01_obj_00
+    root_link: src_frame/src/Geometry/base_01_obj_00
+    root_quat:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    toggle:
+      joint: joint_powerButton_01_joint_00
+      on_below: -0.0007
+      start: 0.0
+  category: table_lamp
+  colliders: 2
+  domain: out_of_domain
+  joints:
+    toggle:
+      joint: joint_powerButton_01_joint_00
+      on_below: -0.0007
+  license: CC-BY-4.0
+  native_extent:
+  - 0.19805
+  - 0.19875
+  - 0.37164
+  package: lamp_table_bedside_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/lamp_table_bedside_a01
+misc_basket_plastic_a01:
+  approximation:
+  - convexDecomposition
+  category: wicker_basket
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.20128
+  - 0.27068
+  - 0.11444
+  package: misc_basket_plastic_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/misc_basket_plastic_a01
+misc_bottle_corked_a01:
+  approximation:
+  - convexHull
+  category: cork
+  colliders: 2
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04017
+  - 0.04017
+  - 0.10096
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/misc_bottle_corked_a01
+misc_glass_vase_a01:
+  approximation:
+  - convexDecomposition
+  category: vase
+  colliders: 1
+  container: true
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08117
+  - 0.08028
+  - 0.2031
+  noun: vase
+  package: misc_glass_vase_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/misc_glass_vase_a01
+misc_golfBall_a01:
+  approximation:
+  - convexHull
+  category: soccer_ball
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04263
+  - 0.04262
+  - 0.0427
+  package: misc_golfBall_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/misc_golfBall_a01
+misc_tape_refill_a01:
+  approximation:
+  - convexHull
+  category: cellulose_tape
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.05493
+  - 0.01903
+  - 0.05493
+  noun: cellulose tape
+  package: misc_tape_refill_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/misc_tape_refill_a01
+paint_supplies_palletknife_a01:
+  approximation:
+  - convexHull
+  category: trowel
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.14146
+  - 0.01849
+  - 0.01376
+  package: paint_supplies_palletknife_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/paint_supplies_palletknife_a01
+palatial_d00052_butter_knife:
+  approximation:
+  - convexHull
+  category: table_knife
+  colliders: 3
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.20922
+  - 0.02629
+  - 0.01077
+  noun: table knife
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch26/D00052_Butter_Knife
+palatial_d00127_chocolate:
+  approximation:
+  - convexHull
+  category: chocolate_bar
+  colliders: 25
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09984
+  - 0.17742
+  - 0.014
+  noun: chocolate bar
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch16/D00127%20Chocolate
+palatial_d00149_coffee_cup:
+  approximation:
+  - convexHull
+  category: coffee_cup
+  colliders: 31
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.10721
+  - 0.08196
+  - 0.06075
+  noun: coffee cup
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch19/D00149%20Coffee%20Cup
+palatial_d00179_poultry_shears:
+  approximation:
+  - convexHull
+  category: pruner
+  colliders: 4
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.21837
+  - 0.11298
+  - 0.01558
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch35/D00179_Poultry_Shears
+palatial_d00213_corkscrew:
+  approximation:
+  - convexHull
+  category: corkscrew
+  colliders: 14
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.13759
+  - 0.04042
+  - 0.17529
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch27/D00213%20Corkscrew
+palatial_d00249_cutlery_holder:
+  approximation:
+  - convexHull
+  category: desk_organizer
+  colliders: 31
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.28636
+  - 0.17458
+  - 0.21611
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch33/D00249_Cutlery_Holder
+palatial_d00305_flower:
+  approximation:
+  - convexHull
+  category: dahlia_flower
+  colliders: 66
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.11573
+  - 0.11068
+  - 0.19186
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch14/D00305%20Flower
+palatial_d00308_flower_vase:
+  approximation:
+  - convexHull
+  category: vase
+  colliders: 108
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.22264
+  - 0.15204
+  - 0.24628
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch2/D00308%20Flower%20Vase
+palatial_d00323_fruit_basket:
+  approximation:
+  - convexHull
+  category: wicker_basket
+  colliders: 62
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.2834
+  - 0.28303
+  - 0.12446
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch19/D00323%20Fruit%20Basket
+palatial_d00329_frying_pan_pot:
+  approximation:
+  - convexHull
+  category: frying_pan
+  colliders: 28
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.37168
+  - 0.2408
+  - 0.06236
+  noun: frying pan
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch4/D00329%20Frying%20Pan%20Pot
+palatial_d00360_glass_vase:
+  approximation:
+  - convexHull
+  category: vase
+  colliders: 25
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.13054
+  - 0.13154
+  - 0.26055
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch19/D00360%20Glass%20Vase
+palatial_d00376_herb_basket:
+  approximation:
+  - convexHull
+  category: wicker_basket
+  colliders: 252
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.24754
+  - 0.19396
+  - 0.22547
+  noun: wicker basket
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch19/D00376%20Herb%20Basket
+palatial_d00386_lunch_box:
+  approximation:
+  - convexHull
+  category: lunch_box
+  colliders: 12
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.2036
+  - 0.11323
+  - 0.05266
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch37/D00386%20Lunch%20Box
+palatial_d00398_mug_tree:
+  approximation:
+  - convexHull
+  category: cup_holder
+  colliders: 11
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.1602
+  - 0.17889
+  - 0.29991
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch31/D00398_Mug_Tree
+palatial_d00407_apricot:
+  approximation:
+  - convexHull
+  category: plum
+  colliders: 10
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04618
+  - 0.04447
+  - 0.04709
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch23/D00407%20Apricot
+palatial_d00413_cutlery_tray:
+  approximation:
+  - convexHull
+  category: desk_organizer
+  colliders: 40
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.31278
+  - 0.39154
+  - 0.04914
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch25/D00413%20Cutlery%20Tray
+palatial_d00414_drawer_organizer:
+  approximation:
+  - convexHull
+  category: desk_organizer
+  colliders: 23
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.36643
+  - 0.48042
+  - 0.07498
+  noun: desk organizer
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch25/D00414%20Drawer%20Organizer
+palatial_d00460_martini_glass:
+  approximation:
+  - convexHull
+  category: goblet
+  colliders: 17
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.12408
+  - 0.12529
+  - 0.17632
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch26/D00460%20Martini%20Glass
+palatial_d00473_produce_basket:
+  approximation:
+  - convexHull
+  category: wicker_basket
+  colliders: 20
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.31113
+  - 0.38655
+  - 0.22576
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch26/D00473%20Produce%20Basket
+palatial_d00487_lemon:
+  approximation:
+  - convexHull
+  category: lemon
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.05708
+  - 0.04016
+  - 0.03831
+  noun: lemon
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch17/D00487%20Lemon
+palatial_d00489_lemon_half:
+  approximation:
+  - convexHull
+  category: half_apple
+  colliders: 1
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04134
+  - 0.04403
+  - 0.03974
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch17/D00489%20Lemon%20Half
+palatial_d00494_lid:
+  approximation:
+  - convexHull
+  category: lid
+  colliders: 118
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.29887
+  - 0.29814
+  - 0.10198
+  noun: lid
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch6/D00494%20Lid
+palatial_d00535_muffin:
+  approximation:
+  - convexHull
+  category: muffin
+  colliders: 2
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06394
+  - 0.06395
+  - 0.04991
+  noun: muffin
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch17/D00535%20Muffin
+palatial_d00542_mug:
+  approximation:
+  - convexHull
+  category: mug
+  colliders: 48
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09423
+  - 0.06704
+  - 0.07619
+  noun: mug
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch13/D00542%20Mug
+palatial_d00600_pencil_holder:
+  approximation:
+  - convexHull
+  category: pencil_holder
+  colliders: 106
+  container: true
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.0769
+  - 0.07707
+  - 0.09621
+  noun: pencil holder
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch21/D00600%20Pencil%20Holder
+palatial_d00618_pitcher:
+  approximation:
+  - convexHull
+  category: pitcher
+  colliders: 27
+  container: true
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.19432
+  - 0.12118
+  - 0.19304
+  noun: pitcher
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch22/D00618%20Pitcher
+palatial_d00623_plate:
+  approximation:
+  - convexHull
+  category: plate
+  colliders: 35
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.1912
+  - 0.1912
+  - 0.02124
+  noun: plate
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch8/D00623%20Plate
+palatial_d00785_spoon_w:
+  approximation:
+  - convexHull
+  category: tablespoon
+  colliders: 13
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.17511
+  - 0.0485
+  - 0.02342
+  noun: tablespoon
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch3/D00785%20Spoon%20W
+palatial_d00820_storage_container_tray:
+  approximation:
+  - convexHull
+  category: storage_box
+  colliders: 124
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.29506
+  - 0.21578
+  - 0.07991
+  noun: storage box
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch14/D00820%20Storage%20Container%20Tray
+palatial_d00832_succulent:
+  approximation:
+  - convexHull
+  category: pot_plant
+  colliders: 118
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.29086
+  - 0.28714
+  - 0.24157
+  noun: pot plant
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch4/D00832%20Succulent
+palatial_d00860_teaspoon:
+  approximation:
+  - convexHull
+  category: teaspoon
+  colliders: 11
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.13759
+  - 0.0345
+  - 0.021
+  noun: teaspoon
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch10/D00860%20Teaspoon
+palatial_d00880_tray:
+  approximation:
+  - convexHull
+  category: tray
+  colliders: 63
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.24832
+  - 0.16836
+  - 0.0304
+  noun: tray
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch9/D00880%20Tray
+palatial_d00890_pesto_jar:
+  approximation:
+  - convexHull
+  category: jar_of_puree
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07185
+  - 0.07184
+  - 0.09448
+  noun: jar of puree
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch30/D00890%20Pesto%20Jar
+palatial_d00917_water_bottle:
+  approximation:
+  - convexHull
+  category: water_bottle
+  colliders: 5
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08211
+  - 0.08196
+  - 0.21803
+  noun: water bottle
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch18/D00917%20Water%20Bottle
+palatial_d00941_wine_bottle:
+  approximation:
+  - convexHull
+  category: bottle_of_wine
+  colliders: 7
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07639
+  - 0.07629
+  - 0.29395
+  noun: bottle of wine
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch32/D00941%20Wine%20Bottle
+palatial_d00942_wine_glass:
+  approximation:
+  - convexHull
+  category: goblet
+  colliders: 59
+  container: true
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.0726
+  - 0.07295
+  - 0.19575
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch2/D00942%20Wine%20Glass
+power_battery_9v_a01:
+  approximation:
+  - convexHull
+  category: battery
+  colliders: 1
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.0175
+  - 0.02704
+  - 0.05343
+  package: power_battery_9v_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/power_battery_9v_a01
+ppe_helmet_hardHat_a01:
+  approximation:
+  - convexHull
+  category: hat
+  colliders: 1
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.28978
+  - 0.20755
+  - 0.17349
+  package: ppe_helmet_hardHat_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/ppe_helmet_hardHat_a01
+realm_beaker:
+  category: beaker
+  centre_offset:
+  - 0.0
+  - 0.0
+  - -0.0
+  container: true
+  domain: in_domain
+  license: REALM repository license
+  native_extent:
+  - 0.095
+  - 0.095
+  - 0.102
+  procedural:
+    parts:
+    - at:
+      - 0.0
+      - 0.0
+      - -0.049499999999999995
+      height: 0.003
+      name: bottom
+      radius: 0.0475
+      shape: cylinder
+    - at:
+      - 0.046
+      - 0.0
+      - 0.0
+      name: wall_0
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+    - at:
+      - 0.0451161228985486
+      - 0.0089741548127419
+      - 0.0
+      name: wall_1
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 11.25
+    - at:
+      - 0.04249845849551919
+      - 0.017603437888794128
+      - 0.0
+      name: wall_2
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 22.5
+    - at:
+      - 0.03824760216591708
+      - 0.0255562307189017
+      - 0.0
+      name: wall_3
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 33.75
+    - at:
+      - 0.03252691193458119
+      - 0.03252691193458118
+      - 0.0
+      name: wall_4
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 45.0
+    - at:
+      - 0.025556230718901705
+      - 0.03824760216591708
+      - 0.0
+      name: wall_5
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 56.25
+    - at:
+      - 0.01760343788879413
+      - 0.04249845849551919
+      - 0.0
+      name: wall_6
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 67.5
+    - at:
+      - 0.008974154812741903
+      - 0.0451161228985486
+      - 0.0
+      name: wall_7
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 78.75
+    - at:
+      - 2.8166876380389123e-18
+      - 0.046
+      - 0.0
+      name: wall_8
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 90.0
+    - at:
+      - -0.008974154812741896
+      - 0.0451161228985486
+      - 0.0
+      name: wall_9
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 101.25
+    - at:
+      - -0.017603437888794128
+      - 0.04249845849551919
+      - 0.0
+      name: wall_10
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 112.5
+    - at:
+      - -0.02555623071890169
+      - 0.03824760216591709
+      - 0.0
+      name: wall_11
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 123.74999999999999
+    - at:
+      - -0.03252691193458118
+      - 0.03252691193458119
+      - 0.0
+      name: wall_12
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 135.0
+    - at:
+      - -0.038247602165917084
+      - 0.0255562307189017
+      - 0.0
+      name: wall_13
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 146.25
+    - at:
+      - -0.04249845849551919
+      - 0.017603437888794135
+      - 0.0
+      name: wall_14
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 157.5
+    - at:
+      - -0.0451161228985486
+      - 0.008974154812741915
+      - 0.0
+      name: wall_15
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 168.75
+    - at:
+      - -0.046
+      - 5.6333752760778246e-18
+      - 0.0
+      name: wall_16
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 180.0
+    - at:
+      - -0.0451161228985486
+      - -0.008974154812741905
+      - 0.0
+      name: wall_17
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 191.25
+    - at:
+      - -0.04249845849551919
+      - -0.017603437888794125
+      - 0.0
+      name: wall_18
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 202.5
+    - at:
+      - -0.03824760216591709
+      - -0.02555623071890169
+      - 0.0
+      name: wall_19
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 213.75
+    - at:
+      - -0.032526911934581196
+      - -0.03252691193458118
+      - 0.0
+      name: wall_20
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 225.0
+    - at:
+      - -0.0255562307189017
+      - -0.03824760216591708
+      - 0.0
+      name: wall_21
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 236.25
+    - at:
+      - -0.017603437888794156
+      - -0.04249845849551918
+      - 0.0
+      name: wall_22
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 247.49999999999997
+    - at:
+      - -0.008974154812741919
+      - -0.04511612289854859
+      - 0.0
+      name: wall_23
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 258.75
+    - at:
+      - -8.450062914116737e-18
+      - -0.046
+      - 0.0
+      name: wall_24
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 270.0
+    - at:
+      - 0.008974154812741901
+      - -0.0451161228985486
+      - 0.0
+      name: wall_25
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 281.25
+    - at:
+      - 0.01760343788879414
+      - -0.042498458495519184
+      - 0.0
+      name: wall_26
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 292.5
+    - at:
+      - 0.025556230718901684
+      - -0.03824760216591709
+      - 0.0
+      name: wall_27
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 303.75
+    - at:
+      - 0.032526911934581175
+      - -0.032526911934581196
+      - 0.0
+      name: wall_28
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 315.0
+    - at:
+      - 0.03824760216591708
+      - -0.0255562307189017
+      - 0.0
+      name: wall_29
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 326.25
+    - at:
+      - 0.04249845849551918
+      - -0.01760343788879416
+      - 0.0
+      name: wall_30
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 337.5
+    - at:
+      - 0.04511612289854859
+      - -0.00897415481274192
+      - 0.0
+      name: wall_31
+      shape: box
+      size:
+      - 0.003
+      - 0.009317576910319576
+      - 0.102
+      yaw: 348.75
+    size:
+    - 0.095
+    - 0.095
+    - 0.102
+  source: realm.assets.wrappers (procedural)
+realm_bottle_v3:
+  approximation:
+  - compound boxes (hollow, stepped shoulder)
+  category: realm_usd_bottle
+  colliders: 241
+  container: true
+  domain: unlisted
+  hollow:
+    r_in: 0.185
+    r_mouth: 0.155
+    r_out: 0.218
+    z_floor: -0.5
+    z_hi: 0.572
+    z_lip: 0.42
+    z_lo: -0.572
+    z_shoulder: 0.33
+  license: REALM-internal; provenance unrecorded (Blender-made) - verify
+  native_extent:
+  - 0.44017
+  - 0.44281
+  - 1.14377
+  noun: usd:bottle v3.usd
+  source: assets/third_party/local/bottle_v3/bottle_v3.usd
+  vessel:
+    r_in: 0.185
+    r_mouth: 0.155
+    z_floor: -0.5
+    z_lip: 0.33
+realm_cabinet:
+  articulated:
+    centre_in_root:
+    - 0.0199
+    - 0.34104156481846815
+    - -0.0088
+    joints:
+      drawer_joint_00:
+        child: drawer_blender_cut_00
+        lower: 0.0
+        parent: base_link
+        type: prismatic
+        upper: 0.30000001192092896
+      drawer_joint_01:
+        child: drawer_blender_cut_01
+        lower: 0.0
+        parent: base_link
+        type: prismatic
+        upper: 0.30000001192092896
+      drawer_joint_02:
+        child: drawer_blender_cut_02
+        lower: 0.0
+        parent: base_link
+        type: prismatic
+        upper: 0.30000001192092896
+      drawer_joint_03:
+        child: drawer_blender_cut_03
+        lower: 0.0
+        parent: base_link
+        type: prismatic
+        upper: 0.30000001192092896
+      drawer_joint_04:
+        child: drawer_blender_cut_04
+        lower: 0.0
+        parent: base_link
+        type: prismatic
+        upper: 0.30000001192092896
+    links:
+      base_link: base_link
+      drawer_blender_cut_00: drawer_blender_cut_00
+      drawer_blender_cut_01: drawer_blender_cut_01
+      drawer_blender_cut_02: drawer_blender_cut_02
+      drawer_blender_cut_03: drawer_blender_cut_03
+      drawer_blender_cut_04: drawer_blender_cut_04
+    openable:
+      closed: 0.0
+      joint: drawer_joint_00
+      open: 0.3
+    root_link: base_link
+    root_quat:
+    - 1
+    - 0
+    - 0
+    - 0
+  category: drawer_cabinet
+  domain: unlisted
+  license: REALM repository asset
+  native_extent:
+  - 0.4347
+  - 0.5508
+  - 0.6195
+  sha256: c52bd636c910f7e6cb5f5aa88dcd5cf0bb96ff5fb0941963a8b16cb4697d2c3e
+  source: REALM impact_drawer repository asset
+  usd: ${REALM_REPO}/custom_assets/impact_drawer/usd/cabinet.usd
+realm_camera_compact_nikon:
+  approximation:
+  - convexHull
+  category: digital_camera
+  colliders: 1
+  domain: unlisted
+  license: CC-BY-4.0 (NIKON L35AF2 - Photogrammetry - Lowpoly, by padonnet; Objaverse via NVIDIA GraspGen index)
+  native_extent:
+  - 0.128
+  - 0.04963
+  - 0.07513
+  source: assets/third_party/nvidia_physicalai/camera_compact_nikon/camera_compact_nikon.usda
+realm_dental_floss:
+  category: dental_floss
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.04
+  - 0.04
+  - 0.02
+  procedural:
+    parts:
+    - at:
+      - 0.0
+      - 0.0
+      - 0.0
+      name: body
+      shape: box
+      size:
+      - 0.04
+      - 0.04
+      - 0.02
+    size:
+    - 0.04
+    - 0.04
+    - 0.02
+  source: realm.assets.wrappers (procedural)
+realm_dice:
+  category: toy_dice
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0001
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.05
+  - 0.05
+  - 0.0502
+  procedural:
+    parts:
+    - at:
+      - 0.0
+      - 0.0
+      - 0.0
+      name: body
+      shape: box
+      size:
+      - 0.05
+      - 0.05
+      - 0.05
+    - at:
+      - -0.0125
+      - -0.0125
+      - 0.0251
+      collide: false
+      look: dark
+      name: pip_0
+      shape: box
+      size:
+      - 0.006
+      - 0.006
+      - 0.0002
+    - at:
+      - 0.0
+      - 0.0
+      - 0.0251
+      collide: false
+      look: dark
+      name: pip_1
+      shape: box
+      size:
+      - 0.006
+      - 0.006
+      - 0.0002
+    - at:
+      - 0.0125
+      - 0.0125
+      - 0.0251
+      collide: false
+      look: dark
+      name: pip_2
+      shape: box
+      size:
+      - 0.006
+      - 0.006
+      - 0.0002
+    size:
+    - 0.05
+    - 0.05
+    - 0.05
+  source: realm.assets.wrappers (procedural)
+realm_dry_erase_marker:
+  approximation:
+  - convexDecomposition
+  category: marker
+  colliders: 1
+  domain: in_domain
+  license: MIT
+  native_extent:
+  - 0.02104
+  - 0.12085
+  - 0.01888
+  noun: marker
+  source: assets/third_party/local/dry_erase_marker/dry_erase_marker.usd
+realm_gym_shoe:
+  category: gym_shoe
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.164
+  - 0.073
+  - 0.094
+  procedural:
+    parts:
+    - counts:
+      - 4
+      - 4
+      - 4
+      - 4
+      - 4
+      - 4
+      indices:
+      - 0
+      - 3
+      - 2
+      - 1
+      - 4
+      - 5
+      - 6
+      - 7
+      - 0
+      - 1
+      - 5
+      - 4
+      - 1
+      - 2
+      - 6
+      - 5
+      - 2
+      - 3
+      - 7
+      - 6
+      - 3
+      - 0
+      - 4
+      - 7
+      look: dark
+      name: shoe
+      points:
+      - - -0.082
+        - -0.0365
+        - -0.047
+      - - 0.082
+        - -0.0365
+        - -0.047
+      - - 0.082
+        - 0.0365
+        - -0.047
+      - - -0.082
+        - 0.0365
+        - -0.047
+      - - -0.082
+        - -0.0365
+        - 0.047
+      - - 0.082
+        - -0.0365
+        - -0.0235
+      - - 0.082
+        - 0.0365
+        - -0.0235
+      - - -0.082
+        - 0.0365
+        - 0.047
+      shape: mesh
+    size:
+    - 0.164
+    - 0.073
+    - 0.094
+  source: realm.assets.wrappers (procedural)
+realm_marker:
+  category: marker
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.0
+  domain: in_domain
+  license: REALM repository license
+  native_extent:
+  - 0.17
+  - 0.02
+  - 0.02
+  procedural:
+    parts:
+    - at:
+      - -0.01
+      - 0.0
+      - 0.0
+      axis: X
+      height: 0.15000000000000002
+      name: body
+      radius: 0.01
+      shape: cylinder
+    - at:
+      - 0.07500000000000001
+      - 0.0
+      - 0.0
+      axis: X
+      height: 0.02
+      look: dark
+      name: cap
+      radius: 0.01
+      shape: cylinder
+    size:
+    - 0.17
+    - 0.02
+    - 0.02
+  source: realm.assets.wrappers (procedural)
+realm_pen_body:
+  approximation:
+  - convexHull
+  category: pen
+  colliders: 3
+  domain: unlisted
+  license: 'CC-BY-4.0 (NVIDIA Physical AI SimReady Warehouse 01: stationery_pen_plastic_a01)'
+  native_extent:
+  - 0.0101
+  - 0.17548
+  - 0.01015
+  source: assets/third_party/nvidia_physicalai/pen_plastic_capped_loose/pen_body.usda
+realm_pen_cap:
+  approximation: []
+  category: pen_cap
+  colliders: 24
+  domain: unlisted
+  license: 'CC-BY-4.0 (NVIDIA Physical AI SimReady Warehouse 01: stationery_pen_plastic_a01)'
+  native_extent:
+  - 0.01463
+  - 0.0746
+  - 0.01238
+  source: assets/third_party/nvidia_physicalai/pen_plastic_capped_loose/pen_cap.usda
+realm_small_klt:
+  approximation: []
+  category: klt
+  colliders: 9
+  container: true
+  domain: unlisted
+  license: NVIDIA Isaac Sim asset license
+  native_extent:
+  - 0.19784
+  - 0.29663
+  - 0.14636
+  source: assets/third_party/isaac/Isaac/Props/KLT_Bin/small_KLT.usd
+realm_soccer_ball:
+  approximation: []
+  category: soccer_ball
+  colliders: 1
+  domain: unlisted
+  license: CC-BY-4.0 (Soccer ball, by Rigbee_tha_noob; Objaverse via NVIDIA GraspGen index)
+  native_extent:
+  - 0.22
+  - 0.21961
+  - 0.22017
+  source: assets/third_party/nvidia_physicalai/soccer_ball/soccer_ball.usda
+realm_tea_bag:
+  category: tea_bag
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  domain: in_domain
+  license: REALM repository license
+  native_extent:
+  - 0.05
+  - 0.04
+  - 0.03
+  procedural:
+    parts:
+    - at:
+      - 0.0
+      - 0.0
+      - -0.012
+      name: bag
+      shape: box
+      size:
+      - 0.05
+      - 0.04
+      - 0.006
+    - at:
+      - 0.0125
+      - 0.0
+      - 0.003
+      height: 0.024
+      name: string
+      radius: 0.0005
+      shape: cylinder
+    size:
+    - 0.05
+    - 0.04
+    - 0.03
+  source: realm.assets.wrappers (procedural)
+realm_test_tube_rack:
+  category: test_tube_rack
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  container: true
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.078
+  - 0.261
+  - 0.124
+  procedural:
+    parts:
+    - at:
+      - -0.037
+      - 0.0
+      - -0.06
+      name: lower_rail_0
+      shape: box
+      size:
+      - 0.004
+      - 0.261
+      - 0.004
+    - at:
+      - 0.037
+      - 0.0
+      - -0.06
+      name: lower_rail_2
+      shape: box
+      size:
+      - 0.004
+      - 0.261
+      - 0.004
+    - at:
+      - 0.0
+      - -0.1285
+      - -0.06
+      name: lower_rung_0
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - -0.08566666666666668
+      - -0.06
+      name: lower_rung_1
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - -0.04283333333333334
+      - -0.06
+      name: lower_rung_2
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.0
+      - -0.06
+      name: lower_rung_3
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.04283333333333333
+      - -0.06
+      name: lower_rung_4
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.08566666666666668
+      - -0.06
+      name: lower_rung_5
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.1285
+      - -0.06
+      name: lower_rung_6
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - -0.037
+      - 0.0
+      - 0.06
+      name: upper_rail_0
+      shape: box
+      size:
+      - 0.004
+      - 0.261
+      - 0.004
+    - at:
+      - 0.037
+      - 0.0
+      - 0.06
+      name: upper_rail_2
+      shape: box
+      size:
+      - 0.004
+      - 0.261
+      - 0.004
+    - at:
+      - 0.0
+      - -0.1285
+      - 0.06
+      name: upper_rung_0
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - -0.08566666666666668
+      - 0.06
+      name: upper_rung_1
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - -0.04283333333333334
+      - 0.06
+      name: upper_rung_2
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.0
+      - 0.06
+      name: upper_rung_3
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.04283333333333333
+      - 0.06
+      name: upper_rung_4
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.08566666666666668
+      - 0.06
+      name: upper_rung_5
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - 0.0
+      - 0.1285
+      - 0.06
+      name: upper_rung_6
+      shape: box
+      size:
+      - 0.078
+      - 0.004
+      - 0.004
+    - at:
+      - -0.037
+      - -0.1285
+      - 0.0
+      name: post_0
+      shape: box
+      size:
+      - 0.004
+      - 0.004
+      - 0.124
+    - at:
+      - -0.037
+      - 0.1285
+      - 0.0
+      name: post_1
+      shape: box
+      size:
+      - 0.004
+      - 0.004
+      - 0.124
+    - at:
+      - 0.037
+      - -0.1285
+      - 0.0
+      name: post_2
+      shape: box
+      size:
+      - 0.004
+      - 0.004
+      - 0.124
+    - at:
+      - 0.037
+      - 0.1285
+      - 0.0
+      name: post_3
+      shape: box
+      size:
+      - 0.004
+      - 0.004
+      - 0.124
+    size:
+    - 0.078
+    - 0.261
+    - 0.124
+  source: realm.assets.wrappers (procedural)
+realm_ticket:
+  category: ticket
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.08
+  - 0.04
+  - 0.001
+  procedural:
+    parts:
+    - at:
+      - 0.0
+      - 0.0
+      - 0.0
+      name: body
+      shape: box
+      size:
+      - 0.08
+      - 0.04
+      - 0.001
+    size:
+    - 0.08
+    - 0.04
+    - 0.001
+  source: realm.assets.wrappers (procedural)
+realm_toothbrush:
+  category: toothbrush
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.0
+  domain: out_of_domain
+  license: REALM repository license
+  native_extent:
+  - 0.17
+  - 0.014
+  - 0.019
+  procedural:
+    parts:
+    - at:
+      - -0.015
+      - 0.0
+      - -0.0065
+      name: handle
+      shape: box
+      size:
+      - 0.14
+      - 0.0084
+      - 0.006
+    - at:
+      - 0.0675
+      - 0.0
+      - -0.0065
+      name: head
+      shape: box
+      size:
+      - 0.035
+      - 0.014
+      - 0.006
+    - at:
+      - 0.053000000000000005
+      - 0.0
+      - 0.003
+      look: dark
+      name: bristles_0
+      shape: box
+      size:
+      - 0.003
+      - 0.011899999999999999
+      - 0.013
+    - at:
+      - 0.059000000000000004
+      - 0.0
+      - 0.003
+      look: dark
+      name: bristles_1
+      shape: box
+      size:
+      - 0.003
+      - 0.011899999999999999
+      - 0.013
+    - at:
+      - 0.065
+      - 0.0
+      - 0.003
+      look: dark
+      name: bristles_2
+      shape: box
+      size:
+      - 0.003
+      - 0.011899999999999999
+      - 0.013
+    - at:
+      - 0.07100000000000001
+      - 0.0
+      - 0.003
+      look: dark
+      name: bristles_3
+      shape: box
+      size:
+      - 0.003
+      - 0.011899999999999999
+      - 0.013
+    - at:
+      - 0.07700000000000001
+      - 0.0
+      - 0.003
+      look: dark
+      name: bristles_4
+      shape: box
+      size:
+      - 0.003
+      - 0.011899999999999999
+      - 0.013
+    size:
+    - 0.17
+    - 0.014
+    - 0.019
+  source: realm.assets.wrappers (procedural)
+stationery_pen_metal_a01:
+  approximation:
+  - convexHull
+  category: pen
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.16008
+  - 0.01339
+  - 0.01804
+  noun: pen
+  package: stationery_pen_metal_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/stationery_pen_metal_a01
+stationery_pen_plastic_a01:
+  approximation:
+  - convexHull
+  category: pen
+  colliders: 3
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.17808
+  - 0.01463
+  - 0.01238
+  noun: pen
+  package: stationery_pen_plastic_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/stationery_pen_plastic_a01
+stationery_pencil_watercolor_red_a01:
+  approximation:
+  - convexHull
+  category: pencil
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.19903
+  - 0.00833
+  - 0.00833
+  noun: pencil
+  package: stationery_pencil_watercolor_red_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/stationery_pencil_watercolor_red_a01
+storage_basket_plastic_mini_a01:
+  approximation:
+  - convexDecomposition
+  category: shopping_basket
+  colliders: 3
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.14069
+  - 0.1705
+  - 0.0849
+  noun: shopping basket
+  package: storage_basket_plastic_mini_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/storage_basket_plastic_mini_a01
+storage_toolbox_standard_hardCase_d01:
+  approximation:
+  - convexDecomposition
+  articulated:
+    centre_in_root:
+    - -0.003096
+    - 0.0
+    - 0.139577
+    front_yaw_deg: 0.0
+    joints:
+      joint_top_01_joint_00:
+        child: src_frame/src/Geometry/top_01_obj_00
+        lower: -105.0
+        type: revolute
+        upper: 0.0
+    links:
+      box_01_obj_00: src_frame/src/Geometry/box_01_obj_00
+      hand_01_obj_00: src_frame/src/Geometry/hand_01_obj_00
+      lock_01_obj_00: src_frame/src/Geometry/lock_01_obj_00
+      top_01_obj_00: src_frame/src/Geometry/top_01_obj_00
+    openable:
+      closed: 0.0
+      joint: joint_top_01_joint_00
+      open: -105.0
+      start_fraction: 1.0
+    root_link: src_frame/src/Geometry/box_01_obj_00
+    root_quat:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+  category: toolbox
+  colliders: 4
+  container: true
+  domain: out_of_domain
+  joints:
+    limits:
+      joint_top_01_joint_00:
+      - -105.0
+      - 0.0
+    lock:
+    - joint_hand_01_joint_00
+    - joint_lock_01_joint_00
+    openable: joint_top_01_joint_00
+    start_fraction: 1.0
+  license: CC-BY-4.0
+  native_extent:
+  - 0.31364
+  - 0.5306
+  - 0.27905
+  package: storage_toolbox_standard_hardCase_d01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/storage_toolbox_standard_hardCase_d01
+yubi_real2sim_box:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: box
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 0.11236
+  colliders: 24
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.28858
+  - 0.3182
+  - 0.23928
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/box.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_box.usd
+yubi_real2sim_cup:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: cup
+  centre_offset:
+  - -1.0e-05
+  - -3.0e-05
+  - 0.0421
+  colliders: 38
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.07312
+  - 0.07317
+  - 0.085
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/cup.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_cup.usd
+yubi_real2sim_lan:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: lan_cable
+  centre_offset:
+  - -0.0
+  - -0.0
+  - 0.00589
+  colliders: 10
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.09943
+  - 0.10707
+  - 0.01178
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/lan.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_lan.usd
+yubi_real2sim_pen:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: pen
+  centre_offset:
+  - 0.0
+  - 0.0
+  - 0.00882
+  colliders: 2
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.01783
+  - 0.1465
+  - 0.01765
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/pen.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_pen.usd
+yubi_real2sim_plate:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: plate
+  centre_offset:
+  - -1.0e-05
+  - -0.0
+  - 0.00949
+  colliders: 20
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.18
+  - 0.18
+  - 0.02029
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/plate.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_plate.usd
+yubi_real2sim_tape:
+  approximation:
+  - convex hulls of YUBI-Real2Sim's CoACD collision parts
+  category: tape
+  centre_offset:
+  - -0.0
+  - 0.0
+  - 0.02586
+  colliders: 17
+  domain: unlisted
+  license: Apache-2.0 (AI Robot Association; airoa-org/yubi-real2sim-assets)
+  native_extent:
+  - 0.08046
+  - 0.08064
+  - 0.05172
+  source: airoa-org/yubi-real2sim c1d5d41 robosuite_env/assets/tape.xml
+  usd: ${REALM_REPO}/custom_assets/yubi_real2sim/yubi_real2sim_tape.usd
