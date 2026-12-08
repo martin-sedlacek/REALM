@@ -2,7 +2,8 @@
 
 ``LegacyTaskProgression`` (end of file) is the scorer of ``main`` at 91ca724, verbatim apart from its name and one
 deliberate rule change (1.5.0, upstream issue #54): ROTATED also requires the object not tipped since the reset and
-released (``check_rotated``). The
+released (``check_rotated``); put's MOVE_CLOSE measures to the target's box (``check_move_close``, issue #51);
+open_drawer's TOUCH_AND_MOVE_JOINT needs the drawer opened (the live predicate). The
 legacy default path (``vectorized_scoring`` off: the scalar ladder for one env,
 batch status plus per-env checks for more) is the reference; every comparison is exact equality.
 Random frames drive random stage sequences: holds, stages that pass and then fail again, LIFT without
@@ -469,6 +470,10 @@ class LegacyTaskProgression:
     def check_move_close(self, state):
         if self.target_name is None:
             raise ValueError(f"{self.task_type}: MOVE_CLOSE needs a target object")
+        if self.task_type == "put":
+            mo, target = state.obj(self.main_name), state.obj(self.target_name)
+            nearest = np.clip(mo.position, target.aabb_min, target.aabb_max)
+            return bool(predicates.within(mo.position, nearest, predicates.MOVE_CLOSE_DISTANCE))
         return predicates.move_close(state, self.main_name, self.target_name)
 
     def check_place_into(self, state):

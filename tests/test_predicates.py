@@ -253,8 +253,9 @@ def test_open_drawer_ladder_uses_measured_initial_openness():
     tp.reset(closed)
     assert tp.init_openness_fraction == 0.0
     touch = {"drawer": 1.0}
-    assert tp.update(state([box("drawer", c, ext, joint_pos=0.0, joint_limits=lim)], robot_force=touch)) == pytest.approx(0.4)
-    assert tp.update(state([box("drawer", c, ext, joint_pos=0.06, joint_limits=lim)])) == pytest.approx(0.6)
+    # touch alone earns REACH only: TOUCH_AND_MOVE_JOINT needs the drawer opened while touched (since 1.5.0)
+    assert tp.update(state([box("drawer", c, ext, joint_pos=0.0, joint_limits=lim)], robot_force=touch)) == pytest.approx(0.2)
+    assert tp.update(state([box("drawer", c, ext, joint_pos=0.06, joint_limits=lim)], robot_force=touch)) == pytest.approx(0.6)
     assert tp.update(state([box("drawer", c, ext, joint_pos=0.29, joint_limits=lim)])) == pytest.approx(1.0)
     # REACH on drawers is touch-only: fingers next to the cabinet centre do not count
     tp2 = TaskProgression("open_drawer", "drawer", None)
@@ -351,7 +352,8 @@ def test_container_variants_are_stricter_than_inside():
 
 def test_touch_and_moved_joint_keeps_the_1x_asymmetry():
     # open_drawer: touching and not closed further by JOINT_MOVE_THRESHOLD (no motion required)
-    assert P.touched_and_moved_joint(True, 0.0, 0.0, "open_drawer")
+    assert P.touched_and_moved_joint(True, 0.05, 0.0, "open_drawer")
+    assert not P.touched_and_moved_joint(True, 0.0, 0.0, "open_drawer")     # touch alone: not since 1.5.0
     assert not P.touched_and_moved_joint(True, 0.0, 0.05, "open_drawer")
     assert not P.touched_and_moved_joint(False, 0.5, 0.0, "open_drawer")
     # close_drawer: touching and closed by more than JOINT_MOVE_THRESHOLD

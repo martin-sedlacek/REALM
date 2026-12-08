@@ -131,7 +131,7 @@ stages reached. Thresholds live in `realm/config/shared.py` and `realm/environme
 | TOUCH / GRASP | Every finger touching; GRASP also needs normalised closure >= 0.25 |
 | LIFT_* | The lowest point risen and the object moved: LIFT_SLIGHT 1 cm / 5 cm, LIFT_LARGE 3 cm / 10 cm; with the grasp held |
 | ROTATED | Table-plane heading change > 1.1 rad, the object not tipped more than 20 deg from its reset attitude and released |
-| MOVE_CLOSE | Within 0.125 m of the target centre |
+| MOVE_CLOSE | Within 0.125 m of the target centre; for `put`, of the target's box |
 | PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame (Simulation truth) |
 | Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold |
 | MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |

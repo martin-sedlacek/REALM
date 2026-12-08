@@ -374,9 +374,16 @@ def _target_position(x, r):
     return target
 
 
+#: Task types whose MOVE_CLOSE measures to the target's box, not its origin, unless ``rubric.move_close_to`` says
+#: otherwise: a container wider than MOVE_CLOSE_DISTANCE could hold the object out of reach of its origin, and the
+#: ladder then never reads PLACE_INTO (upstream issue #51).
+MOVE_CLOSE_TO_BOX_TASK_TYPES = frozenset({"put"})
+
+
 def _move_close(x, ref, r, pending):
     p = x.main_position()
-    if r.opts.get("move_close_to") == "aabb":  # distance to the target's box, not its origin
+    default = "aabb" if r.task_type in MOVE_CLOSE_TO_BOX_TASK_TYPES else "origin"
+    if r.opts.get("move_close_to", default) == "aabb":  # distance to the target's box, not its origin
         box = x.target_box()
         return P.within(p, np.clip(p, box[..., 0, :], box[..., 1, :]), MOVE_CLOSE_DISTANCE)
     return P.within(p, _target_position(x, r), MOVE_CLOSE_DISTANCE)
@@ -572,7 +579,7 @@ STAGE_INPUTS: dict[str, frozenset] = {
     **{stage: frozenset({"main", "boxes"}) for stage in LIFT_THRESHOLDS},
     "ROTATED": frozenset({"main", "contact"}),
     "PUSH": frozenset({"main", "contact"}),
-    "MOVE_CLOSE": frozenset({"main", "target"}),
+    "MOVE_CLOSE": frozenset({"main", "target", "boxes"}),
     "PLACE_INTO": frozenset({"boxes", "contact", "frame"}),   # + "support" under place_check: on
     "PLACE_ONTO": frozenset({"boxes", "contact", "frame"}),
     "POUR": frozenset({"main", "target", "contact"}),

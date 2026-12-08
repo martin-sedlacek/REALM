@@ -273,12 +273,14 @@ def joint_stage(stage: str, openness):
 
 def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
                             threshold: float = JOINT_MOVE_THRESHOLD):
-    """TOUCH_AND_MOVE_JOINT: touching, and ``init - openness`` below (open) / above (close) ``threshold``.
+    """TOUCH_AND_MOVE_JOINT: touching, and the joint moved the task's way by more than ``threshold``: opened
+    (``init - openness`` below ``-threshold``) / closed (above ``threshold``). 1.x tested ``init - openness < threshold``
+    for open_drawer, which a drawer that has not moved passes: touch alone earned the stage.
     turn_faucet's (either way) is :func:`joint_moved` by ``threshold``, in realm/environments/ladder.py."""
     delta = _f(init_openness) - _f(openness)
     touching = np.asarray(touching, bool)
     if task_type == "open_drawer":
-        return _out(touching & (delta < threshold))
+        return _out(touching & (delta < -threshold))
     if task_type == "close_drawer":
         return _out(touching & (delta > threshold))
     raise NotImplementedError(f"TOUCH_AND_MOVE_JOINT is undefined for task_type {task_type!r}")

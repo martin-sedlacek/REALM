@@ -171,6 +171,7 @@ class Case:
 # --------------------------------------------------------------------------------------------------------------
 BLOCK = (0.03, 0.03, 0.03)            # put_green_block_into_bowl's cube
 BOWL = (0.2, 0.2, 0.0715)             # its bowl: a round container read as a square box
+BOX = (0.2861, 0.2303, 0.1361)        # put_banana_into_box's box
 CUBE = (0.03, 0.03, 0.03)             # stack_cubes (both cubes)
 SPOON = (0.19, 0.0348, 0.0135)        # pick_spoon's teaspoon, long axis x
 BOTTLE = (0.0603, 0.0603, 0.17)       # pick_water_bottle, standing
@@ -257,8 +258,10 @@ CASES = (
          True, lambda: _drawer("open_drawer", "REACH", droid_drawer(0.0, touching=True))),
     # TOUCH_AND_MOVE_JOINT, the drawers (by direction; the reference is the planned openness)
     Case("TOUCH_AND_MOVE_JOINT", "motion required? (open_drawer)", "touching the cabinet, the drawer not moved "
-         "(closed by less than JOINT_MOVE_THRESHOLD 0.025: the 1.x rule)", True,
+         "(1.x credited it; since 1.5.0 the drawer must open by more than JOINT_MOVE_THRESHOLD 0.025)", False,
          lambda: _drawer("open_drawer", "TOUCH_AND_MOVE_JOINT", droid_drawer(0.0, touching=True))),
+    Case("TOUCH_AND_MOVE_JOINT", "how much motion? (open_drawer)", "touching, the drawer pulled 3 % of its range open",
+         True, lambda: _drawer("open_drawer", "TOUCH_AND_MOVE_JOINT", droid_drawer(0.03, touching=True))),
     Case("TOUCH_AND_MOVE_JOINT", "contact required? (open_drawer)", "drawer pulled 30 % open, nothing touching",
          False, lambda: _drawer("open_drawer", "TOUCH_AND_MOVE_JOINT", droid_drawer(0.3))),
     Case("TOUCH_AND_MOVE_JOINT", "how much motion? (close_drawer)", "touching, the drawer pushed in 3 % of its "
@@ -339,6 +342,9 @@ CASES = (
          lambda: _put("MOVE_CLOSE", droid_snapshot(_block((0.12, 0.0)), _bowl()))),
     Case("MOVE_CLOSE", "into the target required?", "main held 12 cm straight above the bowl's centre", True,
          lambda: _put("MOVE_CLOSE", droid_snapshot(_block((0.0, 0.0), 0.12 + 0.0357 - 0.015), _bowl()))),
+    Case("MOVE_CLOSE", "measured to the container's box? (issue #51)", "main resting in a corner of "
+         "put_banana_into_box's box (28.6 x 23 cm), 14.7 cm from its centre", True,
+         lambda: _put("MOVE_CLOSE", droid_snapshot(_block((0.11, 0.085), 0.005), resting("target", (0.0, 0.0), BOX)))),
     # PLACE_INTO (put: no place_check; the bowl's measured cavity in its own frame, supported, released)
     Case("PLACE_INTO", "inside the container required?", "block on the table outside the round bowl, diagonally "
          "next to it (its nearest edge 10.5 cm from the bowl axis, rim radius 10 cm): inside the bowl's square box",

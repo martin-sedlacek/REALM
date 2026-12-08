@@ -5,7 +5,9 @@ DROID ladder: StageLadder, Snapshot, DROID_STAGES, DroidScorer, DroidWaveScorer)
 change, listed here: a change here changes what "equal to the scorer it replaced" means.
 
 Deliberate rule changes since the copy (1.5.0, upstream issues #50 / #54): ROTATED also requires the object not tipped
-since the reset and released; LIFT_LARGE's height comes from the live LIFT_LARGE_THRESHOLDS (3 cm). Only the import block differs (the shared engine's Rubric, copied
+since the reset and released; LIFT_LARGE's height comes from the live LIFT_LARGE_THRESHOLDS (3 cm). Since 1.5.0
+(upstream issue #51) put's MOVE_CLOSE measures to the target's box; open_drawer's TOUCH_AND_MOVE_JOINT needs the drawer
+opened (the live predicate). Only the import block differs (the shared engine's Rubric, copied
 beside it, left with the shared engine). It calls the live ``realm.environments.predicates``, to which P6s2a only
 added functions (``tilted``, ``joint_moved``).
 
@@ -248,6 +250,9 @@ def _push(s, ref, o, pending):
 def _move_close(s, ref, o, pending):
     if s.target is None:
         raise ValueError(f"{o.task_type}: MOVE_CLOSE needs a target object")
+    if o.task_type == "put":
+        target = s.target
+        return P.within(s.main.position, np.clip(s.main.position, target.aabb_min, target.aabb_max), MOVE_CLOSE_DISTANCE)
     return P.within(s.main.position, s.target.position, MOVE_CLOSE_DISTANCE)
 
 

@@ -217,13 +217,10 @@ def stage_rows(stages, state) -> list:
                              f"wall margin {CONTAINER_WALL_MARGIN} m applies only under place_check: on"))
         elif stage == "TOUCH_AND_MOVE_JOINT" and state["task_type"] in DRAWER_TASK_TYPES:
             # the reference openness is the planned one (construction): the delta at the episode start is zero
-            if state["task_type"] == "open_drawer":
-                rows.append(_row(stage, "plan-conservative", touch, f"contact, closed by < {JOINT_MOVE_THRESHOLD}",
-                                 "touch", "no motion needed: delta 0 < threshold (the 1.x rule)"))
-            else:
-                margin, binding = _conjunction(dict(touch=touch, closed_by=JOINT_MOVE_THRESHOLD))
-                rows.append(_row(stage, "construction", margin, f"contact, closed by > {JOINT_MOVE_THRESHOLD}",
-                                 binding, "reference openness captured at the episode start"))
+            moved = "opened_by" if state["task_type"] == "open_drawer" else "closed_by"
+            margin, binding = _conjunction({"touch": touch, moved: JOINT_MOVE_THRESHOLD})
+            rows.append(_row(stage, "construction", margin, f"contact, {moved.replace('_', ' ')} > {JOINT_MOVE_THRESHOLD}",
+                             binding, "reference openness captured at the episode start"))
         elif stage in JOINT_STAGE_THRESHOLDS:
             op, threshold = JOINT_STAGE_THRESHOLDS[stage]
             openness = state.get("openness", 0.0)

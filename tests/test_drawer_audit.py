@@ -47,8 +47,8 @@ def test_drawer_stage_margins():
     opened = _rows("open_drawer", 0.2, 0.0)
     assert opened["OPEN_JOINT_SMALL"]["margin"] == pytest.approx(OPEN_JOINT_SMALL)
     assert opened["TOUCH_AND_MOVE_JOINT"]["margin"] == pytest.approx(0.2)
-    # the 1.x rule: open_drawer's TOUCH_AND_MOVE_JOINT is met by touch alone (closed by less than the threshold)
-    assert _rows("open_drawer", -0.001, 0.0)["TOUCH_AND_MOVE_JOINT"]["satisfied"]
+    # since 1.5.0 open_drawer's TOUCH_AND_MOVE_JOINT needs the drawer opened, not touch alone
+    assert not _rows("open_drawer", -0.001, 0.0)["TOUCH_AND_MOVE_JOINT"]["satisfied"]
     closing = _rows("close_drawer", -0.001, 1.0)
     assert closing["TOUCH_AND_MOVE_JOINT"]["margin"] == pytest.approx(JOINT_MOVE_THRESHOLD)
     assert not closing["TOUCH_AND_MOVE_JOINT"]["satisfied"]

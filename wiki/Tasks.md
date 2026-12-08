@@ -23,13 +23,13 @@ of stages reached (How an episode runs).
 | `GRASP` | both fingers touch it and the gripper has closed on it |
 | `LIFT_SLIGHT` | lifted a few centimetres |
 | `LIFT_LARGE` | grasped and held off the table (3 cm) |
-| `MOVE_CLOSE` | carried next to the target |
+| `MOVE_CLOSE` | carried next to the target (for `put`: within 0.125 m of the target's box) |
 | `PLACE_INTO` | released on or inside the target (held for the task's hold steps) |
 | `PLACE_ONTO` | released on top of the target (on its surface when the target is laid on its side or measured) |
 | `ROTATED` | turned past the threshold, left standing and released |
 | `TOUCH` | touched |
 | `TOGGLED_ON` | the switch or lamp is on |
-| `TOUCH_AND_MOVE_JOINT` | touched (1.x rule: touch alone earns it; the joint need not move) |
+| `TOUCH_AND_MOVE_JOINT` | touched while the joint moves the task's way by more than 2.5 % of its range |
 | `OPEN_JOINT_SMALL` | opened a little |
 | `OPEN_JOINT_LARGE` | opened most of the way |
 | `OPEN_JOINT_FULL` | fully open |
@@ -131,7 +131,7 @@ The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`),
 - **Ladder:** `open_drawer`: REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL
 - **Objects:** drawer
 - **Refused settings:** `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ`
-- **No-skill credit:** touching the cabinet earns REACH and TOUCH_AND_MOVE_JOINT (the stage needs no joint motion: the 1.x rule); a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (R1.6, measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (R1.4, PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
+- **No-skill credit:** touching the cabinet earns REACH; a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (R1.6, measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (R1.4, PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
 - **Config:** `realm/config/tasks/REALM_DROID10_TWIN/open_drawer/default.yaml`
 
 ### 9. `close_drawer`
