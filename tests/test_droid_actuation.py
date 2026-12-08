@@ -116,7 +116,7 @@ def test_actuator_overrides_layer_engine_first_then_the_robot_spec():
 
 def test_physx_solver_iterations_state_what_the_gpu_solver_runs():
     """The GPU solver runs the scene maximum, the objects' 16/1: the former 8/0 measured bit-identical to 16/1
-    in every probe cell (Q30, acd06d5). A change here is a PhysX + Kit re-baseline (32/1 moves hold/sweep)."""
+    in every probe cell (acd06d5). A change here is a PhysX + Kit re-baseline (32/1 moves hold/sweep)."""
     assert (robot_cfg.PHYSX_POSITION_ITERATIONS, robot_cfg.PHYSX_VELOCITY_ITERATIONS) == (16, 1)
 
 

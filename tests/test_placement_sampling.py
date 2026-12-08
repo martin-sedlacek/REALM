@@ -698,7 +698,7 @@ def test_support_region_on_a_turned_top_samples_only_on_the_table():
         for cfg in placed:
             x, y = cfg["position"][:2]
             assert _corners_on_table(x, y, 0.04, 0.03, margin=SUPPORT_EDGE_MARGIN - 1e-9), (seed, cfg)
-        # the same draws on the bounding box (the rule until 2026-11-11) leave the table
+        # the same draws on the bounding box (the former rule) leave the table
         boxed = place_within(whole, cfgs(), np.random.default_rng(seed), main_object_names=[], support=tuple(support))
         off_the_table += sum(not _corners_on_table(*cfg["position"][:2], 0.04, 0.03) for cfg in boxed)
     assert off_the_table > 20

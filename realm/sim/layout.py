@@ -227,10 +227,9 @@ SPAWN_ROLES = ("surface", "immutable")
 
 
 def _lights_signature(spec: EnvSpec, light_in_place: bool) -> tuple:
-    """(per-env lights, scene-wide lights) a built scene fixes. Under a light draw (V-LIGHT) on a preset that takes a
-    draw in place (``SimPreset.light_in_place``) a light's intensity and colour are the draw's, which a kept scene
-    takes as light writes (``DroidReader.rebind``, ``realm.sim.relight``): the signature keeps each light's nominal
-    intensity and that a draw is present, not the draw. Elsewhere the drawn values are spawn-time."""
+    """(per-env lights, scene-wide lights) a built scene fixes. On a preset that takes a V-LIGHT draw in place the
+    signature keeps each light's nominal intensity and whether a draw is present, not the draw itself (a kept scene
+    takes it as light writes); elsewhere the drawn values are spawn-time."""
     draw = spec.extras.get("light")
     if not draw or not light_in_place:
         return tuple(light_signature(light) for light in per_env_lights(spec)), global_lights(spec)
@@ -267,8 +266,8 @@ def _contact_objects(plan: ScenePlan) -> tuple:
 
 def reusable(built: ScenePlan, plan: ScenePlan, *, light_in_place: bool) -> bool:
     """Whether the scene built for ``built`` can be rebound to ``plan``: the same spawn-time signature per env, and
-    contact sensors that filter every main object of ``plan`` and its target (an SB-NOUN wave whose mains the build
-    did not filter rebuilds). ``light_in_place`` (``SimPreset.light_in_place``): another V-LIGHT draw rebinds."""
+    contact sensors that filter every main object of ``plan`` and its target. ``light_in_place``: another V-LIGHT
+    draw rebinds."""
     if built.num_envs != plan.num_envs or not all(
             _env_signature(a, light_in_place) == _env_signature(b, light_in_place)
             for a, b in zip(built.env_specs, plan.env_specs)):
@@ -376,10 +375,9 @@ def world_compositions(layout: SceneLayout) -> tuple:
 
 
 def physx_world_order(layout: SceneLayout) -> list:
-    """The order in which a mixed PhysX wave's envs come out of Isaac Lab 47.2's clone (B1, Q-R26): one source env per
-    combination in first-seen order, then each combination's remaining envs, by combination. Fitted on 11 GPU cells
-    (r15 lane A r2_x/q26_*), where an env whose position in this order is not its own index lost every robot
-    contact while the robot carried the self-contact FilteredPairs. A uniform wave's order is the identity."""
+    """The order in which a mixed PhysX wave's envs come out of Isaac Lab 47.2's clone (B1): one source env per
+    combination in first-seen order, then each combination's remaining envs. An env placed off its own index loses
+    every robot contact (B1). A uniform wave's order is the identity."""
     groups: dict = {}
     for env, combination in enumerate(layout.env_layout):
         groups.setdefault(combination, []).append(env)
@@ -389,7 +387,7 @@ def physx_world_order(layout: SceneLayout) -> list:
 
 def multi_env_variants(layout: SceneLayout) -> list:
     """Keys of object prototypes that are a variant (their name has several prototypes) and span more than one env:
-    the B1 structure (Q-R26). ``build_layout(plan, split_varying=True)`` leaves none."""
+    the B1 structure. ``build_layout(plan, split_varying=True)`` leaves none."""
     return [p.key for p in layout.objects if p.num_variants > 1 and len(p.env_ids) > 1]
 
 

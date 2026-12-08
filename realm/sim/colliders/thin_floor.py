@@ -1,38 +1,28 @@
-"""Thin-floor placement receivers on PhysX: the receiver contact-offset rule (A-R43; maintainer, 2026-11-29: "Yes, X = 7 mm").
+"""Thin-floor placement receivers on PhysX: the receiver contact-offset rule (pure numpy).
 
-PhysX resolves an object released into a receiver whose floor or wall is thin against one physics step's travel
-plus the contact shell through that floor: the object ends under the floor or is flung, in bands set by the landing
-phase within the step. PhysX makes a contact when two shapes are closer than the SUM of their contact offsets, so the
-margin sits on the receiver alone and no object's attributes change:
+PhysX lets an object released into a receiver with a thin floor or wall travel through it in one step (it ends under
+the floor or is flung). PhysX makes a contact when two shapes are closer than the sum of their contact offsets, so the
+receiver alone gets a larger offset and no object changes:
 
     contact_offset = V_REF_MPS x dt - thickness + MARGIN_M      where thickness < THIN_X_M (never lowered)
 
-The shipped constants, one each (no cap, no per-receiver value):
-
-- ``THIN_X_M`` = 7 mm: receivers measured thinner than this get the rule;
-- ``MARGIN_M`` = 2.5 mm;
-- ``V_REF_MPS`` = sqrt(2 g 0.15 m) = 1.716 m/s: a 150 mm free fall, the R5.3 reference's release;
-- ``dt``: the scene's physics step (1/120 s on DROID: the put_banana box, 1.76 mm, gets 15.04 mm).
-
-Scope: placement targets (role "target") only; PhysX only (``AUTHORS_OFFSET``: Newton measures the same and authors
-nothing). ``thickness``: the thinner of the receiver's collider floor (median over its central open area) and walls
-(at mid height), measured on the spawned colliders: no names. Pure numpy: the stage side is
-``realm.sim.spawn_normalize.apply_thin_floor_rule``. Measurements: wiki/Simulation-Truth.md (thin-floor row),
-remainders in wiki/Known-Issues.md.
+Applies to placement targets (role "target") on PhysX only (``AUTHORS_OFFSET``). ``thickness`` is the thinner of the
+spawned collider's floor and walls (:func:`floor_wall_thickness`); the stage side is
+``realm.sim.spawn_normalize.apply_thin_floor_rule``. On DROID (dt 1/120 s) the put_banana box, 1.76 mm thick, gets
+15.04 mm.
 """
 from __future__ import annotations
 
 import numpy as np
 
 G = 9.81
-REF_FALL_M = 0.15
+REF_FALL_M = 0.15                  # the reference release: a 150 mm free fall, 1.716 m/s
 V_REF_MPS = float(np.sqrt(2 * G * REF_FALL_M))
-#: A-R45: 2.5 mm keeps the box drop at 0/262 severe and the wall slide at 0/96 (5 mm: 7/16 slides fell through and
-#: flung the box; 0 mm: one box flung at 1.0 m/s).
+#: 2.5 mm: no severe box drop in 262 and no wall slide failure in 96 (5 mm and 0 mm both failed).
 MARGIN_M = 0.0025
-#: Receivers measured thinner than this get the rule: every receiver swept up to 6.5 mm failed on PhysX (A-R43).
+#: Receivers measured thinner than this get the rule (every receiver up to 6.5 mm failed on PhysX).
 THIN_X_M = 0.007
-#: Which engines author the rule's offset (data, not a branch): PhysX; Newton keeps its own margin and gap.
+#: Which engines author the rule's offset; Newton keeps its own margin and gap.
 AUTHORS_OFFSET = {"physx": True, "newton": False}
 FLOOR_AREA_FRACTION = 0.5
 FLOOR_SAMPLES = 9

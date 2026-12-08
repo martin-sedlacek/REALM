@@ -14,12 +14,9 @@ from __future__ import annotations
 
 import numpy as np
 
-# The tuning below is DROID's (Khazatsky et al., "DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset",
-# arXiv 2403.12945; platform code https://github.com/droid-dataset/droid, droid/robot_ik/): the per-step limits,
-# the control rate and the effector parameters are the values DROID's real Franka is driven with, kept as numbers
-# so REALM's EE control matches it. REGULARIZATION_WEIGHT, JOINT_LIMIT_VELOCITY_SCALE, NULLSPACE_GAIN and the
-# iteration counts equal DM Robotics 0.10.0's ControlParams defaults; they are stated so the solve does not move
-# with a default.
+# The tuning below is DROID's real-Franka values (arXiv 2403.12945; github.com/droid-dataset/droid, droid/robot_ik/).
+# REGULARIZATION_WEIGHT, JOINT_LIMIT_VELOCITY_SCALE, NULLSPACE_GAIN and the iteration counts equal DM Robotics
+# 0.10.0's defaults, stated so the solve does not move with a default.
 
 #: Largest joint displacement per control step [rad], per joint; its maximum normalises joint commands.
 RELATIVE_MAX_JOINT_DELTA = np.array([0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2])

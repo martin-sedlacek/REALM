@@ -1,4 +1,4 @@
-"""R3.4 render-on-demand fidelity on GPU (measurement only): ``examples/02_evaluate.py`` with the debug policy, its
+"""Render-on-demand fidelity on GPU (measurement only): ``examples/02_evaluate.py`` with the debug policy, its
 query frames and physics state recorded, and the host comparison of three such runs.
 
     # in the container, from the repo root (/app); <args> are 02_evaluate.py's (--model_type debug ...)
@@ -6,26 +6,10 @@ query frames and physics state recorded, and the host comparison of three such r
     # host: on-demand run against two every-step runs (--no-render_on_demand) of the same plan
     python -m tooling.render.rod_shim compare --every A --every2 B --od C --preset physx
 
-What the run records (``ROD_FRAMES``):
-
-* ``q<t>_e<i>.npz`` at every policy query of envs 0 and N-1: the policy's images (``base``, ``wrist``) and the robot
-  state handed to the query; ``t`` is the policy step the query's chunk starts at;
-* ``s<t>.npz`` at every rendered step: every env's object positions / quaternions and the step index (the physics
-  state the on-demand and the every-step run must share);
-* ``ROD_OUT``: one JSON line per control step (duration, render flag, passes).
-
-``ROD_WIGGLE=1`` sweeps the seven arm joints (0.25 rad, period 64 steps) so the scene moves between queries.
-
-What it wraps, in its own process only (a ``sys.meta_path`` finder installed by :func:`run`, never at import):
-``realm.inference.client._DebugAdapter.__init__`` / ``infer`` (the debug policy: records the query, keeps the first
-``--horizon`` rows, applies the sweep) and ``realm.environments.env.Env.step`` (times the step and records the
-physics state on rendered steps; the step itself runs unchanged). Importing this module patches nothing
-(``tests/test_rod_shim.py``), and no REALM code path imports it.
-
-The comparison (A-R72.1): per camera, the largest mean absolute pixel difference over the common query steps of
-``od`` against ``every`` must not exceed that of ``every2`` against ``every`` (the noise floor of two every-step
-renders); the physics state at every query step equal at atol 0 on PhysX (the runs use ``--deterministic``), and on
-Newton the outcomes (per rollout stage and success in the reports) equal.
+Writes ``q<t>_e<i>.npz`` per policy query (images, robot state), ``s<t>.npz`` per rendered step (object poses) and
+``ROD_OUT`` step lines. ``ROD_WIGGLE=1`` sweeps the arm joints. Patches are installed by :func:`run` in this process
+only; importing the module patches nothing (``tests/test_rod_shim.py``). Pass: per camera, ``od`` vs ``every`` is
+within the ``every2`` vs ``every`` noise floor, and physics state matches (PhysX: exactly; Newton: outcomes).
 """
 from __future__ import annotations
 
@@ -189,8 +173,7 @@ def pixel_mad(a, b) -> float:
 
 
 def frame_diffs(run_a: Path, run_b: Path) -> dict:
-    """{camera: [MAD per common query file]} between two runs' ``frames`` (the reset query q0000 excluded: both runs
-    render it the same way)."""
+    """{camera: [MAD per common query file]} between two runs' ``frames`` (q0000 excluded)."""
     import numpy as np
 
     out = {}
@@ -236,7 +219,7 @@ def outcomes(cell: Path) -> list:
 
 
 def compare(every: Path, every2: Path, od: Path, preset: str, frames="rod/frames") -> dict:
-    """The A-R72.1 verdict of one preset's three cells (each a lane-A cell directory, frames under ``frames``)."""
+    """The verdict of one preset's three cells (each a cell directory, frames under ``frames``)."""
     fa, fb, fc = (Path(d) / frames for d in (every, every2, od))
     floor, ondemand = frame_diffs(fa, fb), frame_diffs(fa, fc)
     cams = {}

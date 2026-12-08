@@ -1,12 +1,9 @@
 """MuJoCo-Warp's dense-Jacobian DOF limit, checked before ``SolverMuJoCo`` builds: a readable refusal, not its traceback.
 
-Under ``--deterministic``, ``newton_cfg._deterministic_mjwarp_cfg_class`` pins ``jacobian="dense"`` (sparse overflows
-the deterministic sort; without the flag the solver keeps MuJoCo's ``auto`` and has no such limit), and
-MuJoCo-Warp's ``put_model`` refuses a dense model above ``DENSE_NV_MAX`` DOF (mujoco_warp/_src/io.py, the ``nv_max``
-check). The scene's DOF count is known from the Newton model before the solver converts it: this module counts it the
-way ``SolverMuJoCo`` selects joints (solver_mujoco.py ``_convert_to_mjc``: world 0 and the global world -1 when worlds
-are separate) and raises :class:`DenseDofLimitError` naming the cell first. Cells at or under the limit are unchanged.
-Host-importable: ``newton_velocity_limit``'s ``SolverMuJoCo.__init__`` wrapper calls :func:`require_dense_nv` first.
+``--deterministic`` pins ``jacobian="dense"`` (sparse overflows the deterministic sort), and MuJoCo-Warp's
+``put_model`` refuses a dense model above ``DENSE_NV_MAX`` DOF. This module counts the DOFs the way ``SolverMuJoCo``
+selects joints (world 0 and the global world -1) and raises :class:`DenseDofLimitError` naming the cell first.
+Host-importable.
 """
 from __future__ import annotations
 

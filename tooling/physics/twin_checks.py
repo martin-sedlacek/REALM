@@ -1,9 +1,6 @@
-"""Host-testable rules that decide whether a saved perturbation plan took effect in a Newton cell.
+"""Host-testable rules that decide whether a saved perturbation plan took effect in a twin cell (numpy only).
 
-Every rule is driven by the plan: which field a setting owns is read from the plan diff against the
-same task's unperturbed plan, and the runtime side compares simulator read-backs with the plan's own
-numbers. Nothing here names an object, a task or a scene. numpy only (the camera geometry is
-realm.environments.view_rules, shared with the planners).
+Every rule is driven by the plan diff against the same task's unperturbed plan; nothing names an object, task or scene.
 """
 from __future__ import annotations
 
@@ -32,12 +29,10 @@ PLAN_POSE_ATOL = 1e-9
 #: sRGB luminance weights; a light draw is expected to change image brightness by scale x luma(colour).
 LUMA = (0.2126, 0.7152, 0.0722)
 LIGHT_EFFECT_MARGIN = 0.05
-#: Share of a V-VIEW-placed camera's image that may show a surface nearer than 0.10 m; more means the
-#: camera sits in or against a body. Mounted wrist cameras are exempt: DROID's shows its own gripper
-#: inside 0.10 m over 10 % of the frame.
+#: Share of a V-VIEW-placed camera's image that may be nearer than 0.10 m (more: the camera is in a body).
+#: Wrist cameras are exempt: DROID's sees its gripper over 10 % of the frame.
 NEAR_FIELD_LIMIT = 0.10
-#: Speed (m/s) above which a body the plan holds fixed is being integrated as a free body. A static or
-#: kinematic body reads exactly zero; one solver step of gravity at 480 Hz already reads 0.02.
+#: Speed (m/s) above which a body the plan holds fixed is integrated as free (one 480 Hz gravity step reads 0.02).
 FIXED_BODY_SPEED_MPS = 1.0e-3
 
 
@@ -61,11 +56,9 @@ def _role(spec, role):
 
 
 def plan_effect(kind, base, cell):
-    """What the saved plan changes against the unperturbed plan of the same task, and whether that is
-    the change its setting owns. ``base`` / ``cell`` are EnvSpec dictionaries (DROID frame).
+    """What the saved plan ``cell`` changes against ``base`` (EnvSpec dicts) and whether it is its setting's change.
 
-    Returns ``dict(applied=bool, changed=[field, ...], detail=...)``. A setting whose draw reproduces
-    the unperturbed plan is not applied: the cell would be indistinguishable from Default.
+    Returns ``dict(applied, changed, detail)``; a draw that reproduces the unperturbed plan is not applied.
     """
     old, new = {o["name"]: o for o in base["objects"]}, {o["name"]: o for o in cell["objects"]}
     main, new_main = _role(base, "main"), _role(cell, "main")
@@ -117,16 +110,11 @@ camera_pixels, box_visibility = view_rules.camera_pixels, view_rules.box_visibil
 
 
 def task_visibility(boxes, cameras, depths=None, own=()):
-    """Per task object and policy camera coverage, and the cell rule: some policy camera shows the
-    main object. ``boxes``: {name: dict(role, lower, upper)}; ``depths``: {camera: sensor depth image
-    (metres along the view axis)} when the cameras rendered one; ``own``: world (lower, upper) boxes of
-    the robot's bodies.
+    """Per task object and policy camera coverage; the cell passes when some policy camera shows the main object.
 
-    Without depth the rule is the frustum (centre in view). With it the rule also needs the rendered
-    depth to agree that nothing stands in front (``view_rules.depth_visibility``): at least
-    ``view_rules.MIN_VISIBLE_FRACTION`` of the box's sample points, its centre among them. What the
-    robot's own bodies hide counts as shown (``behind_robot``), as at plan time
-    (``twin_transfer.require_visible_task``): the arm moves away."""
+    ``boxes``: {name: dict(role, lower, upper)}; ``depths``: {camera: depth image (m)} when rendered; ``own``: the robot's
+    world boxes. With depth, ``view_rules.depth_visibility`` must also agree; what the robot hides counts as shown.
+    """
     depths = depths or {}
     rows = []
     for name, box in boxes.items():
@@ -152,15 +140,13 @@ def task_visibility(boxes, cameras, depths=None, own=()):
 
 
 def sorted_extent_error(planned, measured):
-    """Largest relative mismatch between two full extents, ignoring which axis is which
-    (a body frame may permute the asset's axes)."""
+    """Largest relative mismatch of two full extents, ignoring axis order."""
     a, b = np.sort(np.asarray(planned, float)), np.sort(np.asarray(measured, float))
     return float(np.max(np.abs(a - b) / np.maximum(a, 1e-6)))
 
 
 def object_verdict(row):
-    """Whether one planned object was built as planned (existence, asset identity, scale, authored
-    pose) and whether it then stayed at its planned pose. Returns (built: bool, problems: list)."""
+    """(built, problems) of one planned object: built as planned, and still at its planned pose."""
     problems = []
     if not row.get("prim"):
         problems.append("no prim on the stage")
@@ -180,18 +166,14 @@ def object_verdict(row):
 
 
 def slender(extent) -> bool:
-    """A planned full extent that stands on a base narrower than ``SLENDER_RATIO`` of its height: it
-    tips within ``SLENDER_TIP_DEG`` of upright and may come to rest on its side after the reset drop."""
+    """Whether a planned extent's base is narrower than ``SLENDER_RATIO`` of its height (it may tip at the reset drop)."""
     extent = np.asarray(extent, float)
     return bool(extent[2] > 0 and min(extent[0], extent[1]) / extent[2] < SLENDER_RATIO)
 
 
 def displaced(row):
-    """A task object whose collision AABB centre left its planned centre after the reset settle.
-
-    A slender planned shape (:func:`slender`; VB-MOBJ can rescale a bottle to a 3 cm slab) that came
-    to rest lying down is its expected rest, not a displacement: ``tipped`` records it and the
-    support check still holds it to the table."""
+    """A task object whose collision AABB centre left its planned centre after the settle; a slender one lying
+    down is its expected rest (``tipped``), not a displacement."""
     error = row.get("reset_centre_error")
     if row.get("role") not in TASK_ROLES or error is None or tipped(row):
         return False
@@ -213,10 +195,9 @@ def tipped(row) -> bool:
 
 
 def light_image_effect(draw, default_rgb, cell_rgb):
-    """Does the head image respond to a light draw in the predicted direction?
+    """Whether the head image brightens or darkens with a light draw as predicted (scale x luma of the colour).
 
-    Predicted brightness factor: scale x luminance of the drawn colour. Tone mapping compresses the
-    response, so only its direction is required, and only when the prediction is clear of 1.
+    Tone mapping compresses the response, so only its direction is checked, and only when the prediction is clear of 1.
     """
     predicted = float(draw["scale"]) * float(np.dot(LUMA, draw["color"]))
     measured = float(np.dot(LUMA, cell_rgb) / max(float(np.dot(LUMA, default_rgb)), 1e-6))
@@ -227,16 +208,11 @@ def light_image_effect(draw, default_rgb, cell_rgb):
 
 
 def velocity_limit_limitations(joint_names, authored):
-    """Limitations of an articulated B-HOBJ cell on an engine that does not enforce the task joint's
-    velocity limit (Newton without realm.sim.newton_velocity_limit: SolverMuJoCo, Newton 1.6.1
-    solver_mujoco.py:396, ignores it). ``authored``: {joint name: the source asset's authored speed cap,
-    or None}; a joint missing from it could not be inspected. With the clamp installed the engine
-    reports enforcement and this is not consulted.
+    """Limitations of an articulated B-HOBJ cell on an engine that ignores the task joint's velocity limit.
 
-    A joint whose asset authors no cap has none on PhysX either (it reads back ~5.9e36 there and 1e6 on
-    Newton; the rocker switch peaks at 3-7 rad/s under a scripted press or slam on both engines), so
-    ``max_velocity_scale`` scales a bound nothing reaches and is a no-op on both engines: no limitation.
-    An authored cap (the drawer cabinet: 0.1 m/s) is enforced by PhysX only, and the cell stays partial.
+    Newton's SolverMuJoCo ignores it (Newton 1.6.1 solver_mujoco.py:396) unless realm.sim.newton_velocity_limit is
+    installed. A joint with no authored cap is not a limitation (nothing reaches the bound on either engine); an authored
+    cap (the drawer cabinet's 0.1 m/s) is, and the cell stays partial. ``authored``: {joint: cap or None}.
     """
     missing = sorted(name for name in joint_names if name not in authored)
     capped = {name: authored[name] for name in joint_names if authored.get(name) is not None}
@@ -256,8 +232,7 @@ def body_owner(body, prefixes):
 
 
 def fixed_body_motion(bodies, movable, robot="/Robot"):
-    """Monitor rows of bodies that move although the plan leaves them fixed: every simulated body that
-    is neither the robot's nor a movable plan object's (furniture, fixtures, scenery authored in place)."""
+    """Monitor rows of bodies that move although the plan leaves them fixed (neither robot nor movable object)."""
     return [dict(body=row["body"], peak_level_mps=row["peak_level_mps"]) for row in bodies
             if robot not in row["body"] and body_owner(row["body"], movable) is None
             and row["peak_level_mps"] > FIXED_BODY_SPEED_MPS]

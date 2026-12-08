@@ -41,7 +41,7 @@ def test_the_scene_suite_skips_every_refused_task_by_name_and_runs_the_rest():
 
 
 def test_robot_task_lists_are_data_and_park_the_drawers_for_every_robot_but_droid():
-    "The gate reads robot data (realm/config/robot_tasks.yaml); DROID executes the drawers (R1.7), no other robot."
+    "The gate reads robot data (realm/config/robot_tasks.yaml); DROID executes the drawers, no other robot."
     from realm.config.shared import TASK_TYPES
     from realm.environments.availability import accepted_task_types, droid_robot
     from tooling.physics.twin_matrix import ROBOTS as MATRIX_ROBOTS

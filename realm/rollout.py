@@ -187,8 +187,7 @@ def droid_row(env, run, i, run_id, model_type, task, perturbation):
     succeeded = list(flags)[-1] in reached
     spec, metrics = env.plan.env_specs[i], run.metrics
     fault, reason = run.sim_fault(i, succeeded)
-    # A rollout the simulator ended (realm.stats.SIM_FAULT_STAGES) is not scored: binary_SR and task_progression
-    # are None, and realm.stats.summarize leaves it out of every statistic (tallied under ``sim_faults`` only).
+    # a sim-faulted rollout (realm.stats.SIM_FAULT_STAGES) is not scored
     return result_row(
         run_id=run_id, task=task, perturbation=perturbation, instruction=spec.instruction,
         model=model_type, robot=env.definition.name,

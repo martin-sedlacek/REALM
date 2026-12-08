@@ -65,8 +65,7 @@ def asset_contact_rows(solmix) -> np.ndarray:
 def tune_newton_contacts(geom_timeconst: float, eq_timeconst: float | None = None) -> dict:
     """Every geom at solref (geom_timeconst, 1) and NEWTON_GEOM_SOLIMP, equality rows at eq_timeconst; written arrays.
 
-    A collider whose asset authors its own contact (``mjc:solmix``, with its ``mjc:solref`` / ``mjc:solimp``: a hand's
-    pad material, realm.robots.grippers) keeps it: the one rule for every robot."""
+    A collider whose asset authors its own contact (``mjc:solmix``: a hand's pad material) keeps it."""
     model = newton_access.solver().mjw_model
     solmix = getattr(model, "geom_solmix", None)
     keep = asset_contact_rows(solmix.numpy()) if solmix is not None else np.zeros(0, bool)

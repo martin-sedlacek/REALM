@@ -1,5 +1,5 @@
 """Scene reuse over real plans: which consecutive DROID waves ``layout.reusable`` rebinds, and that a rebind
-never skips a spawn-time difference (plan-2 P3 step 3).
+never skips a spawn-time difference.
 
 Every executable twin task x every perturbation x both engines, three waves of four as ``realm.eval`` plans
 them (wave size, background, ``engine_plan``, ``wave_plans``), each wave compared with the plan its scene was
@@ -50,8 +50,8 @@ LIGHT_DRAW = {".lights[*].intensity", ".lights[*].color[*]", ".extras.light.scal
 ROLE = ".objects[*].role"
 
 #: Per perturbation: (rebinds accepted, pairs compared) over every task and both engines. Pinned so a filter or a
-#: planner change that shrinks the sweep fails here (rule 8).
-#: R1.7: the two drawer twins joined DROID's executable tasks (8 -> 10 tasks).
+#: planner change that shrinks the sweep fails here.
+#: The two drawer twins are among DROID's executable tasks (10 tasks).
 EXPECTED = {
     "Default": (40, 40), "V-AUG": (40, 40), "V-VIEW": (40, 40), "V-SC": (0, 40), "V-LIGHT": (110, 220),
     "S-PROP": (40, 40), "S-LANG": (40, 40), "S-MO": (40, 40), "S-AFF": (40, 40), "S-INT": (40, 40),
@@ -59,7 +59,7 @@ EXPECTED = {
     "VSB-NOBJ": (0, 28), "V-BG": (58, 220),
 }
 
-#: The seven kinds plan-2 names, with the verdict this file pins and why it is safe.
+#: The seven kinds, with the verdict this file pins and why it is safe.
 VERDICTS = {
     "V-BG": "one env per wave; rebinds only between consecutive waves that drew the same room (background equal)",
     "V-LIGHT": "one env per wave; on Newton + OVRTX (SimPreset.light_in_place) rebinds and writes the wave's light draw "
@@ -198,7 +198,7 @@ def test_sb_noun_rebinds_only_onto_sensors_that_filter_every_main():
 
 
 def test_case_counts():
-    assert len(_executable_tasks()) == 10      # R1.7: the drawers run on DROID
+    assert len(_executable_tasks()) == 10      # the drawers run on DROID
     assert set(EXPECTED) == set(SUPPORTED_PERTURBATIONS) and len(SUPPORTED_PERTURBATIONS) == 17
     assert set(VERDICTS) <= set(SUPPORTED_PERTURBATIONS)
 

@@ -3,22 +3,10 @@
     ./scripts/run_apptainer.sh python -u tooling/placement/support_probe.py --sim_preset newton \
         --cells put_banana_into_box:V-SC,rotate_mug:VB-MOBJ --num_envs 8 --out /logs/support.json
 
-Cameras are off (placement is physics only). Each cell is a ``build_plan`` wave of ``--num_envs``
-envs; on Newton a wave whose worlds differ structurally (V-SC, SB-VRB: per-env convex-piece counts)
-is refused, so the cell falls back to ``--num_envs`` one-env waves on consecutive seeds. Every
-non-surface object is measured after warm-up and after ``--steps`` hold steps (the arm holds its
-reset pose, gripper open). An object is
-
-    off_desk  its measured AABB top is below the desk top, or its centre left the desk's top (the
-              planner's ``surface_top``: the disc of a round table, the own rectangle of a table turned
-              off the env axes) -- on the floor, or fallen through;
-    sunk      its AABB bottom is more than 1 cm below the desk top while still over the desk (a loose
-              indicator: the measured world AABB of a rotated body is not tight, an untouched
-              banana reads -1.6 cm; ``off_desk`` is the reliable count);
-    moved     its centre is more than 3 cm (xy) from the planned centre.
-
-Prints one ``SUPPORT {...}`` JSON line per cell and a ``SUPPORT_TOTAL`` line; ``--out`` keeps the
-per-object rows.
+Each cell is one wave (or one-env waves where Newton refuses a structurally varying wave). Every non-surface object is
+measured after warm-up and after ``--steps`` hold steps and counted ``off_desk`` (below or off the desk top: the reliable
+count), ``sunk`` (bottom > 1 cm below the top; loose, rotated AABBs are not tight) or ``moved`` (> 3 cm from plan, xy).
+Prints one ``SUPPORT {...}`` line per cell and ``SUPPORT_TOTAL``; ``--out`` keeps the per-object rows.
 """
 from __future__ import annotations
 
@@ -77,8 +65,7 @@ def measure(plan, states, phase):
 
 
 def _trace_speed(env, plan, limit: float = 5.0):
-    """Debug (``REALM_TRACE_SPEED=<m/s>``): after every physics substep print each object (env, name, asset)
-    faster than ``limit`` m/s or non-finite, so the first line names the object that blows up a world."""
+    """Debug (``REALM_TRACE_SPEED=<m/s>``): print every object faster than ``limit`` or non-finite after each substep."""
     import torch
 
     h = env.h
@@ -141,8 +128,7 @@ def run_cell(task, perturbation, args, preset, catalog):
 
 
 def summary(rows, phase):
-    """Counts per phase and the rest-pose error of the objects still on the desk: settled minus planned
-    AABB-centre z (m), median and 95th percentile of its magnitude."""
+    """Counts per phase and the settled-minus-planned z error (median, p95) of the objects still on the desk."""
     sel = [r for r in rows if r["phase"] == phase]
     dz = [abs(r["dz"]) for r in sel if r.get("dz") is not None and not r["off_desk"]]
     rest = dict(dz_med=round(float(np.median(dz)), 4), dz_p95=round(float(np.percentile(dz, 95)), 4)) if dz else {}

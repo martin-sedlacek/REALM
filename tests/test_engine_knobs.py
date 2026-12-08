@@ -124,8 +124,8 @@ def test_parse_overrides():
 
 
 def test_engine_modules_read_no_environment_themselves():
-    """Every engine knob of workstream B's modules goes through EngineSettings (realm/sim/colliders.py: workstream A;
-    the grippers' module: tests/test_engine_knobs_grippers.py)."""
+    """Every engine knob of these modules goes through EngineSettings (the grippers' module:
+    tests/test_engine_knobs_grippers.py)."""
     files = ["realm/sim/presets.py", "realm/sim/newton_cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
              "realm/sim/articulation_usd.py", "realm/sim/physx_worlds.py", "realm/robots/manipulator.py",
              *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "realm/sim").glob("newton_*.py"))]

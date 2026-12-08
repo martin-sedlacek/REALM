@@ -1,4 +1,4 @@
-"""A-R15.1: REALM's mass rule is evaluated twice for every twin object: at plan time on the stored facts
+"""REALM's mass rule is evaluated twice for every twin object: at plan time on the stored facts
 (``realm.environments.masses.plan_mass``, the declared side and the plan journal) and at spawn on the file each
 preset spawns (``realm.sim.mass.plan_mass_rule`` on the spawned prim; PhysX: the shipped SimReady package, which
 PhysX then delivers exactly). They must agree within 0.2 % (:data:`TOLERANCE`); a failure prints both

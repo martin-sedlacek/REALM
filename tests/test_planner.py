@@ -458,7 +458,7 @@ def test_sb_vrb_changes_task_type_and_provides_a_target():
             if spec.task_type == "stack":
                 assert " on top of the " in spec.instruction
             assert spec.extras["sb_vrb"]["original_task_type"] == base_type
-    # push_switch: no compatible skill for push, a declared refusal (A-R1 a), not a no-op that is Default renamed
+    # push_switch: no compatible skill for push, a declared refusal, not a no-op that is Default renamed
     with pytest.raises(NotImplementedError, match="SB-VRB does not support task_type 'push'"):
         plan("push_switch", "SB-VRB")
 

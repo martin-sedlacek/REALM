@@ -29,7 +29,7 @@ def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
     monkeypatch.setenv("REALM_AUTO_DOWNLOAD", "0")
     report = validate()
     assert report["valid"], report["errors"]
-    # the 10 REALM10 twins x 17 settings (drawer twins unparked and the desk suite removed, 2026-11-11)
+    # the 10 REALM10 twins x 17 settings (drawer twins unparked, no desk suite)
     assert report["droid_cells"] + report["gated_cells"] == 170
 
 

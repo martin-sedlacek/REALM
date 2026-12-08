@@ -1,4 +1,4 @@
-"""R1.1 drawer reset audit with the cabinet USD (tooling/physics/drawer_audit.py): the drawer measured with pxr, its
+"""Drawer reset audit with the cabinet USD (tooling/physics/drawer_audit.py): the drawer measured with pxr, its
 boxes in the env frame and a sample of both drawer twins at 0 violations, nothing credited (pxr on the host or in
 the container)."""
 from __future__ import annotations

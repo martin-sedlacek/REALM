@@ -1,4 +1,4 @@
-"""R2.1 declared reference (tests/golden/r15_delivery_declared.json, tooling/physics/delivery_compare.py ``reference``):
+"""The declared reference (tests/golden/r15_delivery_declared.json, tooling/physics/delivery_compare.py ``reference``):
 it covers DROID x the ten twins x {Default, B-HOBJ} x both presets, equals this checkout's declared side, and the
 comparison rule over it reports nothing on a dump that delivers it and exactly the planted defect otherwise (host;
 the asset-authored joint and collider fields are rebuilt only where pxr is importable)."""

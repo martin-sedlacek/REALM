@@ -11,9 +11,8 @@ REPO_ENV, ASSET_ROOT_ENV, NUCLEUS_ENV = "REALM_REPO", "REALM_ASSET_ROOT", "REALM
 DEFAULT_ASSET_ROOT = "/data/realm_assets"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-#: The host's asset root (``realm_assets/``, the container's ``/data/realm_assets``) for host tools and tests:
-#: ``$REALM_ASSET_ROOT_HOST``, else ``asset_root`` of :data:`HOST_PATHS`, else the checkout's ``data/realm_assets``
-#: (``setup.sh --assets``' default data path).
+#: The host's asset root (the container's ``/data/realm_assets``) for host tools and tests: this variable, else
+#: ``asset_root`` of :data:`HOST_PATHS`, else the checkout's ``data/realm_assets``.
 HOST_ASSET_ROOT_ENV = "REALM_ASSET_ROOT_HOST"
 #: The host data roots of the cluster this checkout is developed on (``null``: none); the release cut writes nulls.
 HOST_PATHS = REPO_ROOT / "realm/config/host_paths.yaml"
@@ -42,11 +41,8 @@ def simready_dirs(folder: str, registry_root, environ: Optional[Mapping[str, str
 
 
 def realm_asset_dir(environ: Mapping[str, str]) -> Path:
-    """The object-list registry's install root (its sources, rooms, HDRIs): ``$REALM_ASSET_DIR`` when set;
-    else ``$REALM_ASSET_ROOT/realm`` when that holds ``assets/`` (``setup.sh --assets`` installs it there, and
-    ``scripts/run_apptainer.sh`` points the container at it by the same test); else the checkout's
-    ``custom_assets/realm``. One rule for host tools and the runtime, so ``realm validate --assets`` checks the
-    files a scene build loads."""
+    """The object-list registry's install root: ``$REALM_ASSET_DIR`` when set, else ``$REALM_ASSET_ROOT/realm`` when
+    that holds ``assets/``, else the checkout's ``custom_assets/realm``. Host tools and the runtime share this rule."""
     if RETIRED_ASSET_DIR_ENV in environ:
         raise RuntimeError(f"{RETIRED_ASSET_DIR_ENV} is retired: unset it (set {ASSET_DIR_ENV} only to override "
                            "$REALM_ASSET_ROOT/realm)")

@@ -1,4 +1,4 @@
-"""Host decisions of the two builders (workstream C): DROID object frames (realm.sim.frames), the object cfg's
+"""Host decisions of the two builders: DROID object frames (realm.sim.frames), the object cfg's
 pure parts (realm.sim.object_rules), the scene builder's instance map / world strategy / root poses, the spawn
 normaliser's predicates and the shared engine's step and reset rules (realm.sim.step_rules, importable
 without torch or isaaclab). Dummy inputs in, expected outputs out; the simulator adapters are owed in the container."""

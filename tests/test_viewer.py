@@ -69,7 +69,7 @@ def test_dashboard_keeps_selected_runs_when_search_hides_their_checkboxes(tmp_pa
 
 
 def test_stage_timestamps_read_as_steps_in_stage_order():
-    "Reports before P6s2b (i) hold DROID's rises as a list; since then both engines write ``{stage: first step}``."
+    "Older reports hold DROID's rises as a list; current ones (both engines) write ``{stage: first step}``."
     from tooling.realm_viewer.columns import parse_list
 
     assert parse_list("[2, 5, 9]") == [2, 5, 9]

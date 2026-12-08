@@ -17,8 +17,7 @@ from collections.abc import Iterable, Sequence
 
 from realm.config.shared import PLAUSIBLE_MASS_RATIO
 
-#: A solid-basis part whose closed mesh fills less of its hull than this is a skin over a solid (a loaf
-#: whose closed mesh is 63 cm^3): its hull counts.
+#: A solid-basis part whose closed mesh fills less of its hull than this is a skin over a solid: its hull counts.
 SOLID_MIN_FILL = 0.3
 #: Wall of an open mesh of a class without its own ``wall_m`` (m): the thinnest convex piece REALM's
 #: collider ladder keeps (``colliders.MIN_PIECE_THICKNESS_M``).
@@ -61,8 +60,7 @@ CLASSES = {k: MaterialClass(*v) for k, v in {
     "liquid_filled": (1000.0, "contents", 0.001, False, "contents"),
     "packaged": (200.0, "contents", 0.001, False, "contents"),
     "inflated": (80.0, "contents", 0.003, False, "contents"),
-    # No material known: walls of DEFAULT_WALL_M at water density, a closed mesh too (sheet), so the fallback
-    # cannot weigh an unclassified solid at kilograms (an 18 x 31 x 6 cm part: 0.5 kg, not 2.7 kg as a solid).
+    # No material known: water-density walls, a closed mesh too, so an unclassified solid is not weighed at kilograms.
     DEFAULT_CLASS: (1000.0, "mesh", DEFAULT_WALL_M, True, "unknown"),
 }.items()}
 
@@ -286,9 +284,8 @@ per-group detail; None when the body has no volume to weigh."""
 
 
 def decide_articulated_body(body: dict, hints: Sequence[str], volume_scale: float = 1.0) -> Optional[dict]:
-    """The rule for a link of an articulated object: its authored mass stands (the asset's articulation is kept as
-    authored on both engines); a link with none takes :func:`decide_body`'s estimate, the same material-class
-    decision every other body gets, instead of the engine's default density by omission."""
+    """The rule for a link of an articulated object: its authored mass stands, else :func:`decide_body`'s estimate
+    (not the engine's default density)."""
     authored = body.get("authored_kg")
     if authored and authored > 0:
         return dict(mass_kg=float(authored), estimate_kg=None, authored_kg=float(authored),
@@ -306,8 +303,7 @@ def decide(bodies: Sequence[dict], hints: Sequence[str], volume_scale: float = 1
     return total if total > 0 else None
 
 
-#: Class of a primitive body (a DROID primitive) whose task entry names no ``material`` and whose hint names no
-#: class: declared, not the water-density ``unknown``; the value census lists every body that takes it.
+#: Class of a primitive whose task entry and hint name none (declared, not the water-density ``unknown``).
 PRIMITIVE_DEFAULT_CLASS = "plastic"
 
 
@@ -328,10 +324,8 @@ def solid_geometry(shape: str, dims) -> tuple:
 
 def decide_primitive(volume_m3: float, area_m2: float, hints: Sequence[str] = (), material: Optional[str] = None,
                      authored_kg=None, default: str = PRIMITIVE_DEFAULT_CLASS) -> dict:
-    """The rule for one solid primitive body (a closed mesh of ``volume_m3`` and ``area_m2``): its class from the task
-    entry's ``material``, else what ``hints`` name (:func:`resolve_class`), else ``default``; an ``authored_kg`` is
-    kept within :data:`PLAUSIBLE_MASS_RATIO` of the estimate. :func:`decide_body`'s dict, each group's ``source``
-    saying which of the three named the class (``task entry`` / the hint's / ``declared default``)."""
+    """:func:`decide_body` for one solid primitive: class from ``material``, else ``hints``, else ``default``; each
+    group's ``source`` says which (``task entry`` / the hint's / ``declared default``)."""
     if material is not None and material not in CLASSES:
         raise ValueError(f"unknown material class {material!r} (known: {sorted(CLASSES)})")
     named = material is None and (override_class(hints) or hint_class(hints))

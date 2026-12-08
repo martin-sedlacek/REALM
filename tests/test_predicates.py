@@ -24,7 +24,7 @@ from tests.test_scoring_equivalence import droid_checks_only
 
 @pytest.fixture(autouse=True)
 def _droid_checks_only(monkeypatch):
-    """Re-pin (P6s2b (iii)-(iv)): these pins walk the 1.x ladder stage by stage with no holds and no LIFT gate;
+    """These pins walk the 1.x ladder stage by stage with no holds and no LIFT gate;
     DROID's holds and gate are pinned both ways in test_one_ladder."""
     droid_checks_only(monkeypatch)
 
@@ -372,7 +372,7 @@ def test_upright_and_toggled():
 
 def test_heading_delta_hands_scipy_writable_arrays(monkeypatch):
     """The container's scipy rejects read-only quaternion buffers (broadcast views); ROTATED crashed
-    the DROID and shared-engine rotate experts on both engines (GPU runs, 2026-11-10)."""
+    the DROID and shared-engine rotate experts on both engines."""
     real = Rotation.from_quat
 
     def strict(quat, *args, **kwargs):

@@ -1,19 +1,11 @@
-"""A41.5 evaluation-stream census (host): which cells cannot plan all the rollouts of one evaluation?
+"""Evaluation-stream census (host): which cells cannot plan all the rollouts of one evaluation?
 
     uv run python -m tooling.physics.stream_census --out tmp/p8/stream_census [--jobs 16] [--repeats 25]
     uv run python -m tooling.physics.stream_census --tasks put_banana_into_box --kinds VB-POSE
 
-The twin matrix and the plan goldens plan rollout 0 of each cell; an evaluation plans every rollout from one
-generator seeded with ``DEFAULT_SEED`` (``realm.eval`` wave by wave), so one rollout that cannot be planned stops the
-whole cell. This tool plans that stream for every cell, suite ``twin``: every robot of the twin matrix
-(``twin_matrix.ROBOTS``) x active twin task x kind, each rollout planned as ``layout_diversity.plan_env`` plans it
-(one env per call: the same plans as a wave of any width, asserted in ``tests/test_layout_diversity.py``).
-
-Per cell: ``ok`` (all rollouts planned), ``refused`` (a declared refusal: the twin matrix's declared
-incompatibilities, ``UnsupportedCell`` or a ``NotImplementedError`` naming a deliberate refusal, raised by
-rollout 0), ``unplannable`` (the drivers' A46.2 outcome, ``stream_preflight.UnplannableCell``: a rollout's layout
-cannot be drawn; counted like a refusal) or ``fails`` (any other exception at rollout ``r``: a defect). The census
-plans through the drivers' own preflight (``stream_preflight.plan_stream``). Nothing here changes a plan.
+An evaluation plans every rollout from one ``DEFAULT_SEED`` generator, so one unplannable rollout stops the cell. Plans
+that stream for every twin-matrix robot x twin task x kind through the drivers' preflight and reports each cell as
+``ok``, ``refused`` (declared), ``unplannable`` or ``fails`` (a defect). Nothing here changes a plan.
 """
 from __future__ import annotations
 
@@ -55,8 +47,7 @@ def is_declared_refusal(exc) -> bool:
 
 
 def stream(plan_one, repeats=REPEATS, cell="cell", seed=0) -> dict:
-    """Plan rollouts ``0..repeats-1`` with ``plan_one(run_id)`` through the drivers' preflight
-    (``realm.environments.stream_preflight.plan_stream``, one rollout per wave); the cell's census row."""
+    """Plan rollouts ``0..repeats-1`` with ``plan_one`` through the drivers' preflight; the cell's census row."""
     from realm.environments.stream_preflight import UnplannableCell, plan_stream
 
     planned = []

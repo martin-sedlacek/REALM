@@ -18,8 +18,7 @@ FFMPEG_INSTALL_HINT = ("install ffmpeg on PATH (e.g. `apt install ffmpeg`) or `p
 
 def ffmpeg_executable():
     """ffmpeg from PATH, else imageio_ffmpeg's bundled binary; RuntimeError with the install hint if neither exists.
-
-A recording run calls it before its runtime starts, so a missing encoder fails there and not after the build."""
+Called before the runtime starts, so a missing encoder fails early."""
     executable = which("ffmpeg")
     if executable is not None:
         return executable

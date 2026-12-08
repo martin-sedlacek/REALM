@@ -233,7 +233,7 @@ def test_droid_read_states_packs_joint_velocities_into_its_one_transfer(monkeypa
 def test_droid_step_parks_a_newly_faulted_env_and_syncs_poses_before_the_capture(monkeypatch, simulator):
     """The step reads the state before it renders; an env parked by that read is written back and the transforms
     synced (``sim.forward``) before any env's frame is captured; a step that parks nothing new pays no sync. DROID's
-    score is host-only (the scorer's snapshot is the read's host copy): it follows the read (one order for both robots, d2b)."""
+    score is host-only (the scorer's snapshot is the read's host copy): it follows the read (one order for both robots)."""
     from types import SimpleNamespace
 
     env = _droid(monkeypatch, simulator)

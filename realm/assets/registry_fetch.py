@@ -229,15 +229,13 @@ def drawable_rows() -> frozenset:
 
 
 def rows_in_scope() -> dict:
-    """The object-list rows this tree fetches and checks: the rows its plans can draw (:data:`DRAWABLE_ROWS`, written
-    by the cut)."""
+    """The object-list rows this tree fetches and checks: those its plans can draw (:data:`DRAWABLE_ROWS`)."""
     return {key: entry for key, entry in registry().items() if key in drawable_rows()}
 
 
 def isaac_in_scope(rooms=True) -> tuple:
-    """The Isaac release assets this tree fetches and checks (each with the files it references): the ones its plans
-    can draw, the ``isaac`` list of :data:`DRAWABLE_ROWS` (written by the cut from the V-BG rooms and the drawable rows'
-    sources). ``rooms=False``: without the V-BG rooms (``--no-rooms``)."""
+    """The Isaac release assets this tree fetches and checks (the ``isaac`` list of :data:`DRAWABLE_ROWS`);
+    ``rooms=False`` leaves out the V-BG rooms (``--no-rooms``)."""
     scope = tuple(json.loads(DRAWABLE_ROWS.read_text())["isaac"])
     return scope if rooms else tuple(rel for rel in scope if not rel.startswith("Isaac/Environments/"))
 
@@ -248,11 +246,9 @@ def pen_textures_apply(root=None) -> bool:
 
 
 def fetch_sources(rows: dict, pen: bool, isaac=DEFAULT_ASSETS, hdri=True, nucleus=None) -> list:
-    """What the documented install downloads, as ``{kind, name, url}``: :func:`main` (no ``--only``) fetches each
-    fetchable row's ``source`` that is not a repo path, the pen textures' SimReady package (when ``pen``), the Isaac
-    assets ``isaac`` (:func:`isaac_in_scope`; each with the files it references) and the default HDRIs; and the
-    Nucleus mirror (``realm.assets.nucleus``) fetches ``nucleus``, one entry per file of its closure. The licence gate
-    of the release cut (maintainer tool, not shipped) reads this list, so every download has a provenance row."""
+    """Every download of the documented install as ``{kind, name, url}``: object sources, the pen package (``pen``),
+    the Isaac assets ``isaac``, the default HDRIs and the Nucleus files ``nucleus``. The release licence gate reads
+    this list, so every download has a provenance row."""
     out = [dict(kind="object", name=key, url=row["source"]) for key, row in sorted(rows.items())
            if _fetchable(row) and str(row.get("source", "")).startswith("https://")]
     if pen:
@@ -330,8 +326,7 @@ def main():
     urls = {row["source"] for key, row in rows_in_scope().items()
             if _fetchable(row) and (not a.only or key in a.only)}
 
-    # a source the asset check and the scene build already resolve (e.g. a SimReady package the catalogue fetch
-    # installed) is not downloaded a second time
+    # a source already resolvable locally (e.g. an installed SimReady package) is not downloaded again
     todo = sorted(u for u in urls if not (u.startswith("https://") and source_usd(u, ROOT) is not None))
     ok, skipped = 0, []
     for u in todo:

@@ -1,8 +1,8 @@
 """CPU OpenUSD: ``realm.sim.materials.bind_material`` binds a spawn's REALM-declared material (an object's class,
 ``realm.assets.contact_material``, or a support's declared one) on every collider (``physics`` purpose,
 ``strongerThanDescendants``) over whatever the asset binds, in the runtime stage only: the referenced asset file
-stays byte-identical. The authored attributes are what a shape spawner's ``RigidBodyMaterialCfg`` authors (A48
-item 1, D10), and the same attributes on every engine (material-unify).
+stays byte-identical. The authored attributes are what a shape spawner's ``RigidBodyMaterialCfg`` authors, the
+same on every engine.
 """
 
 from __future__ import annotations

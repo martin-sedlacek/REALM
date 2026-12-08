@@ -1,26 +1,11 @@
-"""R1.1 drawer reset audit (host): reset geometry, robot clearance and the stage margins of both drawer twins.
+"""Drawer reset audit (host): reset geometry, robot clearance and stage margins of both drawer twins.
 
     uv run python -m tooling.physics.drawer_audit --out tmp/r15/drawer_audit [--seeds 1234 2026] [--repeats 25]
 
-For ``REALM_DROID10_TWIN/open_drawer`` and ``close_drawer`` under every ready setting (the declared refusals are
-listed, not planned), each seed plans rollouts ``0..repeats-1`` on one generator through the planner itself
-(``layout_diversity.plan_one``: the execution gate of ``realm.environments.availability`` is not on that path and is
-left in place). Per rollout:
-
-* reset geometry: ``reset_geometry.pair_rows`` over the twin's bodies plus the driven drawer, measured from the
-  cabinet USD (:func:`drawer_geometry`): its body box at the planned openness (judged against the robot and every
-  dynamic body) and its swept travel box from closed to fully open (judged against dynamic bodies: a distractor
-  there blocks the drawer). A pair deeper than ``reset_geometry.TOLERANCE_M`` (1 mm) is a violation;
-* clearance (m) of the robot's start pose, its occupancy surface cubes, to the cabinet, the drawer at its
-  planned openness, the drawer's travel box and the cut table (the twin's support, built with its top under the
-  cabinet): > 0 proves the start pose clear;
-* stages: ``reset_audit.stage_rows`` of the task's ladder on the reset state, with the drawer in the robot's touch
-  clearance; the margin to each threshold (``JOINT_MOVE_THRESHOLD``, ``OPEN_JOINT_*``, ``CLOSE_JOINT_*`` in
-  openness fractions) at the end of the warm-up, where the reference openness is the planned one.
-
-The openness at the end of the warm-up is the planned one: the joint has no drive stiffness (``stiffness: 0``), so
-nothing on the host moves it; that it stays there through the settle is a GPU check (R1.3). Writes ``<out>.json``
-and ``<out>.md``. Host only; numpy at module scope, realm and pxr imported in functions.
+Plans rollouts ``0..repeats-1`` per seed and kind for open_drawer and close_drawer and reports overlaps deeper than
+``reset_geometry.TOLERANCE_M`` (including the drawer's travel box), the robot's start-pose clearance (> 0 proves it
+clear), and each stage's margin at the end of the warm-up. The drawer joint has no drive stiffness, so the planned
+openness holds on the host; that it holds through the settle is a GPU check. Writes ``<out>.json`` and ``<out>.md``.
 """
 from __future__ import annotations
 
@@ -50,9 +35,7 @@ def _usd(path: str) -> str:
 
 @lru_cache(maxsize=8)
 def drawer_geometry(usd_path: str, joint: str) -> dict:
-    """The prismatic ``joint``'s drawer in the frame of the opened cabinet file (where ``native_origin_offset`` is
-    measured): its body's closed box (``lower``, ``upper``), the travel per metre of joint position (``axis``) and
-    the joint's limits (m)."""
+    """The prismatic ``joint``'s drawer in the opened cabinet file's frame: closed box, travel axis per metre, limits (m)."""
     from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
     from realm.assets.usd_kinematics import link_poses
@@ -86,8 +69,7 @@ def _env_box(obj, lower, upper):
 
 
 def drawer_boxes(obj, openness: float) -> dict:
-    """The driven drawer of an articulated ``ObjectSpec`` as env-frame oriented boxes: ``drawer`` at ``openness``
-    (fraction of the joint range) and ``travel``, the box swept from closed to fully open; with the joint facts."""
+    """The driven drawer as env-frame boxes: ``drawer`` at ``openness`` and ``travel`` (closed to fully open)."""
     geo = drawer_geometry(obj.usd_path, obj.articulation["joint"])
     lo, hi = geo["box"]
     span = geo["upper_m"] - geo["lower_m"]
@@ -172,8 +154,7 @@ def audit_plan(plan: dict) -> dict:
 
 
 def layout_moves(spec) -> list:
-    """The layout rules (``layout_rules.legalize``, both stages, in order) applied again to the planned ``spec``: the
-    objects they would still move or turn (> 1e-9), or the rule's refusal. A legal plan is a fixed point: []."""
+    """Objects the layout rules would still move or turn in the planned ``spec`` (or their refusal); [] if legal."""
     import copy
 
     from realm.environments.layout_rules import AUTHORED, PERTURBED, legalize

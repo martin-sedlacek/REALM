@@ -26,8 +26,8 @@ from realm.robots.definition import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-#: The REALM 1.x wrist camera on panda_link8 (droid.usd /panda/gripper_link_camera/Camera, read with pxr on
-#: 2026-11-04), USD-camera convention, quaternion xyzw.
+#: The REALM 1.x wrist camera on panda_link8 (droid.usd /panda/gripper_link_camera/Camera, read with pxr),
+#: USD-camera convention, quaternion xyzw.
 WRIST_1X = dict(offset_pos=[-0.074, 0.031, 0.026496], offset_rot=[0.6984011233, -0.6984011233, -0.110615871, 0.110615871])
 
 

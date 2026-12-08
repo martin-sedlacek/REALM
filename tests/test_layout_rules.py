@@ -29,7 +29,7 @@ TOP = 0.8          # the table's top; its usable support is x 0.25..0.95, y -0.5
 
 
 def block(name, xy, ext, role="distractor", shape="cube", mass=None, bottom=TOP, fixed=False, material=None):
-    "A primitive; its mass is the rule's (A42.3): ``mass`` is kept only within the band of ``material``'s estimate."
+    "A primitive; its mass is the rule's: ``mass`` is kept only within the band of ``material``'s estimate."
     primitive = {"shape": shape, **({"material": material} if material else {})}
     return ObjectSpec(name=name, role=role, kind="primitive", primitive=primitive, fixed_base=fixed,
                       position=[xy[0], xy[1], bottom + ext[2] / 2], bounding_box=list(ext), mass_kg=mass)

@@ -1,28 +1,11 @@
 """Parametric furniture for the REALM10 twin stages: tables, chairs, counters, cabinets, carpets, walls.
 
-SimReady (and the other CC-BY libraries on SimReady Central) have almost no residential furniture, so the
-pieces that stood around the 1.x robots are rebuilt here from their 1.x bounding boxes and dressed
-in SimReady's tileable PBR materials (``t_<material>_tile_{alb,nor,orm}``), copied next to the USD so each
-asset is self-contained. The texture files a tile name resolves to are passed in (``tiles``: the pinned SimReady
-files of ``tooling/twins/sources.yaml``, fetched by ``tooling.twins.prepare``). Each piece is a static scenery asset:
-
-  /obj                    Xform, default prim (no rigid body: the stage spawns it with ``fixed_base``)
-    /visual/<part>        Mesh boxes / cylinders with UVs in metres / tile size, bound to a UsdPreviewSurface
-    /collision/<part>     invisible colliders with UsdPhysics.CollisionAPI: a box part collides as a Cube gprim, a
-                          cylinder part as the convex hull of the regular ``PRISM_SIDES``-sided prism around it
-                          (``prism_mesh``), so what collides is what is drawn: the top of a round table is round.
-                          Not a ``UsdGeom.Cylinder``: on PhysX the SimReady SDF props do not collide with one at
-                          all (a banana fell through a round table's top). Not the cylinder's bounding box either:
-                          its corners hold objects up in mid-air beside the drawn top.
-
-``write_piece`` reports the top's shape (``top_shape``: ``disc`` for a round top) and the twin builder writes
-it into the stage entry, where the planner's support rule reads it (``realm.placement.Top``); for a support
-turned off the env axes it writes the top's own extent (``top_extent``) and the yaw there (``top_rectangle``).
-
-The origin is the AABB centre, so ``native_extent`` is the piece's size and the stage places it by its
-1.x bbox centre. Units metres, Z up.
-
     python tooling/twins/furniture.py --demo /tmp/furniture_demo [--asset-root DIR]   # writes one of each
+
+SimReady has almost no residential furniture, so the 1.x pieces are rebuilt from their bounding boxes and dressed in
+SimReady tile textures. Each piece is a static USD: ``/obj`` (origin at the AABB centre, metres, Z up) with
+``/visual/<part>`` meshes and invisible ``/collision/<part>`` colliders. A cylinder part collides as a ``PRISM_SIDES``
+prism hull: PhysX's SDF props fall through a ``UsdGeom.Cylinder``, and its bounding box would hold objects in mid-air.
 """
 from __future__ import annotations
 
@@ -72,10 +55,8 @@ PRISM_SIDES = 24
 
 
 def prism_mesh(diameter, height, sides=PRISM_SIDES):
-    """The regular prism circumscribed about a cylinder: its flats touch the cylinder, so the whole disc
-    lies on it and its corners stand ``r / cos(pi / sides) - r`` past the rim (3 mm on a 75 cm top).
-    Returns (points, face vertex counts, face vertex indices), triangles only (every mesh reader of both
-    engines takes them): the two caps as fans, two triangles per side."""
+    """The regular prism circumscribed about a cylinder (corners ``r / cos(pi / sides) - r`` past the rim), as
+    (points, face counts, face indices) with triangles only."""
     r, h = diameter / 2 / math.cos(math.pi / sides), height / 2
     ring = [(r * math.cos(2 * math.pi * j / sides), r * math.sin(2 * math.pi * j / sides)) for j in range(sides)]
     points = [(x, y, -h) for x, y in ring] + [(x, y, h) for x, y in ring]
@@ -311,9 +292,8 @@ def _define_mesh(stage, path: str, points, counts, indices, centre):
 
 
 def write_piece(piece: Piece, materials: dict, out: Path, tiles: dict) -> dict:
-    """Write ``piece`` to ``out`` (a .usda); textures are copied to ``out.parent / 'textures'``. ``tiles``: tile
-    name -> {"alb" | "nor" | "orm": file}; a material whose tile is not in it is a flat colour.
-    Returns {"usd": out, "native_extent": size, "textured": {material: bool}, "top_shape": "box" | "disc"}."""
+    """Write ``piece`` to ``out`` (.usda), textures to ``out.parent / 'textures'``; ``tiles``: tile -> {channel: file}.
+    Returns {"usd", "native_extent", "textured", "top_shape"}."""
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, Vt
 
     out = Path(out)
@@ -356,8 +336,7 @@ def write_piece(piece: Piece, materials: dict, out: Path, tiles: dict) -> dict:
             UsdPhysics.MeshCollisionAPI.Apply(c.GetPrim()).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
         c.CreatePurposeAttr(UsdGeom.Tokens.guide)   # never rendered
         UsdPhysics.CollisionAPI.Apply(c.GetPrim())
-        # SimReady's Newton variant authors no contact gap; a default gap left props resting into a support
-        # (tooling/sand3d_import.md).
+        # SimReady's Newton variant authors no contact gap; a default gap left props resting into a support.
         c.GetPrim().CreateAttribute("newton:contactGap", Sdf.ValueTypeNames.Float, custom=False).Set(0.0)
     half = [s / 2 for s in piece.size]
     root.GetPrim().CreateAttribute("realm:native_extent", Sdf.ValueTypeNames.Float3).Set(Gf.Vec3f(*piece.size))
@@ -377,11 +356,8 @@ def _top_part(piece: Piece) -> Part:
 
 
 def top_extent(piece: Piece) -> list:
-    """The ``[x, y]`` extent of the piece's top in its own frame, measured from its highest colliding part.
-    The twin builder writes it, with the piece's yaw, into the stage entry of a support turned off the env
-    axes (``top_rectangle``), where the planner's support rule reads it: the top is that rectangle, not the
-    turned piece's bounding box. A top that is not centred on the piece has no such description yet and
-    is refused."""
+    """The ``[x, y]`` extent of the piece's top (its highest colliding part), for a support turned off the env axes;
+    an off-centre top is refused."""
     top = _top_part(piece)
     if max(abs(top.centre[0]), abs(top.centre[1])) > 1e-3:
         raise ValueError(f"{piece.kind}: the top {top.name!r} (centre {top.centre[:2]}) is not centred on the piece")
@@ -389,11 +365,8 @@ def top_extent(piece: Piece) -> list:
 
 
 def top_shape(piece: Piece) -> str:
-    """What the piece's top is, measured from its highest colliding part: ``"disc"`` when that part is a
-    cylinder (the top is the disc inscribed in the piece's extent; the corners of a round table's
-    bounding box are not table), ``"box"`` otherwise. The twin builder writes it into the stage entry
-    (``top_shape``) and the planner's support rule reads it there. A round top that is not centred on
-    the piece or narrower than it has no such description yet and is refused."""
+    """``"disc"`` when the piece's highest colliding part is a cylinder, else ``"box"``; an off-centre or narrower
+    round top is refused."""
     top = _top_part(piece)
     if top.shape != "cylinder":
         return "box"

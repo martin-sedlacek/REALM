@@ -1,4 +1,4 @@
-"""R3.5 what a DROID policy receives (tooling/policies/policy_inputs.py): a recording policy server per adapter
+"""What a DROID policy receives (tooling/policies/policy_inputs.py): a recording policy server per adapter
 (debug, openpi, DreamZero) behind the driver's own request path, on twin plans; the cameras against their
 configuration (host, no simulator)."""
 from __future__ import annotations

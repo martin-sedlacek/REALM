@@ -32,21 +32,17 @@ def _finite_float(value):
     return value if isfinite(value) else None
 
 
-#: Report stages of an env the simulator, not the policy, ended: the world went non-finite or a read was unusable
-#: (PHYSICS_NAN), its views stayed blank (``realm.wave.BLANK_FRAMES``), or it left what physics allows
-#: (``realm.wave.PHYSICS_DIVERGED``). One treatment for the three: the rollout is not scored (its ``binary_SR`` and
-#: ``task_progression`` are None) and counts in no statistic; it is tallied under ``sim_faults`` only (maintainer,
-#: 2026-12-07; before, such a row counted as a rollout that did not succeed). A success reached before the fault
-#: stands (``realm.wave.WaveRun.sim_fault``).
+#: Stages of a rollout the simulator, not the policy, ended (non-finite state, blank views, diverged physics). Such a
+#: rollout is not scored (``binary_SR`` / ``task_progression`` None) and is tallied under ``sim_faults`` only; a success
+#: reached before the fault stands.
 SIM_FAULT_STAGES = ("PHYSICS_NAN", "BLANK_FRAMES", "PHYSICS_DIVERGED")
 
 
 def summarize(rows):
     """Cell summary: rollouts, successes, rate with its 95 % credible interval, progression, ``score_fail``, means.
 
-    A row whose stage is in SIM_FAULT_STAGES is left out of every number here (``rollouts`` counts the scored rows
-    only) and tallied per stage under ``sim_faults`` (a key only a cell with such rows has): the rollouts run are
-    ``rollouts`` + the ``sim_faults`` counts."""
+    SIM_FAULT_STAGES rows are left out of every number (``rollouts`` counts scored rows) and counted per stage under
+    ``sim_faults``, a key present only when there are such rows."""
     sim_faults = {}
     for row in rows:
         if row.get("stage") in SIM_FAULT_STAGES:
@@ -78,18 +74,16 @@ def summarize(rows):
 
 
 def continuous_report_columns():
-    """Report columns measured on continuous trajectories (joint / cart / EE motion metrics, the robot's environment
-    contact force). On Newton they carry the run-to-run float spread; every other column is a stage, a count, a flag,
-    a step index or text."""
+    """Report columns measured on continuous trajectories (motion metrics, environment contact force): on Newton they
+    carry run-to-run float spread."""
     from realm.metrics import RESULT_COLUMNS
 
     return tuple(c for c in RESULT_COLUMNS if c.startswith(("joint_", "cart_", "ee_", "env_contact_")))
 
 
 def solver_peak_columns():
-    """MuJoCo-Warp's per-wave high-water marks of constraint rows and contacts (realm/sim/solver_overflow.py). Counts,
-    but on Newton without ``--deterministic`` they move run to run with contacts at the detection margin; the overflow
-    and drop columns beside them stay exact."""
+    """MuJoCo-Warp's per-wave peak constraint-row and contact counts: they vary run to run on Newton without
+    ``--deterministic``."""
     return ("nefc_peak", "ncon_peak")
 
 

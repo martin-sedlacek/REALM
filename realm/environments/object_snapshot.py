@@ -43,7 +43,7 @@ class ObjectStateReader:
 
     An object's box is its planned extent turned with the body, unless ``geometry`` gives its points ({(env, name):
     (P, 3) in the spawned prim's frame at spawn scale, ``realm.sim.object_poses.geometry_points``}): then the world
-    box of those points, so its bottom is the object's real lowest point (P8 S8)."""
+    box of those points, so its bottom is the object's real lowest point."""
 
     def __init__(self, env_objects, geometry=None):
         self.num_envs = len(env_objects)

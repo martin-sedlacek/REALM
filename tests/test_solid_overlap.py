@@ -1,6 +1,6 @@
 """No plan writes one solid inside another (realm.environments.resting.solid_overlap, legalize.separate_solids).
 
-2026-11-14: the rotate_mug twin's tea bag block was authored 10 mm inside the bag of cookies. Both engines
+Regression: the rotate_mug twin's tea bag block was authored 10 mm inside the bag of cookies. Both engines
 wrote it 9.95 mm inside the cooked collider; it left at 0.86 m/s and came to rest 11.9 cm from its planned
 centre, upside down, in every matrix cell that the verifier passed."""
 from __future__ import annotations

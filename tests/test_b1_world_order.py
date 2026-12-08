@@ -1,6 +1,6 @@
-"""B1 (Q-R26): the host predictor of the envs a mixed PhysX wave exposed, against the 11 measured GPU cells.
+"""B1: the host predictor of the envs a mixed PhysX wave exposed, against the 11 measured GPU cells.
 
-Measured with tooling/physics/touch_probe on the 47.2 image (r15 lane A r2_x/q26_*): the envs whose robot still
+Measured with tooling/physics/touch_probe on the 47.2 image (runs r2_x/q26_*): the envs whose robot still
 collided. ``b1_exposed_envs`` must name exactly the others; a uniform wave exposes none.
 """
 from __future__ import annotations
@@ -143,7 +143,7 @@ def _touch_cells():
 
 
 def test_the_scenes_level_runs_every_b1_touch_cell_with_its_env_count():
-    "The scenes level pins one touch cell per exposed twin and setting, VB-MOBJ included (A-R30.2), at seed 1234."
+    "The scenes level pins one touch cell per exposed twin and setting, VB-MOBJ included, at seed 1234."
     from tests.run_suite import LEVELS, SUITE
 
     cells = _touch_cells()

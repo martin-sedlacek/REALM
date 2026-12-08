@@ -41,27 +41,27 @@ STAGES = stage_lists()
 
 
 def first_incomplete(ladder, env):
-    "Env ``env``'s first stage not done on ``ladder``, or None (``StageLadder.first_incomplete`` until d2's commit 6)."
+    "Env ``env``'s first stage not done on ``ladder``, or None (the legacy ``StageLadder.first_incomplete``)."
     return next((stage for stage, done in zip(ladder.stage_names, ladder.done[env]) if not done), None)
 
 TASK_PROGRESS_RUBRICS = task_progressions()
-#: Stages P6s2a defined (ARRANGED, POUR, MOVE_JOINT_*; turn_faucet's TOUCH_AND_MOVE_JOINT): the legacy scorers had
+#: Stages the one ladder defined (ARRANGED, POUR, MOVE_JOINT_*; turn_faucet's TOUCH_AND_MOVE_JOINT): the legacy scorers had
 #: none (shared: refused at construction; DROID: POUR always False, MOVE_JOINT_* the 1.x open-or-closed pairs,
 #: turn_faucet's TOUCH_AND_MOVE_JOINT raised). tests/test_one_ladder.py pins them by value.
 DEFINED_BY_P6S2A = {"ARRANGED", "POUR", "MOVE_JOINT_SMALL", "MOVE_JOINT_LARGE", "MOVE_JOINT_FULL"}
-#: Stages defined since P6s2a (no legacy scorer has them); none in the DROID suite.
+#: Stages defined after those (no legacy scorer has them); none in the DROID suite.
 DEFINED_SINCE = set()
 
 
 def redefined(task_type: str) -> set:
-    "The stages of ``task_type`` whose check P6s2a (or a later stage, DEFINED_SINCE) defined."
+    "The stages of ``task_type`` whose check the one ladder (or a later stage, DEFINED_SINCE) defined."
     return {stage for stage in STAGES[task_type]
             if stage in DEFINED_BY_P6S2A | DEFINED_SINCE
             or (stage == "TOUCH_AND_MOVE_JOINT" and task_type == "turn_faucet")}
 
 
 def unchanged_prefix(task_type: str) -> int:
-    "How many leading stages of ``task_type`` score as before (the whole ladder for every type P6s2a left alone)."
+    "How many leading stages of ``task_type`` score as before (the whole ladder for every type the one ladder left alone)."
     stages = STAGES[task_type]
     return next((k for k, stage in enumerate(stages) if stage in redefined(task_type)), len(stages))
 
@@ -80,7 +80,7 @@ def droid_checks_only(monkeypatch) -> None:
 
     pre_package_rules(monkeypatch)
 
-    # raising=False: before P6s2b (iii) the scorer took these rules itself
+    # raising=False: older scorers took these rules themselves
     monkeypatch.setattr(scoring, "droid_rules", lambda task_type, stages: Rules(task_type, tuple(stages)),
                         raising=False)
 
@@ -88,14 +88,14 @@ def droid_checks_only(monkeypatch) -> None:
 def stages_completed(progress, count) -> np.ndarray:
     """The completed-stage count behind a DROID progress value (``count``: stages per ladder, scalar or per env).
 
-    The legacy and frozen scorers give a float sum of 1/K, the live one m / K (P6s2b (i): 0.6000000000000001 is 0.6
-    now); the equality sweeps compare the count m, which both forms give exactly."""
+    The legacy and frozen scorers give a float sum of 1/K, the live one m / K (0.6000000000000001 against
+    0.6); the equality sweeps compare the count m, which both forms give exactly."""
     return np.rint(np.asarray(progress, float) * np.asarray(count)).astype(int)
 
 
 @pytest.fixture(autouse=True)
 def _droid_checks_only(monkeypatch):
-    """Re-pin (P6s2b (iii)-(iv)): this module compares DROID's checks and ladder walk with references that have no
+    """This module compares DROID's checks and ladder walk with references that have no
     holds and no LIFT gate (main 91ca724, frozen 056dcf5), so its DROID scorers run without them too; DROID's holds
     and gate are pinned both ways in test_one_ladder."""
     droid_checks_only(monkeypatch)
@@ -241,7 +241,7 @@ def test_droid_progression_scores_as_the_legacy_ladder(task_type):
                 assert skip
                 expected = None
             got = cur.update(state)
-            if skip:                                           # the stages before the first P6s2a defined
+            if skip:                                           # the stages before the first one the ladder defined
                 assert list(cur.stages.items())[:prefix] == list(old.stages.items())[:prefix], (step, i)
             else:
                 count = len(old.stages)

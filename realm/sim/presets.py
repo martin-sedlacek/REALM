@@ -1,12 +1,6 @@
 """Simulation presets: physics backend + renderer + physics dt + decimation, as one object.
 
 Host-importable: only the ``build_*`` functions import isaaclab. ``decimation * physics_dt == 1 / CONTROL_HZ``.
-Isaac Lab 3.0.0 references (SCRATCH/refs/IsaacLab/source):
-  isaaclab/app/sim_launcher.py:108   _make_physics_cfg -- the physics selector names
-  isaaclab/sim/simulation_cfg.py:37  SimulationCfg(dt, device, render_interval, physics, ...)
-  isaaclab_physx/physics/physx_manager_cfg.py:33 PhysxCfg(bounce_threshold_velocity, friction_correlation_distance)
-  isaaclab/physics/physics_manager_cfg.py:38     PhysxAutoCfg(isaacsim_physx=, ovphysx=)
-  isaaclab_ov/physics/ovphysx_manager_cfg.py     OvPhysxCfg
 """
 from __future__ import annotations
 
@@ -146,18 +140,16 @@ def validate_combination(physics: str, renderer: str, name: str = "") -> None:
 
 #: The presets whose physics Isaac Lab builds; :data:`DEFINED_PRESETS` adds the registry's solver presets.
 BUILT_IN_PRESETS = {
-    # light_in_place: on OVRTX the in-place frames equal a fresh build's (V-LIGHT GPU gate G2: pass).
+    # light_in_place: on OVRTX the in-place frames equal a fresh build's (measured on GPU).
     "newton": SimPreset("newton", "newton_mjwarp", "ovrtx", DROID_PHYSICS_DT, DROID_DECIMATION, light_in_place=True),
     # Pinned to Isaac Sim PhysX: PhysxAutoCfg would resolve a --no_render run to kitless OvPhysX, another solver.
-    # light_in_place False: on Kit RTX the in-place frames were 2-5 grey levels brighter than a fresh build's on
-    # 5-14% of pixels (V-LIGHT GPU gate G1: fail), so each V-LIGHT wave builds fresh (maintainer decision D2).
+    # light_in_place False: on Kit RTX in-place frames differ from a fresh build's (2-5 grey levels on 5-14% of pixels).
     "physx": SimPreset("physx", "isaacsim_physx", "isaacsim_rtx", DROID_PHYSICS_DT, DROID_DECIMATION,
                        light_in_place=False),
     # light_in_place False: the Warp renderer was not measured in place.
     "smoke": SimPreset("smoke", "newton_mjwarp", "newton_warp", DROID_PHYSICS_DT, DROID_DECIMATION),
 }
-#: Every preset REALM defines: the built-in ones and each solver preset of the engine registry (its physics and
-#: renderer at DROID's tick; light_in_place not measured). :data:`PRESETS` holds the ones this tree carries.
+#: The built-in presets plus each registry solver preset (at DROID's tick); :data:`PRESETS` holds the ones carried.
 DEFINED_PRESETS = {**BUILT_IN_PRESETS, **{
     name: SimPreset(name, entry["physics"], entry["renderer"], DROID_PHYSICS_DT, DROID_DECIMATION)
     for name, entry in registry.solver_presets().items()}}

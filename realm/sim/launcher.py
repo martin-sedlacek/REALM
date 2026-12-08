@@ -47,10 +47,8 @@ HOST_LAUNCHER_FLAGS = [
 ]
 
 
-#: Carb crash-reporter settings every launch hands Kit: breakpad writes the minidump and keeps it in Kit's dump directory
-#: (``/crashreporter/dumpDir``), uncompressed, and uploads nothing (startup also skips re-uploading old dumps). Kit's
-#: defaults zip the dump, upload it to services.nvidia.com and delete it; two startup crashes hung forever in the zip
-#: step ("compressing N files ... for upload") and held their job step until scancel.
+#: Carb crash-reporter settings every launch hands Kit: keep minidumps locally, uncompressed, and upload nothing. Kit's
+#: default zip-and-upload step can hang a crashed job forever.
 OFFLINE_CRASH_REPORTER = (
     "--/crashreporter/url=",
     "--/crashreporter/compressDumpFiles=false",
@@ -88,9 +86,8 @@ def add_launcher_flags(parser: argparse.ArgumentParser) -> bool:
 
 
 class _LaunchProbe(SimpleNamespace):
-    """The config tree ``launch_simulation`` scans: the SimulationCfg and one camera per renderer. A namespace: Isaac
-    Lab main walks only dataclasses, namespaces, mappings and lists (sim_launcher._walk_runtime_configs), and a probe it
-    cannot enter has no physics, so it falls back to the Kit runtime."""
+    """The config tree ``launch_simulation`` scans: the SimulationCfg and one camera per renderer. A namespace, because
+    Isaac Lab walks only dataclasses, namespaces, mappings and lists and would otherwise fall back to Kit."""
 
     def __init__(self, sim_cfg, camera_cfg):
         super().__init__(sim=sim_cfg, camera=camera_cfg)
@@ -116,11 +113,8 @@ def prepare_renderer(renderer: str, cameras: bool) -> None:
 
 
 def install_newton_patches() -> None:
-    """REALM's Newton runtime patches, installed by :func:`launch` on both engines once the app is up; order pinned by
-    tests/test_step_order.py. Newton 1.9 / MuJoCo-Warp 3.17 carry what 1.6.1 needed patched (MPR interior seeds and
-    depth refinement, the free-body implicit solve, the elliptic-cone Hessian, a bounded midphase tile) and build their
-    own manifolds (REALM's narrow-weld tracker no longer fits build_manifold): what stays is REALM's own behaviour,
-    PhysX's depenetration bound and joint velocity caps, and the pad contacts."""
+    """REALM's Newton runtime patches (depenetration bound, joint velocity caps, pad contacts), installed by
+    :func:`launch` once the app is up; order pinned by tests/test_step_order.py."""
     from realm.sim.newton_depth_cap import install_newton_depth_cap
     from realm.sim.newton_pad_friction import install_newton_pad_friction
     from realm.sim.newton_velocity_limit import install_newton_velocity_limits

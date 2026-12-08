@@ -233,7 +233,7 @@ def test_unenforced_velocity_limit_only_matters_where_the_asset_authors_one():
 
 def test_drawer_sb_noun_owns_the_scored_joint_and_a_draw_of_default_drawer_is_declared():
     """Drawer SB-NOUN keeps the cabinet and re-points the joint (1.x's coin over middle / top): a middle draw is
-    applied; a top draw is Default's plan, declared not_applicable before any GPU time (the r41 seed-1234 cells)."""
+    applied; a top draw is Default's plan, declared not_applicable before any GPU time."""
     from tooling.physics.twin_matrix import declare_no_effect
 
     for task in ("open_drawer", "close_drawer"):

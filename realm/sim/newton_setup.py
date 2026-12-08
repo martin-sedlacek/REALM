@@ -72,9 +72,8 @@ def gripper_pad_column(rows, pads, value, width: int):
 
 @dataclass(frozen=True)
 class ResetHooks:
-    """What a physics engine needs around ``sim.reset()`` (a preset's ``reset_hooks``): ``before(pad_links, cell)``
-    names the gripper pads and the cell before the model is built, ``after(tuning)`` writes the tuning on the built
-    model."""
+    """A physics engine's hooks around ``sim.reset()``: ``before(pad_links, cell)`` names the gripper pads and the
+    cell before the model is built, ``after(tuning)`` writes the tuning on the built model."""
 
     before: Callable
     after: Callable
@@ -94,8 +93,7 @@ def before_reset(pad_links, cell: str = "") -> None:
 def after_reset(tuning: NewtonTuning) -> None:
     """Write ``tuning`` on the built solver: equality rows, geom contacts, gripper pads, then the detection gap.
 
-    The impedance rows (solref / solimp / condim pads) exist only in MuJoCo-Warp; on a solver the registry adds
-    (``realm.sim.solvers``) only the detection gap is written."""
+    The impedance rows exist only in MuJoCo-Warp; on a registry solver only the detection gap is written."""
     solver = solvers.active()
     if solver is not None:
         if tuning.log:

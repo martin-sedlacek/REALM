@@ -1,4 +1,4 @@
-"""P8.4.4 layout diversity (tooling/physics/layout_diversity.py): what counts as a layout, the closest pair, and
+"""Layout diversity (tooling/physics/layout_diversity.py): what counts as a layout, the closest pair, and
 that planning one env per call reproduces an evaluation wave (host)."""
 from __future__ import annotations
 

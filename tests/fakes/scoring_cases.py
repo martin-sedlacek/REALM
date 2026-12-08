@@ -198,7 +198,7 @@ def _stack(now, **kw):
                         droid_snapshot(now, target, **kw), cube_interior())
 
 
-#: SB-VRB's cutting board as the plan lays it (A-R56.i): authored standing, 6.6 x 99 x 185 mm in its own axes, turned a
+#: SB-VRB's cutting board as the plan lays it: authored standing, 6.6 x 99 x 185 mm in its own axes, turned a
 #: quarter about a horizontal axis so its 185 mm runs along x and its 6.6 mm is its height.
 BOARD = (0.00661375, 0.09920625, 0.185)
 LAID = (0.7071067811865476, 0.0, -0.7071067811865476, 0.0)

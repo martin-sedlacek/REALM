@@ -84,7 +84,7 @@ def test_batched_pose_deltas_equal_the_per_env_original_bitwise():
 def test_ee_modes_resolve_at_the_1x_120hz_physics_rate():
     from realm.environments.env_logic import ee_resolve_substeps
 
-    # A 240 Hz tick (DROID's Newton tick until P5c) / 16 substeps: re-solve on every 2nd substep after the first.
+    # A 240 Hz tick (DROID's former Newton tick) / 16 substeps: re-solve on every 2nd substep after the first.
     assert ee_resolve_substeps(1 / 240, 16) == frozenset(range(2, 16, 2))
     # Both engines' 120 Hz tick / 8 substeps: re-solve on every substep after the first.
     assert ee_resolve_substeps(1 / 120, 8) == frozenset(range(1, 8))

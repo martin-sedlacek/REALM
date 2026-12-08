@@ -1,8 +1,7 @@
 """An object's or support's REALM-declared physics material (``bind_material``), in the runtime stage only.
 
-Every spawn binds the material ``realm.assets.contact_material`` decides for it (its class, or a support's declared
-material) on all of its colliders, the same attributes on every engine: one coefficient, restitution 0, the
-``max`` combine rule (PhysX reads the combine modes; Newton / MuJoCo-Warp combines by the larger coefficient)."""
+Every spawn binds its declared material (``realm.assets.contact_material``) on all of its colliders, the same on every
+engine: one coefficient, restitution 0, the ``max`` combine rule (Newton / MuJoCo-Warp always takes the larger)."""
 from __future__ import annotations
 
 from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
@@ -39,13 +38,11 @@ def _physics_material(stage, path, attributes: dict):
 
 
 def bind_material(prim, values: dict) -> int:
-    """Bind ``values`` (``RigidBodyMaterialCfg`` keywords) on every collider below ``prim`` with the ``physics``
-    purpose and ``strongerThanDescendants``: the spawn steps with its REALM-declared material, whatever the asset
-    binds (a SimReady package's per-class materials, a wrapper's blanket one). In the runtime stage only; no asset
-    file is written. Returns the colliders bound."""
+    """Bind ``values`` (``RigidBodyMaterialCfg`` keywords) on every collider below ``prim`` (``physics`` purpose,
+    ``strongerThanDescendants``), overriding whatever the asset binds; runtime stage only. Returns the count bound."""
     paths = [part.GetPath() for part in _collider_parts(prim)]
     # the gprims under a collision API on a non-gprim: omni.physx makes their shapes and reads their own binding
-    # (the cabinet carcass stepped with the asset's 0.5 until this; realm.sim.mass.collision_api_prims)
+    # (otherwise the cabinet carcass steps with the asset's 0.5; realm.sim.mass.collision_api_prims)
     paths += [g.GetPath() for _, gprims in collision_api_prims(prim) for g in gprims if g.GetPath() not in paths]
     if not paths:
         return 0
@@ -59,10 +56,9 @@ def bind_material(prim, values: dict) -> int:
 
 
 def unbound_colliders(prim) -> list:
-    """Colliders below ``prim`` that no physics material is bound to, directly or through an ancestor: every prim
-    with the collision API (disabled ones too, which the engines still list as shapes: the Robotiq knuckles, the
-    flange coupler) and, below a non-geometry collider (a collection's holder), its geometry: PhysX makes the shapes
-    from those meshes and reads their own binding, not the holder's."""
+    """Colliders below ``prim`` with no physics material bound, directly or through an ancestor: every prim with the
+    collision API (disabled ones too: the engines still list them as shapes) and the geometry below a non-geometry
+    collider (PhysX reads the meshes' own binding, not the holder's)."""
     candidates = []
     for part in Usd.PrimRange(prim, Usd.TraverseInstanceProxies()):
         if not part.HasAPI(UsdPhysics.CollisionAPI):
@@ -82,10 +78,8 @@ def unbound_colliders(prim) -> list:
 
 
 def bind_default_material(prim) -> int:
-    """Bind the declared default material (``realm.assets.contact_material.default_material``) directly on every
-    collider below ``prim`` that has none: a robot's links and unbound pads step the same coefficient on every
-    engine instead of each engine's own default. Declared materials are kept. In the
-    runtime stage only; returns the colliders bound."""
+    """Bind the declared default material on every collider below ``prim`` that has none, so unbound robot links and
+    pads use the same coefficient on every engine; runtime stage only. Returns the count bound."""
     paths = unbound_colliders(prim)
     if not paths:
         return 0

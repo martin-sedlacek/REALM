@@ -16,9 +16,7 @@ COUPLER_ROUGHNESS = COUPLER_METALLIC = 0.5
 def author_joint_limits(prim, limits: dict, source: str = "") -> None:
     """Author ``limits`` (revolute joint name -> (lower, upper) rad) on the joints of that name below ``prim``, in the
     runtime stage (USD revolute limits are degrees). The DROID Robotiq's inner finger and knuckle joints are unlimited
-    (+-180 deg) in franka.usd; with nothing to stop them, about 50 N on the open fingertips folded the linkage past
-    the finger joint's own limit at its velocity limit and the solver blew it apart (link speeds over 100 m/s,
-    objects thrown at 13-73 m/s; lane dbisect, 2026-11-21)."""
+    in franka.usd, and without limits a fingertip load folds the linkage until the solver blows up."""
     joints = {p.GetName(): p for p in Usd.PrimRange(prim) if p.IsA(UsdPhysics.RevoluteJoint)}
     for name, (lower, upper) in limits.items():
         if name not in joints:

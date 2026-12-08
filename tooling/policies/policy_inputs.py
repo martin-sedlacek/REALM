@@ -1,18 +1,10 @@
-"""R3.5 what a DROID policy receives (host): a dummy policy server per adapter records every request; the
-helpers of ``tests/test_policy_inputs.py``.
+"""What a DROID policy receives (host): helpers of ``tests/test_policy_inputs.py``.
 
-No simulator: a twin plan (the planner, ``multi_view`` on or off), an ``Observation`` built from the plan's cameras
-(one constant pixel value per view, so the order is visible), and the driver's own request path
-(``rollout.DroidPolicy`` -> ``inference.client.PolicyChunks`` -> ``InferenceClient`` -> the adapter). The policy
-servers are recording stand-ins installed as the adapters' transports: openpi's ``WebsocketClientPolicy`` (with the
-vendored ``openpi_client.image_tools``, ``packages/openpi-client``, so the letterbox is the real one) and the same
-transport under DreamZero's session client (``realm_policy_clients.dreamzero``); the debug adapter has none, its
-record is the request the adapter is handed.
-
-Also checked here: the cameras the plan hands the renderer against ``config/env/cameras.yaml`` (size, focal length,
-aperture, clipping; observation size 320 x 180) and ``config/env/camera_extrinsics.yaml`` (read by its line reader,
-``realm.config.io.load_pose_table``) composed here onto the robot's arm base (positions, xyzw), and the renderer configuration ``realm.sim.cameras.camera_cfg`` builds from them (Isaac
-Lab stubbed: the keyword arguments it is given). What the renderer then draws (a read-back) needs the GPU.
+Builds a twin plan and a constant-colour ``Observation`` from its cameras, then sends it through the driver's real
+request path to recording stand-in policy servers (openpi's websocket client with the vendored image tools,
+DreamZero's session client; debug records what the adapter gets). Also checks the planned cameras against
+``config/env/cameras.yaml`` and ``camera_extrinsics.yaml`` and the renderer config ``camera_cfg`` builds (Isaac Lab
+stubbed). What the renderer draws needs the GPU.
 """
 from __future__ import annotations
 
@@ -36,8 +28,7 @@ SEED = 1234
 # the recording policy servers
 # ------------------------------------------------------------------------------------------------
 class RecordingServer:
-    """A policy server stand-in: keeps every request, answers a chunk of zero actions (8 rows): openpi's reply under
-    ``actions``, DreamZero's (a request with a ``session_id``) as the array itself."""
+    """A policy server stand-in: keeps every request and answers 8 rows of zero actions."""
     requests: list = []
 
     def __init__(self, host="127.0.0.1", port=0):
@@ -99,9 +90,8 @@ def plan(task, kind="Default", seed=SEED, multi_view=True, run_id=0, control=Non
 
 def observation(plan_, joints=(0.1, -0.6, 0.05, -2.4, 0.02, 1.9, 0.3), finger_q=0.2,
                 ee=((0.45, -0.05, 1.2), (1.0, 0.0, 0.0, 0.0))):
-    """An ``Observation`` of one env as ``Env.observe`` lays it out: each view at its planned size with its constant
-    value (:data:`VIEWS`), the arm joints (rad), the gripper as ``definition.gripper_fraction`` of the Robotiq drive
-    joint ``finger_q`` (rad), the EE pose (env frame, xyzw)."""
+    """An ``Observation`` of one env as ``Env.observe`` lays it out: constant-valued views (:data:`VIEWS`), arm
+    joints (rad), gripper fraction, EE pose (env frame, xyzw)."""
     from realm.environments.spec import Observation
     from realm.robots.definition import load_definition
 
@@ -134,8 +124,7 @@ class PlanEnv:
 
 
 def received(model_type, plan_, obs=None) -> dict:
-    """What the policy of ``model_type`` receives for env 0's first query: ``payload`` (the request the server got;
-    for debug the one the adapter got), and the request the driver built (``request``)."""
+    """What ``model_type``'s policy receives on env 0's first query: ``payload`` and the driver's ``request``."""
     from realm.inference.client import InferenceClient, PolicyChunks
     from realm.rollout import DroidPolicy, DroidReads
 
@@ -159,8 +148,7 @@ def received(model_type, plan_, obs=None) -> dict:
 
 
 def describe(payload: dict) -> dict:
-    """Per key: an image's (H, W, C) and its pixel value, an array's shape, dtype and values, a scalar or string as is
-    (DreamZero's session id by what it is)."""
+    """Per key: an image's shape and value, an array's shape, dtype and values, or a scalar."""
     out = {}
     for key, value in payload.items():
         if isinstance(value, np.ndarray) and value.ndim == 3:
@@ -190,8 +178,7 @@ def _yaml(name):
 
 
 def expected_cameras(task, plan_, full_res=False) -> dict:
-    """Each camera as ``cameras.yaml`` and ``camera_extrinsics.yaml`` say it should reach the renderer, composed
-    independently of the planner: the arm base at the robot pose raised by ``base_height``, the extrinsic after it."""
+    """Each camera as the configs say it should reach the renderer, composed independently of the planner."""
     from scipy.spatial.transform import Rotation
 
     import yaml

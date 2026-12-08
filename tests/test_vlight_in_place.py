@@ -1,6 +1,6 @@
-"""V-LIGHT in place (NOTE 85.2): a kept scene takes the next wave's light draw by writing the light values its build
+"""V-LIGHT in place: a kept scene takes the next wave's light draw by writing the light values its build
 would author, instead of being rebuilt, on a preset whose ``SimPreset.light_in_place`` is True (Newton + OVRTX). On
-PhysX + Kit RTX (False: in-place frames measured brighter than a fresh build's, maintainer decision D2) every
+PhysX + Kit RTX (False: in-place frames measured brighter than a fresh build's) every
 V-LIGHT wave builds fresh, as a refused rebind does.
 
 - ``realm.sim.lights.light_writes``: the writes between two builds' light entities, refused for anything but a
@@ -42,7 +42,7 @@ def test_light_rebinds_only_between_two_draws_or_the_same():
 
 
 def test_light_in_place_is_preset_data_newton_ovrtx_only():
-    """D2: in place on Newton + OVRTX (G2 pass), not on PhysX + Kit RTX (G1 fail) nor the unmeasured Warp renderer;
+    """In place on Newton + OVRTX (measured to pass), not on PhysX + Kit RTX (measured to fail) nor the unmeasured Warp renderer;
     an override takes the value of the pair it lands on."""
     # a solver preset of the registry was not measured in place
     measured = dict(newton=True, physx=False, smoke=False)
@@ -157,7 +157,7 @@ def test_a_droid_rebind_onto_another_light_draw_relights_with_both_plans_entitie
 @pytest.mark.parametrize("engine, builds", [("newton", 1), ("physx", 4)])
 def test_a_v_light_cell_builds_once_on_newton_and_per_wave_on_physx(engine, builds, monkeypatch, tmp_path):
     """Four rollouts, one env per wave (V-LIGHT is serial on both engines): on Newton one build and three rebinds, on
-    PhysX a build per wave (the a50 count, tmp/code-quality/stage2/a50_count_builds.py; 4 builds before this change)."""
+    PhysX a build per wave."""
     import tests.test_driver_replay as replay
 
     kind = replay.droid_driver.SUPPORTED_PERTURBATIONS.index("V-LIGHT")

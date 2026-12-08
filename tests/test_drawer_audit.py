@@ -1,4 +1,4 @@
-"""R1.1 drawer reset audit (tooling/physics/drawer_audit.py) on the host: clearances, the drawer stage margins and a
+"""Drawer reset audit (tooling/physics/drawer_audit.py) on the host: clearances, the drawer stage margins and a
 sample of both drawer twins at 0 violations, nothing credited, with the drawer's geometry a stand-in (the measured one
 needs pxr: tests/test_drawer_audit_usd.py)."""
 from __future__ import annotations

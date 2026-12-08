@@ -1,4 +1,4 @@
-"""DROID's env (``env.droid_env``): every simulator read and write, in order, and every value written, pinned (d2 commit 0).
+"""DROID's env (``env.droid_env``): every simulator read and write, in order, and every value written, pinned.
 
 The env runs over the recording fakes of ``tests/fakes/droid_env.py`` (real plan, robot definition, layout,
 ``DroidController`` and ``EEControl``; fake assets, sensors, cameras, scene, simulation context, PhysX / Newton

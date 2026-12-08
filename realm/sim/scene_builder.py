@@ -219,7 +219,7 @@ def _clone_cfg(layout: SceneLayout):
     return clone_cfg
 
 
-#: The scene cfg's entity order, slot by slot (DROID's; A19.1): Isaac Lab spawns, and the engines number bodies,
+#: The scene cfg's entity order, slot by slot (DROID's): Isaac Lab spawns, and the engines number bodies,
 #: in this order.
 SLOTS = ("stage", "robot", "support", "objects", "cameras", "sensors")
 
@@ -239,9 +239,8 @@ class SceneParts:
 
 
 def scene_cfg(parts: SceneParts, num_envs: int, env_spacing: float, clone_cfg):
-    """A configclass subclass of InteractiveSceneCfg with one field per entity of ``parts``, in order
-    (tutorials/02_scene/create_scene.py). Isaac Lab 3.0.0's defaults for the three switches, stated (printed in the
-    container on 2026-11-18: interactive_scene_cfg.py:96 / 126 / 146)."""
+    """An InteractiveSceneCfg subclass with one field per entity of ``parts``, in order; Isaac Lab 3.0.0's
+    defaults for the three switches stated explicitly."""
     entities = parts.entities()
     namespace = {"__annotations__": {name: type(cfg) for name, cfg in entities.items()}, **entities}
     cls = configclass(type("RealmSceneCfg", (InteractiveSceneCfg,), namespace))
@@ -250,14 +249,12 @@ def scene_cfg(parts: SceneParts, num_envs: int, env_spacing: float, clone_cfg):
 
 
 def build(provider):
-    """One wave's scene from an entity provider (:class:`DroidScene`), reset
-    once: the provider gives data and its own steps, the order of everything is this function's.
+    """One wave's scene from an entity provider (:class:`DroidScene`), reset once; this function owns the order.
 
-    A provider has ``engine`` (a preset: its ``reset_hooks``), ``num_envs``, ``room_names``, ``pad_links``, ``cell``
-    (:func:`realm.sim.newton_dense_limit.cell_label`, as a Newton refusal names the cell),
-    ``ambient`` (a callable or None), and ``simulation()``, ``parts()``, ``clone()`` -> (scene class, CloneCfg,
-    env spacing), ``labels(scene)`` -> (labels, required prefix) or None, ``stage_edits(scene)``,
-    ``newton_tuning()``, ``after_reset(sim, scene)`` -> its handles and ``refusal(ValueError)`` -> the error raised.
+    A provider has ``engine`` (a preset), ``num_envs``, ``room_names``, ``pad_links``, ``cell``, ``ambient`` (callable
+    or None), and ``simulation()``, ``parts()``, ``clone()`` -> (scene class, CloneCfg, env spacing),
+    ``labels(scene)`` -> (labels, required prefix) or None, ``stage_edits(scene)``, ``newton_tuning()``,
+    ``after_reset(sim, scene)`` -> handles and ``refusal(ValueError)`` -> the error to raise.
     """
     sim = provider.simulation()
     try:
@@ -408,7 +405,7 @@ class DroidScene:
         link_path = partial(robot_link_path, definition, preset.physics_family)
         stage = _stage_entities(spec0, definition, preset)
         robot = {ROBOT_KEY: build_articulation_cfg(definition, spec0.robot, preset)}
-        # A mounting desk is scene furniture, including twin stages that disabled the legacy column.
+        # A mounting desk is scene furniture, twin stages included.
         support = {ROBOT_SUPPORT_KEY: support_cfg(spec0, definition, preset, catalog)}
         objects = _object_entities(spec0, layout, preset, catalog)
         cameras, self.camera_names = _camera_entities(plan, preset, self.camera_setup, definition, link_path,
@@ -576,9 +573,8 @@ def apply_physics_overrides(h: SceneHandles):
 
 
 def applied_physics(h: SceneHandles) -> dict:
-    """{env: {object: {field: engine value}}} of every B-HOBJ field the plan sets, read back from the engine's data
-    after :func:`apply_physics_overrides` (the run's scene journal records it: the velocity cap, damping, ... an
-    articulated main steps with, base x the journalled factor; ``mass_kg``: the body masses' sum)."""
+    """{env: {object: {field: engine value}}} of every B-HOBJ field the plan sets, read back from the engine after
+    :func:`apply_physics_overrides`, for the scene journal (``mass_kg``: the sum of body masses)."""
     out = {}
     for env_id, handles in enumerate(h.env_objects):
         for name, hd in handles.items():
@@ -685,8 +681,7 @@ def restore_built_state(h: SceneHandles, snapshot) -> None:
 
 
 def close_scene(sim):
-    """Tear a wave down for a clean next stage: ``sim.stop()`` unless a GUI runs, then
-``SimulationContext.clear_instance`` (simulation_context.py:961); both engines (A37.9)."""
+    """Tear a wave down: ``sim.stop()`` unless a GUI runs, then ``SimulationContext.clear_instance``."""
     try:
         if not sim.has_gui:
             sim.stop()

@@ -1,4 +1,4 @@
-"""R3.4 action timing on the wave loop (``realm.wave.run_wave``), host only: DROID's 15 Hz control over 120 Hz
+"""Action timing on the wave loop (``realm.wave.run_wave``), host only: DROID's 15 Hz control over 120 Hz
 physics, chunk boundaries at the model horizon (no dropped, repeated or reordered action), render on demand only on
 the steps whose observation feeds a query, and each query handed the frame rendered at the step before it."""
 from __future__ import annotations

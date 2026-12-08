@@ -1,10 +1,8 @@
 """Derive the shipped support colliders: ``realm/sim/colliders/derived/support_<key>.npz`` and ``supports.json``.
 
-Every robot definition's ``support`` is composed as a build composes it (its SimReady physics variant, at the scale
-``mounting_desk_spec`` gives it, ``support_frame``), decomposed from scratch (single-threaded CoACD in a child
-process), fitted, and saved under its :func:`realm.sim.colliders.newton_coacd.support_key`. A build then loads the
-file instead of decomposing (``support_hulls``). Rerun after changing a support rule, a support asset or the base
-height, and commit the files. Container (pxr, coacd and the asset tree):
+Every robot definition's support is composed as a build composes it, decomposed with CoACD and saved under its
+:func:`realm.sim.colliders.newton_coacd.support_key`; builds load the file instead of decomposing. Rerun and commit
+after changing a support rule, asset or base height. Container (pxr, coacd and the asset tree):
 
     ./scripts/run_apptainer.sh python tooling/physics/derive_support_colliders.py
 """
@@ -42,8 +40,7 @@ def supports() -> dict:
 
 
 def compose_support(package: str, base_height: float, catalog, engine: str):
-    """(mesh in ``support_frame`` metres, frame scale, desk scale) of ``package``'s one mesh collider, composed with
-    ``engine``'s SimReady variants at the scale ``mounting_desk_spec`` gives it (floor at 0)."""
+    """(mesh in ``support_frame`` metres, frame scale, desk scale) of ``package``'s mesh collider, floor at 0."""
     from pxr import Usd, UsdGeom
     from scipy.spatial.transform import Rotation
 

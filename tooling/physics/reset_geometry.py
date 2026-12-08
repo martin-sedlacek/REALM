@@ -1,31 +1,12 @@
-"""A51.5 reset-geometry audit (host): does any plan put two bodies inside one another when the episode resets?
+"""Reset-geometry audit (host): does any plan put two bodies inside one another when the episode resets?
 
     uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry [--jobs 16] [--suites twin]
         [--robots DROID] [--kinds V-SC] [--seeds 0 1234 2026] [--repeats 25]
 
-Companion of the stage-predicate audit (``tooling.physics.reset_audit``): that one asks whether a plan already
-credits a stage; this one asks whether it is physically placeable. It walks the stream census's cells
-(``tooling.physics.stream_census.cells``: the twin suite on every robot, every kind) at each seed, plans rollouts
-``0..repeats-1`` on one generator as the driver does, and places every body the build spawns as oriented boxes in the
-env frame:
-
-* twin (``EnvSpec``): each object's planned box (extent turned by its orientation about its AABB centre, clipped to
-  ``ObjectSpec.bottom`` .. ``bottom + height``: the delivered collider's vertical bound where the planner rests that,
-  ``realm.environments.collider_hull.planned_z``);
-* twin, delivered (``delivered_*`` per cell): the same pairs on each object's delivered collider (the hull of the
-  colliders both engines spawn, ``rest_poses.yaml``: its own-frame box turned, clipped to the turned hull's AABB), and
-  every movable object whose delivered collider's bottom is not its planned bottom (``bound_rows``: ``sink`` below
-  it, into its support; ``float`` above it);
-* the robot at its plan's start pose: its occupancy model's link boxes (``realm.robots.occupancy``).
-
-Boxes are upper bounds of the colliders, so a reported depth is an upper bound too. Depth of two boxes is the SAT
-minimum overlap over the 15 axes. Every pair with a dynamic body is judged: dynamic-dynamic, dynamic-static
-(table, slab, floor, fixed or surface objects), dynamic-robot. A pair deeper than ``TOLERANCE_M`` is a violation
-unless an exception names its reason (:data:`EXCEPTIONS`): an object planned inside an open container's footprint
-and above its floor is held there by design (the box of a container is not its collider).
-
-Writes ``<out>.json`` (every violation and exception, per-cell counts) and ``<out>.md`` (counts per suite, robot and
-kind; the deepest violations). Host only; numpy at module scope, realm imported in functions.
+Plans the stream census's cells and places every spawned body as oriented boxes (planned and delivered colliders, the
+robot's occupancy links). Boxes bound the colliders, so depths are upper bounds. Every pair with a dynamic body deeper
+than ``TOLERANCE_M`` is a violation unless :data:`EXCEPTIONS` names its reason; delivered colliders whose bottom is off
+the planned bottom are flagged ``sink`` or ``float``. Writes ``<out>.json`` and ``<out>.md``.
 """
 from __future__ import annotations
 
@@ -78,11 +59,8 @@ def sat_depth(a, b) -> float:
 
 
 def body(name, kind, parts, container=False, round_=False, surface=False, exact=False, ground=False, aabb=None):
-    """One body: ``kind`` dynamic / static / robot, its boxes, its AABB, whether it is an open container, an upright
-    round body (one box; its footprint is then the circle of its larger half side, an upper bound) or a support;
-    ``exact``: its boxes are its collider, not a bound of it (the table slab, a conveyor slab); ``ground``: the floor
-    the robot stands on; ``aabb``: ``(lower, upper)``, an env-frame box that bounds the collider too (the planned
-    box of a rotated object, the delivered collider's): the body's AABB is the boxes' AABB clipped to it."""
+    """One body: ``kind`` (dynamic / static / robot), its boxes and AABB, and flags: open container, upright round,
+    support, ``exact`` (boxes are the collider), ``ground``, and an optional bounding ``aabb``."""
     pts = np.vstack([corners(p) for p in parts])
     lower, upper = pts.min(0), pts.max(0)
     if aabb is not None:
@@ -117,8 +95,7 @@ def _cells_depth(cells, cell_m, other) -> float:
 
 
 def depth(a, b) -> float:
-    """Deepest overlap (m) of two bodies; AABB-disjoint bodies are separated. A robot link is its box, refined by its
-    occupancy surface cubes (a frame's or a cage's box bounds mostly empty space)."""
+    """Deepest overlap (m) of two bodies; robot links are refined by their occupancy surface cubes."""
     if np.any(a["upper"] < b["lower"]) or np.any(b["upper"] < a["lower"]):
         return 0.0
     d = max(sat_depth(p, q) for p in a["parts"] for q in b["parts"])
@@ -162,11 +139,8 @@ _KIND_ORDER = ("dynamic", "robot", "static")
 
 
 def judged(a, b) -> bool:
-    """Whether the pair ``a``, ``b`` is judged: any pair with a dynamic body; the robot at its start pose against fixed
-    scenery (it does not move, so the settle pushes the robot off its hold pose), but not the floor it stands on;
-    fixed scenery against a support whose boxes are its collider (a fixed object authored into the table slab).
-    Robot links among themselves, links welded to the robot's root against fixed scenery (neither moves: a mount frame
-    in a stand changes no state) and scenery among bounds of scenery (a chair pushed under a desk) are not."""
+    """Whether the pair ``a``, ``b`` is judged: any pair with a dynamic body, the robot against fixed scenery (not
+    the floor or its welded links), and fixed scenery against an exact support."""
     kinds = {a["kind"], b["kind"]}
     if "dynamic" in kinds:
         return True
@@ -201,8 +175,7 @@ def rooted_links(model) -> frozenset:
 
 
 def robot_bodies(boxes, rooted=frozenset()) -> list:
-    """Occupancy link boxes (``dict(name, pose, lower, upper, cells, cell_m)``) as robot bodies; a link in ``rooted``
-    (:func:`rooted_links`) never moves, so against fixed scenery it is scenery too (``rooted``)."""
+    """Occupancy link boxes as robot bodies; a ``rooted`` link never moves and counts as scenery."""
     out = []
     for box in boxes:
         pose = np.asarray(box["pose"], float)
@@ -227,9 +200,7 @@ def _env_spec(env_spec: dict):
 
 
 def planned_box(obj):
-    """``(lower, upper)``: the env-frame planned box of a twin object, the one placement rests (``ObjectSpec``): its
-    rotated extent's footprint, from ``bottom`` to ``bottom + height`` (the delivered collider's vertical bound under
-    the planned orientation where it is not the box's, ``realm.environments.collider_hull.planned_z``)."""
+    """``(lower, upper)``: the env-frame planned box of a twin object, from ``bottom`` to ``bottom + height``."""
     from realm.environments.view_setup import planned_aabb
 
     lower, upper = (np.array(v, float) for v in planned_aabb(obj))
@@ -238,9 +209,7 @@ def planned_box(obj):
 
 
 def delivered_parts(obj):
-    """``(parts, (lower, upper))`` of a twin object's delivered collider, env frame: the box of its measured hull
-    (``realm.environments.collider_hull.delivered_hull``) in its own frame, turned by the planned orientation, and the
-    env-frame AABB of the turned hull; None when no hull is measured (the planned box stands for it)."""
+    """``(parts, (lower, upper))`` of a twin object's delivered collider (measured hull, turned), or None."""
     from scipy.spatial.transform import Rotation
 
     from realm.environments.collider_hull import delivered_hull
@@ -256,8 +225,7 @@ def delivered_parts(obj):
 
 
 def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
-    """Every body of one twin ``EnvSpec`` dict (any robot) at its reset, DROID env frame: each object's planned box
-    (:func:`planned_box`), or with ``delivered`` its delivered collider's (:func:`delivered_parts`) where measured."""
+    """Every body of one twin ``EnvSpec`` dict at reset, DROID env frame: planned or, with ``delivered``, delivered boxes."""
     from scipy.spatial.transform import Rotation
 
     from realm.environments.resting import container_top, is_round
@@ -284,14 +252,12 @@ def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
     return out + robot_bodies(boxes, _twin_rooted(spec))
 
 
-#: A twin object whose delivered collider's bottom lies this far (m) from its planned box bottom is flagged: below,
-#: the collider starts inside what the plan rests it on; above, it is planned hanging over its rest.
+#: A delivered collider bottom this far (m) from the planned box bottom is flagged (``sink`` or ``float``).
 BOUND_TOLERANCE_M = TOLERANCE_M
 
 
 def fallback_objects(env_spec: dict) -> Counter:
-    """``{asset: count}`` of the movable, non-primitive twin objects with no measured hull: their planned box is the
-    rotated extent box (``collider_hull.MISSING_HULLS``' fallback), so the delivered check cannot judge them."""
+    """``{asset: count}`` of movable non-primitive twin objects with no measured hull (not judged on delivery)."""
     from realm.environments.collider_hull import delivered_hull
     from realm.environments.resting import profile_key
     from realm.environments.spec import MOVABLE_ROLES
@@ -302,9 +268,8 @@ def fallback_objects(env_spec: dict) -> Counter:
 
 
 def bound_rows(env_spec: dict) -> list:
-    """Every movable twin object whose planned box is not the bound of its delivered collider at the bottom (by more
-    than BOUND_TOLERANCE_M): ``dict(a, pair="bound", depth, side)``, ``side`` ``sink`` (the collider reaches below the
-    planned bottom) or ``float`` (it starts above it)."""
+    """Movable twin objects whose delivered collider bottom is off the planned bottom by more than BOUND_TOLERANCE_M,
+    as ``dict(a, pair="bound", depth, side)`` with ``side`` ``sink`` or ``float``."""
     from realm.environments.collider_hull import delivered_z
     from realm.environments.spec import MOVABLE_ROLES
 

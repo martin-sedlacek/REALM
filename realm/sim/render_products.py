@@ -1,17 +1,14 @@
 """Renderer history on a rebound DROID wave: renderers that keep it across ``Camera.reset`` restart it.
 
-OVRTX keeps each render product's temporal history and its own simulation clock through ``Camera.reset`` (its
-reset only drains pending captures), so a rebound wave's first frames depended on what was rendered before.
-ovrtx's public ``Renderer.reset(time)`` clears that history and re-bases the clock, the state a fresh build
-starts in. A rebind that cannot do this safely is refused (:class:`RebindRefused`) and the caller builds the
-wave fresh.
+OVRTX keeps each render product's temporal history and clock through ``Camera.reset``, so a rebound wave's first
+frames would depend on what was rendered before; ``Renderer.reset(time)`` restores a fresh build's state. A rebind
+that cannot do this safely raises :class:`RebindRefused` and the caller builds the wave fresh.
 """
 from __future__ import annotations
 
 import importlib.metadata
 
-#: Installed package versions the reset path was verified with (Isaac Lab's backend registry, isaaclab_ov's
-#: ``OVRTXRenderer.backend.renderer`` and ovrtx's ``Renderer.reset``).
+#: Package versions the reset path was verified with (it reaches into isaaclab_ov and ovrtx internals).
 PINNED_VERSIONS = {"isaaclab": "28.0.0", "isaaclab_ov": "5.1.5", "ovrtx": "0.5.1.385782"}
 #: Renderers that keep history across ``Camera.reset``; a rebind resets them.
 HISTORY_RENDERERS = ("ovrtx",)
@@ -33,11 +30,9 @@ def installed_versions() -> dict:
 
 
 def reset_render_history(sim, cameras: dict, renderer: str, versions: dict) -> int:
-    """Restart the history of every renderer ``cameras`` render through when ``renderer`` keeps it; the count reset.
+    """Restart the history of every renderer backend ``cameras`` use when ``renderer`` keeps it; returns the count.
 
-    Each camera's backend is the one ``sim.get_or_create_backend(camera.cfg.renderer_cfg)`` returns (Isaac Lab
-    3.0.0 SimulationContext; one per renderer config, shared by its cameras). Raises :class:`RebindRefused` when
-    ``versions`` are not the pinned ones (before any reset) or when a reset raises.
+    Raises :class:`RebindRefused` when ``versions`` are not the pinned ones (before any reset) or a reset raises.
     """
     if renderer not in HISTORY_RENDERERS or not cameras:
         return 0

@@ -1,20 +1,9 @@
 """Pin SB-VRB's COMPATIBILITY_MATRIX against the task configs, on the host, with no GPU.
 
-WHY THIS EXISTS. The matrix used to carry "open": ["close"] / "close": ["open"] while the task YAMLs
-declare task_type "open_drawer" / "close_drawer". Neither half of that lined up:
-
-  - the KEYS matched nothing, so `COMPATIBILITY_MATRIX.get(task_type, [])` fell through to `[]` and
-    SB-VRB silently perturbed NOTHING on tasks 8 and 9. The cells stopped crashing, which is exactly
-    what a fix looks like from the outside -- the 45-cell matrix would have reported them PASS.
-  - the VALUES were not valid task_types either, so even a matching key would have raised KeyError
-    on TASK_PROGRESSIONS[env.task_type] a few lines later.
-
-The 2026-08-16 matrix verdict recommended a static test for precisely this and it never landed, so
-the regression had nothing watching it. Every assertion below reads the SAME sources the
-perturbation reads at runtime -- the task YAMLs and task_progressions.yaml -- so the test cannot
-drift from them by holding its own copy of the answer.
-
-A GPU cell run cannot replace this: a silent no-op passes a crash test.
+A matrix key that matches no task_type makes `COMPATIBILITY_MATRIX.get(task_type, [])` fall through to `[]`:
+SB-VRB then silently perturbs nothing, which a GPU cell run reports as PASS (a no-op passes a crash test). Every
+assertion below reads the same sources the perturbation reads at runtime -- the task YAMLs and
+task_progressions.yaml -- so the test cannot drift from them.
 
 RUNS ON THE HOST. The tables are read out of realm/config/shared.py with `ast` (see
 module_level_dict) so the test cannot be fooled by an import-time rewrite, and the 1.x suites
@@ -158,7 +147,7 @@ def test_verb_phrases_are_not_task_types_verbatim(verb_phrase):
 
 
 # --------------------------------------------------------------------------------------------------
-# The two 2026-08-19 fixes: SB-VRB's deliberate refusal of the drawer tasks, and the
+# SB-VRB's deliberate refusal of the drawer tasks, and the
 # instruction_obj_to_replace field that has to be a substring of its own instruction.
 # --------------------------------------------------------------------------------------------------
 
@@ -182,7 +171,7 @@ def unsupported():
 def test_unsupported_task_types_are_explicit(unsupported):
 
     assert unsupported == {
-        # push: no compatible skill for push, the cell would be Default under another name (A-R1 a).
+        # push: no compatible skill for push, the cell would be Default under another name.
         "SB-VRB": {"open_drawer", "close_drawer", "push"},
         "SB-NOUN": {"push"},
         "VB-MOBJ": {"open_drawer", "close_drawer"},
@@ -208,9 +197,7 @@ def test_instruction_obj_to_replace_occurs_in_its_instruction():
     """sb_noun.py and vsb_nobj.py do instruction.replace(field, ...).
 
     A field that is not a substring of the instruction replaces nothing, so the perturbation reports
-    PASS while not perturbing. close_drawer/default.yaml carried the VERB ("close drawer") instead of
-    the object ("top drawer") and was the only one of the ten desk-suite tasks to do so; 9:VSB-NOBJ
-    was a recorded matrix PASS earned that way.
+    PASS while not perturbing (e.g. the verb "close drawer" in place of the object "top drawer").
     """
     offenders = []
     for path in sorted(PROJECT_ROOT.glob(TASK_CONFIG_GLOB)):

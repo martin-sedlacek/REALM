@@ -147,11 +147,9 @@ def _collider_parts(prim):
 
 
 def collision_api_prims(prim) -> list:
-    """[(prim, [gprims])] below ``prim``: a prim carrying ``UsdPhysics.CollisionAPI`` that is not a gprim (an Xform,
-    a Scope), whose gprims in its own rigid body carry no collision API. OpenUSD's physics parser, which both engines
-    reports no shape for such a prim (OpenUSD 25.11 ``usdPhysics/parseUtils.cpp:3034-3040``), so Newton, which builds
-    from that parser, gives its geometry no collider; omni.physx applies the prim's API to the mesh under it (GPU
-    delivery census of the cabinet carcass: 32 shapes)."""
+    """[(prim, [gprims])] below ``prim``: a non-gprim (Xform, Scope) carrying ``UsdPhysics.CollisionAPI``, whose gprims
+    in its own rigid body carry none. OpenUSD's physics parser reports no shape for such a prim, so Newton gives its
+    geometry no collider; omni.physx applies the prim's API to the meshes under it."""
     out = []
     for p in Usd.PrimRange(prim, Usd.TraverseInstanceProxies()):
         if not p.HasAPI(UsdPhysics.CollisionAPI) or p.IsA(UsdGeom.Gprim):
@@ -164,19 +162,17 @@ def collision_api_prims(prim) -> list:
     return out
 
 
-#: Engines whose USD import builds no shape for a collision API on a non-gprim (OpenUSD's generic parser); omni.physx
-#: builds the gprims under it itself (GPU census, the cabinet carcass: 32 shapes), so the rule authors nothing there.
+#: Engines whose USD import builds no shape for a collision API on a non-gprim; omni.physx builds the gprims under it
+#: itself, so the rule authors nothing there.
 UNRESOLVED_COLLISION_API_ENGINES = ("newton",)
 
 
 def resolve_collision_api_prims(prim, engine: str) -> list:
-    """REALM's rule for :func:`collision_api_prims`, at build time on the spawned prim (never the asset file): the
-    prim's gprims collide on every engine, as omni.physx already builds them from the authored file. On an engine
-    whose import does not (:data:`UNRESOLVED_COLLISION_API_ENGINES`: Newton) the collision moves to the gprims, each
-    taking ``CollisionAPI`` with the prim's ``collisionEnabled`` and, for a mesh, ``MeshCollisionAPI`` with the
-    prim's approximation, and the prim's own collision APIs are removed. On PhysX the stage is left as authored:
-    moving the API there changed omni.physx's decomposition of the carcass (32 -> 16 shapes, R1.2-after at 3febbc3).
-    Returns the paths of the gprims that became colliders (none on PhysX)."""
+    """Make :func:`collision_api_prims`' gprims collide on the spawned prim (never the asset file); returns their paths.
+
+    On :data:`UNRESOLVED_COLLISION_API_ENGINES` the collision moves to the gprims (``CollisionAPI`` with the prim's
+    ``collisionEnabled``, a mesh also ``MeshCollisionAPI`` with its approximation) and leaves the prim. PhysX is left
+    as authored: moving the API there changes omni.physx's decomposition (the cabinet carcass: 32 -> 16 shapes)."""
     if engine not in UNRESOLVED_COLLISION_API_ENGINES:
         return []
     found = collision_api_prims(prim)

@@ -19,7 +19,6 @@ def timestep_column(df):
 
 
 def parse_list(value):
-    """A CSV cell holding a list literal, parsed; other values pass through. A ``{stage: first step}`` dict (both
-    engines' stage timestamps) gives its steps in stage order."""
+    """A CSV cell holding a list literal, parsed; a ``{stage: step}`` dict gives its steps in stage order."""
     value = ast.literal_eval(value) if isinstance(value, str) else value
     return list(value.values()) if isinstance(value, dict) else value

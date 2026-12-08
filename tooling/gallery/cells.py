@@ -1,25 +1,11 @@
-"""The cells of the perturbation gallery, the examples drawn for each and what a plan changed. Host side.
+"""The perturbation gallery's cells (DROID twin task x kind), the examples drawn for each and what they change. Host.
 
     uv run python tooling/gallery/cells.py list                    # task:KIND, one per line (every cell)
     uv run python tooling/gallery/cells.py manifest --out DIR      # DIR/gallery.json (what the index lists)
 
-A cell is one DROID twin task under one perturbation kind. The kinds are ``realm.eval``'s
-``SUPPORTED_PERTURBATIONS``, checked against the planner registry, so a kind added to either shows up here
-(or fails loudly); the tasks are ``SUPPORTED_TASKS``, the parked ones listed as parked, never dropped.
-
-Examples are rollouts of the evaluation itself. ``realm.eval.evaluate`` seeds one generator and plans
-waves of ``wave`` rollouts from it; :func:`select_examples` replays exactly that (seed, wave size, run
-ids) and takes the first ``count`` rollouts whose plans DIFFER, looking at most ``window`` rollouts
-ahead. A kind with fewer outcomes than ``count`` (Default: one; SB-NOUN: one per distractor; V-BG: four
-rooms) is filled with the next rollouts in order, each marked as a repeat of the example it equals. So
-every example is "rollout ``run_id`` of ``--seed S --num_envs 8``", and its hash is the hash of the
-``env_spec`` the evaluation writes to ``plans/*.jsonl`` for that rollout.
-
-:func:`describe_changes` is the "what changed" line: a field-by-field diff of the example's ``EnvSpec``
-against the task's Default ``EnvSpec``. Nothing in it is written per kind; a field it has no wording for
-is still printed as ``field: old -> new``.
-
-No torch / pxr / isaaclab imports: the planner and this module run on a laptop.
+Examples are evaluation rollouts: :func:`select_examples` replays ``realm.eval``'s seed and waves and takes the first
+``count`` rollouts with distinct plans, so each is reproducible as "rollout ``run_id`` of ``--seed S --num_envs 8``".
+:func:`describe_changes` diffs an example's ``EnvSpec`` against the task's Default, field by field.
 """
 from __future__ import annotations
 
@@ -89,11 +75,11 @@ def _content_hash(spec_d: dict) -> str:
 
 def select_examples(task_cfg_path, kind: str, *, seed: int, catalog=None, count: int = EXAMPLES,
                     wave: int = WAVE, window: int = WINDOW, multi_view: bool = False, background=None) -> dict:
-    """The Default spec and ``count`` example specs of one cell (see the module docstring).
+    """The Default spec and ``count`` example specs of one cell.
 
-    Returns ``dict(default=EnvSpec, examples=[dict(run_id, spec, repeat_of)], distinct=int, planned=int)``;
-    ``repeat_of`` is the index of the earlier example with the same plan, or None. Raises whatever
-    ``build_plan`` raises (a refusal is ``NotImplementedError``)."""
+    Returns ``dict(default, examples=[dict(run_id, spec, repeat_of)], distinct, planned)``; ``repeat_of`` is the index
+    of an earlier example with the same plan, or None. A refusal raises ``NotImplementedError``.
+    """
     import numpy as np
 
     from realm.environments.planner import build_plan, default_background
@@ -241,8 +227,7 @@ def _named(items: list) -> dict:
 
 
 def describe_changes(default: dict, spec: dict) -> list:
-    """Lines saying how ``spec`` differs from ``default`` (both ``spec_dict``), the instruction aside.
-    Empty when the scene, cameras, lights, image filter and scoring are the Default's."""
+    """Lines saying how ``spec`` differs from ``default`` (both ``spec_dict``), the instruction aside; empty if none."""
     out = []
     for key in _SCALAR_FIELDS:
         if default.get(key) != spec.get(key):
@@ -331,8 +316,7 @@ def example_record(index: int, example: dict, default_d: dict) -> dict:
 
 def plan_cell(task_cfg_path, kind: str, *, seed: int, catalog=None, count: int = EXAMPLES,
               multi_view: bool = False) -> tuple:
-    """(cell record without images, selection or None). A plan the planner refuses or cannot build gives
-    ``status: refused`` with the reason; nothing is rendered for it."""
+    """(cell record without images, selection or None); a refused or unbuildable plan gives ``status: refused``."""
     try:
         sel = select_examples(task_cfg_path, kind, seed=seed, catalog=catalog, count=count, multi_view=multi_view)
     except Exception as exc:

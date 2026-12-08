@@ -1,17 +1,6 @@
-"""RobotDefinition + RobotSpec -> Isaac Lab ``ArticulationCfg`` (container only).
+"""RobotDefinition + RobotSpec -> Isaac Lab 3.0 ``ArticulationCfg`` (container only).
 
-3.0.0 references (SCRATCH/refs/IsaacLab/source):
-  isaaclab/assets/articulation/articulation_cfg.py      ArticulationCfg(prim_path, spawn, init_state, actuators)
-  isaaclab/assets/asset_base_cfg.py                     InitialStateCfg(pos, rot xyzw); collision_group
-  isaaclab/sim/spawners/from_files/from_files_cfg.py   UsdFileCfg(usd_path, variants, scale, rigid_props,
-                                                         articulation_props, activate_contact_sensors, fix_root_link)
-  isaaclab_physx/sim/schemas/schemas_cfg.py:167,653    PhysxRigidBodyCfg(disable_gravity, max_depenetration_velocity),
-                                                         PhysxArticulationCfg(enabled_self_collisions, solver_*_iteration_count)
-  isaaclab_newton/sim/schemas/schemas_cfg.py:748       NewtonArticulationCfg(self_collision_enabled)
-  isaaclab/actuators/actuator_pd_cfg.py:9              ImplicitActuatorCfg
-  isaaclab/actuators/actuator_base_cfg.py              joint_names_expr, stiffness, damping, joint_effort_limit,
-                                                         joint_velocity_limit, armature, friction, viscous_friction
-  isaaclab_assets/robots/franka.py                     FRANKA_ROBOTIQ_GRIPPER_CFG (the template this follows)
+Follows Isaac Lab's ``FRANKA_ROBOTIQ_GRIPPER_CFG`` template; ``init_state.rot`` is xyzw.
 """
 from __future__ import annotations
 
@@ -19,7 +8,7 @@ import functools
 
 from realm.robots.definition import RobotDefinition, effective_actuators
 
-#: The GPU solver runs the scene maximum (the objects' 16/1, as 8/0 did); the Robotiq's authored 64/1 is not in effect.
+#: The GPU solver runs the scene maximum (the objects' 16/1); the Robotiq's authored 64/1 is not in effect.
 PHYSX_POSITION_ITERATIONS = 16
 PHYSX_VELOCITY_ITERATIONS = 1
 MAX_DEPENETRATION_VELOCITY = 5.0

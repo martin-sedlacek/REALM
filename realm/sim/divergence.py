@@ -1,26 +1,9 @@
-"""PHYSICS_DIVERGED: a finite state no physics allows, judged on what a step already read (numpy only).
+"""PHYSICS_DIVERGED: whether an env's state is physically impossible, judged on what the step already read (numpy).
 
-Both engines, both presets. Each control step's packed snapshot already holds every robot link, every movable task
-object's root pose and the robot's joint velocities. An env diverged when
-
-- ``distance``: one of those bodies is farther than DIVERGENCE_BOUND_M from its env origin, or not finite;
-- ``joint_speed``: one robot arm joint (robot data: the joints the robot definition names for arm control, DROID's
-  ``arm_joints``; no name test) moves faster than JOINT_SPEED_FACTOR times its velocity limit, or not finitely. Gripper / hand joints are not judged: on PhysX the DROID Robotiq's
-  driven and passive joints reach 6x to 900x their nominal limits at a grasp in envs whose arm and objects stay sane
-  (put_banana_into_box push, 2026-11-18), so their limits separate nothing.
-
-The env then ends (``realm.wave.PHYSICS_DIVERGED``, the report's ``sim_fault_reason`` names the reason) and is
-parked (:class:`Parking`), as a PHYSICS_NAN env is. Both numbers are data, from the recorded probe waves
-(wiki/Status.md, "Simulator faults"):
-
-- DIVERGENCE_BOUND_M: no body of a clean env went past 1.94 m from its env origin, and every recorded body beyond
-  3 m was in a blown-up env (75 m to 8.7e6 m). A dropped object lands on the floor about 2 m away; the env spacing is
-  4 m (with a room, its extent + 2 m: up to 90 m, one env per wave); one far body first changes other envs' frames
-  between 1e2 m (no effect) and 1e3 m.
-- JOINT_SPEED_FACTOR: the largest ratio of a clean env was 2.46 (PhysX sweep, push_switch), the smallest peak of an
-  env in a blown-up wave 9.26 (PhysX push, put_green_block_into_bowl); 5 is about 2x from each. The velocity limit
-  itself is enforced in free motion (PhysX sweeps saturate at 1.000x, none above it); ratios above 1 occur only in
-  contact cells, where a contact impulse within a substep is not bounded by it (2.46x at most when clean).
+An env diverged when a robot link or movable task object is non-finite or farther than DIVERGENCE_BOUND_M from its
+env origin, or a robot arm joint moves faster than JOINT_SPEED_FACTOR times its velocity limit. Gripper joints are
+not judged: PhysX's Robotiq joints exceed their limits during ordinary grasps. A diverged env ends with
+``sim_fault_reason`` set and is parked like a PHYSICS_NAN env.
 """
 from __future__ import annotations
 
@@ -28,17 +11,15 @@ from typing import NamedTuple
 
 import numpy as np
 
-#: A body farther than this (m) from its env origin has left any scene REALM builds.
+#: A body farther than this (m) from its env origin has left any scene REALM builds (clean envs stay within 2 m;
+#: blown-up bodies reach 75 m and more).
 DIVERGENCE_BOUND_M = 25.0
-#: A robot arm joint faster than this many times its velocity limit is a solver blow-up, not motion. Measured on
-#: DROID only (P5c probe waves, 2026-11-18): the largest ratio of a clean env and the smallest peak of a blown-up one.
-#: The limit holds in free motion (sweeps saturate at 1.000x); the clean 2.46x is a contact exceedance (push_switch
-#: sweep), so k = 5 stands on the gap 2.46 vs 9.26, not on an unenforced limit.
+#: A robot arm joint faster than this many times its velocity limit is a solver blow-up, not motion. On DROID, clean
+#: envs peaked at 2.46x and blown-up ones started at 9.26x; 5 sits between them.
 JOINT_SPEED_CLEAN_MAX, JOINT_SPEED_BLOWUP_MIN = 2.46, 9.26
 JOINT_SPEED_FACTOR = 5.0
-#: Reason codes of :func:`divergence` (0: none) and their report names (``sim_fault_reason``).
-#: ROWS_DROPPED: the solver dropped constraint rows of that world for capacity (a registry solver; ``realm.sim.solvers``):
-#: the step is not the scene's physics, so the episode ends as a fault like a divergence.
+#: Reason codes of :func:`divergence` (0: none) and their ``sim_fault_reason`` names. ROWS_DROPPED: the solver
+#: dropped constraint rows of that world for capacity, so the step is not the scene's physics.
 DISTANCE, JOINT_SPEED, ROWS_DROPPED = 1, 2, 3
 REASONS = {DISTANCE: "distance", JOINT_SPEED: "joint_speed", ROWS_DROPPED: "rows_dropped"}
 
@@ -105,14 +86,11 @@ class Watch(NamedTuple):
 
 
 class Parking:
-    """Each env's last object state that passed every check, and the envs held (parked) until the next episode.
+    """Each env's last object state that passed every check, and the envs parked until the next episode.
 
-    :meth:`observe` takes one step's arrays by name, each with its rows' envs (None: row ``i`` is env ``i``), and
-    the (N,) envs that faulted at this step: those are parked from then on; every other env's rows become its last
-    good state. Before each step an engine writes :meth:`held` back to the parked envs' objects at zero velocity, and
-    their robot to its episode-start joints at zero velocity (also its targets). Not the robot's last good joints:
-    there its fingers are inside the object that blew it up, and a held contact re-explodes every step (PhysX push,
-    put_banana_into_box: one env flung an object 82 m after it was parked so)."""
+    Before each step an engine writes :meth:`held` back to the parked envs' objects at zero velocity, and their robot
+    to its episode-start joints (not its last good joints: there the fingers are inside the object that blew up, and
+    the held contact re-explodes every step)."""
 
     def __init__(self, num_envs):
         self.parked = np.zeros(num_envs, bool)

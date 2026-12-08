@@ -1,6 +1,6 @@
 """FROZEN: the DROID scorer of main 056dcf5, the reference for the equality sweeps.
 
-Copied verbatim when the one scoring ladder replaced it (track P6s2a): ``realm/environments/scoring.py`` (the
+Copied verbatim when the one scoring ladder replaced it: ``realm/environments/scoring.py`` (the
 DROID ladder: StageLadder, Snapshot, DROID_STAGES, DroidScorer, DroidWaveScorer). Edit only for a deliberate rule
 change, listed here: a change here changes what "equal to the scorer it replaced" means.
 
@@ -8,7 +8,7 @@ Deliberate rule changes since the copy (1.5.0, upstream issues #50 / #54): ROTAT
 since the reset and released; LIFT_LARGE's height comes from the live LIFT_LARGE_THRESHOLDS (3 cm). Since 1.5.0
 (upstream issue #51) put's MOVE_CLOSE measures to the target's box; open_drawer's TOUCH_AND_MOVE_JOINT needs the drawer
 opened (the live predicate). Only the import block differs (the shared engine's Rubric, copied
-beside it, left with the shared engine). It calls the live ``realm.environments.predicates``, to which P6s2a only
+beside it, left with the shared engine). It calls the live ``realm.environments.predicates``, to which the one ladder only
 added functions (``tilted``, ``joint_moved``).
 
 Not counted by the quality ratchet or coverage: both measure realm/ only.

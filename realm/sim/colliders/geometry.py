@@ -209,11 +209,8 @@ def reduce_hull(points, tolerance: float):
     """(vertices, triangles) of the smallest-found sub-hull of ``points``' convex hull that every point lies within
     ``tolerance`` (m) of, or :func:`hull_mesh` when the full hull is that already or the set is degenerate.
 
-    Quickhull with a stop distance: from the extreme points along the axes, each round adds, per face, the point
-    farthest outside it, until no point is more than ``tolerance`` outside its face planes; then, while a point is
-    more than ``tolerance`` from it in Euclidean distance (:func:`hull_distance`: beyond an edge or corner the
-    planes under-read), that point is added. The result is inside the full hull and at most ``tolerance`` from it
-    everywhere (its vertices are hull vertices)."""
+    Quickhull with a stop distance, then points still farther than ``tolerance`` in Euclidean distance are added
+    (face planes under-read beyond an edge or corner). The result lies inside the full hull."""
     full = hull_mesh(points)
     if full is None or tolerance <= 0:
         return full
@@ -304,10 +301,9 @@ def fit_hull(points, tolerance: float, limits: dict, frame_scale=(1.0, 1.0, 1.0)
     polygons), and a :func:`hull_extent_ratio` under ``max_hull_extent_ratio`` in the frame the engine cooks it in
     (``points / frame_scale``: the authored mesh frame).
 
-    The :func:`reduce_hull` sub-hull when it meets the limits; else the hull is cut in two through its centroid,
-    across its longest principal axis in that frame (each half exactly the hull clipped to its side, so the halves
-    together are the hull), and each half is fitted the same way. Every piece lies inside the hull. ValueError names
-    what a piece still misses, and by how much, after ``max_splits`` cuts."""
+    The :func:`reduce_hull` sub-hull when it meets the limits, else the hull is cut in two through its centroid across
+    its longest principal axis and each half fitted the same way. Every piece lies inside the hull. Raises ValueError
+    when a piece still misses the limits after ``max_splits`` cuts."""
     hull = hull_mesh(points)
     if hull is None:
         return []

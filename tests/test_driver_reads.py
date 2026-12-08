@@ -22,7 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from tests.test_driver_replay import FakeObservation, FakeRealmEnv, droid_runner
 
 #: The DROID env's per-env reads (``env_logic.DroidWaveLogic``) under the names main's EnvView gave them, which
-#: ``REFERENCE`` keeps (d2's commit 6 removed the view; the reads and their counts are the same).
+#: ``REFERENCE`` keeps (the view is gone; the reads and their counts are the same).
 VIEW_READS = {"get_ee_pose": "ee_pose", "check_collisions": "contact_pair", "check_grasp_condition": "grasping",
               "is_placed_on_target": "placed_on_target", "object_poses": "poses_of", "world2robot": "to_robot_frame",
               "task_progression": "stage_done"}
@@ -69,15 +69,15 @@ def _views_only(counts, drop=("Observation.member", "stage_flags")):
 
 
 #: Main 91ca724's reads (see the module docstring). DROID's ``Observation.member`` counts are main's; the one wave
-#: loop slices only the envs that query or film, never more than main. Since P6s2b (i) ``droid_row`` reads an env's
-#: ``task_progression`` once, not twice. Since d3 (A36) DROID reads status (``check_collisions``,
+#: loop slices only the envs that query or film, never more than main. ``droid_row`` reads an env's
+#: ``task_progression`` once, not twice. DROID reads status (``check_collisions``,
 #: ``check_grasp_condition``, ``get_ee_pose``) after the step, as the shared engine does: each of main's reads one
 #: tick later (none at the reset state, one at each env's last step), the same count per env.
 #: Since 1.5.0 (upstream issue #52) a grasp ends after GRASP_RELEASE_STEPS misses in a row, so the placement read at a
 #: grasp's end comes two steps later (steps 8 and 9, not 6 and 7), the same count.
 REFERENCE = {
     'droid_blind': {
-        0: {"Observation.member": 2, "object_poses": 2, "world2robot": 2},   # d3: no status read of the reset state
+        0: {"Observation.member": 2, "object_poses": 2, "world2robot": 2},   # no status read of the reset state
         1: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         2: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         3: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
@@ -95,16 +95,16 @@ REFERENCE = {
         15: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         16: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
         17: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
-        18: {"Observation.member": 1, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "object_poses": 1},   # d3: run 0's last step is read; run 1 goes on
+        18: {"Observation.member": 1, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "object_poses": 1},   # run 0's last step is read; run 1 goes on
         19: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         20: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "world2robot": 1},
         21: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         22: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         23: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
-        24: {"check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "object_poses": 1, "task_progression": 2},   # d3: the last step's state is read; P6s2b (i): the flags once
+        24: {"check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "object_poses": 1, "task_progression": 2},   # the last step's state is read; the flags once
     },
     'droid_record': {
-        0: {"Observation.member": 2, "object_poses": 2, "world2robot": 2},   # d3: no status read of the reset state
+        0: {"Observation.member": 2, "object_poses": 2, "world2robot": 2},   # no status read of the reset state
         1: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         2: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         3: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
@@ -122,13 +122,13 @@ REFERENCE = {
         15: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         16: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
         17: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
-        18: {"Observation.member": 1, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "object_poses": 1},   # d3: run 0's last step is read; run 1 goes on
+        18: {"Observation.member": 1, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "object_poses": 1},   # run 0's last step is read; run 1 goes on
         19: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         20: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "world2robot": 1},
         21: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         22: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
         23: {"Observation.member": 1, "check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1},
-        24: {"check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "object_poses": 1, "task_progression": 2},   # d3: the last step's state is read; P6s2b (i): the flags once
+        24: {"check_collisions": 1, "check_grasp_condition": 1, "get_ee_pose": 1, "object_poses": 1, "task_progression": 2},   # the last step's state is read; the flags once
     },
     'shared_blind': {
         0: {"object_pose": 4, "policy_state": 1},

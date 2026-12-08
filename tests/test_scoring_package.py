@@ -1,4 +1,4 @@
-"""The scoring package (S1-S4, S8) on plain inputs: one rule per test, a cheat it refuses and an honest state it keeps
+"""The scoring package on plain inputs: one rule per test, a cheat it refuses and an honest state it keeps
 (host; the per-stage cases are tests/test_scoring_cases.py)."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def _one(*arrays):
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# S1: PLACE_INTO tests the target's own interior, in its own frame, upright
+# PLACE_INTO tests the target's own interior, in its own frame, upright
 # ------------------------------------------------------------------------------------------------------------------
 def test_cavity_of_the_measured_bowl_not_its_box():
     bowl = A.bowl_interior()
@@ -59,7 +59,7 @@ def test_interiors_of_different_grids_do_not_stack():
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# S2: placements need support by the target and a release (no pad, hand open)
+# Placements need support by the target and a release (no pad, hand open)
 # ------------------------------------------------------------------------------------------------------------------
 def test_support_tolerance_scales_with_the_object_and_is_clipped():
     surface = (np.array([0.10]), np.array([0.10]))
@@ -145,7 +145,7 @@ def test_surface_under_a_footprint_follows_the_target_pose():
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# S4: LIFT_* measures the object's bottom, not its box centre
+# LIFT_* measures the object's bottom, not its box centre
 # ------------------------------------------------------------------------------------------------------------------
 def test_lifted_off_reads_the_bottom():
     start = np.zeros((2, 3))
@@ -166,7 +166,7 @@ def test_droid_reference_keeps_the_box_bottom():
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# S8: one geometry read (box centres) and one contact threshold for both scorers
+# One geometry read (box centres) and one contact threshold for both scorers
 # ------------------------------------------------------------------------------------------------------------------
 def test_one_contact_threshold():
     import inspect
@@ -358,7 +358,7 @@ def test_droid_geometry_boxes_are_the_shared_engines_object_boxes():
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# PLACE_ONTO on a target the plan lays on its side, or on a measured dish (R5.3 A-R56.i): its rest frame and surface
+# PLACE_ONTO on a target the plan lays on its side, or on a measured dish: its rest frame and surface
 # ------------------------------------------------------------------------------------------------------------------
 def _target(asset, position, orientation, bounding_box, native_extent, offset):
     from realm.environments.spec import ObjectSpec

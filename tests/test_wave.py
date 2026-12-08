@@ -146,7 +146,7 @@ def test_a_world_the_reset_left_nonfinite_ends_blown_before_the_policy_sees_it(c
 
 
 def test_status_is_read_after_each_step_and_qpos_before_it():
-    "Both engines since d3 (A36): grasps, contacts and hands of the state step t produced; qpos of the one shown."
+    "Both engines: grasps, contacts and hands of the state step t produced; qpos of the one shown."
     env = FakeWaveEnv(_script(3, {}), STAGES, reset_obs=_obs(0))
     run, reads = _run(env, WaveConfig([0, 1, 2], 3))
     assert reads.status_calls == [1, 2, 3]

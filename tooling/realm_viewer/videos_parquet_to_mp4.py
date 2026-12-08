@@ -1,16 +1,9 @@
-"""Extract the mp4s stored in a REALM results dir's videos/*.parquet.
+"""Extract the mp4s stored in a REALM results dir's videos/*.parquet (a byte copy; needs only pandas).
 
-02_evaluate.py encodes each rollout to mp4 and stores the resulting bytes in a parquet column
-(realm_logging.py writes via a NamedTemporaryFile and keeps the blob), so the `video` column holds
-complete MP4 files -- not frame arrays. Extracting them is a byte copy, no re-encoding.
-
-Usage -- needs only pandas, so the container is not required:
     python tooling/realm_viewer/videos_parquet_to_mp4.py <run_dir> [--prefix name]
 
-<run_dir> is a results directory holding videos/ (logs/<experiment>/<model>/<run_id>).
-
-Output names carry the repeat index plus task_progression and final stage from
-reports/<task>_<pert>.csv when present, so `ls` tells you which rollouts are worth watching.
+<run_dir> holds videos/ (logs/<experiment>/<model>/<run_id>). Output names carry the repeat index, task_progression
+and final stage from reports/<task>_<pert>.csv when present.
 """
 
 import argparse

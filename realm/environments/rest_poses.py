@@ -248,11 +248,10 @@ def holds(faces, down) -> bool:
 
 
 def rest_authored(spec) -> list:
-    """Rest the twin's authored layout on planned boxes (:func:`planned_z`). The twin authors each free object's
-    extent box resting on the object holding it (the support, a receiver); bottom-up, an object that no longer
-    stands on its holder's planned rest (its own planned box is not its box, or its holder was rested) is rested
-    there: its planned bottom on the holder's planned top or container surface. No draw; the names rested.
-    Objects already at rest keep their pose bit for bit, so a second pass rests nothing."""
+    """Rest the twin's authored layout on planned boxes (:func:`planned_z`), bottom-up; no draw; the names rested.
+
+    An object authored resting on a holder but no longer on its holder's planned rest is moved onto it. Objects
+    already at rest keep their pose bit for bit, so the pass is idempotent."""
     sized = [o for o in spec.objects if o.extent is not None]
     box_bottom = {o.name: o.position[2] - box_half_z(o) for o in sized}
     free = sorted((o for o in sized if o.role in MOVABLE_ROLES and not o.fixed_base and not o.is_articulated),

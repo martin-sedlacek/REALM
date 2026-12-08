@@ -10,10 +10,9 @@ RING_POINTS, MAX_MESH_POINTS = 24, 400
 
 
 def geometry_points(stage, root_path):
-    """(P, 3) an object's geometry as points in the frame of its prim ``root_path``, the prim's own (spawn) scale
-    applied; None without geometry. What the scorer's object boxes are made of (DROID's ``ObjectStateReader``
-    geometry): every gprim under the prim, colliders and render meshes (a mesh's convex hull, SDF or decomposition shares its lowest point up to the approximation), but no hidden helper that does not
-    collide; a mesh at most MAX_MESH_POINTS of its vertices, a cylinder / capsule / sphere on rings."""
+    """(P, 3) an object's geometry as points in the frame of its prim ``root_path``, the prim's spawn scale applied;
+    None without geometry. Every gprim under the prim (colliders and render meshes, but no non-colliding hidden
+    helper): a mesh as at most MAX_MESH_POINTS vertices, a cylinder / capsule / sphere as rings."""
     root = stage.GetPrimAtPath(root_path)
     if not root:
         return None

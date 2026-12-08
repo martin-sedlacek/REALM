@@ -1,31 +1,12 @@
-"""P8.4.2 reset audit (host): does any plan already satisfy a stage predicate when the episode starts?
+"""Reset audit (host): does any plan already satisfy a stage predicate when the episode starts?
 
     uv run python -m tooling.physics.reset_audit --out tmp/p8/reset_audit [--jobs 6] [--robots DROID]
 
-The episode starts after the warm-up (``realm.environments.env_logic._start_episode``): every ladder is
-cleared there and the per-env reference (main pose, openness) is captured there. For every cell of the twin
-matrix (``tooling.physics.twin_matrix.plan_cell``: robot x task x kind x seed, the plan goldens' universe) this
-module rebuilds the reset state the plan decides -- planned AABBs and prim origins, the robot's reset posture
-from the measured occupancy model (finger points, link surface cells), the planned openness -- and evaluates
-each stage of the task's ladder against it, with the margin to its threshold.
-
-Margin convention: metres (or the stage's own unit) the state must still move before the predicate holds;
-``> 0``: not satisfied, ``<= 0``: satisfied at reset. A conjunction's margin is its largest shortfall (the
-binding term is named), a disjunction's the smaller of its branches.
-
-How each stage is decided (``DECIDED``):
-
-* ``plan``: geometry the plan fixes (positions, extents, the reset posture). Exact up to the settle: objects
-  are dropped ``SPAWN_DROP_M`` and settle for ``SETTLE_S``; a body that rolls, tips or slides during the settle
-  is not modelled here.
-* ``plan-conservative``: contact. The robot is its occupancy boxes' surface cells (``cell_m`` cubes), so a
-  positive clearance proves no contact; a clearance at or below zero only says contact is possible.
-* ``construction``: relative to the reference captured at the episode start (LIFT_*, ROTATED, PUSH,
-  MOVE_JOINT_*): zero displacement by construction, the margin is the threshold itself.
-* ``settle``: needs the simulator (a joint's settled position under its drive and gravity).
-
-Writes ``<out>.json`` (one row per cell and stage) and ``<out>.md`` (per robot x task x stage: cells,
-satisfied, minimum margin and its cell). Host only; numpy at module scope, realm imported in functions.
+For every twin-matrix cell, rebuilds the reset state the plan decides (planned boxes, the robot's reset posture, the
+planned openness) and evaluates each stage of the task's ladder with its margin: what the state must still move before
+the predicate holds (``> 0`` not satisfied, ``<= 0`` satisfied at reset). ``DECIDED`` says how exact a stage is:
+``plan``, ``plan-conservative`` (contact; a positive clearance proves none), ``construction`` (measured from the
+episode-start reference) or ``settle`` (needs the simulator). Writes ``<out>.json`` and ``<out>.md``.
 """
 from __future__ import annotations
 

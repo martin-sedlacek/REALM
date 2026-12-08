@@ -1,9 +1,8 @@
 """Registry object wrappers built from their row (pxr; container or usd-core). The row data: realm.assets.wrappers.
 
-:func:`build` writes one row's wrapper; :func:`wrapper_file` builds it once per input hash (row, size, task colour)
-into the asset root's cache and returns the file; :func:`resolve` maps a logical wrapper path (as plans and task
-configs name objects) to that file and leaves every other path alone. No object is named here: what a row needs
-is data on the row, everything else is a rule (:func:`drop_scenery`, :func:`drop_lids`, :func:`recolor`).
+:func:`build` writes one row's wrapper; :func:`wrapper_file` caches it per input hash (row, size, task colour);
+:func:`resolve` maps a logical wrapper path to that file and leaves other paths alone. No object is named here: what
+a row needs is data on the row.
 """
 from __future__ import annotations
 
@@ -25,8 +24,7 @@ STRIP = ("PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsArticulationRootAPI", 
 MERGED_BODY_SCHEMAS = ("PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI")
 # Collider approximations the runtime cannot use for a dynamic body; replaced by the row's default.
 UNUSABLE_APPROXIMATIONS = (None, "none", "sdf", "meshSimplification")
-#: The wrapper file's collider material (kept so built wrappers stay valid); no engine steps it: every spawn binds
-#: its class's material over it (``realm.assets.contact_material``, ``realm.sim.materials.bind_material``).
+#: The wrapper file's collider material; never stepped, as every spawn binds its class's material over it.
 STATIC_FRICTION, DYNAMIC_FRICTION = 1.0, 0.8
 #: Parts of a wall-mounted source that model its wall, not the object: direct children (not bodies) of a body
 #: welded to the world whose name is one of these words or starts with one and "_".
@@ -249,10 +247,8 @@ def _bind_colliders(stage, scope, container):
 
 def _hollow_vessel(stage, material, profile, segments=VESSEL_SEGMENTS):
     """Replace a bottle's colliders with a hollow shell of box colliders, ``profile`` in native units
-    (``r_out r_in r_mouth z_lo z_floor z_shoulder z_lip z_hi``): a floor, a cylindrical wall (r_in, up to
-    z_shoulder), a shoulder narrowing from r_in to r_mouth up to z_lip in small steps, and a neck (r_mouth, z_lip
-    to z_hi). A step taller than a foam ball's radius (3 mm) holds the balls in its corner at any tilt. Returns
-    the collider count."""
+    (``r_out r_in r_mouth z_lo z_floor z_shoulder z_lip z_hi``): a floor, a cylindrical wall, a stepped shoulder
+    narrowing to the mouth, and a neck. Returns the collider count."""
     p = profile
     for prim in Usd.PrimRange(stage.GetPrimAtPath("/obj/src_frame/src")):
         if prim.HasAPI(UsdPhysics.CollisionAPI):
@@ -283,9 +279,8 @@ def _hollow_vessel(stage, material, profile, segments=VESSEL_SEGMENTS):
     box("floor", (0, 0, (p["z_lo"] + p["z_floor"]) / 2), (2 * p["r_out"], 2 * p["r_out"], p["z_floor"] - p["z_lo"]))
     ring("wall", p["r_in"], (p["z_floor"] + p["z_shoulder"]) / 2, p["z_shoulder"] - p["z_floor"])
     ring("neck", p["r_mouth"], (p["z_lip"] + p["z_hi"]) / 2, p["z_hi"] - p["z_lip"])
-    # The shoulder is a staircase of SHOULDER_STEPS rings, each stepping in by under a sixth of a foam
-    # ball's radius at the pour bottles' scale (0.4 mm), so a ball rolls over it once the bottle tips
-    # past about 120 deg. Tilted boxes would shear under the bottle's non-uniform spawn scale (xy != z),
+    # A staircase of small steps (each under a sixth of a foam ball's radius, so balls roll over it once the bottle
+    # tips): a step taller than a ball's radius traps balls, tilted boxes shear under the non-uniform spawn scale,
     # and convex-mesh plates launched balls on Newton.
     step = (p["z_lip"] - p["z_shoulder"]) / SHOULDER_STEPS
     for i in range(SHOULDER_STEPS):

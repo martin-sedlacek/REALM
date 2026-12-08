@@ -4,7 +4,7 @@
         --model_type openpi --model_name pi05 --port 8000 --experiment_name demo
 
 Same engine and artifacts as examples/04_vector_evaluate.py; only the defaults differ.
-See `--help` and wiki/Running-Evaluations.md.
+See `--help`.
 """
 from realm.evaluation_cli import run_evaluation_cli
 

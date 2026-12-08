@@ -1,30 +1,19 @@
-"""P8.1.2-3 delivery comparison (host): what REALM declares for a cell, against what an engine says it steps with.
+"""Delivery comparison (host): what REALM declares for a cell, against what an engine says it steps with.
 
     uv run python -m tooling.physics.delivery_compare declared --robot DROID --task rotate_mug --kind B-HOBJ \
         --seed 0 --preset physx
     uv run python -m tooling.physics.delivery_compare compare --dump tmp/p8/delivery/<cell>.json \
         [--reference tests/golden/r15_delivery_declared.json]
     uv run --with usd-core==26.11 python -m tooling.physics.delivery_compare reference \
-        --json tests/golden/r15_delivery_declared.json --page tmp/delivery-declared.md   # R2.1's reference
+        --json tests/golden/r15_delivery_declared.json --page tmp/delivery-declared.md   # the committed reference
 
-The declared side (:func:`declared_cell`) is host-pure: the robot definition and its per-engine actuator
-groups (``realm.robots.robot_cfg.physics_actuators``), the PhysX solver iterations (``robot_cfg``), the mass
-rule's decision (``realm.environments.masses``)
-under the plan's B-HOBJ factors (``mass_scale`` clipped at ``mass_clip_kg``, inertia scaled with it), every
-object's class material (``realm.assets.contact_material``: one coefficient, restitution 0, combine ``max``, the
-same on every engine), the collider rung the collider snapshot records
-(``tests/golden/collider_snapshot.json``), an articulated main's planned joint, and the preset's time step and
-substeps. A field REALM sets nowhere is declared with value ``None`` (the engine's default applies): the
-comparison lists the engine's value as ``undeclared``.
+:func:`declared_cell` builds, host-pure, what REALM declares for a cell: robot actuators and solver iterations, the
+mass rule under the plan's B-HOBJ factors, contact materials, the collider snapshot's rung, the planned joint and the
+preset's time step. A field REALM leaves to the engine is declared ``None`` (reported as ``undeclared``).
+:func:`compare` checks every declared field and every authored attribute against the dump within :data:`TOLERANCE`
+and emits one row per difference.
 
-The comparison rule (:func:`compare`): every declared field against every matching engine record; equal
-within the field's tolerance (:data:`TOLERANCE`, relative, absolute floor) is silent, otherwise one row
-``declared, engine, ratio, where it is declared``. Every authored attribute the dump found on the stage is
-compared with the engine value it maps to (``maps_to``): a different value is ``authored_not_in_effect``
-(the Robotiq's authored 64/1 iterations when the solver runs 16/1), none at all ``authored_not_reported``.
-
-Dump format (``realm-delivery-dump/1``), one JSON file per cell and phase, written by the GPU census
-(P8.1.1, a maintainer probe, not shipped), env 0 unless ``env`` says otherwise::
+Dump format (``realm-delivery-dump/1``), one JSON file per cell and phase, env 0 unless ``env`` says otherwise::
 
     {"format": "realm-delivery-dump/1",
      "cell": {"robot": "DROID", "task": "rotate_mug", "kind": "B-HOBJ", "seed": 0, "preset": "physx",
@@ -46,10 +35,8 @@ Dump format (``realm-delivery-dump/1``), one JSON file per cell and phase, writt
                    "attribute": "physxArticulation:solverPositionIterationCount", "value": 64,
                    "maps_to": ["actors", "solver_position_iterations"], "name": "<record name or regex>"}]}
 
-``entity`` is ``robot``, ``support:<name>`` (the robot's static support) or ``object:<plan object name>``. Values are what the engine reports: PhysX from the tensor views and the
-PhysX property queries, Newton from the model arrays and the MuJoCo-Warp model the solver steps (never the
-builder's inputs). Masses in kg, lengths in m, angles in rad, velocities in rad/s or m/s. ``authored`` lists
-every physics attribute the census found authored on the stage that names a quantity in the other sections.
+``entity`` is ``robot``, ``support:<name>`` or ``object:<plan object name>``. Values are engine read-backs, never builder
+inputs: kg, m, rad, rad/s or m/s. ``authored`` lists the physics attributes found authored on the stage.
 """
 from __future__ import annotations
 
@@ -77,26 +64,21 @@ TOLERANCE = {
     "solver_position_iterations": (0.0, 0.0), "solver_velocity_iterations": (0.0, 0.0),
 }
 DEFAULT_TOLERANCE = (1e-4, 1e-8)
-#: PhysX ``mass_total`` rows within this relative band of the declared value (outside :data:`TOLERANCE`) are
-#: ``explained``, listed, not hidden: PhysX steps with exactly the body mass the spawn authors (the census's
-#: ``authored`` physics:mass equals the engine's to the last bit, e.g. the teaspoon, one collider), and that spawn-time
-#: mass-rule decision on the shipped SimReady package differs from the plan's decision on the stored facts by up to
-#: 0.13 % (R2.1, 2026-11-27; A-R13.1). Newton keeps :data:`TOLERANCE`.
+#: PhysX ``mass_total`` rows within this relative band are ``explained`` (listed, not hidden): PhysX steps with the
+#: spawn's authored mass, whose mass rule on the shipped package differs from the plan's by up to 0.13 %.
 PHYSX_MASS_TOTAL_EXPLAINED = 2e-3
 EXPLAINED_MASS_WHY = ("explained: PhysX delivers the spawn's authored body mass exactly; the spawn's mass-rule "
                       "decision on the shipped package differs from the plan's on the stored facts (<= 0.2 %)")
 #: The material fields a support surface must step with as declared (``support_failures``).
 SUPPORT_FIELDS = ("static_friction", "dynamic_friction", "friction_combine")
-#: Newton reports a collider by its ``GeoType`` name: the declared kinds (USD approximation or primitive shape)
-#: each one delivers. A hull and the pieces of a decomposition are both convex meshes to the solver.
+#: Newton ``GeoType`` name -> the declared collider kinds it delivers (hulls and decompositions are both convex meshes).
 NEWTON_COLLIDERS = {"BOX": {"cube", "boundingCube"}, "SPHERE": {"sphere", "boundingSphere"},
                     "CONVEX_MESH": {"convexHull", "convexDecomposition"}}
 
 
 @dataclass(frozen=True)
 class Declared:
-    """One declared field: ``entity``, record section, record ``name`` (regex, full match), field, value, where.
-    ``value`` None: REALM declares nothing; the engine's default applies."""
+    """One declared field: entity, record section, record ``name`` (regex), field, value (None: engine default), where."""
     entity: str
     section: str
     name: str
@@ -109,8 +91,7 @@ class Declared:
 # reading REALM's own constants without importing simulator modules
 # --------------------------------------------------------------------------------------------------------------
 def source_constant(path: str, name: str) -> tuple:
-    """(keyword dict or literal, "path:line") of a module-level ``name = Call(k=v, ...)`` / ``dict(...)`` / literal,
-    read with ``ast`` (the module may import the simulator)."""
+    """(keyword dict or literal, "path:line") of a module-level constant, read with ``ast`` (no simulator import)."""
     tree = ast.parse((ROOT / path).read_text())
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
@@ -165,8 +146,7 @@ def _droid_robot(spec, family: str) -> list:
 
 
 def _default_material_rows() -> list:
-    """DROID's robot links and Robotiq pads (REALM declares no pad friction for DROID) and the ground plane: the
-    declared default material (``realm.assets.contact_material.default_material``), the same on every engine."""
+    """The default contact material of DROID's links, Robotiq pads and the ground plane, the same on every engine."""
     from realm.assets.contact_material import DEFAULT_MU, default_material
 
     where = f"realm/assets/contact_material.py DEFAULT_MU {DEFAULT_MU:g}"
@@ -313,9 +293,7 @@ _ASSET_JOINTS: dict = {}
 
 
 def asset_joint_facts(usd_path: str):
-    """joint name -> {field: authored value in engine units} of the articulated asset at ``usd_path``
-    (:data:`ASSET_JOINT_FIELDS`, revolute velocities in rad/s), read with pxr; None when pxr is not importable on
-    this host (the fields are then declared None: ``uv run --with usd-core`` declares them)."""
+    """joint name -> {field: authored value} (:data:`ASSET_JOINT_FIELDS`) of the asset at ``usd_path``; None without pxr."""
     if usd_path in _ASSET_JOINTS:
         return _ASSET_JOINTS[usd_path]
     try:
@@ -343,9 +321,7 @@ _ASSET_COLLIDERS: dict = {}
 
 
 def asset_collider_facts(usd_path: str):
-    """body name -> sorted approximations of its enabled colliders in the articulated asset at ``usd_path`` (the
-    articulated spawn keeps them: ``realm.sim.colliders.author.apply_collider_rules`` legacy branch); None without
-    pxr."""
+    """body name -> sorted approximations of its enabled colliders in the asset at ``usd_path``; None without pxr."""
     if usd_path in _ASSET_COLLIDERS:
         return _ASSET_COLLIDERS[usd_path]
     try:
@@ -374,8 +350,7 @@ def asset_collider_facts(usd_path: str):
 
 
 def _articulated_colliders(obj, entity):
-    """Per body of a DROID articulated object, its asset's enabled collider approximations; None without pxr or a
-    stored snapshot decision (the ``.*`` row then stands)."""
+    """Per body of a DROID articulated object, its enabled collider approximations; None without pxr or a snapshot."""
     facts = asset_collider_facts(obj.usd_path)
     if not facts:
         return None
@@ -385,10 +360,8 @@ def _articulated_colliders(obj, entity):
 
 
 def _articulated_joints(obj, entity) -> list:
-    """The DROID articulated spawn's joints beyond the plan's gains: the task joint's effort (the plan's
-    ``max_effort``, else ``DEFAULT_TASK_JOINT_EFFORT``) and its default damping, x B-HOBJ factors; the asset's
-    authored velocity cap, friction and armature it leaves in effect (velocity and friction x B-HOBJ); every other
-    joint locked at ``LOCK_STIFFNESS`` / ``LOCK_DAMPING``."""
+    """The articulated spawn's joint fields beyond the plan's gains, x B-HOBJ factors: task-joint effort and damping,
+    the asset's velocity cap, friction and armature, and every other joint locked."""
     art, physics = obj.articulation, obj.physics or {}
     joint = str(art["joint"])
     name = re.escape(joint)
@@ -432,10 +405,7 @@ def _articulated_joints(obj, entity) -> list:
 
 
 def articulated_body_mass(body: dict, hints=(), volume_scale: float = 1.0) -> dict:
-    """``mass_kg`` and ``decision`` of one link of an articulated object (``plan_masses.yaml`` facts), as the spawn
-    sets it on both engines (``realm.sim.objects.normalizer_spawner``, ``apply_mass_rule`` ``unauthored_only``): its
-    authored mass, else the mass rule's material-class estimate (``mass_rule.decide_articulated_body``; the cabinet's
-    drawers: wood over their enabled box colliders, 0.3216 kg each)."""
+    """``mass_kg`` and ``decision`` of one articulated link: its authored mass, else the mass rule's estimate."""
     from realm.assets.mass_rule import decide_articulated_body
 
     d = decide_articulated_body(body, tuple(hints), volume_scale)
@@ -448,9 +418,7 @@ def articulated_body_mass(body: dict, hints=(), volume_scale: float = 1.0) -> di
 
 
 def _articulated_bodies(obj, entity) -> list:
-    """Per link of an articulated object (``realm/config/objects/plan_masses.yaml``): its authored mass, else the
-    mass rule (:func:`articulated_body_mass`, the planner's ``masses.articulated_mass``), x B-HOBJ ``mass_scale``
-    clipped per body at ``mass_clip_kg`` (``realm.sim.hidden_physics.scaled_mass_properties``)."""
+    """Per link of an articulated object: authored mass or mass rule, x B-HOBJ ``mass_scale`` clipped at ``mass_clip_kg``."""
     from realm.assets.mass_rule import object_hint
     from realm.config.shared import MASS_CLIP_KG
     from realm.environments.masses import _catalog, load_masses, mass_key
@@ -490,9 +458,7 @@ def declared_cell(plan: dict, preset: str = "physx") -> list:
 # the comparison rule
 # --------------------------------------------------------------------------------------------------------------
 def colliding(shape: dict) -> bool:
-    """A shape record takes part in contacts: not ``collision_enabled`` false (PhysX: a
-    ``physics:collisionEnabled false`` prim's shape, which the view lists) and, on Newton, ``flags`` with
-    ``ShapeFlags.COLLIDE_SHAPES`` (= 2; visual-only and disabled prims are built without it)."""
+    """Whether a shape record takes part in contacts: not collision-disabled and, on Newton, ``COLLIDE_SHAPES`` set."""
     return shape.get("collision_enabled") is not False and (shape.get("flags") is None or bool(shape["flags"] & 2))
 
 
@@ -519,8 +485,7 @@ def records(dump: dict) -> list:
 
 
 def equal(field: str, declared, engine) -> bool:
-    """Declared and engine values equal within :data:`TOLERANCE` (vectors elementwise; strings exactly; a Newton
-    collider's ``GeoType`` name against the declared approximations it stands for, :data:`NEWTON_COLLIDERS`)."""
+    """Declared and engine values equal within :data:`TOLERANCE` (Newton colliders via :data:`NEWTON_COLLIDERS`)."""
     if field == "collider" and isinstance(engine, str) and engine in NEWTON_COLLIDERS:
         kinds = {declared} if isinstance(declared, str) else set(declared or ())
         return bool(kinds & NEWTON_COLLIDERS[engine])
@@ -555,8 +520,7 @@ def _matches(declared: Declared, rows):
 
 
 def compare(declared: list, dump: dict) -> dict:
-    """``rows``: every difference (``mismatch``, ``not_reported``, ``undeclared``, ``authored_not_in_effect``,
-    ``authored_not_reported``); ``counts``: per (status, field)."""
+    """``rows``: every difference with its status; ``counts``: per (status, field)."""
     flat = records(dump)
     preset = (dump.get("cell") or {}).get("preset")
     rows = []
@@ -603,11 +567,7 @@ def _within(declared, engine, rel: float) -> bool:
 
 
 def link_totals(declared: list, flat: list) -> list:
-    """The ``mass_total`` an articulated object declares per link (``_articulated_bodies``: B-HOBJ clips each link,
-    so the object's total is the sum of its declared links, not one value): per entity with declared ``bodies``
-    ``mass`` rows and no declared ``mass_total``, the sum of those against the engine's masses of the same bodies
-    (each engine body counted once; a fixed base the object does not declare is left out). A ``mismatch`` row
-    with field ``mass_total``; nothing when they agree."""
+    """``mass_total`` mismatch rows of articulated objects, whose declared total is the sum of their declared links."""
     by_entity: dict = {}
     totals = {d.entity for d in declared if d.field == "mass_total"}
     for d in declared:
@@ -632,16 +592,13 @@ def link_totals(declared: list, flat: list) -> list:
 
 
 def support_failures(rows: list) -> list:
-    """The rows by which a support surface does not step with its REALM-declared material (rule: every support has
-    one, delivered): a mismatch or a missing report of a declared ``support:`` material field."""
+    """Rows where a support surface does not step with its declared material (mismatch or not reported)."""
     return [r for r in rows if r["entity"].startswith("support:") and r["status"] in ("mismatch", "not_reported")
             and r["field"] in SUPPORT_FIELDS]
 
 
 def example_names(pattern: str) -> list:
-    """Concrete record names a ``Declared.name`` regex stands for: ``[a-b]`` ranges expanded, ``.*`` read as ``x``
-    (``.*`` alone: ``body``), optional ``(...)?`` groups left out, escapes dropped; only the ones the pattern
-    matches."""
+    """Concrete record names the ``Declared.name`` regex ``pattern`` stands for (ranges expanded, ``.*`` as ``x``)."""
     if pattern == ".*":
         return ["body"]
     names = [""]
@@ -658,8 +615,7 @@ def example_names(pattern: str) -> list:
 
 
 def dummy_dump(declared: list, cell: Optional[dict] = None) -> dict:
-    """A dump that delivers every declared value (one record per declared field; names are the regex itself when
-    it is a plain name). The shape the GPU census must write; tests plant defects into it."""
+    """A dump that delivers every declared value: the shape the GPU census must write; tests plant defects in it."""
     dump = dict(format=FORMAT, cell=cell or {}, scene={}, actors=[], bodies=[], shapes=[], joints=[], authored=[])
     for d in declared:
         if d.value is None:
@@ -681,10 +637,10 @@ def dummy_dump(declared: list, cell: Optional[dict] = None) -> dict:
 
 
 # --------------------------------------------------------------------------------------------------------------
-# the committed reference (R2.1): the declared side of a set of cells, read back instead of recomputed
+# the committed reference: the declared side of a set of cells, read back instead of recomputed
 # --------------------------------------------------------------------------------------------------------------
 REFERENCE_FORMAT = "realm-delivery-declared/1"
-#: R2.1's cells: DROID x the ten twins x {Default, B-HOBJ} x both presets at the release seed.
+#: The reference's cells: DROID x the ten twins x {Default, B-HOBJ} x both presets at the release seed.
 RELEASE_KINDS = ("Default", "B-HOBJ")
 RELEASE_PRESETS = ("physx", "newton")
 
@@ -699,9 +655,8 @@ def _common(entity: str) -> bool:
 
 
 def reference(cells, plan_of=None) -> dict:
-    """The declared side of every ``(robot, task, kind, seed, preset)`` in ``cells``, with each cell's plan hash.
-    Rows are ``[entity, section, name, field, value, where index]`` into ``where``; the scene, robot and ground
-    rows, the same for every cell of a robot and preset, are kept once under ``common/<robot>/<preset>``."""
+    """The declared side of every ``(robot, task, kind, seed, preset)`` in ``cells``, with plan hashes; rows shared
+    by a robot and preset are kept once under ``common/<robot>/<preset>``."""
     if plan_of is None:
         from tooling.physics.twin_matrix import plan_cell
 
@@ -730,7 +685,7 @@ def reference(cells, plan_of=None) -> dict:
 
 
 def release_cells(seed=None, tasks=None) -> list:
-    "R2.1's cells: DROID x ``tasks`` (default the ten twins) x :data:`RELEASE_KINDS` x :data:`RELEASE_PRESETS`."
+    "The reference's cells: DROID x ``tasks`` (default the ten twins) x :data:`RELEASE_KINDS` x :data:`RELEASE_PRESETS`."
     from realm.config.shared import DEFAULT_SEED
     from tooling.common import TWIN_TASKS
 
@@ -739,9 +694,7 @@ def release_cells(seed=None, tasks=None) -> list:
 
 
 def repin_plans(path: Path, plan_of=None) -> int:
-    """Rewrite only the ``plan_sha256`` of every cell of the reference at ``path`` from this checkout's plans (the
-    declared rows kept as committed: they need pxr to rebuild); the number of cells whose hash changed. The DROID
-    cut runs it: its plans record the release version."""
+    """Rewrite only each reference cell's ``plan_sha256`` from this checkout's plans; returns how many changed."""
     if plan_of is None:
         from tooling.physics.twin_matrix import plan_cell
 
@@ -797,8 +750,7 @@ def write_reference(ref: dict, path: Path) -> None:
 
 
 def reference_page(ref: dict, command: str) -> str:
-    """The R2.1 declared tables as markdown: the robot and scene rows once per preset (they do not depend on the
-    task), then per task one table of its object and support rows, Default and B-HOBJ side by side per preset."""
+    """The reference's declared tables as markdown: robot and scene rows per preset, then per task its objects."""
     cells = ref["cells"]
     keys = sorted(cells)
     seed = keys[0].split("/")[3]

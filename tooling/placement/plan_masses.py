@@ -4,23 +4,9 @@
     uv run --with usd-core python tooling/placement/plan_masses.py --check    # compare, write nothing
     uv run --with usd-core python tooling/placement/plan_masses.py --show registry/kitchenware_spoon_b01
 
-The planner needs masses (``realm.environments.legalize.pinch_pairs``: nothing planned on, or within toppling reach of, a body
-under 1/50 of its mass), but plan time is host-only (no pxr). Both engines spawn every movable object with
-REALM's one mass rule (``realm.assets.mass_rule``, applied at spawn by ``realm.sim.mass.apply_mass_rule``
-from ``realm.sim.spawn_normalize.finish_spawn``). This tool runs the measuring half of that rule once, offline,
-on every asset ``tooling/placement/top_profiles`` lists (the SimReady catalogue, the registry stand-ins and the
-packages behind them) and on the repo assets of the catalogue's ``custom`` section (``realm_switch``; keyed by
-name, ``realm.environments.masses.mass_key``): ``realm.sim.colliders.body_mass_facts`` on the asset's default prim at scale 1, the same
-function the spawn step calls on the spawned prim. The planner then calls the deciding half
-(``mass_rule.decide``) with the object's semantic hint and the product of its per-axis spawn scale
-(``realm.environments.masses.plan_mass``), exactly as the spawn step does: plan and spawn masses agree by
-construction (tests/test_mass_rule.py).
-
-Per asset the file records the facts (``bodies``) and, for review, the rule's decision at scale 1 under the
-asset's own category as the hint (``decision``): per body the material class, its density and where the class
-came from (material binding, hint, authored density, default), the volume basis, the estimate, the authored
-mass and whether it was kept. Provenance: the rule version, the asset root and each asset's path relative to
-it. No asset file is written. Deterministic: same assets, same file.
+Plan time is host-only (no pxr), so the measuring half of the mass rule (``realm.sim.colliders.body_mass_facts``) runs
+here offline at scale 1; the planner runs the deciding half as the spawn step does, so plan and spawn masses agree
+(tests/test_mass_rule.py). Per asset the file records the facts (``bodies``) and, for review, the decision at scale 1.
 """
 from __future__ import annotations
 
@@ -68,8 +54,7 @@ def measure(usd_path: Path) -> list:
 
 
 def default_hints() -> dict:
-    """{asset key: hint} for the review record: the catalogue noun and category of a package, the registry
-    category of a stand-in (and of the package behind it)."""
+    """{asset key: hint} for the review record: the catalogue noun and category, or the registry category."""
     from realm.assets.catalog import Catalog
     from realm.assets.registry import registry
     from realm.assets.wrappers import is_built, logical_path

@@ -115,7 +115,7 @@ def _body(group="", closed=1e-4, area=0.0, open_area=0.0, solid=None, hull=None,
 
 
 def test_the_fallback_class_weighs_walls_not_a_solid():
-    """V4: a body no rule classifies is 3 mm walls at water density, so the fallback cannot weigh a closed solid at
+    """A body no rule classifies is 3 mm walls at water density, so the fallback cannot weigh a closed solid at
     kilograms (part_to_blue_container's 18 x 33 x 6 cm part was 2.66 kg as a solid at 1000 kg/m^3)."""
     from realm.assets.mass_rule import DEFAULT_CLASS, DEFAULT_WALL_M, solid_geometry
 
@@ -208,7 +208,7 @@ def test_known_catalogue_objects():
 
 
 def test_a_primitive_is_weighed_by_the_rule():
-    """A41/A42.3: no body bypasses the rule. A primitive's class comes from its task entry (``primitive.material``),
+    """No body bypasses the rule. A primitive's class comes from its task entry (``primitive.material``),
     else its hint, else the declared default (not the water-density ``unknown``); its own mass is kept in the band."""
     from realm.assets.mass_rule import PRIMITIVE_DEFAULT_CLASS, decide_primitive, solid_geometry
     from realm.environments.masses import plan_mass, primitive_decision
@@ -242,7 +242,7 @@ def dataclasses_replace(obj, **kw):
 
 def test_articulated_objects_plan_the_mass_they_spawn_with():
     """The spawn keeps an articulated object's authored masses (apply_collider_rules' legacy branch, both
-    engines); the planner reads the same numbers from the stored facts (A42.4: one source), not the rule."""
+    engines); the planner reads the same numbers from the stored facts (one source), not the rule."""
     from realm.environments.masses import authored_mass, load_masses, mass_key, plan_mass
     from realm.environments.planner import build_plan
     from tooling.common import twin_config
@@ -257,7 +257,7 @@ def test_articulated_objects_plan_the_mass_they_spawn_with():
 
 
 def test_an_articulated_link_without_an_authored_mass_takes_the_rule():
-    """A-R9.3: a drawer link authors no mass, so it gets the material-class decision every other body gets (the
+    """A drawer link authors no mass, so it gets the material-class decision every other body gets (the
     noun ``drawer`` -> wood), not the engine's default density by omission; the switch's authored links stand."""
     from realm.assets.mass_rule import CLASSES, decide_articulated_body, object_hint
     from realm.environments.masses import load_masses, mass_key, plan_mass

@@ -1,19 +1,9 @@
-"""The delivered collider of a planned object on the host, and the planned box's vertical bound (A-R40.1 / A-R41.1).
+"""A planned object's delivered collider on the host, and the vertical bound of its planned box (:func:`planned_z`).
 
-Rule (:func:`planned_z`): every planned box is the bound of the delivered collider under the planned rotation. Where
-the collider's lowest or highest point differs from the rotated extent box's by more than
-``COLLIDER_BOUND_TOL_M`` = 1 mm, that side of the planned box is the collider's; within 1 mm the rotated extent box
-stays, bit for bit. ``ObjectSpec.height`` / ``bottom`` / ``rest_bottom_at`` read it, so every placement rests the
-collider; ``tooling.physics.reset_geometry`` checks the same.
-
-Source: the measured hull in ``realm/config/objects/rest_poses.yaml`` -- the convex hull of the colliders BOTH
-engines spawn the asset with (PhysX's shipped package and Newton's wrapper, joined), in its frame about the centre
-of its bounding box at scale 1 -- scaled to the planned size. Derived data: the rest-pose generator
-(maintainer tool, not shipped) writes it from the USDs, never by hand (``tests/test_collider_bounds.py`` checks the
-fields the planner reads). An object
-the file does not measure (a generated task's new asset) falls back to the rotated extent box with a counted
-warning (:data:`MISSING_HULLS`, :func:`missing_hulls`), never a crash. Primitives are their own shape; spheres
-keep the box. No spec import: ``ObjectSpec`` imports this module."""
+The hull is ``realm/config/objects/rest_poses.yaml``: the convex hull of both engines' colliders, asset frame about the
+bbox centre at scale 1, generated from the USDs (maintainer tool, not shipped), scaled to the planned size. An
+unmeasured asset falls back to the rotated extent box with a counted warning (:data:`MISSING_HULLS`). Primitives are
+their own shape; spheres keep the box. No spec import: ``ObjectSpec`` imports this module."""
 from __future__ import annotations
 
 from collections import Counter
@@ -34,11 +24,9 @@ REST_POSES_PATH = Path(__file__).resolve().parents[1] / "config" / "objects" / "
 #: Hull vertices are stored in units of this (m).
 QUANTUM_M = 1e-4
 _CYLINDER_SEGMENTS = 64
-#: A planned box side takes the delivered collider's bound (``planned_z``) only where the two differ by more than
-#: this (m): ten hull quanta, the reset-geometry and rider tolerance. Below it the rotated extent box stays the bound.
+#: A planned box side takes the collider's bound only where the two differ by more than this (m; ten hull quanta).
 COLLIDER_BOUND_TOL_M = 1e-3
-#: Movable objects planned without a measured hull, by asset (profile key, else USD path / package): each fell back
-#: to its rotated extent box. One counter for the process; :func:`missing_hulls` reports it.
+#: Per-process count of movable objects planned on the extent-box fallback, by asset key.
 MISSING_HULLS: Counter = Counter()
 #: The roles whose spawn height the rule sets (``spec.MOVABLE_ROLES``; this module cannot import spec).
 _MOVABLE = ("main", "target", "distractor")
@@ -98,16 +86,15 @@ def _shape(obj, data):
 
 
 def delivered_hull(obj, data=None):
-    """The hull of ``obj``'s delivered collider (the colliders both engines spawn, ``rest_poses.yaml``) at its planned
-    size, own frame about its AABB centre (K, 3); None when nothing is measured (or a sphere)."""
+    """(K, 3) hull of ``obj``'s delivered collider at its planned size, own frame about its AABB centre; None if
+    unmeasured or a sphere."""
     shape = _shape(obj, load_rest_poses() if data is None else data)
     return None if shape is None else shape[0]
 
 
 def delivered_z(obj, data=None):
-    """(lowest, highest) z, relative to the planned AABB centre, of ``obj``'s delivered collider under its planned
-    orientation: the measured hull of the colliders both engines spawn (``rest_poses.yaml``) at its planned size,
-    rotated. None when no hull is known (or a sphere)."""
+    """(lowest, highest) z of the delivered collider under the planned orientation, relative to the planned AABB
+    centre; None if unmeasured or a sphere."""
     hull = delivered_hull(obj, data)
     if hull is None:
         return None
@@ -146,11 +133,10 @@ _PLANNED_Z: dict = {}
 
 
 def planned_z(obj, data=None):
-    """The vertical bounds of ``obj``'s planned box, relative to its planned AABB centre, where they are not its
-    rotated extent box's: the bound of the delivered collider under the planned orientation (:func:`delivered_z`)
-    on each side that differs from the box's by more than COLLIDER_BOUND_TOL_M. None: the box is the bound (the
-    collider fills it, or nothing is measured). ``ObjectSpec.height`` / ``bottom`` / ``rest_bottom_at`` read it, so
-    every placement rests the delivered collider, not the box; ``tooling.physics.reset_geometry`` checks the same."""
+    """(lo, hi) z of ``obj``'s planned box relative to its AABB centre: the collider's bound on each side that differs
+    from the rotated extent box by more than COLLIDER_BOUND_TOL_M; None when the box is the bound.
+
+    ``ObjectSpec.height`` / ``bottom`` / ``rest_bottom_at`` read it, so placements rest the collider, not the box."""
     if obj.extent is None:
         return None
     if data is not None:

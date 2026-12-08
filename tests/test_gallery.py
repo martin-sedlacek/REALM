@@ -31,7 +31,7 @@ def cfg(task):
 def test_every_kind_and_task_is_a_cell_or_parked():
     assert cells.kinds() == SUPPORTED_PERTURBATIONS and len(cells.kinds()) == 17
     render, parked = cells.tasks()
-    assert sorted(render + parked) == sorted(SUPPORTED_TASKS) and parked == []      # DROID runs the drawers (R1.7)
+    assert sorted(render + parked) == sorted(SUPPORTED_TASKS) and parked == []      # DROID runs the drawers
     manifest = cells.manifest(commit="abc")
     assert len(manifest["tasks"]) * len(manifest["kinds"]) == 170 and manifest["commit"] == "abc"
 

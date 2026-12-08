@@ -1,7 +1,6 @@
-"""Helpers shared by the tooling scripts.
+"""Helpers shared by the tooling scripts: repo root, DROID twin tasks, JSON evidence, container launch.
 
-The repository root and the current DROID twin tasks, JSON evidence files, the committed-source check
-and one container process per cell. Host-only: nothing here imports Isaac Lab, torch, warp or pxr.
+Host-only: nothing here imports Isaac Lab, torch, warp or pxr.
 """
 from __future__ import annotations
 
@@ -14,7 +13,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 RUN_APPTAINER = ROOT / "scripts/run_apptainer.sh"
 TWIN_SUITE = "REALM_DROID10_TWIN"
-# The ten DROID twins, in report order (the drawers last). Which of them a robot's audits plan: twin_tasks.
+# The ten DROID twins, in report order (the drawers last).
 TWIN_TASKS = ("put_green_block_into_bowl", "pick_spoon", "pick_water_bottle", "put_banana_into_box",
               "rotate_marker", "rotate_mug", "stack_cubes", "push_switch", "open_drawer", "close_drawer")
 
@@ -30,16 +29,14 @@ def twin_task_type(task: str) -> str:
 
 
 def executes(robot: str, task: str) -> bool:
-    """Whether ``robot`` (a twin-matrix robot: ``DROID`` or a shared profile key) executes twin ``task``: its task
-    type is in the robot's list (``realm/config/robot_tasks.yaml``, ``realm.environments.availability``)."""
+    """Whether ``robot`` executes twin ``task``: its task type is in ``realm/config/robot_tasks.yaml``."""
     from realm.environments.availability import accepted_task_types
 
     return twin_task_type(task) in accepted_task_types(robot)
 
 
 def twin_tasks(robot: str, tasks=TWIN_TASKS) -> list:
-    """The twins of ``tasks`` (in their order) that ``robot``'s audits plan. DROID's planner plans every twin, a
-    parked one included (execution refuses it, the plan is still pinned and audited)."""
+    """The twins of ``tasks``, in order, that ``robot``'s audits plan (DROID: all, parked ones included)."""
     return list(tasks)
 
 
@@ -75,10 +72,9 @@ def container_command(module: str, *args, jobid=None, cpus: int = 8) -> list:
 
 
 def run_logged(command, log_path, env, timeout: float, grace: float):
-    """Run ``command`` from the repository root with stdout and stderr in ``log_path``.
+    """Run ``command`` from the repo root, output to ``log_path``; returns ``(returncode, timed_out)``.
 
-    On timeout the whole process group gets SIGTERM, then SIGKILL after ``grace`` seconds: Kit starts
-    children that outlive a killed parent. Returns ``(returncode, timed_out)``.
+    On timeout the process group gets SIGTERM, then SIGKILL after ``grace`` s: Kit children outlive a killed parent.
     """
     with Path(log_path).open("w") as log:
         process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -96,8 +92,7 @@ def run_logged(command, log_path, env, timeout: float, grace: float):
 
 
 def add_preset_args(parser, default=None) -> None:
-    """``--sim_preset`` (default: the benchmark default), ``--physics`` and ``--renderer``, as read by
-    ``realm.sim.presets.resolve_preset_from_args``."""
+    """``--sim_preset``, ``--physics`` and ``--renderer``, as ``realm.sim.presets.resolve_preset_from_args`` reads them."""
     from realm.sim.presets import DEFAULT_PRESET, PRESET_NAMES
 
     parser.add_argument("--sim_preset", default=default or DEFAULT_PRESET, choices=PRESET_NAMES)

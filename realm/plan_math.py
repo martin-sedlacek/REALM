@@ -1,10 +1,7 @@
-"""Plan-building arithmetic that gives the same bits on every x86-64 host (planner decision A40).
+"""Plan-building arithmetic that gives the same bits on every x86-64 host.
 
-numpy chooses CPU-specific code when it loads: its bundled OpenBLAS picks SkylakeX kernels on an AVX-512 node and
-Haswell kernels on an AVX2 one (``np.linalg.inv`` differs in the last bits), and on AVX-512 numpy evaluates ``exp`` and
-``log`` with its own vector code instead of the C library's (``libm``). A plan value computed that way depends on the
-host, and so does the plan hash. Every value that reaches a plan is therefore computed with the operations below or
-with operations that are exact elementwise IEEE arithmetic:
+numpy's OpenBLAS kernels and its AVX-512 ``exp`` / ``log`` differ in the last bits between hosts, which would change
+the plan hash. Every value that reaches a plan therefore uses only:
 
 - allowed directly: ``+ - * /``, ``sqrt``, ``abs``, min / max / clip, floor / round, comparisons, ``np.cross``,
   ``np.add.reduce`` / ``sum`` / ``mean`` / ``prod`` (one fixed summation order on every host), ``np.einsum`` without
@@ -14,13 +11,10 @@ with operations that are exact elementwise IEEE arithmetic:
   :func:`exact_matmul`), vector dot products and norms (:func:`dot`, :func:`norm`), inverses and linear solves
   (:func:`inv`, :func:`solve`, :func:`dls_gain`), and the transcendental functions (:func:`exp`, :func:`log`,
   :func:`sin`, :func:`cos`, :func:`tan`, :func:`arcsin`, :func:`arccos`, :func:`arctan`, :func:`arctan2`,
-  :func:`power`), which evaluate libm per element. On an AVX2 host numpy's float64 loops for these functions ARE libm
-  and OpenBLAS's ``ddot`` below 16 elements is the sequential sum used here, so moving a call here keeps the plans an
-  AVX2 host made (the goldens were generated on one).
+  :func:`power`), which evaluate libm per element and so match an AVX2 host's numpy (the goldens' host).
 
-``tests/test_host_arithmetic.py`` fails when plan-building code uses ``np.linalg``, ``@`` / ``np.dot`` / ``np.matmul``
-outside this module, or a SIMD-dispatched ufunc; ``wiki/Reproducibility.md`` has the measurements. Runtime code
-(controllers, the simulator, metrics) is out of scope: it is not part of a plan.
+``tests/test_host_arithmetic.py`` enforces this for plan-building code (``wiki/Reproducibility.md``). Runtime code
+(controllers, the simulator, metrics) is not part of a plan and is out of scope.
 """
 from __future__ import annotations
 
@@ -28,10 +22,8 @@ import math
 
 import numpy as np
 
-#: Longest reduction (inner dimension) a BLAS-backed product in plan code may have. Up to this length the product is
-#: one fused multiply-add chain per output element in index order on every kernel set numpy's OpenBLAS picks on an
-#: x86-64-v3 or newer CPU (FMA: Haswell and Zen kernels agree bit for bit on a login node; the SkylakeX check is in
-#: wiki/Reproducibility.md); longer reductions use blocks and vector accumulators whose layout depends on the kernel.
+#: Longest reduction (inner dimension) a BLAS-backed product in plan code may have: up to it every x86-64-v3 kernel
+#: computes one FMA chain in index order; longer reductions are blocked in a kernel-dependent layout.
 EXACT_REDUCTION = 4
 
 _np_matmul = np.matmul

@@ -1,11 +1,8 @@
 """CoACD as REALM runs it (robot supports and every Newton importer call): in a fresh process, on one thread.
 
-CoACD's result depends on its thread count and on the process around it. Four fresh multi-threaded decompositions of
-the DROID desk gave 145, 146, 147 and 147 pieces, all different. Single-threaded runs in a plain Python process were
-bit-identical (6 of 6), but inside a simulator process the same input and seed gave different pieces from one run to
-the next. So :func:`run_coacd` runs each call in a child Python process (``python -m realm.sim.colliders.coacd_run``)
-with CoACD's OpenMP runtime held to one thread. Simulator image only (``coacd``); the host imports
-:mod:`realm.sim.colliders.newton_coacd` instead.
+CoACD is reproducible only single-threaded in a plain Python process (multi-threaded or inside a simulator process,
+the same input and seed give different pieces), so :func:`run_coacd` runs each call in a child Python process with
+OpenMP held to one thread. Simulator image only; the host imports :mod:`realm.sim.colliders.newton_coacd` instead.
 """
 from __future__ import annotations
 

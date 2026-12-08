@@ -1,15 +1,9 @@
 """A light draw on a kept scene (V-LIGHT in place): the build's light values written to the stage and the renderer.
 
-Kit RTX renders the USD stage as it is at each render: a light attribute set on the stage reaches the next frame.
-OVRTX does not. ``OVRTXRenderer.prepare_stage`` exports the stage to a string once, at build
-(isaaclab_ov/renderers/ovrtx_renderer.py:478-508), ``open_usd_from_string`` loads it into OVRTX's own stage
-(:567-606), and from then on only what isaaclab_ov writes through ``ovrtx.Renderer.write_attribute`` / bindings
-reaches it (transforms, geometry, cameras: :630-640, :696, :1494-1558). A USD edit after the build never reaches
-OVRTX: the reset-time V-LIGHT edit before c2 rendered Default on Newton (c2 tier 2, A43.5). So on OVRTX the light
-values are written into OVRTX's stage with the same public call isaaclab_ov uses after the load
-(``ovrtx/_src/renderer.py:2789`` ``Renderer.write_attribute``; no renderer rebind, no product recreated), and so is
-the ambient term REALM authors on every RenderProduct (``render_cfg.ovrtx_ambient``). Then the renderer's history
-is restarted as on any DROID rebind (``render_products.reset_render_history``).
+Kit RTX renders the USD stage as it is, so a light attribute set on the stage reaches the next frame. OVRTX copies the
+stage once at build and a later USD edit never reaches it, so on OVRTX the light values and the ambient term are
+written into its own stage with ``Renderer.write_attribute``, and its history is then restarted
+(``render_products.reset_render_history``).
 """
 from __future__ import annotations
 

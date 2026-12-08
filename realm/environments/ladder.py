@@ -432,7 +432,7 @@ def _surface_targets(x) -> np.ndarray:
 
 
 def _on_surface(x, centre, quat):
-    """On the target's surface (PLACE_INTO's "on its top", P8 S1): the whole footprint over its plan view, the surface
+    """On the target's surface (PLACE_INTO's "on its top"): the whole footprint over its plan view, the surface
     under it flat (within the support tolerance of the object) and the bottom level with it (ON_TOP_Z_TOL)."""
     extent, heights, _ = x.target_interior()
     mbox = x.main_box()
@@ -445,7 +445,7 @@ def _on_surface(x, centre, quat):
 
 
 def _in_target(x):
-    """PLACE_INTO's containment (P8 S1): inside the target's cavity (its measured interior, else its own box), or on
+    """PLACE_INTO's containment: inside the target's cavity (its measured interior, else its own box), or on
     its top (:func:`_on_surface`), so an object hanging over a rim is neither; both in the target's rest frame (its
     own frame unless the plan lays it on its side), the target upright (UPRIGHT_MAX_TILT_DEG)."""
     centre, quat = _rest_frame(x)
@@ -456,7 +456,7 @@ def _in_target(x):
 
 
 def _supported(x):
-    """Support by the target (P8 S2): the main object's own sensor touches the target (where an engine reads it), or
+    """Support by the target: the main object's own sensor touches the target (where an engine reads it), or
     its bottom rests on the target's surface under it within a tolerance scaled to its height, the target upright,
     both in its rest frame. An unmeasured target (its own box) has two such surfaces: its top and, open as PLACE_INTO
     reads it, its floor."""

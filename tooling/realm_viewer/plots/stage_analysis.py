@@ -24,8 +24,7 @@ def without_per_task_excluded(df):
 
 
 def get_stage_progression_and_colors(df_plot):
-    """Mean task progression per stage, stages ordered by it (Success last), and stage colors:
-    failure stages on a red scale by progression, Success light green."""
+    """Mean task progression per stage (stages ordered by it, Success last) and stage colors."""
     stage_progression = df_plot.groupby('simplified_stage')['task_progression'].mean().sort_values()
     ordered_labels = [l for l in stage_progression.index if l != 'Success']
     if 'Success' in stage_progression.index:

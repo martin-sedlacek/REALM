@@ -1,6 +1,6 @@
 """CoACD pins: the alarm that Newton's object pieces moved (``tooling/physics/coacd_pins.py``). Host, numpy.
 
-Newton's task-object pieces are built once per collider cache and reused, never committed (decided 2026-11-22);
+Newton's task-object pieces are built once per collider cache and reused, never committed;
 ``tests/golden/coacd_pins.json`` pins one digest per component. Here, offline:
 
 * the parameters that shape the pieces are still the pinned ones;

@@ -1,21 +1,10 @@
 """A placement target's geometry in its own frame: what PLACE_INTO and the placements' support test read.
 
-The source is the measured top map of ``config/objects/top_profiles.yaml`` (the one ``realm.environments.resting``
-plans with): per cell of the asset's bounding box footprint (rows along its x, entries along its y) the highest
-collider / render surface as a fraction of the box height, 0 where the plan view is empty. Under the rim a cell's
-surface is the cavity's floor there, so the cavity's horizontal cross-section at height h is every cell whose
-surface lies below h; round and square containers and any yaw are one case. A target without a map (or scaled
-below the size at which the collider ladder closes it with one hull) is its oriented box: a solid top for support
-and an open box for containment, today's AABB rule in the target's own frame; a round one keeps the inscribed
-ellipse. The map is a property of the body, read in the frame the body has now; whether the target stands upright
-is the rule's, not the map's.
-
-A target the plan lays on its side (a cutting board authored standing, turned a quarter about a horizontal axis to lie
-flat) has no top in its body frame: the interior is then read in its rest frame, the body frame with its axes
-renamed so that the body axis the plan points up is z (``rest``: that frame in the body frame, a quarter-turn
-rotation; :func:`rest_rotation`). Its extent is the box in that frame and its top an unmeasured solid box, since a
-measured map is a map of the source's up. A target whose planned up is its body z has the identity, and every read
-of it is what it was before rest frames existed.
+The source is the measured top map of ``config/objects/top_profiles.yaml``: per footprint cell (rows along x,
+entries along y) the highest collider / render surface as a fraction of the box height, 0 off the plan view; under a
+rim the cell holds the cavity floor. A target without a map, or scaled small enough that the collider ladder closes
+it, is its oriented box (round: the inscribed ellipse) with a solid top. A target the plan lays on its side is read
+as an unmeasured box in its rest frame (:func:`rest_rotation`). Uprightness is the rule's test, not the map's.
 """
 from __future__ import annotations
 
@@ -54,7 +43,7 @@ def box_interior(extent, round_=False, n=GRID, rest=IDENTITY_XYZW) -> Interior:
 
 def rest_rotation(orientation_xyzw):
     """(axes, quat) of a planned orientation's rest frame, or None when its planned up is the body z axis (upright or
-    upside down: today's frame). ``axes``: for rest axes x, y, z the body axis each one is; ``quat`` (xyzw): the rest
+    upside down). ``axes``: for rest axes x, y, z the body axis each one is; ``quat`` (xyzw): the rest
     frame in the body frame (its z the body axis that points up in the plan, x the lower-numbered other axis)."""
     up = np.abs(quat_to_matrix_xyzw(np.asarray(orientation_xyzw, float))[2])   # world z in body axes
     k = int(np.argmax(up))
@@ -81,11 +70,9 @@ def _round(spec, profiles) -> bool:
 
 
 def interior_of(spec, profiles=None) -> Interior:
-    """The interior of a planned object (``spec.ObjectSpec``): its measured map, unless none exists or the collider
-    ladder closes it at this scale (``resting.container_top``'s rule, axes included, without its upright test).
-    ``measured`` is decided by the table alone: a ``containers`` row of ``config/objects/top_profiles.yaml`` for the
-    object's profile key, at a planned scale of at least CONTAINER_SCALE_MARGIN x its ``open_above_scale``; a target
-    the plan lays on its side is never measured (its map is of the source's up)."""
+    """The interior of a planned ``ObjectSpec``: its ``top_profiles.yaml`` map when it has one and its scale is at least
+    CONTAINER_SCALE_MARGIN x ``open_above_scale`` (``resting.container_top`` without the upright test), else its box.
+    A target laid on its side is never measured: its map is of the source's up."""
     profiles = load_profiles() if profiles is None else profiles
     if spec.extent is None:
         raise ValueError(f"{spec.name}: no extent, no interior")

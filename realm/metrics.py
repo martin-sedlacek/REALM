@@ -3,7 +3,7 @@
 `positions` is `[T, D]` once per control step at period `dt`; derivatives are forward differences over `dt`,
 `jerk` the mean jerk-vector norm, `path_length` the summed step norms, `vel_var` / `acc_var` the mean over
 dimensions of summed squared deviations (variance x count: they grow with episode length). These are the
-published benchmark's definitions (wiki/Logging.md).
+published benchmark's definitions (wiki/Result-Columns.md).
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def smoothness_metrics(positions, dt, prefix):
         errors = np.geterr()
         if (len(positions) > _THREADED_SPARC_MIN_SAMPLES and len(profiles) >= _THREADED_SPARC_MIN_JOINTS
                 and all(mode in ("ignore", "warn", "raise") for mode in errors.values())):
-            # same scalar formula under the caller's error modes, column order kept: the reduction is unchanged
+            # same formula and column order under the caller's error modes, so the values do not change
             def measure(profile):
                 with np.errstate(**errors):
                     return sparc(profile, 1.0 / dt)

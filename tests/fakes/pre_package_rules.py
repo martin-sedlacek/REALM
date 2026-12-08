@@ -1,4 +1,4 @@
-"""The stage rules before the scoring package (Simulation-Truth S1-S4, S8), for the refactor-equivalence tests.
+"""The stage rules before the scoring package, for the refactor-equivalence tests.
 
 The tests that compare the one ladder with the legacy and frozen scorers (main 91ca724, 056dcf5, 0f62d46) pin the
 ladder walk, holds, references and per-stage values; those references score LIFT on the main object's position and

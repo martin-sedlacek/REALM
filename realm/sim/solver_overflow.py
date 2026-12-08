@@ -1,18 +1,11 @@
-"""Constraint-row overflow of the MuJoCo-Warp solver, per episode (numpy only; the device side is in
+"""Constraint-row overflow of the MuJoCo-Warp solver, per episode (numpy; the device side is
 ``realm.sim.newton_velocity_limit``).
 
-MuJoCo-Warp sizes its constraint rows per world (``njmax``, ``realm.sim.newton_cfg.MJWARP_NJMAX``) and its contacts
-across worlds (``naconmax``, from ``nconmax``). A substep that needs more drops the rest silently (MuJoCo-Warp prints
-"nefc overflow"); the step goes on with constraints missing, which can throw bodies (2026-11-21:
-conveyor_klt V-SC's defective plan needed 8150 rows, overflowed 4096 from the first tick and diverged in 6/6 runs;
-with room for the rows it did not).
-
-The solver's step accumulates, on the device and without a host read, each world's largest ``nefc`` and the
-substeps it was over ``njmax``, and the largest ``nacon`` and the substeps it was over ``naconmax``. The wave zeroes
-them before its reset (:func:`begin`) and reads them once when it ends (:func:`read`). An episode whose world dropped
-rows, or that ran while contacts were dropped (shared by every world), is flagged ``constraint_rows_dropped``; the row
-keeps its stage (the flag is a report column, tallied in the cell summary), and the counts go to the report.
-PhysX, or a Newton build without the step hook, registers no source: no columns are filled.
+MuJoCo-Warp sizes constraint rows per world (``njmax``) and contacts across worlds (``naconmax``); a substep that needs
+more silently drops the rest, which can throw bodies. The step counts the peaks and overflowing substeps on the device;
+the wave zeroes them before its reset (:func:`begin`) and reads them once at its end (:func:`read`). An episode that
+ran with rows or contacts dropped is flagged ``constraint_rows_dropped`` (a report column; the stage is kept). Without
+a registered source (PhysX) no columns are filled.
 """
 from __future__ import annotations
 

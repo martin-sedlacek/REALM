@@ -4,35 +4,11 @@
     uv run --with usd-core python tooling/placement/top_profiles.py --check    # compare, write nothing
     uv run --with usd-core python tooling/placement/top_profiles.py --show registry/kitchenware_tray_a01
 
-The planner rests an object that is planned on another one on the surface under its footprint
-(``realm.environments.resting``). For most supports that is the top of the bounding box. For an open
-container (a tray, a bowl, a pan) it is the inner floor, which the bounding box does not know: the twin
-put_banana_into_box planned its orange on the top plane of the tray's box, 5 cm above the tray floor.
-This tool measures that surface offline (plan time stays host-only: no pxr in the planner) for every asset
-a plan can name:
-
-  * every package of the SimReady catalogue (``realm/config/objects/simready_catalog.yaml``),
-  * every row of the object list (``registry/<key>``: its wrapper in source axes; the planner turns the map by
-    the axes the object's size gives, ``realm.environments.resting.registry_axes``),
-  * the SimReady package behind each stand-in (what ``tooling/twins/shipped_colliders.py`` spawns).
-
-Per asset, in its own frame at scale 1 (the frame ``ObjectSpec.extent`` is in):
-
-  top     a GRID x GRID map over the bounding box's footprint of the highest point in each cell of the
-          render mesh AND of every collider the asset can spawn with (``surfaces``: a part the collider
-          ladder may close with one convex hull counts as that hull), in percent of the box height rounded
-          up (0 where the cell holds nothing). An object planned on this surface is never planned inside
-          a collider, on either engine, under any ``REALM_COLLIDER_RULES``;
-  basin   how much water each cell would hold: the lowest level reachable from the cell to the footprint's
-          border without climbing, minus its own height (priority flood over the map);
-  round   whether the plan view lies inside the ellipse inscribed in the footprint (ROUND_TOL), so the
-          object's footprint is that ellipse and not the rectangle (an orange in a tray, 45 degrees to it).
-
-An asset is recorded as a container when cells at least MIN_BASIN_DEPTH_M deep make up MIN_BASIN_AREA of its
-footprint; only containers get a ``top`` map (everything else rests objects on its bounding box top, as
-before). ``open_above_scale``: the collider ladder closes a part whose hull lies within 15 mm of its
-surface, and a scaled-down container can fall under that; below this scale the planner treats the asset as
-closed. Deterministic: the same assets give the same file byte for byte.
+The planner rests objects on a support's bounding-box top, which for an open container is not its floor. Per asset a
+plan can name (catalogue packages, registry rows, the packages behind stand-ins) this records, in its own frame at scale
+1: ``top`` (a GRID x GRID height map over render mesh and every possible collider), ``basin`` (per-cell water depth)
+and ``round``. Assets with enough basin area are containers and get a ``top`` map; ``open_above_scale`` is the scale
+below which the collider ladder closes them. Deterministic, byte for byte.
 """
 from __future__ import annotations
 
@@ -86,13 +62,9 @@ def _mesh_triangles(prim, cache, mpu):
 def surfaces(usd_path: Path):
     """(render triangles, collider triangles or None, hull scale) of the asset under its default prim, metres.
 
-    Render: the default + render meshes (what ``realm.assets.usd_inspect.compute_bounds`` measures the
-    extent over). Collider: the surface an object can come to rest on whatever collider the asset spawns
-    with -- per enabled mesh collider the mesh itself, or its convex hull when the collider is, or can
-    become, one: authored ``convexHull`` / bounding shapes, and every part the collider ladder closes
-    (``realm.sim.colliders.choose_collider``: one hull when it lies within PRECISE_MIN_DEPTH_M of the
-    surface). ``hull scale``: the largest scale at which a part that keeps its own shape at scale 1 would
-    be closed by the ladder (PRECISE_MIN_DEPTH_M / its concavity depth; 0 when there is none)."""
+    Collider: per enabled mesh collider the mesh, or its convex hull where the collider ladder may close it. ``hull scale``:
+    the largest scale at which the ladder closes a part (PRECISE_MIN_DEPTH_M / its concavity depth; 0 when none).
+    """
     from pxr import Usd, UsdGeom, UsdPhysics
 
     stage = Usd.Stage.Open(str(usd_path))
@@ -133,8 +105,7 @@ def surfaces(usd_path: Path):
 
 
 def top_map(tris: np.ndarray, lo, hi, grid: int = GRID) -> np.ndarray:
-    """Per footprint cell of the box ``lo``..``hi``, the highest z of the surface (metres above lo[2]; 0 where
-    the cell is empty). Every triangle is sampled on a barycentric lattice finer than half a cell."""
+    """Per footprint cell of the box ``lo``..``hi``, the surface's highest z above lo[2] (0 where empty)."""
     size = np.maximum(hi - lo, 1e-9)
     step = min(size[0], size[1]) / grid / 2
     heights = np.zeros((grid, grid))
@@ -285,8 +256,7 @@ def dump(data: dict) -> str:
 
 
 def check_or_write(path: Path, text: str, check: bool, label: str) -> None:
-    """Write ``text`` to ``path``; with ``check`` instead print ``<label> unchanged`` or ``<label> DIFFER from
-    <path>`` and exit 0 or 1."""
+    """Write ``text`` to ``path``; with ``check``, print whether it differs and exit 0 or 1."""
     if check:
         same = path.exists() and path.read_text() == text
         print(f"{label} " + ("unchanged" if same else "DIFFER from " + str(path)))

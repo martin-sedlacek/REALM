@@ -55,9 +55,8 @@ def authored_mass(entry: dict) -> float | None:
 
 
 def articulated_mass(entry: dict, hints=(), volume_scale: float = 1.0) -> float | None:
-    """kg an articulated object spawns with (``realm.sim.objects.normalizer_spawner``, both engines): each body's
-    authored mass, or the mass rule for a body without one (``mass_rule.decide_articulated_body``); None when a
-    body has neither."""
+    """kg an articulated object spawns with on both engines: each body's authored mass, else the mass rule; None when
+    a body has neither."""
     total = 0.0
     for body in entry.get("bodies") or []:
         d = decide_articulated_body(body, tuple(hints), volume_scale)
@@ -68,9 +67,8 @@ def articulated_mass(entry: dict, hints=(), volume_scale: float = 1.0) -> float 
 
 
 def primitive_decision(obj) -> dict:
-    """The mass rule for a primitive ``ObjectSpec`` as it spawns (``realm.sim.objects.primitive_spawner``, every
-    robot and engine): its solid, the class its task entry (``primitive.material``) or hint names, else
-    ``mass_rule.PRIMITIVE_DEFAULT_CLASS``; its own ``mass_kg`` kept within the rule's band."""
+    """The mass rule's decision for a primitive ``ObjectSpec`` as it spawns: its solid, its ``primitive.material`` or
+    hint class (else ``PRIMITIVE_DEFAULT_CLASS``), its own ``mass_kg`` kept within the rule's band."""
     from realm.sim.object_rules import cylinder_dims
 
     shape = obj.primitive["shape"]
@@ -93,8 +91,7 @@ def primitive_mass(obj) -> float:
 
 
 def plan_mass(obj, masses=None) -> float | None:
-    """kg the object spawns with, or None when unknown. ``obj``: an ``ObjectSpec``. One source with the spawn:
-    the rule on the stored facts; for an articulated object its authored link masses, the rule for a link without."""
+    "kg the ``ObjectSpec`` spawns with (the same rule as the spawn), or None when unknown."
     if obj.kind == "primitive":
         return primitive_mass(obj)
     entry = (load_masses() if masses is None else masses).get(mass_key(obj) or "")

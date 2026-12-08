@@ -2,15 +2,9 @@
 
     python3 tooling/gallery/build_html.py tmp/gallery/<name>
 
-Reads ``<dir>/gallery.json`` (tasks, parked tasks, kinds: ``cells.py manifest``) and ``<dir>/cells/*.json``
-(``render.py``), writes ``<dir>/index.html`` (tasks x kinds, a thumbnail and a status per cell) and
-``<dir>/<task>.html`` (per kind: the Default reference, then the examples with instruction, change lines
-and reproduction ids). Plain HTML and inline CSS with relative links only: the directory can be copied
-anywhere and opened from disk. Safe to run while jobs are still writing cells; run it again afterwards.
-
-Cell status: ``ok`` (rendered), ``refused`` (the planner refused the cell; reason shown), ``crashed`` (an
-attempt left a crash record, or no record at all), ``pending`` (never attempted), ``parked`` (task not
-rendered in this configuration).
+Reads ``<dir>/gallery.json`` and ``<dir>/cells/*.json``; writes ``<dir>/index.html`` (tasks x kinds) and one
+``<dir>/<task>.html`` per task, with relative links only. Safe to rerun while jobs still write cells. Cell status:
+``ok``, ``refused``, ``crashed`` (a crash record, or no record), ``pending`` (never attempted) or ``parked``.
 """
 from __future__ import annotations
 

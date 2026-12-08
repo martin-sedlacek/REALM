@@ -3,9 +3,8 @@
     python examples/01_pi0_eval.py --viz none            # headless, needs an openpi server on :8000
     python examples/01_pi0_eval.py --viz none --sim_preset smoke --model_type debug
 
-Everything the CLI entry points do is these three calls: resolve a preset, open the simulator
-runtime with `launch`, call `evaluate`. The launcher flags (`--device`, `--viz`, ...) are Isaac
-Lab's; `--seed` is also read by the launcher.
+Resolve a preset, open the simulator with `launch`, call `evaluate`. The launcher flags (`--device`, `--viz`,
+`--seed`, ...) are Isaac Lab's.
 """
 import argparse
 import os

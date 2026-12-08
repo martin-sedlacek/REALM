@@ -1,6 +1,6 @@
 """Free objects are planned on a stable rest of their collision shape (realm.environments.rest_poses). Host only.
 
-2026-11-14: across the Newton twin matrix 438 of 8,998 movable objects ended more than 2 cm from their planned
+Why: across the Newton twin matrix 438 of 8,998 movable objects ended more than 2 cm from their planned
 centre, almost all ovoid produce on one convex hull planned upright, which is not a rest of the hull: after the
 reset drop they turned 110-170 deg and rolled 3-12 cm, on PhysX as on Newton.
 """

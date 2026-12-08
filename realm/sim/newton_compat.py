@@ -10,8 +10,8 @@ from newton import ModelBuilder
 
 
 def install_newton_compat() -> list:
-    """Names Isaac Lab 3.0.0 imports from Newton that Newton 1.9 renamed (deprecated aliases since 1.6, removed):
-    ``newton.actuators.Clamping`` / ``Controller*``. Added only when missing, so Newton 1.6.1 is untouched."""
+    """Alias the Newton names Isaac Lab 3.0.0 imports that Newton 1.9 renamed (``newton.actuators.Clamping`` /
+    ``Controller*``, ModelBuilder's deformable records), only where missing."""
     aliases = dict(Clamping="ClampingBase", Controller="DriveBase", ControllerPD="DrivePD", ControllerPID="DrivePID",
                    ControllerNeuralLSTM="DriveNeuralLSTM", ControllerNeuralMLP="DriveNeuralMLP")
     added = []

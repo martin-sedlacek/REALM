@@ -1,8 +1,7 @@
-"""Execute one saved twin matrix plan on the preset its input names, with policy cameras.
+"""Execute one saved twin matrix plan on the preset its input names, with policy cameras. DROID only.
 
-DROID only. One code path for both physics engines: the plan, the reset / hold, the cameras and every
-verdict rule are common; what is read from the physics engine goes through ``twin_engines`` (Newton: production CUDA
-graphs and solver arrays; PhysX: Isaac Lab's tensor views and the stage's colliders)."""
+Plan, reset, hold, cameras and verdict rules are shared by both engines; engine reads go through ``twin_engines``.
+"""
 from __future__ import annotations
 
 import argparse
@@ -37,9 +36,8 @@ OFF_SUPPORT_M, SUNK_M = 0.05, 0.01
 ANCHOR_TOLERANCE = 1e-5
 #: Tolerance of a policy camera's pose read-back against the pose a V-VIEW plan placed it at.
 VIEW_POSE_TOLERANCE = 2e-5
-#: Overlap (m) at the first reset step above which a movable object counts as spawned in contact.
-#: The reset writes every movable object above its support (config/shared.py spawn_drop_m) so that
-#: nothing starts in contact; a deeper first-step contact is a placement defect, not a physics one.
+#: Overlap (m) at the first reset step above which a movable object counts as spawned in contact (a placement
+#: defect: the reset drops every movable object from above its support).
 SPAWN_OVERLAP_M = 0.001
 #: Cameras a V-VIEW plan places; only these are held to the near-field rule (a wrist camera sees its gripper).
 PLACED_CAMERAS = ('head_left', 'external_0')
@@ -50,7 +48,7 @@ BULKY_FIELDS = ('images', 'physics', 'cameras', 'reset_cameras', 'support', 'sce
 
 
 def require_droid(payload, refuse=ValueError):
-    "Refuse a payload for any robot but DROID (a stale plan from the retired multi-robot tree)."
+    "Refuse a payload for any robot but DROID (a stale multi-robot plan)."
     if payload['robot'] != 'DROID':
         raise refuse(f"robot {payload['robot']!r}: this tree executes DROID cells only")
 
@@ -82,13 +80,8 @@ def object_roots(parents, children, bodies):
 
 
 def authored_configuration(parents, children, initial, current, bodies):
-    """Body poses (position, quaternion xyzw) with one articulated object's links in the configuration its file
-    authors, carried by its root's current pose; every other body keeps ``current``. Also the largest distance (m)
-    a link's origin lies from that place: the joint opening the reset applied.
-
-    The planned AABB is the asset's authored extent (``view_setup.planned_aabb``); a planned joint opening
-    (``articulation.init_openness``: close_drawer starts with its drawer open) is not in it, so the reset centre of
-    an articulated object is compared in this configuration. ``initial`` is the authored pose (both engines)."""
+    """Body poses with one articulated object's links as its file authors them, carried by its root's current pose;
+    also the largest link offset (m) from there, i.e. the joint opening the reset applied (not in the planned AABB)."""
     from scipy.spatial.transform import Rotation
 
     roots = object_roots(parents, children, bodies)
@@ -116,9 +109,7 @@ def fixed_anchor_errors(parents, children, initial, current, bodies):
 
 
 def planned_objects(payload, env):
-    """Every planned object, with the scene key it was spawned under and the spec the engine spawned
-    for it: the plan's own, or on PhysX the shipped package behind a registry stand-in
-    (realm/assets/shipped.py: the same world geometry from another file, through ``engine_plan``)."""
+    """Every planned object with its scene key and the spec the engine spawned (on PhysX, a registry stand-in's package)."""
     from realm.environments.spec import ScenePlan
 
     spec = ScenePlan.from_dict(payload['plan']).env_specs[0]
@@ -144,10 +135,8 @@ def primitive_extent(spec):
 
 
 def layer_signature(path):
-    """Content identity of a USD layer that survives Isaac Lab's localized spawn copies
-    (/tmp/isaaclab_usd_*/N/<name>, dependency paths rewritten): the layer text with every
-    dependency path reduced to its file name. The copies' dependencies are localized in turn, so
-    their bytes are not compared; the layer text names them."""
+    """Content identity of a USD layer that survives Isaac Lab's localized spawn copies: its text with every
+    dependency path reduced to its file name."""
     import hashlib
 
     from pxr import Sdf
@@ -171,10 +160,7 @@ def layer_identity(expected, layers):
 
 
 def own_frame_poses(payload, env, engine):
-    """Body poses that put every planned object's bodies in the plan's own object frame at the origin:
-    the authored body orientation with the planned orientation removed. Bounds under these poses are
-    the collider's extent along the planned object's axes, whatever frame the spawned file gave the
-    body (a shipped package is the registry stand-in turned by a 90-degree multiple)."""
+    """Body poses that put every planned object in its own planned frame at the origin, so bounds read as its extent."""
     from scipy.spatial.transform import Rotation
 
     labels, poses = engine.body_labels(), np.array(engine.initial_poses(), float)
@@ -189,12 +175,7 @@ def own_frame_poses(payload, env, engine):
 
 
 def scene_evidence(payload, env, engine):
-    """Read every planned object back from the USD stage and the physics engine.
-
-    Stage: prim, composed asset layers (or primitive type), authored scale and pose against the plan.
-    Engine: colliding shapes under the prim, their current bounds, their extent along the planned
-    object's own axes and the tilt of the object's body from its authored orientation.
-    """
+    """Read every planned object back from the stage (prim, layers, scale, pose) and the engine (shapes, bounds, tilt)."""
     from pxr import Usd, UsdGeom
     from realm.assets.catalog import Catalog
     from realm.sim.frames import prim_origin
@@ -276,8 +257,7 @@ def scene_evidence(payload, env, engine):
 
 
 def hold_evidence(scene, engine):
-    """The same per-object collision bounds and tilt after the hold, for every object the reset
-    read-back found shapes for: where each object is at the end of the cell, not only after the settle."""
+    """The same per-object collision bounds and tilt at the end of the hold."""
     shapes = engine.shapes()
     labels, lower, upper = shapes['labels'], shapes['lower'], shapes['upper']
     initial, current = engine.initial_poses(), engine.body_poses()
@@ -326,8 +306,7 @@ def robot_bounds(engine):
 
 
 def visibility_evidence(scene, sensors, cameras, policy, crops, own=()):
-    """Coverage of the task objects' current collision bounds in every policy camera: the frustum,
-    and the rendered depth where the sensor delivers one (occlusion, near-field obstruction)."""
+    """Coverage of the task objects in every policy camera: frustum, and rendered depth where available."""
     from realm.environments import view_rules
     from realm.sim.arrays import N, T
     from realm.sim.camera_rules import DEPTH
@@ -410,7 +389,7 @@ def support_evidence(payload, env, engine):
                              anchor_position_error_m=position_error, anchor_orientation_error=orientation_error,
                              off_support=not anchored, sunk=False))
             continue
-        # float64, as the bounds have always been read here (float32 engine bounds are widened exactly)
+        # float64 (float32 engine bounds are widened exactly)
         lo, hi = np.asarray(lower[ids].min(0), float), np.asarray(upper[ids].max(0), float)
         assert np.isfinite(lo).all() and np.isfinite(hi).all() and (lo <= hi).all(), obj.name
         centre = (lo+hi)/2
@@ -524,9 +503,8 @@ def check_hidden_physics(record, payload, env, sensors, images, engine):
 
 
 def ovrtx_ambient_term(legacy, lines) -> bool:
-    """Whether OVRTX's render products carry the ambient term REALM scales with a light draw: OVRTX 0.5's builder
-    (``legacy``, isaaclab_ov 3.0.0 ``build_render_scope_usd``) authors it; on 0.7 only a ``REALM_OVRTX_SETTINGS``
-    line (``lines``, e.g. ``legacy_look``) does (``realm.sim.render_cfg.install_ovrtx_product_settings``)."""
+    """Whether OVRTX's render products carry the ambient term REALM scales with a light draw (OVRTX 0.5: always;
+    0.7: only via a ``REALM_OVRTX_SETTINGS`` line)."""
     from realm.sim.presets import OVRTX_AMBIENT_LINE
 
     return bool(legacy) or OVRTX_AMBIENT_LINE in lines
@@ -551,10 +529,8 @@ def check_light(record, payload, env, sensors, images, engine):
         lights.append(dict(path=str(prim.GetPath()), intensity=actual, expected=expected, color=color))
     assert lights, 'no drawn textured dome found'
     if engine.renderer == 'ovrtx':
-        # Light no prim carries: where OVRTX's render products carry an ambient term, it must have been built with
-        # the same draw. OVRTX 0.7 (Isaac Lab main, the 1.9 image) authors none and REALM adds none unless
-        # REALM_OVRTX_SETTINGS asks for it (render_cfg.ovrtx_ambient, required=False): nothing to follow, on
-        # Default either, and nothing must have been authored.
+        # An ambient term on OVRTX's render products must follow the draw; OVRTX 0.7 authors none unless
+        # REALM_OVRTX_SETTINGS asks for one, so then nothing must have been authored.
         from isaaclab_ov.renderers import ovrtx_usd
         from realm.sim.presets import OVRTX_AMBIENT_COLOR, ovrtx_ambient_authored, ovrtx_product_settings
 
@@ -669,7 +645,7 @@ def build_env(payload, args, engine_class):
     from realm.sim.presets import resolve_preset
 
     # the cameras the plan carries: the two default policy views (external_0, wrist); external_1 under --multi-view
-    # (twin_matrix prepare --multi-view); ``frames`` (R4.6) saves the first frame of each
+    # (twin_matrix prepare --multi-view); ``frames`` saves the first frame of each
     return droid_env(ScenePlan.from_dict(payload['plan']), resolve_preset(engine_class.preset),
                     CameraSetup(multi_view=bool(payload.get('frames') or payload.get('multi_view')), render=True,
                                 record=False, depth=True),
@@ -684,8 +660,7 @@ def reset_reads(env):
 
 
 def hold_reads(env, obs, action, steps, after_step=lambda: None):
-    """The hold: ``steps`` steps of ``action``, rendering every RENDER_EVERY-th and the last; returns the last
-    rendered observation's policy images and the runtime instruction."""
+    """Hold ``steps`` steps of ``action``, rendering every RENDER_EVERY-th and the last; the last policy images and instruction."""
     for i in range(steps):
         render = i % RENDER_EVERY == RENDER_EVERY-1 or i == steps-1
         result = env.step(action, render=render)
@@ -705,8 +680,7 @@ def droid_views(obs) -> dict:
 
 
 def save_first_frames(out, obs):
-    """``frames``: the first policy frame of every view (the warm-up's observation, what the policy is handed at step
-    0) as ``images/first_<camera>.jpg``; the last frame is the hold's (``images/<camera>.jpg``)."""
+    """Save the first policy frame of every view as ``images/first_<camera>.jpg`` (the last is ``images/<camera>.jpg``)."""
     from tooling.gallery.render import save_jpeg
 
     records = []
@@ -722,8 +696,7 @@ def execute(payload, args, record):
     engine_class = ENGINES[payload.get('preset', 'newton')]
     diagnostic = payload.get('diagnostic') or {}
     if 'spawn_drop_m' in diagnostic:
-        # Both engines read the reset drop through this one function at reset time (scene_builder.py:1169,
-        # realm/env.py:356); the diagnostic replaces it for this process only.
+        # Both engines read the reset drop through this function; the diagnostic replaces it in this process only.
         import realm.config.shared as shared_config
         shared_config.spawn_drop_m = lambda family, value=float(diagnostic['spawn_drop_m']): value
         record['diagnostic'] = diagnostic
@@ -798,11 +771,10 @@ def record_failure(record, exc):
 
 
 def finish_worker(record, out, started):
-    """Publish before launcher teardown, then terminate this isolated one-cell process.
+    """Publish, then terminate this one-cell process before launcher teardown.
 
-    OVRTX bindings.py:1924-1940 can spin in its interpreter-exit shutdown after simulation
-    and image capture have completed. The launcher already uses os._exit for workers.
-    Completed failure/inconclusive verdicts keep their nonzero exit and are never greened.
+    OVRTX bindings.py:1924-1940 can spin in interpreter-exit shutdown after the work is done. Failure and inconclusive
+    verdicts keep their nonzero exit.
     """
     record.update(complete=True, wall_s=round(time.monotonic()-started, 2))
     write(out, record)

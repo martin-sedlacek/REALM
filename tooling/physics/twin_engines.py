@@ -75,9 +75,7 @@ def quat_matrix(q_xyzw):
 
 
 def tilt_deg(initial_xyzw, current_xyzw) -> float:
-    """Angle (degrees) by which a body's authored vertical has left the vertical: the world z axis
-    carried by the rotation from the authored to the current orientation. A turn about the vertical
-    is no tilt; a bottle lying on its side reads 90."""
+    """Angle (deg) by which a body's authored vertical has tilted; a turn about the vertical is no tilt."""
     relative = quat_matrix(current_xyzw) @ quat_matrix(initial_xyzw).T
     return float(np.degrees(np.arccos(np.clip(relative[2, 2], -1.0, 1.0))))
 
@@ -104,10 +102,9 @@ def _support(shape, g):
 def primitive_bounds(shape, rotation=None, translation=None):
     """Exact world (lower, upper) of one collider under a rigid pose of its body.
 
-    ``shape``: ``type`` (points / sphere / cylinder / capsule / cone) with its own-frame parameters, and
-    ``linear`` (3x3) / ``offset`` (3) taking own-frame points into the body frame (scale included).
-    A convex hull or SDF collider has the directional extrema of its mesh vertices, so ``points`` is
-    exact for every mesh approximation that keeps them."""
+    ``shape``: ``type`` (points / sphere / cylinder / capsule / cone), own-frame parameters, and ``linear`` (3x3) /
+    ``offset`` (3) into the body frame. ``points`` is exact for hulls and SDFs (directional extrema of their vertices).
+    """
     rotation = np.eye(3) if rotation is None else np.asarray(rotation, float)
     translation = np.zeros(3) if translation is None else np.asarray(translation, float)
     linear = rotation @ shape["linear"]
@@ -120,9 +117,7 @@ def primitive_bounds(shape, rotation=None, translation=None):
 
 
 def near_spawn_peaks(peaks, invalid, poses, velocities, objects, initial_z):
-    """One solver step of the monitor rule both engines apply (realm.sim.newton_monitor._sample):
-    a nonfinite pose / velocity or a degenerate quaternion marks the body; otherwise an object within
-    ``NEAR_SPAWN_M`` below its spawn height contributes its linear speed to its peak. In place."""
+    """Apply one solver step of the shared monitor rule (realm.sim.newton_monitor._sample) in place."""
     finite = np.isfinite(poses).all(1) & np.isfinite(velocities).all(1)
     with np.errstate(invalid="ignore"):
         finite &= np.einsum("ij,ij->i", poses[:, 3:], poses[:, 3:]) > 1.0e-12
@@ -153,11 +148,8 @@ _BOUNDS_KERNELS: dict = {}
 
 
 def shape_bounds(model, body_q):
-    """Per-shape world bounds of every colliding shape for the given body poses, from six support
-    queries (Newton 1.6.1 support_function.py:221; convex/mesh extrema use the cooked mesh vertices).
-    Unlike rotating a local AABB, this does not invent penetration below a resting banana. Static
-    shapes (body -1) use their own world transform, so fixed scenery and anchored props are measured
-    too. Non-colliding shapes keep lower > upper."""
+    """Per-shape world bounds of every colliding shape at the given body poses, from six support queries (Newton
+    1.6.1 support_function.py:221); exact, unlike a rotated local AABB. Non-colliding shapes keep lower > upper."""
     import warp as wp
     from newton import GeoType
     from newton._src.geometry.flags import ShapeFlags
@@ -209,8 +201,7 @@ def shape_bounds(model, body_q):
 
 
 def collision_bounds(model, state):
-    """Exact current collision bounds of every body: the union of its colliding shapes'
-    :func:`shape_bounds`, visual-only shapes excluded. A body without one keeps lower > upper."""
+    """Exact current collision bounds of every body, visual-only shapes excluded; none keeps lower > upper."""
     from newton import GeoType
     from newton._src.geometry.flags import ShapeFlags
 
@@ -300,13 +291,10 @@ class NewtonEngine:
         return masses[np.array([i in ids for i in mapping])]
 
     def joint_evidence(self, prefix, asset, baseline, factors, joint_ids=None):
-        """Check the scalar task joints against solver arrays, never just the Lab property cache.
+        """Check the scalar task joints against solver arrays; returns (records, limitation or None).
 
-        Newton 1.6.1 solver_mujoco.py:8302 / kernels.py:2046,2243 define these mappings.
-        SolverMuJoCo itself ignores joint_velocity_limit (solver_mujoco.py:396); REALM's per-tick clamp
-        (realm.sim.newton_velocity_limit) enforces model.joint_velocity_limit, read here, on every scalar
-        DOF. A joint is enforced when that clamp is in the solver's step and covers the joint's MuJoCo DOF.
-        Returns (records, limitation or None).
+        SolverMuJoCo ignores joint_velocity_limit (Newton 1.6.1 solver_mujoco.py:396); REALM's per-tick clamp
+        (realm.sim.newton_velocity_limit) enforces it, so a joint is enforced when the clamp covers its MuJoCo DOF.
         """
         from realm.sim.arrays import N
         from realm.sim.hidden_physics import JOINT_FACTORS
@@ -386,8 +374,7 @@ def _column(matrix):
 
 
 def _stage_prims(stage, root, extra_roots):
-    """Every prim under ``root`` and the ``extra_roots``, once each; the extra roots skip the
-    environments, which only ``root`` contributes."""
+    """Every prim under ``root`` and the ``extra_roots`` once; extra roots skip the environments."""
     from pxr import Usd
 
     seen = set()
@@ -425,12 +412,10 @@ def _usd_geometry(part):
 
 
 def usd_colliders(stage, root=ENV0, extra_roots=("/World",)):
-    """Every enabled rigid body and collider prim PhysX is given, read from the stage.
+    """Every enabled rigid body and collider prim PhysX is given: ``(bodies, shapes, joints)``.
 
-    Returns ``(bodies, shapes, joints)``: body prim paths with their authored rigid world pose
-    (rotation, translation); colliders as :func:`primitive_bounds` shapes in their body's rigid frame
-    (``body`` -1: static, world frame) with their prim path; joints as (body0 path, body1 path).
-    A disabled rigid body (``physics:rigidBodyEnabled = false``) is a static collider, as in PhysX.
+    Bodies with their authored world pose; colliders as :func:`primitive_bounds` shapes (``body`` -1: static); joints as
+    (body0, body1). A disabled rigid body is a static collider, as in PhysX.
     """
     from pxr import Usd, UsdGeom, UsdPhysics
 
@@ -484,10 +469,8 @@ def usd_colliders(stage, root=ENV0, extra_roots=("/World",)):
 class PhysxEngine:
     """Isaac Sim PhysX + Kit RTX, read through one tensor rigid-body view and the stage's colliders.
 
-    Attach after the scene is built (the physics views exist) and before the reset whose poses are
-    checked. The monitor wraps ``sim.step``: after every physics substep it reads the view's transforms
-    and velocities (PhysX reports a body's linear velocity at its centre of mass).
-    isaaclab_physx rigid_object.py:1009 (view), rigid_object_data.py:269/342 (transforms, velocities).
+    Attach after the scene is built and before the checked reset; the monitor reads transforms and velocities (at the
+    centre of mass) after every substep.
     """
 
     preset, family, physics, renderer = "physx", "physx", "isaacsim_physx", "isaacsim_rtx"
@@ -508,9 +491,7 @@ class PhysxEngine:
         # View rows in the order the stage listed the bodies.
         self.order = np.array([paths.index(path) for path in bodies], int)
         self.labels = bodies
-        # The baseline of the tilt, anchor, own-frame extent and near-spawn rules is the pose the stage
-        # authors (Newton: model.body_q), never the view's pose at attach: the env may already have
-        # stepped by then.
+        # Rule baselines are the authored poses, not the view's pose at attach: the env may already have stepped.
         attached = self._poses()
         self.initial = np.array([np.r_[translation, Rotation.from_matrix(rotation).as_quat()]
                                  for rotation, translation in authored]).reshape(-1, 7)
@@ -585,8 +566,7 @@ class PhysxEngine:
         return lower, upper
 
     def topology(self):
-        """(parent, child) body rows of every enabled USD joint; -1 is the world or a static prim.
-        A joint to the world lists the world first whichever end the file names it on."""
+        """(parent, child) body rows of every enabled USD joint, the world (-1) first."""
         index = {path: i for i, path in enumerate(self.labels)}
         parents, children = [], []
         for first, second in self.joints:
@@ -604,9 +584,7 @@ class PhysxEngine:
         return masses[[under(label, prefix) for label in self.labels]]
 
     def joint_evidence(self, prefix, asset, baseline, factors, joint_ids=None):
-        """The scalar task joints against Isaac Lab's property cache and, where the PhysX articulation
-        view exposes the property, the solver's own value. PhysX enforces the drive's velocity limit.
-        Returns (records, limitation or None)."""
+        """Check the scalar task joints against Isaac Lab's cache and the solver where exposed; (records, limitation)."""
         from realm.sim.arrays import N
         from realm.sim.hidden_physics import JOINT_FACTORS
 
@@ -636,8 +614,7 @@ class PhysxEngine:
 
 
 class SolverEngine(NewtonEngine):
-    """Newton + a solver a preset adds through the engine registry (``realm.sim.solvers``) + its renderer: the Newton
-    engine with that solver's own read-backs (its host module's ``capacity_report`` and ``SOLVER_NAME``)."""
+    """Newton with a registry solver (``realm.sim.solvers``): that solver's own read-backs."""
 
     not_measured = ("native_joint_mapping",)
     #: The solver's host module (registry ``solver``), imported when a method needs it.

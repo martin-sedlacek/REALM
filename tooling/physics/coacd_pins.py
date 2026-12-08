@@ -1,25 +1,13 @@
-"""Pinned CoACD pieces of every object Newton decomposes: an alarm when a CoACD build, library or parameter change
-moves a hull. Newton's task-object pieces are generated once per collider cache and reused, never committed
-(decided 2026-11-22); ``tests/golden/coacd_pins.json`` holds one digest per component so that a change shows.
+"""Pinned CoACD pieces of every object Newton decomposes: an alarm when a CoACD build, library or parameter moves a hull.
 
     python -m tooling.physics.coacd_pins                          # fast: the collider cache against the pins
     python -m tooling.physics.coacd_pins --census                 # + which components the plans send through CoACD
     python -m tooling.physics.coacd_pins --census --rebuild       # full: build every one cold, check (container)
     python -m tooling.physics.coacd_pins --census --rebuild --write   # re-pin after a reviewed change
 
-Fast (numpy): every pinned component found in the collider cache (``--cache``, default ``$REALM_COLLIDER_CACHE``)
-must have its pinned pieces; the parameters that shape them must equal the pinned ones. ``tests/test_coacd_pins.py``
-runs this in ``make check``.
-
-``--census`` (pxr, newton, warp on CPU, the asset roots; the simulator image has them): every object the plans spawn
-on Newton (every twin task x kind x seed 0 / 1234 / 2026 on DROID, every built object-list row at its native size), composed as the spawners compose it, REALM's Newton collider rules
-applied, read by Newton's own USD importer with REALM's prediction of its CoACD calls
-(:func:`realm.sim.colliders.newton_coacd.importer_requests`); a component whose hull test fails in metres at its
-shape's scale is a CoACD component, under its cache key. Reports components that are not pinned or no longer used.
-Building object wrappers goes to the wrapper cache as a run does. ``--rebuild`` (CoACD): builds every component in a
-fresh temporary cache with REALM's pool (one-thread child processes, ``REALM_COLLIDER_COACD_WORKERS``), about 7 min
-on 8 CPUs, instead of reading the existing cache. ``--write`` replaces the pins with what was read or built (every
-component must have pieces).
+Pins are one digest per component in ``tests/golden/coacd_pins.json``; ``tests/test_coacd_pins.py`` runs the fast
+check against ``--cache`` (default ``$REALM_COLLIDER_CACHE``). ``--census`` needs pxr, newton and the asset roots;
+``--rebuild`` builds into a fresh cache (about 7 min on 8 CPUs).
 """
 from __future__ import annotations
 
@@ -106,8 +94,7 @@ def parameter_problems(pins: dict, current: dict | None = None) -> list:
 
 
 def check_pieces(pins: dict, pieces_of) -> dict:
-    """{"matched": [...], "missing": [...], "changed": [lines]} of every pinned component; ``pieces_of(key)`` gives its
-    pieces or None (not built)."""
+    """{"matched", "missing", "changed"} of every pinned component; ``pieces_of(key)`` gives its pieces or None."""
     out = dict(matched=[], missing=[], changed=[])
     for key, row in sorted(pins.get("components", {}).items()):
         pieces = pieces_of(key)
@@ -124,8 +111,7 @@ def check_pieces(pins: dict, pieces_of) -> dict:
 
 
 def pin_table(components: dict, pieces_of, version=None, partial: bool = False) -> dict:
-    """Pins of ``components`` ({key: object label}) from ``pieces_of(key)``. Every component must have pieces, unless
-    ``partial``: those without are listed under ``unbuilt`` (known, not pinned yet)."""
+    """Pins of ``components`` ({key: label}); with ``partial``, components without pieces go under ``unbuilt``."""
     rows, unbuilt = {}, {}
     for key, label in sorted(components.items()):
         pieces = pieces_of(key)
@@ -182,8 +168,7 @@ def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
 
 
 def spawn_items(seeds=SEEDS) -> tuple:
-    """({(usd, scale, static): asset label}, refused cells, [failures]) of every object the plans spawn: twin plans on DROID
-    and every built object-list row at its native size."""
+    """({(usd, scale, static): label}, refused cells, failures) of every object the plans spawn, plus every built object-list row."""
     from realm.assets.catalog import Catalog
     from realm.assets.registry import registry
     from realm.assets.wrappers import is_built
@@ -228,8 +213,7 @@ def _stage(usd, scale):
 
 
 def importer_components(usd: str, scale, static: bool) -> list:
-    """[(cache key, vertices, faces, kwargs, shape scale)] of the CoACD calls Newton's importer makes for one spawned object under
-    REALM's route (a component kept as its hull has no key and is left out)."""
+    """[(cache key, vertices, faces, kwargs, shape scale)] of the CoACD calls Newton's importer makes for one object."""
     import newton
     from newton._src.utils.mesh import split_mesh_components
 
@@ -292,8 +276,7 @@ def census(jobs: int, seeds=SEEDS) -> tuple:
 
 
 def rebuild(components: dict, root: str) -> dict:
-    """Build every census component into the empty cache ``root`` as Newton's importer does
-    (:func:`realm.sim.colliders.newton_coacd.prefetch`: REALM's pool of one-thread child processes); its counts."""
+    """Build every census component into the empty cache ``root`` as Newton's importer does; returns its counts."""
     from types import SimpleNamespace
 
     from realm.sim.colliders import newton_coacd as nc

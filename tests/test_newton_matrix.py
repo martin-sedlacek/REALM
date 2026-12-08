@@ -207,7 +207,7 @@ def test_twin_cell_env_reads_run_on_the_scripted_env(monkeypatch, robot):
     """Every env read of a twin_matrix cell that does not go through the physics engine reader, on the env the cell
     builds today (host fakes, droid_env): the reset, the hold with
     its renders, the instruction, the policy images, the scorer binding and the plan objects' scene keys. A read of a
-    name the env no longer has fails here, not on the GPU (F5: ``env._progress``)."""
+    name the env no longer has fails here, not on the GPU (e.g. ``env._progress``)."""
     import numpy as np
     from tooling.physics import twin_cell
 
@@ -262,7 +262,7 @@ def test_articulated_reset_centre_is_read_with_links_as_authored_about_the_root(
 
 
 def test_ovrtx_ambient_term_follows_the_product_builder_and_settings():
-    "OVRTX 0.5 authors the ambient term; 0.7 only under a REALM_OVRTX_SETTINGS line (legacy_look): r41's V-LIGHT."
+    "OVRTX 0.5 authors the ambient term; 0.7 only under a REALM_OVRTX_SETTINGS line (legacy_look)."
     from realm.sim.presets import ovrtx_product_settings
     from tooling.physics.twin_cell import ovrtx_ambient_term
 

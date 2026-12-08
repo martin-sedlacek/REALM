@@ -1,10 +1,4 @@
-"""Camera renderer configuration of both engines; host-importable: only the builders import the renderers.
-
-Isaac Lab 3.0.0 references (SCRATCH/refs/IsaacLab/source):
-  isaaclab_physx/renderers/isaac_rtx_renderer_cfg.py:50  IsaacRtxRendererCfg(global_settings=IsaacRtxRendererGlobalSettingsCfg(...))
-  isaaclab_ov/renderers/ovrtx_renderer_cfg.py:21          OVRTXRendererCfg(enable_shadows=...)
-  isaaclab_newton/renderers/newton_warp_renderer_cfg.py:10 NewtonWarpRendererCfg(enable_shadows=..., enable_textures=...)
-"""
+"""Camera renderer configuration of both engines; host-importable: only the builders import the renderers."""
 from __future__ import annotations
 
 from realm.config.engine import EngineSettings, settings_or_env
@@ -31,9 +25,8 @@ def ovrtx_product_settings(raw: str | None = None, settings: EngineSettings | No
     return lines
 
 
-#: isaaclab_ov 3.0.0 (OVRTX 0.5) authors OVRTX's ambient term on every RenderProduct (ovrtx_usd.py:265); it renders as
-#: Kit RTX's nominal. Isaac Lab main (OVRTX 0.7) authors none, nor 0.5's ``ecoMode`` off: its own look, REALM's on 1.9.
-#: OVRTX_LEGACY_LOOK through ``REALM_OVRTX_SETTINGS`` re-authors both (the A/B arm against the 1.6.1 numbers).
+#: isaaclab_ov 3.0.0 (OVRTX 0.5) authors an ambient term on every RenderProduct, matching Kit RTX's nominal; OVRTX 0.7
+#: authors none (nor 0.5's ``ecoMode`` off). OVRTX_LEGACY_LOOK in ``REALM_OVRTX_SETTINGS`` re-authors both.
 OVRTX_AMBIENT_LINE = "float omni:rtx:rt:ambientLight:intensity = 1.0"
 OVRTX_AMBIENT_COLOR = (0.1, 0.1, 0.1)
 OVRTX_LEGACY_LOOK = "float omni:rtx:rt:ambientLight:intensity=1.0;bool omni:rtx:rt:ecoMode:enabled=false"

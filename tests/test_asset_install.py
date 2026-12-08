@@ -1,4 +1,4 @@
-"""R7.4 / A-R55: the documented install (``setup.sh --assets`` = catalogue + registry fetch) and the asset check resolve
+"""The documented install (``setup.sh --assets`` = catalogue + registry fetch) and the asset check resolve
 the same files. One registry-root rule (``realm.paths.realm_asset_dir``) and one SimReady lookup
 (``realm.assets.wrappers.simready_package``) serve ``realm validate --assets`` and the scene build; with
 ``REALM_ASSET_DIR`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""

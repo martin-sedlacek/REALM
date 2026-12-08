@@ -232,10 +232,8 @@ def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name
     """Run one (task, perturbation) cell through EVALUATE_SCRIPT and check what it produced.
 
     Launch the child, save its combined output to ``<base_log_dir>/<label>.log``, decide
-    crash-vs-ran from the output (NOT the exit status -- Kit tears down with a segfault after all
-    work is done, on passing runs as much as failing ones, so gating on returncode marked every
-    cell failed regardless of what it produced), then row-count the artifacts with
-    check_artifacts.
+    crash-vs-ran from the output (NOT the exit status: Kit segfaults at teardown on passing runs
+    too), then row-count the artifacts with check_artifacts.
 
     Returns "EXECUTION_FAILED" or check_artifacts' {artifact: status} dict.
 

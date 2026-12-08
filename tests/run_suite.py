@@ -249,7 +249,7 @@ SUITE = {
                           "cell summaries, the Beta credible interval and the run comparison."),
     "test_metrics": _pytest("tests/test_metrics.py",
                             "motion metrics reproduce the 1.x formulas; every robot plugin maps actions by name."),
-    # Golden safety net for restructurings (refactor G0).
+    # Golden safety net for restructurings.
     "test_plan_golden": _pytest("tests/test_plan_golden.py",
                                 "twin-matrix plan hashes / refusals, every robot at seed 0, against tests/golden."),
     "test_host_arithmetic": _pytest("tests/test_host_arithmetic.py",
@@ -268,26 +268,18 @@ SUITE = {
                                  "EngineSettings knobs/defaults/record, engine cfg field dicts, shared preset resolver."),
     "test_newton_math": _pytest("tests/test_newton_math.py",
                                 "NumPy references of the Newton kernels and decisions; with Warp, kernels compared."),
-    # ---- code-quality tracks (wiki/Code-Quality-Plan.md): each track appends only inside its own block ----
-    # >>> T0
     "test_fakes": _pytest("tests/test_fakes.py",
                           "shared host fakes: Isaac Lab data arrays, recorded writes, cameras, scripted wave env."),
-    # <<< T0
-    # >>> T1a
     "test_driver_replay": _pytest("tests/test_driver_replay.py",
                                   "the driver end to end on scripted envs: report, plan journal, manifest, trajectories, videos and env calls pinned."),
     "test_run_config": _pytest("tests/test_run_config.py",
                                "RunConfig defaults equal evaluate()'s signature, keyword round trips, CLI kwargs and the run-manifest identity."),
     "test_result_rows": _pytest("tests/test_result_rows.py",
                                 "the one motion-column and plan-line builders equal what each driver computed before."),
-    # <<< T1a
-    # >>> T1b
     "test_wave": _pytest("tests/test_wave.py",
                          "the one wave loop on a scripted env: holds, skips, non-finite worlds, read timing, filming; DROID adapters."),
     "test_driver_reads": _pytest("tests/test_driver_reads.py",
                                  "per-step environment reads of the driver equal main 91ca724's."),
-    # <<< T1b
-    # >>> T2
     "test_scoring_loaders": _pytest("tests/test_scoring_loaders.py",
                                     "ladder YAML read lazily once, same values as the module constants."),
     "test_scoring_equivalence": _pytest("tests/test_scoring_equivalence.py",
@@ -296,28 +288,14 @@ SUITE = {
                                      "ObjectStateReader arrays build the DROID Snapshot; batch equals per-env ladders."),
     "test_scoring_env": _pytest("tests/test_scoring_env.py",
                                 "DROID env scoring on faked sim data equals legacy per env, every ready DROID e2e cell's plan."),
-    # <<< T2
-    # >>> T3
-    # <<< T3
-    # >>> T4
     "test_sim_settings": _pytest("tests/test_sim_settings.py",
                                  "camera and collider-ladder settings parse as before and reach the readers."),
-    # <<< T4
-    # >>> T5
     "test_planning_layer": _pytest("tests/test_planning_layer.py",
                                    "planning layer on plain inputs: footprints, legalize, object specs, nouns, rotations."),
-    # <<< T5
-    # >>> T6
     "test_paths": _pytest("tests/test_paths.py",
                           "one Paths record for REALM_REPO / REALM_ASSET_ROOT / REALM_NUCLEUS_DIR; both readers' rules."),
-    # <<< T6
-    # >>> T8
     "test_parked_tasks": _pytest("tests/test_parked_tasks.py",
                                  "every DROID task availability refuses is skipped by name by the simulator suites."),
-    # <<< T8
-    # >>> T9
-    # <<< T9
-    # >>> T3b
     "test_droid_env_order": _pytest("tests/test_droid_env_order.py",
                                     "DROID env on recording fakes, both engines x joint / ee_absolute: every simulator read and "
                                     "write and timer scope of construction, reset, warm-up, steps, parking, rebind and close, in "
@@ -330,19 +308,9 @@ SUITE = {
                              "R3.4 GPU fidelity shim (tooling/render/rod_shim.py): importing it patches nothing; queries at "
                              "the horizon (8 / 16 / 32), first horizon rows kept; physics state on rendered steps; the "
                              "noise-floor and physics comparison."),
-    # <<< T3b
-    # >>> P6s2c2
-    # <<< P6s2c2
     "test_vlight_in_place": _pytest(
         "tests/test_vlight_in_place.py",
         "V-LIGHT in place: a kept scene takes the next draw as light writes (stage, OVRTX, ambient), one build per cell."),
-    # >>> seams
-    # <<< seams
-    # >>> P4
-    # <<< P4
-    # >>> P6s2a
-    # <<< P6s2a
-    # >>> P8 host lane B
     "test_reset_geometry": _pytest("tests/test_reset_geometry.py",
                                    "A51: V-SC/VB-POSE placement rules; reset-geometry audit sample at 0 violations."),
     "test_drawer_audit": _pytest("tests/test_drawer_audit.py",
@@ -376,8 +344,6 @@ SUITE = {
                              "with pxr and the asset root every row rebuilds to the fields it records."),
     "test_stream_preflight": _pytest("tests/test_stream_preflight.py",
                                      "A46.2: the driver plans the whole stream first; unplannable cells are their own outcome; plans unchanged."),
-    # <<< P8 host lane B
-    # >>> P1
     "test_step_faults": _pytest("tests/test_step_faults.py",
                                 "an unusable finger / EE pose ends that env alone as PHYSICS_NAN (DROID); a step-0 blow-up still gets its row."),
     "test_divergence": _pytest("tests/test_divergence.py",
@@ -408,8 +374,6 @@ SUITE = {
        for name in ("test_collider_snapshot", "test_colliders",
                     "test_custom_assets", "test_hidden_physics", "test_mass_rule",
                     "test_newton_depth_cap", "test_newton_math", "test_wrappers")},
-    # <<< P1
-    # >>> P3
     "test_scene_reuse": _pytest("tests/test_scene_reuse.py",
                                 "DROID scene reuse over real plans: a rebind differs from its built plan only in reset-time "
                                 "fields; rebind counts per perturbation pinned; SB-NOUN rebinds only onto sensors filtering "
@@ -417,19 +381,14 @@ SUITE = {
     "test_render_products": _pytest("tests/test_render_products.py",
                                     "a rebound Newton + OVRTX wave restarts its renderer's history on the pinned versions only; "
                                     "a refused rebind builds the wave fresh and warns once."),
-    # <<< P3
-    # >>> P6
     "test_engine_layout": _pytest("tests/test_engine_layout.py",
                                   "each merged function equals its retired body bit for bit."),
     "test_scene_build_order": _pytest("tests/test_scene_build_order.py",
                                       "the scene builder's calls pinned (tests/scene_build_order.json): DROID's every "
                                       "call in order over every twin x perturbation x engine; case counts pinned.",
                                       timeout=900),
-    # <<< P6
-    # >>> DOCS
     "test_doc_links": _pytest("tests/test_doc_links.py",
                               "every relative link and anchor in README.md, AGENTS.md, CLAUDE.md and wiki/ resolves."),
-    # <<< DOCS
     # ---- tier 2: container + GPU ------------------------------------------------------------
     "test_env_smoke": _gpu(
         ["tests/test_env_smoke.py"],
@@ -540,14 +499,14 @@ for suffix, preset in (("", DEFAULT_PRESET), ("_newton", "newton")):
               "--num_envs", "1", "--viz", "none"],
         note=f"every built REALM10 twin scene on {preset}: reset, cameras, finite robot/object states and "
              "60-step hold; visual review separate")
-#: B1 (Q-R26): one mixed PhysX wave per twin whose old layout lost robot contact (exposure scan, 8 envs, seed 1234);
+#: B1: one mixed PhysX wave per twin whose old layout lost robot contact (exposure scan, 8 envs, seed 1234);
 #: touch_probe --require_contact fails unless the robot meets the support and the main in every env.
 B1_TOUCH_CELLS = (("put_green_block_into_bowl", "SB-VRB"), ("pick_spoon", "VSB-NOBJ"), ("pick_water_bottle", "SB-VRB"),
                   ("put_banana_into_box", "SB-VRB"), ("rotate_marker", "SB-VRB"), ("rotate_mug", "VSB-NOBJ"),
                   ("stack_cubes", "VSB-NOBJ"), ("push_switch", "Default"), ("open_drawer", "SB-NOUN"),
                   ("close_drawer", "SB-NOUN"))
 #: B1 cells measured above 8 envs: (suite name, task, kind, envs). VB-MOBJ varies only the main and is exposed only
-#: in wide waves (A-R30.2): pick_spoon at seed 1234 is the one twin the old layout exposes, from 20 envs (envs 18, 19;
+#: in wide waves: pick_spoon at seed 1234 is the one twin the old layout exposes, from 20 envs (envs 18, 19;
 #: 32 of 50 at the B1 analysis's 50), and no VB-MOBJ twin is exposed at seed 2026 (``realm.sim.layout.b1_exposed_envs``).
 B1_TOUCH_WIDE_CELLS = (("test_b1_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20),)
 for name, task, kind, envs in [(f"test_b1_touch_{t}", t, k, 8) for t, k in B1_TOUCH_CELLS] + list(B1_TOUCH_WIDE_CELLS):
@@ -800,7 +759,7 @@ def report_problems(blob, names, revision, junit=None):
 
 
 def login_node_thp_off(environ=None, hostname=None) -> bool:
-    """Turn transparent huge pages off for this runner and its children on a login node (A46.5), unless
+    """Turn transparent huge pages off for this runner and its children on a login node, unless
     ``REALM_KEEP_THP=1``; True when it did. The cluster's login node ran kcompactd at 100 % with THP ``always``: numpy-heavy
     host tests stalled about 50x (make check: 6 TIMEOUTs; THP off: 149 PASS; test_plan_golden --check 1145 s ->
     24 s with the same hashes). Planning results do not depend on it. Test runner only, never library code."""

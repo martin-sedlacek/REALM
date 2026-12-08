@@ -1,13 +1,8 @@
-"""The Isaac Lab 3.0 environment (container only): one env class, :class:`Env`, on PhysX or Newton, driven by recorded
-episode plans. Its reset / warm-up / step / read / capture / park / close skeleton is one; the robot it drives is a
-``realm.robots.manipulator.Manipulator`` (``DroidFranka``), its reader :class:`DroidReader` over
-``scene_builder.DroidScene``'s handles. Built by :func:`droid_env` (``realm.eval``)."""
+"""The Isaac Lab 3.0 environment (container only): :class:`Env` on PhysX or Newton, driven by episode plans.
+
+The env drives a ``Manipulator`` (``DroidFranka``) and reads through :class:`DroidReader`; :func:`droid_env` builds it."""
 # Per step: joint targets, write_data_to_sim(), decimation x sim.step(render=False), scene.update(dt).
-# Isaac Lab 3.0.0 (SCRATCH/refs/IsaacLab/source): base_articulation.py:1641 set_joint_position_target_index;
-# interactive_scene.py:440 write_data_to_sim, :457 update; simulation_context.py:724 step, :750 render;
-# base_articulation_data.py:777/1177/1190/964 body_link_pose_w / pos_w / quat_w / joint_pos;
-# base_rigid_object_data.py:685/691 root_pos_w / root_quat_w; base_contact_sensor_data.py:79/104 net_normal_forces_w
-# (E,S,3), normal_force_matrix_w (E,S,F,3); camera_data.py:97 data.output["rgb"] (N,H,W,3|4) uint8.
+# Contact sensors: net_normal_forces_w (E, S, 3), normal_force_matrix_w (E, S, F, 3); camera rgb (N, H, W, 3|4) uint8.
 
 from __future__ import annotations
 
@@ -58,11 +53,9 @@ log = logging.getLogger("realm.env")
 
 
 class Env:
-    """One wave of N envs on a built scene (``h``), stepped at the robot's control rate: the ``drive`` (a
-    ``Manipulator``) maps commands to targets and runs the substep control, the ``reader`` reads the scene for the
-    scorer and the policy. Timed per substep as ``control`` / ``physics`` (the speed gate's buckets) and per step as
-    ``score`` / ``render`` / ``observe``. The reader's names read through the env:
-    ``rebind``, ``object_poses``, ``collision_flags``, ``pose_faults``, ``scorer``, DROID's per-env reads and states."""
+    """One wave of N envs on a built scene ``h``, stepped at the control rate: ``drive`` maps commands to targets and
+    runs the substep control, ``reader`` reads the scene for the scorer and the policy. Unknown attributes resolve on
+    the reader (``rebind``, ``object_poses``, ``scorer``, ...)."""
 
     def __init__(self, h: SceneHandles, drive, reader, timings, control_hz, origins, limits):
         self.h, self.drive, self.reader, self.timings = h, drive, reader, timings
@@ -97,8 +90,7 @@ class Env:
         self._blank_streaks.clear()
 
     def reset(self):
-        """A new episode: the reader's initial state, the settle holding its joints, the first frame; the first
-        observation."""
+        "Start a new episode (initial state, settle, first frame); returns the first observation."
         h = self.h
         self._ended, self.t = None, 0
         self._clear_faults()
@@ -115,8 +107,8 @@ class Env:
         return self.reader.observe(True)
 
     def warmup(self, renders: int = WARMUP_RENDERS, obs=None):
-        """``renders`` renders, the robot's warm-up steps, then the episode's start (the warm-up is not scored: the
-        scorer starts on the state the policy first observes). ``obs``: the observation when there is no warm-up."""
+        """``renders`` renders and the robot's warm-up steps (unscored: the scorer restarts after them); ``obs`` is
+        returned when there is no warm-up."""
         h = self.h
         if h.cameras:
             for _ in range(renders):
@@ -129,9 +121,9 @@ class Env:
         return obs if obs is not None else self.reader.observe(False)
 
     def step(self, actions, render: bool = False, passes: int = 1, ended=None) -> StepResult:
-        """``actions``: (N, A) the drive's commands; ``ended``: (N,) envs the wave has finished, held or blown, whose
-        frames are not checked. The observation (None when the reader shows none unrendered), the (N, K) stages
-        passed, success."""
+        """Step with (N, A) ``actions``; ``ended``: (N,) envs already finished, whose frames are not checked.
+
+        Returns (observation or None, (N, K) stages passed, success)."""
         h, drive = self.h, self.drive
         self._ended = ended
         targets = drive.action_targets(actions)
@@ -143,8 +135,7 @@ class Env:
         with self.timings.measure("score"):
             progress = self.reader.scorer.update(self._read())
             _, stages = self.reader.scorer.flags()
-        # An env the read finds diverged or non-finite is parked in this step (it has ended: its row is fixed here),
-        # and its poses forwarded, so they reach the renderer before any later capture.
+        # Park envs the read found diverged or non-finite, and forward their poses before any capture.
         if self._parked_now.any():
             self._park()
             h.sim.forward()   # simulation_context.py:684: kinematics and transforms for rendering, no physics step
@@ -155,7 +146,7 @@ class Env:
         return StepResult(obs, stages, progress >= 1.0)
 
     def close(self):
-        "The robot's workers, the reader's references, then DROID's teardown for both (A37.9): ``close_scene``."
+        "The robot's workers, the reader's references, then DROID's teardown for both: ``close_scene``."
         if self.h is None:
             return
         self.drive.close()
@@ -170,16 +161,14 @@ class Env:
             self._physics()
 
     def _physics(self):
-        """One control step's physics substeps, the drive's control at every one (realm.sim.step_rules.run_substeps);
-        none renders (the capture follows the read, :meth:`step`)."""
+        "One control step's physics substeps with the drive's control at each; none renders."
         h = self.h
         run_substeps(h.scene, h.sim, substep_plan(h.decimation, h.dt, False), self.drive.substep_control,
                      before=self.reader.before_substep, timings=self.timings)
         self.reader.after_physics()
 
     def _capture(self, passes):
-        """Render ``passes`` deep and capture every camera (realm.sim.render_schedule), the cameras' clock advanced by
-        the control step; the reader's frames taken there, inside the ``render`` time (the observation reads them)."""
+        "Render ``passes`` deep, advance the cameras by one control step and take the reader's frames."
         h = self.h
         # Isaac Lab 3.0.0: sensors/sensor_base.py:214 update_batch(dt) advances the cameras' timestamps by dt; at update
         # period 0 the data do not depend on it.
@@ -196,9 +185,7 @@ class Env:
         return snapshot
 
     def _judge(self, watch: Watch):
-        """Divergence of a raw state read (the reader's robot links, its movable objects, the arm joint velocities)
-        and the parking record: an env that faulted (``pose_faults``, non-finite joints) or diverged is parked from
-        now on."""
+        "Judge a raw state read for divergence; an env that faulted or diverged is parked from now on."
         arm = self.h.arm_joint_ids
         joint_vel, limits = watch.joint_vel[:, arm], self._joint_vel_limits[:, arm]
         reason = divergence(watch.links, self._origins, watch.objects, joint_vel, limits)
@@ -213,8 +200,8 @@ class Env:
             print(f"[realm.environments.env] env {i} diverged ({why}); parked", flush=True)
 
     def _park(self):
-        """Hold every parked env (``realm.sim.divergence.Parking``): the robot at its episode-start joints at rest,
-the movable objects at their last good state at rest (the reader's). Returns (env ids, held joint positions)."""
+        """Hold every parked env: the robot at its episode-start joints, movable objects at their last good state, all
+at rest. Returns (env ids, held joint positions)."""
         # Isaac Lab 3.0.0: base_articulation.py:997/1051 joint writes with env_ids. VERIFY-IN-CONTAINER: other envs
         # untouched.
         h = self.h
@@ -237,8 +224,7 @@ def joint_speed_limits(h: SceneHandles) -> np.ndarray:
 
 
 class Reader:
-    """What the env's skeleton asks of a robot's reader besides its reads (``DroidReader``); the defaults are the hooks
-    a reader may leave empty."""
+    "The reader hooks the env calls besides its reads; the defaults are no-ops."
 
     env: Env = None
     #: The provider's work before each substep's control (None: none).
@@ -256,9 +242,8 @@ class Reader:
 
 
 class DroidReader(DroidWaveLogic, Reader):
-    """DROID's reads of a wave over ``scene_builder.DroidScene``'s handles ``h``: the plan's initial state, every
-    robot link, the movable objects and four contact sensors in one packed read (``DroidWaveLogic`` assembles it),
-    the frames, the batched ``Observation``, and the rebind of the built scene to the next wave's plan."""
+    """DROID's reads of a wave over the scene handles ``h``: initial state, one packed read of robot links, movable
+    objects and four contact sensors, the frames, the batched ``Observation``, and rebinding to the next wave's plan."""
 
     settle_s = SETTLE_S
 
@@ -288,8 +273,8 @@ class DroidReader(DroidWaveLogic, Reader):
         self._self_mask = self._build_self_mask()
 
     def _scored_geometry(self, plan: ScenePlan) -> dict:
-        """The main and target objects' points per env, read from each env's spawned prim (``geometry_points``; cached
-        by prim path across rebinds, which keep the built prims). An articulated object keeps its planned box."""
+        """{(env, name): points} of the main and target objects' spawned prims, cached by prim path across rebinds;
+        articulated objects keep their planned box."""
         cache, out = self._geometry_cache, {}
         for env_id, spec in enumerate(plan.env_specs):
             for obj in (spec.main_object(), spec.target_object()):
@@ -339,8 +324,7 @@ class DroidReader(DroidWaveLogic, Reader):
         self._bind(plan)
 
     def relight(self, plan: ScenePlan):
-        """``plan``'s light draw (V-LIGHT) on the kept scene: the light values its build would author, written to the
-        stage, Kit's ambient term and the renderer (``realm.sim.relight``). Raises ``RebindRefused`` when it cannot."""
+        "Apply ``plan``'s V-LIGHT draw to the kept scene; raises ``LightRefused`` when a built scene cannot take it."
         h, light = self.h, scene_light_draw(plan)
         if not light_rebinds(scene_light_draw(h.plan), light, self.preset.light_in_place):
             raise LightRefused(f"light draw {scene_light_draw(h.plan)} -> {light} is not one a built scene takes "
@@ -500,10 +484,7 @@ class DroidReader(DroidWaveLogic, Reader):
         h = self.h
         positions = h.robot.data.body_link_pos_w.torch
         quaternions = h.robot.data.body_link_quat_w.torch
-        # joint_vel: no new simulator query. DroidController reads it every substep, and Isaac Lab 3.0.0 refreshes it
-        # at every scene.update (isaaclab_physx/assets/articulation/articulation_data.py:143 -> joint_acc :1196;
-        # isaaclab_newton articulation_data.py:1074 returns the simulator's own array); it rides in the one packed
-        # transfer below (realm.sim.divergence).
+        # joint_vel costs no extra simulator query: Isaac Lab refreshes it at every scene.update.
         fields = dict(body_pos=positions, body_quat=quaternions, joint_pos=h.robot.data.joint_pos.torch,
                       joint_vel=h.robot.data.joint_vel.torch)
         for key, asset in h.objects.items():

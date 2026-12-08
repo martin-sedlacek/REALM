@@ -30,8 +30,8 @@ REQUIRED_ARGS = [
 
 @pytest.fixture
 def parked_drawers(monkeypatch):
-    """The gate with DROID's drawers parked again (the robot data before R1.7): every other robot still parks them,
-    so the refusal path stays pinned on DROID's entry points."""
+    """The gate with DROID's drawers parked again (as before DROID's robot data listed them): every other robot
+    still parks them, so the refusal path stays pinned on DROID's entry points."""
     from realm.environments import availability
 
     default, robots = availability._robot_tasks()
@@ -69,7 +69,7 @@ def test_parked_drawer_cli_refuses_before_launch(monkeypatch, parked_drawers, ve
 
 @pytest.mark.parametrize("task_type", ["open_drawer", "close_drawer"])
 def test_droid_executes_the_drawers_after_r17(task_type):
-    "R1.7: DROID's robot data lists the drawers, so its plans pass the gate; another robot's are still refused."
+    "DROID's robot data lists the drawers, so its plans pass the gate; another robot's are still refused."
     from types import SimpleNamespace
 
     from realm.environments.availability import require_droid_plan_execution, require_droid_task_execution

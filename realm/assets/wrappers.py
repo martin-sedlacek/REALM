@@ -1,8 +1,7 @@
 """The object list and the wrappers built from it, host half (no pxr): one row per source mesh, one builder.
 
-Every registry object is one row of ``realm/config/objects/objects.yaml`` (:data:`REGISTRY_FILE`), keyed by a
-neutral name taken from its source: the NVIDIA SimReady folder name, ``palatial_<id>_<name>``, ``forgecad_<name>``,
-or ``realm_<name>`` for REALM's own assets and procedural props. A row is data only:
+Each registry object is one row of ``realm/config/objects/objects.yaml`` (:data:`REGISTRY_FILE`), keyed by a neutral
+name from its source (SimReady folder, ``palatial_<id>_<name>``, ``forgecad_<name>``, ``realm_<name>``). A row is data:
 
   inputs    ``source`` (package URL or path), ``container`` (it holds things: convex-decomposition colliders and an
             open top), ``joints`` (an articulation: ``openable`` / ``toggle`` / ``lock`` roles, ``limits``,
@@ -11,14 +10,11 @@ or ``realm_<name>`` for REALM's own assets and procedural props. A row is data o
             ``size`` and primitive ``parts``);
   labels    ``category``, ``noun``, ``package`` (the SimReady package it wraps whole), ``domain`` (VSB-NOBJ:
             ``in_domain`` / ``out_of_domain`` / ``unlisted``), ``vessel``, ``license``, ``note``;
-  measured  :data:`MEASURED`, written by the wrapper recorder (maintainer tool, not shipped) from a build in source axes.
+  measured  :data:`MEASURED`, written by the wrapper recorder (maintainer tool, not shipped) in source axes.
 
 A row has no size: an object spawns at its task object's ``bounding_box``. ``realm.sim.wrapper_usd`` builds the
-wrapper of (row, size, task colour): z up, metres, the source's axes permuted to best match the size
-(:func:`axes`, a rule), centred on its bounds, one rigid body (or an articulation), convex colliders and a shared
-physics material. The cache key (:func:`input_hash`) covers all three, so one row builds at several sizes.
-Objects name a row by its logical path (:func:`logical_path`); ``realm.sim.wrapper_usd.resolve`` maps it to the
-built file under ``<DATA_ROOT>/tmp/wrappers/<input hash>/``.
+wrapper of (row, size, task colour) -- z up, metres, source axes permuted by :func:`axes`, one rigid body or
+articulation -- under ``<DATA_ROOT>/tmp/wrappers/<input hash>/`` (:func:`input_hash` covers all three).
 """
 from __future__ import annotations
 
@@ -135,10 +131,7 @@ def cache_path(key: str, inputs: dict, root=None) -> Path:
 
 
 def simready_package(folder, root=None):
-    """The installed NVIDIA SimReady package ``folder`` an object row's source resolves to, or None: the first of
-    :func:`realm.paths.simready_dirs` that exists (beside the registry root; without ``REALM_ASSET_DIR`` also the
-    catalogue's ``$REALM_ASSET_ROOT/simready``). :func:`source_usd` resolves through here for the host check
-    (``realm validate --assets``) and for the scene build alike."""
+    """The installed SimReady package ``folder``: the first existing :func:`realm.paths.simready_dirs` entry, or None."""
     return next((d for d in simready_dirs(folder, root or DATA_ROOT) if d.is_dir()), None)
 
 

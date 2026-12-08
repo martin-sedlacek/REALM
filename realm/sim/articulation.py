@@ -13,9 +13,8 @@ from realm.sim.materials import bind_default_material
 
 
 def fixed_root_spawner(joint_limits: dict | None = None):
-    """``UsdFileCfg.func`` fixing an Xform-rooted articulation (Isaac Lab raises: physics_manager.py:103, schemas.py:533);
-    ``joint_limits`` (revolute joint name -> (lower, upper) rad): robot definition ranges authored on the spawned prim
-    (:func:`author_joint_limits`, in-memory stage, before Newton replicates it), never in the asset."""
+    """``UsdFileCfg.func`` fixing an Xform-rooted articulation (Isaac Lab itself raises on one); ``joint_limits``
+    (revolute joint name -> (lower, upper) rad) are authored on the spawned prim, never in the asset."""
     if not joint_limits:
         return clone(spawn_usd_fixed_at_root_link)
 
@@ -58,9 +57,8 @@ def _rigid_body_path(prim):
 
 def robot_spawner(joint_frames: dict, collision_unit: list, coupler: dict | None = None,
                   linkage_limits: dict | None = None):
-    """``UsdFileCfg.func``: spawn, then author joint frames, the flange coupler, filtered pairs and the
-    gripper linkage's joint limits (``RobotDefinition.gripper_linkage_limits``, :func:`author_joint_limits`) and the
-    declared default material on every collider without one (``realm.sim.materials.bind_default_material``)."""
+    """``UsdFileCfg.func``: spawn, then author joint frames, the flange coupler, filtered pairs, the gripper
+    linkage's joint limits and the default material on every collider without one."""
 
     def spawn(prim_path, cfg, translation=None, orientation=None, **kwargs):
         prim = spawn_from_usd_file(prim_path, cfg.usd_path, cfg, translation, orientation)
@@ -78,7 +76,7 @@ def robot_spawner(joint_frames: dict, collision_unit: list, coupler: dict | None
                 raise ValueError(f"{cfg.usd_path}: flange_coupler link {coupler['link']!r} is not a body")
             add_flange_coupler(prim, bodies[coupler["link"]], coupler)
         if collision_unit:
-            # a listed link the asset does not carry is skipped (droid.yaml lists the 1.x asset's panda_link8; franka.usd has none)
+            # a listed link the asset does not carry is skipped (franka.usd has no panda_link8)
             unit = [bodies[name] for name in collision_unit if name in bodies]
             if len(unit) < 2:
                 raise ValueError(f"{cfg.usd_path}: fewer than two collision unit bodies in {collision_unit}")

@@ -20,7 +20,7 @@ from realm.sim.divergence import Watch
 
 #: Default image size when a run builds no cameras (--no_render) and the plan has no camera spec.
 FALLBACK_IMAGE_HW = (128, 128)
-#: EE command re-solve rate (Hz): 1.x's OmniGibson physics rate (controller.step on every physics step).
+#: EE command re-solve rate (Hz); 1.x value (OmniGibson's physics rate).
 EE_RESOLVE_HZ = 120
 #: The pose (position, xyzw) a faulted env's poses are replaced with for the conversion; that env ends on this step.
 _IDENTITY_POSE = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
@@ -50,8 +50,7 @@ built from them is finite), and the env ends PHYSICS_NAN.
 
 
 def above(force, eps) -> np.ndarray:
-    """``force > eps`` in the force's own float precision, as the device comparison it replaces made it (float32
-    forces compare against float32 ``eps``); boolean flags pass through."""
+    "``force > eps`` in the force's own float precision (float32 against float32 ``eps``); boolean flags pass through."
     force = np.asarray(force)
     if force.dtype == bool:
         return force

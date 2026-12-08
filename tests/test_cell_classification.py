@@ -1,19 +1,12 @@
 """Pin the matrix harness's refusal-vs-breakage verdict, on the host, with no GPU.
 
-WHY THIS EXISTS. `tests/test_vector_integrity.py` decides whether a cell CRASHED or deliberately
-REFUSED by pattern-matching its log. Four cells of the 160-cell cross product are designed to raise
-NotImplementedError (both drawer tasks under VB-MOBJ and under SB-VRB), and before
-`EXPECTED_NOT_IMPLEMENTED` existed they were reported identically to a cell that broke -- the matrix
-verdict shipped "41 PASS, 4 CRASH" with those refusals inside the 4.
+`tests/test_vector_integrity.py` decides whether a cell CRASHED or deliberately REFUSED by
+pattern-matching its log; cells declared in `EXPECTED_NOT_IMPLEMENTED` are designed to raise
+NotImplementedError. The case that matters most is
+`test_other_error_alongside_not_implemented_still_crashes`: a genuine breakage in a declared-refusal
+cell must NOT be laundered as expected.
 
-The distinction is worth exactly as much as its false-negative rate: a classifier that calls a real
-failure "expected" is worse than the conflation it replaced. So the case that matters most here is
-`test_other_error_alongside_not_implemented_still_crashes` -- a genuine breakage in a declared-refusal
-cell must NOT be laundered.
-
-Every case runs against a synthetic log string. The real path needs an Isaac boot and ~7 min per
-cell, which is why this logic was previously only ever exercised by the runs whose verdicts depend on
-it.
+Every case runs against a synthetic log string (the real path needs an Isaac boot and ~7 min per cell).
 """
 
 import re
@@ -36,15 +29,10 @@ TRACEBACK = "Traceback (most recent call last):"
 FRAME = '  File "/app/realm/environments/planner.py", line 330, in gate_perturbation'
 
 # THE FORMAT ISAAC ACTUALLY EMITS, captured verbatim from
-# logs/drawerpert_0819/_runlogs/t8_SBVRB.log lines 905-912 (2026-08-19). omni.kit routes Python's
-# stderr through its own logger, so every traceback line arrives stamped with a timestamp, an uptime,
-# a level and a channel.
-#
-# This is the whole reason the fixture looks like this. The first version of these tests hand-wrote
-# the tracebacks in the shape *Python* produces, all 24 passed, and the classifier still called both
-# refusal cells CRASH on the real run -- the anchored pattern was being applied to a line beginning
-# "2026-08-19T11:08:58Z". A fixture invented to match the code proves the code matches the fixture and
-# nothing else. Do NOT "simplify" these strings back into bare Python tracebacks.
+# logs/drawerpert_0819/_runlogs/t8_SBVRB.log lines 905-912. omni.kit routes Python's stderr through its
+# own logger, so every traceback line arrives stamped with a timestamp, an uptime, a level and a channel.
+# Tracebacks hand-written in the shape *Python* produces passed here while the real run misclassified
+# the refusals. Do NOT "simplify" these strings back into bare Python tracebacks.
 PFX = "2026-08-19T11:08:58Z [524,717ms] [Error] [omni.kit.app._impl] [py stderr]: "
 
 
@@ -123,10 +111,9 @@ def test_declared_refusals_report_not_impl(cid, log):
 
 
 def test_omni_kit_prefixed_traceback_is_recognised():
-    """REGRESSION, drawerpert_0819. The refusal was at line 912 of t8_SBVRB.log and the cell was
-    reported CRASH, because NOT_IMPL_LINE was anchored against a line that starts with a timestamp.
-    Asserted on the exact prefix rather than via the helper, so a change to LOG_PREFIX that stops
-    covering the real format fails here."""
+    """REGRESSION: an omni.kit-stamped refusal read as CRASH, because NOT_IMPL_LINE is anchored and the
+    line starts with a timestamp. Asserted on the exact prefix rather than via the helper, so a change
+    to LOG_PREFIX that stops covering the real format fails here."""
     line = PFX + "NotImplementedError: SB-VRB does not support task_type 'open_drawer'"
     assert tvi.LOG_PREFIX.sub("", line).startswith("NotImplementedError:"), (
         "LOG_PREFIX no longer strips the omni.kit stderr stamp, so the anchored NOT_IMPL_LINE will "

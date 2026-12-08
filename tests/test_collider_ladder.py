@@ -25,7 +25,7 @@ def box(lo, hi):
 # ---- the ladder table ---------------------------------------------------------------------------------
 
 def reference_choose(approximation, metrics, *, engine, movable=True, grasped=False, depth):
-    "The if-chain choose_collider was before the table (2026-11-15), kept to pin the table to it."
+    "The if-chain choose_collider that preceded the table, kept to pin the table to it."
     a = approximation or "none"
     thickness = metrics.get("thickness", float("nan"))
     thin = engine == "physx" and grasped and thickness == thickness and thickness < THIN_GRASP_FEATURE_M

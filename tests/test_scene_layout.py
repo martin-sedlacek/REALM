@@ -53,7 +53,7 @@ def test_contact_filters_name_the_merged_prim():
     assert contact_filter_exprs(bowl, "bowl", lambda spec: [], _bodies(catalog)) == ["{ENV_REGEX_NS}/bowl"]   # one-body usd
     assert contact_filter_exprs(bowl, "cube", lambda spec: [], _bodies(catalog)) == ["{ENV_REGEX_NS}/cube"]
     # V-SC seed 1234: every per-env variant (the one-body orange, the two-body bulb) is one body at its own
-    # prim on PhysX too (c57dabe), so one pattern names it whatever its package's body count
+    # prim on PhysX too, so one pattern names it whatever its package's body count
     swapped = build_layout(_plan("put_green_block_into_bowl", "V-SC", catalog, seed=1234))
     for name in ("distractor_6", "distractor_7"):
         assert contact_filter_exprs(swapped, name, lambda spec: [], _bodies(catalog)) == \

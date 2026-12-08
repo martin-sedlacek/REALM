@@ -436,7 +436,7 @@ def test_the_droid_render_hands_the_ended_envs_to_the_blank_check(monkeypatch, s
     for tick in range(PER_STEP_CAPTURES):                 # under 2.0 s: counted, not ended
         render(tick, None)
     assert not env.blank_faults.any()
-    render(PER_STEP_CAPTURES, None)                       # 2.0 s: it ends alone (P6s2b), no raise
+    render(PER_STEP_CAPTURES, None)                       # 2.0 s: it ends alone, no raise
     assert env.blank_faults.tolist() == [i == FAULTY for i in range(N)]
     assert BlankFrameError                                # still raised when every env is blank (test_blank_frames)
 
@@ -476,7 +476,7 @@ def test_a_faulted_env_rendering_flat_ends_physics_nan_without_losing_the_wave(m
     rows = run(tmp_path / "faulted", repeats=4, num_envs=4, no_record=True, max_steps=40, render_on_demand=False)
     assert [row["stage"] == "PHYSICS_NAN" for row in rows] == [False, True, False, False]
     monkeypatch.setattr(Rendering, "FAULTS_AT", {})
-    monkeypatch.setattr(Rendering, "FLAT_FROM", {2: 3})            # a live env going flat ends alone (P6s2b)
+    monkeypatch.setattr(Rendering, "FLAT_FROM", {2: 3})            # a live env going flat ends alone
     rows = run(tmp_path / "live", repeats=4, num_envs=4, no_record=True, max_steps=40, render_on_demand=False)
     assert [row["stage"] for row in rows].count("BLANK_FRAMES") == 1 and rows[2]["stage"] == "BLANK_FRAMES"
 

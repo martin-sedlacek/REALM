@@ -1,10 +1,8 @@
 """Newton's convex decomposition: CoACD pieces capped, slivers dropped, cached on disk.
 
 Every CoACD call Newton's USD importer makes runs in a fresh single-threaded child process
-(:mod:`realm.sim.colliders.coacd_run`, the robot supports' route): threaded and in-simulator CoACD give different
-pieces from run to run (56 of 60 shipped components between two threaded runs of the same input). Before the importer
-decomposes a batch of shapes, the components it will send are built by a pool of such children, at most one per CPU
-of the job, and written to the cache by key; the importer's calls then read them back in its own order.
+(:mod:`realm.sim.colliders.coacd_run`), as threaded or in-simulator CoACD is not reproducible. A pool of such children
+prebuilds a batch's components into the cache, and the importer's calls read them back in its own order.
 """
 
 from __future__ import annotations
@@ -37,14 +35,12 @@ NEWTON_MIN_PIECE_VOLUME = 1e-9
 #: Surface samples of the per-component hull test in :func:`merge_pieces`.
 COMPONENT_CONCAVITY_SAMPLES = 4000
 
-#: Salt of the disk-cache key; change it when the cached pieces' meaning changes (v5: one-thread child process; the
-#: cache holds CoACD's pieces only, the hull test runs on every call, in metres).
+#: Salt of the disk-cache key; change it when the cached pieces' meaning changes.
 CACHE_VERSION = b"coacd-v5"
 
-#: The CoACD settings Newton's importer passes besides ``threshold`` (its ``default_mesh_approximation_cfg``) and
-#: ``max_convex_hull`` (the mesh's ``maxhullvert``), before its ``remeshing_kwargs``: newton 1.6.1
-#: ``_src/sim/builder.py:8437-8446`` (``ModelBuilder.approximate_meshes``). :func:`importer_requests` predicts the
-#: importer's calls from them; a prediction that misses only costs a serial child build (counted in the log line).
+#: The CoACD settings Newton's importer passes besides ``threshold`` and ``max_convex_hull``
+#: (``ModelBuilder.approximate_meshes``). :func:`importer_requests` predicts its calls from them; a missed prediction
+#: only costs a serial child build.
 NEWTON_COACD_SETTINGS = dict(mcts_nodes=20, mcts_iterations=5, mcts_max_depth=1, merge=False)
 
 #: Pieces built or read in this process, by cache key (the pool's results when no cache directory is writable).
@@ -72,11 +68,9 @@ def _child(mesh, kwargs: dict) -> list:
 def filtered_request(mesh, kwargs: dict, mode: str | None = None, depth: float | None = None, scale=None):
     """(cache key or None, compute) of one importer CoACD call under the collider rules ``mode``.
 
-    ``auto``: REALM's pieces: the component's hull when it follows the component within the Newton depth, measured
-    in metres (``scale``: metres per mesh unit, per axis; default :data:`_SCALES`, else 1), else CoACD merged and
-    capped at MAX_DECOMPOSITION_PIECES, the cap halved while a piece is thin (:func:`capped_pieces`), cached under a
-    key of the component's bytes and the settings (hulls are not cached). ``legacy``: CoACD as called, slivers
-    dropped. ``off``: CoACD as called. Every CoACD call runs in a child process (:func:`child_run`)."""
+    ``auto``: the component's hull when it follows the component within the Newton depth in metres (``scale``: metres
+    per mesh unit, per axis), else capped CoACD pieces (:func:`capped_pieces`), cached by key. ``legacy``: CoACD as
+    called, slivers dropped. ``off``: CoACD as called. Every CoACD call runs in a child process."""
     mode = collider_rules_mode() if mode is None else mode
     if mode == "off":
         return None, lambda: _child(mesh, kwargs)
@@ -340,17 +334,11 @@ def support_key(mesh, rule: dict, depth: float, frame_scale=(1.0, 1.0, 1.0)) -> 
 
 def support_decomposition(run, mesh, rule: dict, depth: float | None = None, frame_scale=(1.0, 1.0, 1.0)) -> list:
     """[(full piece, [fitted pieces])] a robot support's mesh collider (``mesh.vertices`` / ``mesh.indices``, its own
-    frame, metres) collides as, on both engines, built from scratch. ``rule`` is the robot definition's ``support``:
+    frame, metres) collides as on both engines. ``rule`` is the robot definition's ``support``.
 
-    - each connected component is decomposed as Newton does (:func:`merge_pieces`: its hull when its concavity is
-      under ``depth``, else ``run(component, cap, decomposition)``, i.e. CoACD with the rule's ``decomposition``
-      settings and seed, at most ``decomposition["max_pieces"]`` pieces); pieces under ``NEWTON_MIN_PIECE_VOLUME``
-      are dropped;
-    - each piece is :func:`fit_hull`-ed: the sub-hull of its own vertices within ``hull_tolerance_m`` of its full
-      hull, split where it needs more than ``max_hull_vertices`` vertices or ``max_hull_faces`` triangles, or where
-      its :func:`hull_extent_ratio` in the cooked frame (``vertices / frame_scale``) reaches
-      ``max_hull_extent_ratio`` (PhysX's GPU convex limits: 64, 64 and its "oblong shape" ratio 100), never outside
-      the full hull."""
+    Each connected component is decomposed as Newton does (:func:`merge_pieces`, with the rule's ``decomposition``
+    settings), pieces under ``NEWTON_MIN_PIECE_VOLUME`` are dropped, and each piece is :func:`fit_hull`-ed to the
+    rule's limits (PhysX's GPU convex limits: 64 vertices, 64 faces, extent ratio 100)."""
     depth = precise_min_depth("newton") if depth is None else depth
     settings = rule["decomposition"]
     components = [SimpleNamespace(vertices=vertices, indices=faces.reshape(-1))

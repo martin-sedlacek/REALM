@@ -82,7 +82,7 @@ def test_batched_dynamics_pipeline_is_bitwise_equal_to_original_full_forward():
 
 
 #: |device - MuJoCo| Coriolis bound [N m]: MuJoCo diagonalises each ``fullinertia`` iteratively (mju_eig3), 4.6e-7 kg m^2
-#: off the authored tensor; on MuJoCo's own compiled inertias the recursion agrees to 1.6e-13 (P5c).
+#: off the authored tensor; on MuJoCo's own compiled inertias the recursion agrees to 1.6e-13.
 CORIOLIS_ATOL = 5e-7
 
 
@@ -123,7 +123,7 @@ def test_native_dm_robotics_effector_holds_zero_and_limits_nonzero_commands():
     assert np.linalg.norm(delta) > 0
 
 
-#: 500 joint deltas the mapper returned before its 2026-11 rewrite (droid-derived code, panda.xml with DROID's
+#: 500 joint deltas the mapper returned before its rewrite (droid-derived code, panda.xml with DROID's
 #: inertials), for the inputs of :func:`_recorded_mapper_inputs`: the rewrite (and Franka's panda.xml) reproduce
 #: them bit for bit on the control venv's lock (.docker/control-requirements.lock).
 MAPPER_GOLDEN = Path(__file__).parent / "golden" / "droid_ik_solves.json"

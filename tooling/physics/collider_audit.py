@@ -3,27 +3,10 @@
     REALM_ASSET_ROOT=$REALM_DATA_PATH/realm_assets python tooling/physics/collider_audit.py \
         --out tmp/collider_audit/audit [--coacd] [--jobs 32] [--only lime,can]
 
-Needs ``usd-core``, numpy and scipy (``--coacd``: the ``coacd`` wheel); no simulator. Every asset is
-referenced into an in-memory stage at ``/World/obj`` with its spawn scale and the engine's SimReady
-variants selected, as the spawners do, and measured per rigid body and per enabled collider:
-
-- approximation, vertex / triangle counts, watertightness (open and non-manifold edges after
-  welding UV seams), connected components;
-- convex hull overfill (``concavity_depth``, 99th percentile, m), mesh / hull volume (``solidity``),
-  wall thickness (2 x volume / area), the tightest axis-aligned cylinder's and box's overfill;
-- explicit collision geometry (gprims, guide meshes) against the drawn meshes: AABB mismatch and the
-  99.5th-percentile distance of the collider surface from the drawn surface (a lip that is not drawn);
-- mass, centre of mass and inertia as authored, the density they imply over the collider's closed
-  volume, and the physically impossible cases (:func:`realm.sim.colliders.inertia_problems`);
-- with ``--coacd``, the convex pieces Newton's CoACD call makes of every collider that ends up as
-  a ``convexDecomposition`` (legacy: unbounded; auto: merged to 32 per component) and their slivers.
-
-Each (asset, engine) row carries the decision of :func:`realm.sim.colliders.choose_collider` for the
-asset as a movable prop and as static scenery (the spawn rules run exactly this), the mass fixes
-(:func:`realm.sim.colliders.plan_mass_fixes`), the review flags the rules do not fix, and a verdict:
-``ok`` (already at its rung), ``changed`` (the rules change it), ``review`` (a flag needs a human) or
-``articulated`` (keeps the legacy rules). Writes ``<out>.json``
-(one row per asset and engine, with per-collider detail) and ``<out>.csv``, and prints a summary.
+Needs ``usd-core``, numpy and scipy (``--coacd``: the ``coacd`` wheel). Per asset, engine and collider it measures
+mesh quality, hull overfill, undrawn collision geometry and authored mass, and records the spawn rules' decisions
+(:func:`realm.sim.colliders.choose_collider`, ``plan_mass_fixes``) with a verdict: ``ok``, ``changed``, ``review`` or
+``articulated``. Writes ``<out>.json`` and ``<out>.csv`` and prints a summary.
 """
 from __future__ import annotations
 
@@ -43,11 +26,9 @@ sys.path.insert(0, str(PROJECT_ROOT))   # run as a script path
 from tooling.common import write_json
 
 ENGINES = ("physx", "newton")
-#: Review flags (not fixed by the rules). Density over the collider's closed volume outside this range
-#: (kg/m^3) is lighter than foam or heavier than solid aluminium for a whole household object.
+#: Review flags (not fixed by the rules). Plausible whole-object density (kg/m^3): foam to solid aluminium.
 DENSITY_RANGE = (30.0, 3000.0)
-#: Explicit collision geometry further than this from the drawn surface (m): about a foam ball's
-#: clearance in the pour tasks; the pour bottle's undrawn lip stood 3.4 mm into the neck.
+#: Explicit collision geometry further than this from the drawn surface (m): about a foam ball's pour clearance.
 VISUAL_GAP_M = 0.002
 #: Collider and drawn AABBs differ by more than this on any side (m).
 AABB_MISMATCH_M = 0.005
@@ -107,8 +88,7 @@ def _stage(usd, scale, engine):
 
 
 def _one_body(prim):
-    """DROID spawns a multi-part catalogue prop as one body at its prim (scene_builder
-    ``spawn_usd_as_one_body``): joints off, the parts' body schemas moved to the root."""
+    """Make a multi-part catalogue prop one body at its prim, as DROID spawns it (``spawn_usd_as_one_body``)."""
     from pxr import Usd, UsdPhysics
 
     from realm.sim import colliders as C
@@ -316,8 +296,7 @@ def _visual_gap(row, flags, explicit, gprims, drawn):
 
 
 def _mass_and_volume(stage, bodies, cols):
-    """(authored total mass, closed collider volume, whether every part's mass is known): a body's own
-    mass, else its colliders' masses or density x volume (the bound physics material's density)."""
+    """(authored total mass, closed collider volume, whether every part's mass is known) of one body."""
     from pxr import UsdPhysics
 
     from realm.sim import colliders as C

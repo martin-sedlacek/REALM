@@ -6,8 +6,6 @@ is a KeyError thrown mid rollout (``Scorer.evaluate``), and a checker that does 
 same crash one line later. The container tests run `--model_type debug`, which holds the arm still, so no rollout
 ever advances far enough to evaluate a late stage.
 
-Until d2's commit 6 this parsed the 1.x facade ``realm/environments/task_progression.py`` (its
-``success_conditions``); the facade is gone, and the contract it checked is now ``STAGE_CHECKS``'s.
 THIS TEST NEEDS NO CONTAINER, NO SIMULATOR AND NO GPU.
 
     python3 tests/test_task_progression_rubrics.py
@@ -24,7 +22,7 @@ from realm.environments.ladder import STAGE_CHECKS
 from realm.environments.scoring import droid_ladders
 RUBRICS = PROJECT_ROOT / "realm/config/tasks/task_progressions.yaml"
 
-#: What the MOVE_JOINT_* stages are since P6s2a (2026-11-17): openness moved from its reset value by more than
+#: What the MOVE_JOINT_* stages are: openness moved from its reset value by more than
 #: MOVE_JOINT_THRESHOLDS, either way (realm/environments/ladder.py). PINNED: a change is a scoring change.
 EXPECTED_MOVE_JOINT = ("MOVE_JOINT_SMALL", "MOVE_JOINT_LARGE", "MOVE_JOINT_FULL")
 

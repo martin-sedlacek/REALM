@@ -7,7 +7,7 @@ The reader's host half (``realm.environments.env_logic.DroidWaveLogic``) is driv
 the expected values come from ``LegacyTaskProgression`` (main at 91ca724) on the env's EnvStates, and from the
 frozen DroidWaveScorer of 056dcf5 (tests/frozen_ladders.py) on the env's own Snapshot, bit for bit. The env is read
 through the per-env reads ``realm.rollout`` uses (``stage_done``, ``grasping``); the rest of the 1.x ladder (touch, a
-row's reset and memory) through row views of its scorer (tests/fakes/droid_progression.py, since d2's commit 6).
+row's reset and memory) through row views of its scorer (tests/fakes/droid_progression.py).
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from tests._sweeps import COVERING
 GRIPPER_OPEN, GRIPPER_CLOSED = 0.0, 0.8
 @pytest.fixture(autouse=True)
 def _droid_checks_only(monkeypatch):
-    """Re-pin (P6s2b (iii)-(iv)): this module compares DROID's checks and ladder walk with references that have no
+    """This module compares DROID's checks and ladder walk with references that have no
     holds and no LIFT gate (main 91ca724, frozen 056dcf5), so its DROID scorers run without them too; DROID's holds
     and gate are pinned both ways in test_one_ladder."""
     droid_checks_only(monkeypatch)
@@ -42,7 +42,7 @@ CASES = {"put": (("cube", (.04, .04, .04), None), ("bowl", (.2, .2, .1), None)),
 
 
 def start_episode(env):
-    """The warm-up's end since P6s2b (ii) (``Env.warmup``): ladders, holds and PUSH memory cleared, the references
+    """The warm-up's end (``Env.warmup``): ladders, holds and PUSH memory cleared, the references
     captured at the state the policy first observes."""
     env.scorer.reset(env.scorer.snapshot)
     env._progress_values[:] = 0.0

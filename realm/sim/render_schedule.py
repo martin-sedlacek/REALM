@@ -27,9 +27,8 @@ def films(step: int, record_every: int | None) -> bool:
 class RenderSchedule:
     """Which control steps render, both engines; ``obs_is_fresh`` starts True (the reset renders the first observation).
 
-Two frame rules: ``fixed_cadence`` films after every ``record_every``-th step (``film``); otherwise every fresh
-observation the policy is shown is filmed, the reset's included (``films_shown``), and ``record_every`` only bounds
-the blind steps between renders."""
+``fixed_cadence`` films every ``record_every``-th step; otherwise every fresh observation the policy is shown is
+filmed and ``record_every`` only bounds the blind steps between renders."""
 
     def __init__(self, n_pre_obs_renders, record_every=None, *, fixed_cadence=False, every_step=False,
                  cameras=True):

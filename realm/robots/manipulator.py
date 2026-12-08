@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 class Manipulator:
-    """What the env drives (A37.1). Each robot defines ``action_targets(actions)`` (this step's targets from the
+    """What the env drives. Each robot defines ``action_targets(actions)`` (this step's targets from the
     driver's (N, A) actions), ``park(targets, ids, q)`` (the parked envs ``ids`` held at the joint positions ``q``),
     ``command(targets)``, ``hold(q)`` (the reset's settle), ``reset(q)`` (a new episode at the joints the reset wrote)
     and ``substep_control(i)``. DROID's Franka is ``realm.robots.droid_franka.DroidFranka``. The defaults below: no

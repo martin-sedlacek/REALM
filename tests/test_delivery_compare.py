@@ -1,5 +1,5 @@
-"""P8.1.2-3 declared side and comparison rule (tooling/physics/delivery_compare.py), offline on dummy engine dumps,
-including P8.1.5's three planted-defect shapes: friction bound after spawn, mass set after inertia, a joint limit
+"""The declared side and comparison rule (tooling/physics/delivery_compare.py), offline on dummy engine dumps,
+including three planted-defect shapes: friction bound after spawn, mass set after inertia, a joint limit
 not delivered (host)."""
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def test_planted_joint_limit_not_delivered(droid_hobj):
 
 
 def test_authored_attribute_not_in_effect(droid_hobj):
-    "The Robotiq's authored 64/1 iterations, the solver running 16/1 (A33): one row each."
+    "The Robotiq's authored 64/1 iterations, the solver running 16/1: one row each."
     declared, dump = droid_hobj
     dump = copy.deepcopy(dump)
     for attribute, field, value in (("solverPositionIterationCount", "solver_position_iterations", 64),
@@ -135,7 +135,7 @@ def _mass_dump(preset, declared_kg, engine_kg):
 
 
 def test_a_physx_mass_total_within_the_explained_band_is_listed_as_explained():
-    "A-R13.1: PhysX within 0.2 % of the declared total is 'explained' (listed, with why); Newton keeps 1e-4."
+    "PhysX within 0.2 % of the declared total is 'explained' (listed, with why); Newton keeps 1e-4."
     declared, dump = _mass_dump("physx", 0.0184219, 0.0183993)           # the teaspoon, 0.12 % low
     (row,) = D.compare(declared, dump)["rows"]
     assert row["status"] == "explained" and row["where"].startswith("explained:")
@@ -146,7 +146,7 @@ def test_a_physx_mass_total_within_the_explained_band_is_listed_as_explained():
 
 
 def test_planted_articulated_link_mass_shows_in_the_object_total():
-    "A-R13.2: an articulated object declares per link; their sum is checked as its mass_total, a fixed base left out."
+    "An articulated object declares per link; their sum is checked as its mass_total, a fixed base left out."
     links = [D.Declared("object:drawer", "bodies", ".*" + re.escape(f"drawer_{k}"), "mass", 0.3216, "rule")
              for k in range(3)]
     dump = D.dummy_dump(links, cell=dict(preset="physx"))

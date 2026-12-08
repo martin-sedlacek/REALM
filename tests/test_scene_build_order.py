@@ -1,4 +1,4 @@
-"""The scene builder's construction, pinned call by call (plan-2 P6 stage 2 d1: Q22 §2, A25.1).
+"""The scene builder's construction, pinned call by call.
 
 What the builder hands Isaac Lab, recorded over simulator stand-ins and compared with ``tests/scene_build_order.json``:
 

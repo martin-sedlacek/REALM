@@ -29,7 +29,7 @@ SEEDS = (1234, 1235, 1236)
 NUM_ENVS = 8
 
 #: Base instructions whose noun is not the rendered object's, as {(task, role): (said, rendered)}. Empty since
-#: put_banana_into_box got a box for its 1.x tray (2026-11-11); an entry here is an open defect, not a waiver.
+#: put_banana_into_box got a box for its 1.x tray; an entry here is an open defect, not a waiver.
 KNOWN_BASE_MISMATCH = {}
 
 

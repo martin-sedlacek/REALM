@@ -88,7 +88,7 @@ def test_evaluate_takes_full_resolution_from_the_argument_or_an_exported_variabl
     ("1", [], True), ("0", [], False), ("1", ["--no-full-res"], False), ("0", ["--full-res"], True)])
 def test_the_cli_flag_wins_and_an_exported_variable_counts_without_one(monkeypatch, exported, flag, expected):
     """--full-res / --no-full-res travel as an argument and win; without either an exported REALM_FULL_RES=1 counts,
-    as for evaluate() (planner A38.2). The CLI writes no variable."""
+    as for evaluate(). The CLI writes no variable."""
     import os
 
     import realm.evaluation_cli as cli

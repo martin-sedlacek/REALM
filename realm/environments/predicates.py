@@ -274,9 +274,8 @@ def joint_stage(stage: str, openness):
 def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
                             threshold: float = JOINT_MOVE_THRESHOLD):
     """TOUCH_AND_MOVE_JOINT: touching, and the joint moved the task's way by more than ``threshold``: opened
-    (``init - openness`` below ``-threshold``) / closed (above ``threshold``). 1.x tested ``init - openness < threshold``
-    for open_drawer, which a drawer that has not moved passes: touch alone earned the stage.
-    turn_faucet's (either way) is :func:`joint_moved` by ``threshold``, in realm/environments/ladder.py."""
+    (``init - openness`` below ``-threshold``) / closed (above ``threshold``). 1.x's open_drawer test passed an unmoved
+    drawer on touch alone. turn_faucet's (either way) is :func:`joint_moved`, in realm/environments/ladder.py."""
     delta = _f(init_openness) - _f(openness)
     touching = np.asarray(touching, bool)
     if task_type == "open_drawer":
@@ -303,7 +302,7 @@ def toggled_on(obj: ObjectState, fraction: float = SWITCH_TOGGLE_FRACTION) -> bo
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# A placement target's own geometry (P8 S1 / S2 / S4). One leading env axis N; a target's geometry is its
+# A placement target's own geometry. One leading env axis N; a target's geometry is its
 # realm.environments.interior stacked per env: extent (N, 3), heights (N, n, n), measured (N,).
 # ---------------------------------------------------------------------------------------------------------------
 #: Lattice points per side over the main object's footprint (support's surface-under test).

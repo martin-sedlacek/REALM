@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import numpy as np
 
 #: Decimals kept of every written float before it is hashed. A float64 computed through BLAS or a SIMD-dispatched
-#: transcendental (a matmul, a norm, a sine) can differ in its last bits between CPUs (NOTE 78); rounding to 1e-9
+#: transcendental (a matmul, a norm, a sine) can differ in its last bits between CPUs; rounding to 1e-9
 #: hides that and still moves with any change a restructuring could make. A float32 value's last bit is far above
 #: 1e-9, so a harness computes the float32 values it pins on host-independent kernels (``tests/fakes/droid_env.py``:
 #: matmul and trigonometry).

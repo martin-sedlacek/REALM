@@ -4,13 +4,8 @@
     uv run python -m tooling.physics.twin_matrix run --out tmp/newton_matrix --jobid JOB_ID
     uv run python -m tooling.physics.twin_matrix report --out tmp/newton_matrix
 
-``--preset physx`` prepares the same cells for PhysX + Kit (default: newton). ``--plans DIR`` takes
-every plan from an earlier matrix output instead of sampling it, so two engines (or two source
-states) execute byte-identical plans; each cell records where its plan came from and whether the
-current planner still reproduces it.
-
-Each cell executes a saved plan. Source mismatches, incomplete evidence and declared refusals
-never count as passes. This tests perturbation execution, physics and sensors, not policy success.
+``--preset physx`` targets PhysX + Kit (default: newton); ``--plans DIR`` reuses an earlier output's plans so two engines
+run byte-identical plans. Mismatches, incomplete evidence and declared refusals never count as passes.
 """
 from __future__ import annotations
 
@@ -56,8 +51,7 @@ def source_identity():
 
 
 def plan_cell(robot, task, kind, seed, multi_view=False):
-    """One cell's plan row. ``multi_view`` (DROID, ``prepare --multi-view``): the plan also carries ``external_1``
-    (``realm.environments.planner.build_cameras``); the default (False) is the pinned plan."""
+    """One cell's plan row; ``multi_view`` adds ``external_1`` to DROID plans (default: the pinned plan)."""
     import numpy as np
 
     from realm.config.shared import COMPATIBILITY_MATRIX, UNSUPPORTED_BY_PERTURBATION
@@ -89,11 +83,8 @@ def plan_cell(robot, task, kind, seed, multi_view=False):
 
 
 def declare_no_effect(row, default):
-    """``row`` declared ``not_applicable`` when its ready plan does not change the field its setting owns against
-    ``default`` (the same robot, task and seed's Default row; twin_cell compares the same two plans). A draw that
-    reproduces Default (drawer SB-NOUN drawing the task's own top drawer, 1.x's coin; close_drawer V-VIEW, whose
-    pinned pair is its Default pair) would only run Default again: known on the host, so stated before any GPU
-    time and never a pass (executed, twin_cell reports it ``no_effect``)."""
+    """Declare ``row`` ``not_applicable`` when its plan does not change its setting's field against ``default``
+    (that cell would only rerun Default)."""
     if row["status"] != "ready" or row["kind"] == "Default" or default.get("status") != "ready":
         return row
     plan = row["plan"]["env_specs"][0]
@@ -107,9 +98,7 @@ def declare_no_effect(row, default):
 
 
 def saved_plan(plans, row):
-    """The cell's plan as an earlier matrix output saved it (``plans``: that output directory), with
-    its origin. ``row`` is the current planner's cell: a plan it no longer reproduces is still the one
-    executed, and says so."""
+    """The cell's plan from an earlier matrix output ``plans``, with its origin; executed even if no longer reproduced."""
     path = Path(plans)/row["key"]/"input.json"
     if not path.exists():
         return dict(row, status="missing", reason=f"no saved plan at {path}")
@@ -146,7 +135,7 @@ def prepare(out, robots, seeds, selected_tasks=None, selected_kinds=None, preset
     rows = []
     # A diagnostic changes what the engine runs: its cells are evidence about a cause, never a pass.
     diagnostic = {} if spawn_drop_m is None else dict(diagnostic=dict(spawn_drop_m=float(spawn_drop_m)))
-    # ``frames`` (R4.6): each cell also writes its first policy frame and builds every DROID view (external_1)
+    # ``frames``: each cell also writes its first policy frame and builds every DROID view (external_1)
     options = dict(diagnostic, **(dict(frames=True) if frames else {}))
     # ``multi_view``: DROID plans built with external_1 (the multi-view set), their own plan hashes, so a multi-view
     # matrix gets its own --out (the default matrices and the pinned plans are untouched)
@@ -234,10 +223,9 @@ def validate_result(cell, result, manifest):
 
 
 def light_effect(result, reference):
-    """Cross-cell render evidence for a light draw: the policy images must brighten or darken with it.
+    """Cross-cell check that the policy images brighten or darken with a light draw against the Default images.
 
-    The dome read-back in the cell proves the USD authoring; only a comparison with the same task and
-    seed's Default images shows the renderer honoured it. Returns (status, reason, evidence).
+    Returns (status, reason, evidence).
     """
     if not reference or not reference.get("complete") or not reference.get("images"):
         return "incomplete", "no completed Default images to compare the light draw against", None

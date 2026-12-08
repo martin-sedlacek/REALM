@@ -1,22 +1,12 @@
-"""Render one gallery cell: the step-0 camera images of its examples, after the reset has settled. GPU.
+"""Render one gallery cell: the step-0 camera images of its examples after the reset settles. GPU.
 
     ./scripts/run_apptainer.sh python -u tooling/gallery/render.py --sim_preset physx --viz none \
         --cell rotate_mug:V-SC --suite /logs/suite --out /logs
 
-One process per cell. The examples are rollouts of the evaluation (``tooling/gallery/cells.py``); their
-specs are built into one scene (one scene per example where the evaluation runs one env per wave: V-BG,
-and what the engine's layout refuses), then ``reset()`` and ``warmup()`` exactly as ``realm.eval`` does
-before the first policy query. The observation ``warmup()`` returns is what the policy would be handed
-at step 0: the exterior camera(s) and the wrist camera at the evaluation's resolution, V-AUG applied.
-
-Writes ``<out>/cells/<task>__<KIND>.json`` (status ``ok`` | ``refused`` | ``crashed``) and the JPEGs
-under ``<out>/img/<task>/<KIND>/``. ``<out>/cells/<task>__<KIND>.attempt`` is written before the
-simulator starts; an attempt without a cell file is a crash that left no verdict (the index shows it as
-crashed). Prints one ``GALLERY_CELL {...}`` line: Kit's exit code says nothing.
-
-Each example also records where its objects are after the settle (``tooling/placement/support_probe.py``
-``measure``: off the support, moved more than 3 cm from the planned spot) and the mean / spread of each
-image, so a black frame or an object on the floor is flagged in the index without opening the image.
+Builds, resets and warms up the examples' scenes as ``realm.eval`` does and keeps what the policy sees at step 0.
+Writes ``<out>/cells/<task>__<KIND>.json`` (``ok`` | ``refused`` | ``crashed``, with settle and blank-image flags), the
+JPEGs under ``<out>/img/<task>/<KIND>/``, and a ``.attempt`` file before the simulator starts (an attempt without a
+cell file is a crash). Prints one ``GALLERY_CELL {...}`` line, since Kit's exit code says nothing.
 """
 from __future__ import annotations
 

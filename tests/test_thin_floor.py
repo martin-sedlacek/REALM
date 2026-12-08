@@ -40,8 +40,8 @@ def test_only_physx_authors():
 
 
 def test_no_module_scope_physxschema_import():
-    """PhysxSchema is Kit's (absent on kitless Newton): no realm/ module imports it at module scope (the A-R45 cell
-    put_banana Newton failed at import when spawn_normalize did)."""
+    """PhysxSchema is Kit's (absent on kitless Newton): no realm/ module imports it at module scope (put_banana
+    on Newton failed at import when spawn_normalize did)."""
     import ast
     from pathlib import Path
 
@@ -57,7 +57,7 @@ def test_no_module_scope_physxschema_import():
 
 
 def test_shipped_constants():
-    "The maintainer's constants (2026-11-29): X 7 mm, margin 2.5 mm, V_REF 1.716 m/s, no cap."
+    "The rule's constants: X 7 mm, margin 2.5 mm, V_REF 1.716 m/s, no cap."
     import inspect
 
     assert T.THIN_X_M == 0.007 and T.MARGIN_M == 0.0025 and round(T.V_REF_MPS, 3) == 1.716

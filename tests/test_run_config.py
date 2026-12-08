@@ -83,7 +83,7 @@ def _evaluate_kwargs_before_run_config(args, log_dir, preset):
         background=args.background, perf=args.perf, task_cfg_path=args.task, robot=args.robot,
         control=args.control, render_on_demand=args.render_on_demand, n_pre_obs_renders=args.n_pre_obs_renders,
         max_render_interval=args.max_render_interval, sim_preset=preset, seed=args.seed, device=args.device,
-        # --full-res travels as a keyword, not through REALM_FULL_RES; without it an exported one counts (A38.2)
+        # --full-res travels as a keyword, not through REALM_FULL_RES; without it an exported one counts
         full_res=full_res_or_env(args.full_res),
         fresh_scenes=args.fresh_scenes, render_passes=None, video_every=None)
 
@@ -133,7 +133,7 @@ def test_full_resolution_is_a_render_setting(flag):
 
 
 def test_the_episode_is_the_robots():
-    "D9: max_steps / horizon left out are the robot definition's at every entry: DROID 500 / 8."
+    "max_steps / horizon left out are the robot definition's at every entry: DROID 500 / 8."
     from realm.run_config import robot_episode
 
     assert robot_episode("DROID") == dict(max_steps=500, horizon=8)

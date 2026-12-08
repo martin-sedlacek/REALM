@@ -1,6 +1,6 @@
 """The run configuration of one evaluation cell, built once at the entry point.
 
-``ENTRY_DEFAULTS`` holds every default that differs by entry point (planner A38.2): one row per entry, one place per
+``ENTRY_DEFAULTS`` holds every default that differs by entry point: one row per entry, one place per
 value. The seed (``DEFAULT_SEED``) and the robot's episode (``max_steps`` / ``horizon`` of ``DroidFranka``) are the
 same at every entry. ``droid_identity`` is the manifest ``run_state.prepare_cell`` checks on resume, key for key.
 """
@@ -24,9 +24,8 @@ _API = dict(repeats=1, num_envs=1, log_dir="/app/logs", host="127.0.0.1", resume
 _CLI = dict(repeats=5, num_envs=1, host="127.0.0.1", resume=False, run_id=None,
             required=("model_type", "model_name", "port", "experiment_name"))
 _VECTOR = dict(_CLI, repeats=25, num_envs=4, log_dir="/logs")
-#: Per entry: what an argument left out resolves to; ``required``: the entry's mandatory flags. The seed is one value
-#: for every entry (``DEFAULT_SEED``), the episode (``max_steps`` / ``horizon``) is the robot's (``robot_episode``);
-#: ``entry_defaults`` adds both. ``task`` None: the twin of ``SUPPORTED_TASKS[task_id]`` (D8); ``background`` None: the
+#: Per entry: what an argument left out resolves to; ``required``: the entry's mandatory flags (``entry_defaults``
+#: adds the seed and the robot's episode). ``task`` None: the twin of ``SUPPORTED_TASKS[task_id]``; ``background`` None: the
 #: stage's own; ``rendering_mode`` None: the preset's. ``log_dir`` is the root of
 #: ``<log_dir>/<experiment_name>[/<model_name>][/<run_id>]``.
 ENTRY_DEFAULTS = {
@@ -34,13 +33,12 @@ ENTRY_DEFAULTS = {
     "cli": dict(_DROID, **_CLI, log_dir="/app/logs"),
     "cli_vector": dict(_DROID, **dict(_VECTOR, run_id="vec")),
 }
-#: What a twin task (``REALM_DROID10_TWIN/<task>/...``, given or the row's default) takes instead of its row (d4b): its
-#: stage's own background (None), as the rows have it.
+#: What a twin task (``REALM_DROID10_TWIN/<task>/...``) takes instead of its row: its stage's own background.
 TWIN_DEFAULTS = dict(background=None)
 
 
 def robot_episode(robot: str) -> dict:
-    "``max_steps`` / ``horizon`` of ``robot`` when none is given: its robot definition's (D9)."
+    "``max_steps`` / ``horizon`` of ``robot`` when none is given: its robot definition's."
     return dict(max_steps=DroidFranka.max_steps, horizon=DroidFranka.horizon)
 
 

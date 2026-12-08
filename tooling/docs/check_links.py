@@ -2,10 +2,8 @@
 
     uv run python tooling/docs/check_links.py            # prints every broken link; exit 1 if any
 
-A link is broken when its file does not exist, or when it names an anchor that the target page does not
-define. Anchors follow GitHub's rule (lowercase; punctuation other than ``-`` and ``_`` dropped; spaces become
-``-``; a repeated heading gets ``-1``, ``-2``) plus explicit ``<a id="...">`` / ``<a name="...">``. External
-links (``http``, ``https``, ``mailto``) are not fetched. Fenced code blocks and inline code are ignored.
+Anchors follow GitHub's heading slugs plus explicit ``<a id/name="...">``. External links are not fetched; code
+blocks and inline code are ignored.
 """
 from __future__ import annotations
 

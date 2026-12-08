@@ -1,12 +1,8 @@
 """The twins' derived asset files (furniture, room proxies) against what this checkout generates, read-only.
 
-``python -m tooling.twins.prepare`` builds the files a twin stage loads from ``${REALM_ASSET_ROOT}/twins/<task>/``
-and records them in :data:`DIGESTS`: the SHA-256 of each file and, for a USD file, the SHA-256 of its content
-(``realm.sim.object_usd.usd_content``: prims, types, schemas and property values, independent of the order
-they are written in).
-:func:`require_current_twin_assets` refuses a run whose plan loads one that is missing or whose content differs (a
-root prepared by an older generator); a file written in another order passes. It hashes only the files the plan
-loads, once per file state, and never rebuilds; it changes no plan.
+``python -m tooling.twins.prepare`` builds the files under ``${REALM_ASSET_ROOT}/twins/<task>/`` and records in
+:data:`DIGESTS` each file's SHA-256 and, for USD, an order-independent content hash. :func:`require_current_twin_assets`
+refuses a run whose plan loads a missing or stale one; it never rebuilds and changes no plan.
 """
 from __future__ import annotations
 

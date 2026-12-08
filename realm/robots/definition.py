@@ -64,8 +64,8 @@ class WristCamera:
     clipping_range: tuple = (0.01, 100.0)
 
 
-#: The Franka warm-up after every reset (1.x warmup): control steps holding the reset joints, the gripper closed for
-#: the first half, then open. Robot data: a definition's ``warmup_steps`` overrides it.
+#: Franka warm-up control steps after every reset (1.x value): reset joints held, gripper closed for the first half,
+#: then open. A definition's ``warmup_steps`` overrides it.
 WARMUP_STEPS = 30
 
 
@@ -91,9 +91,8 @@ class RobotDefinition:
     column: dict = field(default_factory=lambda: {"size": list(COLUMN_SIZE), "rgba": list(COLUMN_RGBA)})
     # {"link", "radius", "length", "rgba"}: a flange-adapter cylinder from ``link``'s origin along +z
     flange_coupler: Optional[dict] = None
-    # {"package", "hull_tolerance_m", "max_hull_vertices", "max_hull_faces", "max_hull_extent_ratio", "decomposition"}: the static support
-    # the robot stands on (scene furniture, built per env); its decomposition pieces are fitted within
-    # ``hull_tolerance_m`` of their full hulls and within the hull limits, on both engines (``_support``)
+    # the static furniture the robot stands on, built per env (``_support``): package, hull tolerance (m), hull limits
+    # and CoACD ``decomposition`` settings, applied on both engines
     support: Optional[dict] = None
     variants_by_physics: dict = field(default_factory=dict)   # "newton" | "physx" -> extra variants
     # "newton" | "physx" -> {group: {key: value}}, applied before the robot spec's own overrides
@@ -105,8 +104,8 @@ class RobotDefinition:
     # joint name -> (lower, upper) rad authored at spawn on a gripper linkage joint the asset leaves unlimited: the
     # range it travels over the gripper joint's stroke, so a load on the fingertips cannot fold the linkage past it
     gripper_linkage_limits: dict = field(default_factory=dict)
-    # metres, one point per finger_links entry in its link frame (zero: the origin); franka.usd's Robotiq
-    # authors every link frame at the gripper base, so its points sit at the 1.x droid.usd link origins.
+    # metres, one point per finger_links entry in its link frame (zero: the origin); franka.usd's Robotiq authors
+    # every link frame at the gripper base, so the points restore the 1.x droid.usd link origins
     finger_offsets: list = field(default_factory=lambda: [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
     notes: list = field(default_factory=list)
     source_path: Optional[str] = None

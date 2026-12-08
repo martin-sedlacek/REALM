@@ -46,10 +46,7 @@ def group_label(x, text, y, fontsize):
 
 
 def group_decorations(names, starts, total, fontsize, label_y=-0.12, top=1, yref='paper'):
-    """Separators between consecutive groups and centred group labels.
-
-    Group ``i`` spans x positions ``starts[i]`` up to the next start (the last one up to ``total``).
-    """
+    """Separators and centred labels for groups starting at ``starts`` (the last runs to ``total``)."""
     shapes, annotations = [], []
     for i, (name, start) in enumerate(zip(names, starts)):
         end = starts[i + 1] if i + 1 < len(starts) else total

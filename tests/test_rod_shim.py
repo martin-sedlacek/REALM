@@ -1,4 +1,4 @@
-"""R3.4's GPU fidelity shim (tooling/render/rod_shim.py), host only: importing it patches nothing; its debug-policy
+"""The GPU fidelity shim (tooling/render/rod_shim.py), host only: importing it patches nothing; its debug-policy
 wrapper queries at the horizon's steps and keeps the first ``horizon`` rows (8, 16, 32); its step wrapper records the
 physics state on rendered steps only; the comparison passes on the noise floor and equal physics, and fails otherwise."""
 from __future__ import annotations

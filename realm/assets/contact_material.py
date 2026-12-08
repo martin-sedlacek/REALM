@@ -1,22 +1,10 @@
 """REALM's one contact-material rule: every object's friction and restitution by its material class (host-only).
 
-One classification with the mass rule (:mod:`realm.assets.mass_rule`): an object's class is decided on the host
-from data in ``realm/config/objects/`` and is the same on every engine, never per object:
-
-1. the material its asset's bindings name (``plan_masses.yaml`` groups, the group with the most collider surface;
-   a family word such as ``metal`` refined by the hint), the same facts the mass rule weighs;
-2. else the class its semantic hint names (``mass_rule.hint_class``: a material word, then a category noun);
-3. else a contact noun (``contact_classes.yaml``: furniture and the nouns the mass rule leaves to its contents
-   override, e.g. ``bottle``);
-4. else :data:`DEFAULT_CLASS` (tests/test_contact_material.py: no object of any list lands there).
-
-The mass rule's contents override (a can is weighed as its liquid) is skipped: friction is the surface's.
-
-Every class steps with one coefficient (static = dynamic: MuJoCo has one sliding coefficient and Newton's USD
-import reads the dynamic one), restitution 0 and the combine rule ``max`` on both friction and restitution
-(MuJoCo, and so Newton / MuJoCo-Warp, combines a pair by the larger coefficient and has no per-pair average;
-PhysX is set to the same through ``physxMaterial:frictionCombineMode``). A value is the coefficient of that
-material against a dry wooden / laminate table top; under ``max`` a pair steps with the larger of its two.
+The class is decided on the host, the same on every engine (:func:`contact_class`): a contact override noun,
+else the material the asset's bindings name (``plan_masses.yaml``), else the semantic hint's class, else a contact
+noun (``contact_classes.yaml``), else :data:`DEFAULT_CLASS`. Unlike the mass rule there is no contents override:
+friction is the surface's. Each class has one coefficient (static = dynamic) against a dry wooden table top,
+restitution 0 and the ``max`` combine rule, MuJoCo's only pair rule; PhysX is set to match.
 """
 from __future__ import annotations
 
@@ -37,16 +25,12 @@ NOUNS_PATH = Path(__file__).resolve().parents[1] / "config" / "objects" / "conta
 
 #: The one combine rule of every engine, friction and restitution (MuJoCo's geom-pair rule; PhysX set to it).
 COMBINE = "max"
-#: Restitution of every class: MuJoCo(-Warp) steps no restitution coefficient (contacts are soft, solref), so any
-#: other value would bounce on PhysX only (Simulation-Truth: bag_of_cookies 0.4 rebounds 8-19 % on PhysX, < 0.5 %
-#: on Newton).
+#: Restitution of every class: MuJoCo(-Warp) has no restitution coefficient, so any other value bounces on PhysX only.
 RESTITUTION = 0.0
 #: The class of an object no rule classifies (none of the object lists; tests check it).
 DEFAULT_CLASS = "unknown"
-#: The coefficient of every shape REALM declares nothing else for: robot links, the DROID Robotiq pads (REALM
-#: declares no pad friction for DROID) and the ground planes.
-#: Newton's default shape coefficient, which Newton stepped on all of them before (PhysX stepped its scene default
-#: 0.5); bound at spawn on both engines (``realm.sim.materials.bind_default_material``, the ground spawners).
+#: Coefficient of every shape without a declared material (robot links, DROID's Robotiq pads, ground planes): Newton's
+#: default, bound at spawn on both engines (``realm.sim.materials.bind_default_material``).
 DEFAULT_MU = 1.0
 
 
@@ -142,8 +126,7 @@ def contact_class(hints: Sequence[str], entry: Optional[dict] = None, tables: Op
 
 
 def material(cls: str) -> dict:
-    """Isaac Lab ``RigidBodyMaterialCfg`` keywords of ``cls``: one coefficient, restitution 0, ``max`` combine.
-    Every engine gets these same attributes (``realm.sim.materials.usd_material_attributes``)."""
+    "Isaac Lab ``RigidBodyMaterialCfg`` keywords of ``cls``, the same on every engine."
     return contact_material(TABLE[cls].mu)
 
 
@@ -166,9 +149,8 @@ def entry_of(obj) -> Optional[dict]:
 
 
 def object_class(obj, catalog=None) -> tuple:
-    """``(class, source)`` of a DROID ``ObjectSpec`` (its hint: ``mass_rule.object_hint``). A primitive takes the
-    class its mass is weighed with when the task entry names one (``primitive.material``), and the mass rule's
-    primitive default (``mass_rule.PRIMITIVE_DEFAULT_CLASS``) where nothing else names one."""
+    """``(class, source)`` of a DROID ``ObjectSpec``; a primitive takes its task entry's ``material``, else
+    ``mass_rule.PRIMITIVE_DEFAULT_CLASS`` when nothing classifies it."""
     primitive = getattr(obj, "primitive", None) if getattr(obj, "kind", None) == "primitive" else None
     if primitive and primitive.get("material"):
         return primitive["material"], "task entry"

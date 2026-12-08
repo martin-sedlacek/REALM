@@ -1,9 +1,8 @@
-"""The one evaluation command line: examples/02_evaluate.py (``cli``) and examples/04_vector_evaluate.py
-(``cli_vector``); their defaults differ only, per entry, in ``realm.run_config.ENTRY_DEFAULTS`` (the seed and the
-robot's episode are one value: ``entry_defaults``).
+"""The evaluation command line of examples/02_evaluate.py (``cli``) and examples/04_vector_evaluate.py (``cli_vector``).
 
-Without isaaclab the parser adds ``realm.sim.launcher.HOST_LAUNCHER_FLAGS``, a copy of the launcher's flags kept in
-step by tests/test_evaluation_cli.py; simulator imports wait until after parsing.
+Per-entry defaults live in ``realm.run_config.ENTRY_DEFAULTS``. Without isaaclab the parser adds
+``realm.sim.launcher.HOST_LAUNCHER_FLAGS`` (kept in step by tests/test_evaluation_cli.py); simulator imports wait
+until after parsing.
 """
 from __future__ import annotations
 

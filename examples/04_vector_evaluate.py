@@ -8,7 +8,7 @@ videos/ parquets -- so anything that reads a single-env run reads this too.
         --experiment_name demo
 
 Inference defaults to sequential calls; --perf parallel_inference queries the envs' policy
-connections concurrently (wiki/Performance.md).
+connections concurrently.
 """
 from realm.evaluation_cli import run_evaluation_cli
 

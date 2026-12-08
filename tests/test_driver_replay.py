@@ -344,20 +344,6 @@ SCENARIOS = {
     "droid_resume": ("droid", droid_resume),
 }
 
-#: Every report and returned-rows
-#: digest changed on 2026-11-18 (P1f) by the empty ``sim_fault_reason`` column alone: with RESULT_COLUMNS and the
-#: row writers patched back to the old column set, all eight scenarios reproduce their earlier pins.
-#: The four DROID scenarios' report, summary and returned-rows digests changed in d3 (A36) by DROID's status read
-#: moving after the step: only collisions_self / collisions_env (by one, a contact of the reset state or of the
-#: last step), cart_path_length, cart_jerk, ee_isj, ee_sparc and ee_speed_mean differ; their qpos, actions, videos,
-#: plans, scenes and env calls keep their pins.
-#: Every report and returned-rows digest changed on 2026-11-21 (njmax-guard) by the five empty constraint-overflow
-#: columns alone (realm.sim.solver_overflow.COLUMNS; the fakes register no solver).
-#: Every report, summary and returned-rows digest changed on 2026-11-22 (contact-force) by the two environment
-#: contact force columns alone (env_contact_force_peak / env_contact_impulse, scripted forces in the fakes): with
-#: RESULT_COLUMNS and result_row patched back to the old column set, all eight scenarios reproduce their earlier pins.
-#: The plan files' digests changed on 2026-12-07 by the asset directory's rename (``bimanual/`` -> ``realm/`` in
-#: every object path) and the removed ``policy.batched`` record alone; reports, qpos, actions and videos keep their pins.
 #: The pins, ``tests/golden/driver_replay.json`` (``python tests/test_driver_replay.py --update`` rewrites them; the
 #: DROID release cut repinned them, whose plans record its version).
 GOLDEN = Path(__file__).resolve().parent / "golden" / "driver_replay.json"
@@ -399,7 +385,7 @@ def test_droid_rows_show_the_scripted_episodes(droid, tmp_path):
 
 
 def test_droid_requests_carry_the_ee_pose_the_env_reads_at_the_query(droid, tmp_path, monkeypatch):
-    "The request's EE pose comes from the Observation (d3 (i)), the same pose the env reads at that step."
+    "The request's EE pose comes from the Observation, the same pose the env reads at that step."
     import realm.rollout as rollout
 
     request, checked = rollout.inference_request, []

@@ -30,16 +30,13 @@ from realm.stats import compare_runs, continuous_report_columns
 #: DROID on Newton: two same-seed runs without --deterministic, judged against Newton's fresh-vs-fresh spread.
 #: Plans and every discrete report column (stage, success, progression and its timestamps, steps, contact / drop /
 #: scene counts) must be equal. One rule for this gate and the throughput sweep (tests/test_throughput.py).
-#: Spread, 5 fresh same-seed pairs of this test's own cell (L40S, smoke preset, the debug hold policy), largest
-#: |a - b|. Main e329e0f (240 Hz, 2026-11-17): qpos / actions 9.5e-7; cart_jerk 3.9e-4, joint_jerk 2.6e-4, other
-#: motion columns <= 6.4e-6; ee_sparc 0.079, joint_sparc_mean 0.049. Since the 120 Hz tick (d0322a3, 2026-11-18):
-#: qpos / actions 1.3e-6; cart_jerk 5.4e-4, joint_jerk 3.1e-4, other motion columns <= 3.3e-6; ee_sparc 0.137,
-#: joint_sparc_mean 0.016 (SPARC normalizes the speed spectrum by its peak and a held arm's speed is float noise).
-#: Bounds about 3x the larger maximum: trajectories 1e-5 (7.6x), motion columns 1.6e-3 + 1e-4 relative (3.0x on
-#: cart_jerk; also above T9's 33 longer pairs on bd531bc, <= 1.4e-4), SPARC 0.4 (2.9x; above T9's 0.21 / 0.07).
-#: Newton 1.9 (realm_a57b989.sif, 2026-11-26, 8 fresh pairs): ncon_peak 140-148, a pair up to 8 apart, nefc_peak
-#: up to 1 (Newton 1.6.1: 150 and 0 every time), every overflow / drop column 0; bounds 3x: 24 and 3, the overflow
-#: and drop columns exact (L40S; re-measure on the next engine bump instead of widening).
+#: Spread, 5 fresh same-seed pairs of this test's own cell (L40S, smoke preset, the debug hold policy, 120 Hz tick),
+#: largest |a - b|: qpos / actions 1.3e-6; cart_jerk 5.4e-4, joint_jerk 3.1e-4, other motion columns <= 3.3e-6;
+#: ee_sparc 0.137, joint_sparc_mean 0.016 (SPARC normalizes the speed spectrum by its peak and a held arm's speed is
+#: float noise). Bounds about 3x the larger maximum: trajectories 1e-5, motion columns 1.6e-3 + 1e-4 relative,
+#: SPARC 0.4. Newton 1.9 (realm_a57b989.sif, 8 fresh pairs): ncon_peak 140-148, a pair up to 8 apart, nefc_peak up
+#: to 1, every overflow / drop column 0; bounds 3x: 24 and 3, the overflow and drop columns exact (L40S; re-measure
+#: on the next engine bump instead of widening).
 #: ``continuous_spread`` in comparison.json reports a run's own.
 NEWTON_DROID = dict(
     atol=0.0, trajectory_atol=1e-5,

@@ -26,10 +26,8 @@ def contact_sensor_cfgs(layout: SceneLayout, definition: RobotDefinition, main_n
     The finger and robot-main sensors filter on every name in ``main_names`` (the wave's main objects, env 0's
     first); each env reads the columns of its own object (``DroidWaveLogic._bind``).
     """
-    # Isaac Lab 3.0.0 isaaclab_physx contact_sensor.py:401 passes these as one filter list per sensor body;
-    # omni.physics.tensors api.py:398: every pattern matches one body per env, columns in pattern order. Newton
-    # gives each world its own counterpart columns (newton sensor_contact.py:241). VERIFY-IN-CONTAINER: with
-    # several names, every env's row holds every name's columns (each name is in every env of an SB-NOUN wave).
+    # PhysX: every filter pattern matches one body per env, columns in pattern order; Newton gives each world its own
+    # counterpart columns. VERIFY-IN-CONTAINER: with several names, every env's row holds every name's columns.
     main_filters, main_filter_names = [], []
     for name in main_names:
         check_uniform_body_counts(layout, name, body_count)

@@ -136,7 +136,7 @@ def main():
         delta = np.zeros((count, REPLY_WIDTH))
         for i, (solver, row) in enumerate(zip(solvers, request)):
             q, qd, velocity = row[:7].copy(), row[7:14].copy(), row[14:].copy()
-            if not np.linalg.norm(velocity) < 1e-4:   # as written originally; NaN is refused earlier (finite_actions)
+            if not np.linalg.norm(velocity) < 1e-4:   # `not <` keeps the original NaN semantics; NaN is refused earlier (finite_actions)
                 speed = solver.cartesian_velocity_to_joint_velocity(velocity,
                             dict(joint_positions=q, joint_velocities=qd))
                 delta[i] = solver.joint_velocity_to_delta(speed)

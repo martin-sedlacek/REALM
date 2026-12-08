@@ -13,7 +13,7 @@ from realm.realm_logging import VideoRecorder, _to_uint8, tile_views
 
 
 def _old_droid_frame(base_im, wrist_im, base_im_second=None):
-    "VideoRecorder._build_frame before the unification."
+    "The former VideoRecorder._build_frame."
     base_im, wrist_im = _to_uint8(base_im), _to_uint8(wrist_im)
     if base_im_second is not None:
         base_im_second = _to_uint8(base_im_second)

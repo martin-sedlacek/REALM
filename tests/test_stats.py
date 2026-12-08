@@ -48,7 +48,7 @@ def test_a_summary_without_simulator_faults_is_byte_identical_to_before():
 def test_simulator_fault_rollouts_are_not_scored(fault):
     """A row ended by the simulator carries no score (binary_SR / task_progression None, or "" read back from the
     CSV) and counts in no statistic: the summary equals the one of the scored rows alone, plus ``sim_faults``. The
-    three verdicts are treated identically (maintainer, 2026-12-07)."""
+    three verdicts are treated identically."""
     from realm.stats import SIM_FAULT_STAGES
     from realm.wave import BLANK_FRAMES, PHYSICS_DIVERGED, PHYSICS_NAN
 

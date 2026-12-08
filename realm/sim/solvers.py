@@ -1,11 +1,8 @@
-"""The Newton solvers a preset adds through the engine registry (``realm/config/engines.yaml`` ``presets``), reached by
-their physics selector: the scene builders, the env and the Newton setup import none of them at module scope.
+"""The Newton solvers a preset adds through the engine registry (``realm/config/engines.yaml``), by physics selector.
 
-A solver's host module (``solver`` in its registry entry) is imported when a run selects its physics (:func:`module`),
-never otherwise. A process that has not imported a solver's module runs no such solver, so the read-backs
-(:func:`active`, :func:`world_overflow`) look only at the imported ones and import nothing. A solver module provides
-``SOLVER_NAME`` (its name in logs), ``solver_active()``, ``world_overflow(count)`` and ``set_gripper_joints(patterns)``.
-Host-importable.
+A solver's module is imported only when a run selects its physics (:func:`module`); the read-backs (:func:`active`,
+:func:`world_overflow`) look only at already-imported ones. A solver module provides ``SOLVER_NAME``,
+``solver_active()``, ``world_overflow(count)`` and ``set_gripper_joints(patterns)``. Host-importable.
 """
 from __future__ import annotations
 
@@ -48,9 +45,8 @@ def active():
 
 
 def settings(env=None) -> tuple:
-    """The probe knobs of every solver the registry's presets add (each settings module's ``SETTINGS``) from ``env``
-    (default ``os.environ``), in registry order: what a run records with the engine knobs. Standard-library modules,
-    imported now; the solvers themselves are not."""
+    """Each registry solver's settings (its settings module's ``SETTINGS``) read from ``env`` (default
+    ``os.environ``), in registry order; the solver modules themselves are not imported."""
     return tuple(importlib.import_module(entry["settings"]).SETTINGS.from_env(env) for entry in entries().values())
 
 

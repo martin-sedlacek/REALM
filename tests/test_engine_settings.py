@@ -33,10 +33,9 @@ def _contact_refresh_s(physics_hz, substeps, decimation):
 
 
 def test_newton_contacts_refresh_at_one_rate_in_both_engines():
-    # 2026-11-14: the shared engine collided once per 120 Hz tick, DROID once per 240 Hz tick. A prop
-    # dropped at reset reached its support 4.8 mm deep before the first contact (DROID 0.4 mm) and
-    # pick_spoon's half lemon was thrown off its plate on every shared profile.
-    # P5c: DROID ticks at 120 Hz like the shared rigs and collides on every 2nd of its 4 substeps.
+    # Colliding once per 120 Hz tick let a prop dropped at reset reach its support 4.8 mm deep before the
+    # first contact (0.4 mm at 240 Hz) and threw pick_spoon's half lemon off its plate. DROID ticks at
+    # 120 Hz like the shared rigs and collides on every 2nd of its 4 substeps.
     droid_hz = 1.0 / presets.DROID_PHYSICS_DT
     droid = presets.newton_collision_decimation(droid_hz, NEWTON_SUBSTEPS)
     assert droid == 2
@@ -50,8 +49,8 @@ def test_newton_contacts_refresh_at_one_rate_in_both_engines():
 
 
 def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monkeypatch):
-    # 2026-11-14: shapes carried 0, 2 or 10 mm depending on the source asset; a SimReady prop on the SimReady
-    # desk (0 + 0) was first seen up to 2.6 mm deep. Every pair is now found before it touches.
+    # Per-asset gaps (0, 2 or 10 mm) let a SimReady prop on the SimReady desk (0 + 0) sink up to 2.6 mm.
+    # One gap finds every pair before it touches.
     from pathlib import Path
 
     from realm.config.shared import NEWTON_SPAWN_DROP_M
@@ -73,7 +72,7 @@ def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monk
 
 
 def test_collide_rate_probe_knob_only_changes_the_default(monkeypatch):
-    monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "120")           # the shared engine before 2026-11-14
+    monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "120")           # the shared engine's former rate
     assert presets.newton_collision_decimation(120, 4) == 0
     assert presets.newton_collision_decimation(120, 4, collide_hz=240) == 2
     monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "480")
@@ -92,7 +91,7 @@ def test_the_preset_hands_the_collide_rate_to_newton(monkeypatch):
 
 
 def test_one_default_seed_everywhere():
-    "D7: 1234 at every entry and request, and for a launch without --seed."
+    "1234 at every entry and request, and for a launch without --seed."
     import inspect
 
     from realm.environments.planner import PlanRequest

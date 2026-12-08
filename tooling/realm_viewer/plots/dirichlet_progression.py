@@ -19,11 +19,7 @@ _DEFAULT_COLOR = '#1f77b4'
 
 
 def _infer_modes(values):
-    """Sorted distinct task_progression values (3 dp) seen at least max(1, N // 50) times.
-
-    The adaptive floor drops rare floating-point artefacts of mixed staging schemes without
-    discarding real modes of small datasets (N=15: floor 1, N=400: floor 8).
-    """
+    """Sorted distinct task_progression values (3 dp) seen at least max(1, N // 50) times (drops float artefacts)."""
     arr = np.round(np.asarray(values, dtype=float), 3)
     arr = arr[~np.isnan(arr)]
     unique, counts = np.unique(arr, return_counts=True)
@@ -89,12 +85,9 @@ def plot_dirichlet_progression_violin(
 ):
     """One violin per (group, model): the posterior of the expected task progression.
 
-    Task progression takes K discrete values (modes) inferred per group, e.g. {0, 1/3, 2/3, 1}
-    for a 3-stage task, and each trial is a categorical outcome. Under the uniform prior
-    Dir(1, ..., 1) the posterior is Dir(1 + n_0, ..., 1 + n_{K-1}); the y axis shows
-    E[TP | theta] = sum_k mode_k * theta_k for theta drawn from it (Monte Carlo, KDE violin).
-    With modes {0, 1} this is the success rate, comparable to the Beta success-rate violins.
-    ``show_average`` appends one more group over all rows.
+    Each trial is a categorical outcome over the group's progression modes; under a uniform Dirichlet prior the y axis
+    shows E[TP | theta] = sum_k mode_k * theta_k (Monte Carlo, KDE). With modes {0, 1} this is the success rate.
+    ``show_average`` adds one group over all rows.
     """
     if 'task_progression' not in df.columns or group_col not in df.columns:
         return go.Figure()

@@ -1,9 +1,7 @@
-"""The simulation presets this tree carries: ``realm/config/engines.yaml``.
+"""The simulation presets this tree carries (``realm/config/engines.yaml``).
 
-``presets`` names the simulation presets the tree carries. A preset that adds a Newton solver Isaac Lab does not
-build itself (:func:`solver_presets`) names its physics selector, renderer and modules: the solver's host module
-(``realm.sim.solvers``), its probe knobs and its physics-config builder, each imported by name on first use, so
-``realm.sim`` imports no solver the registry does not list and none the run does not select.
+A preset that adds a Newton solver names its modules, each imported by name on first use, so ``realm.sim`` imports
+no solver the run does not select.
 """
 from __future__ import annotations
 
@@ -16,8 +14,7 @@ ENGINES = Path(__file__).resolve().parents[1] / "config" / "engines.yaml"
 
 
 def presets() -> dict:
-    """The simulation presets this tree carries: ``name -> None`` (a preset Isaac Lab builds the physics of) or the
-    solver entry of a preset that adds a solver (:func:`solver_presets`)."""
+    "``name -> None`` (Isaac Lab builds its physics) or the solver entry of a preset that adds a solver."
     data = load_yaml(ENGINES.read_text()) or {}
     listed = data.get("presets")
     if not isinstance(listed, dict) or not listed:
@@ -28,8 +25,7 @@ def presets() -> dict:
     return dict(listed)
 
 
-#: What a preset that adds a solver names (``engines.yaml``): its Isaac Lab physics selector, its renderer, its host
-#: module (options and read-backs), its probe-knob module and its physics-config builder module.
+#: Keys of a solver entry: physics selector, renderer, host module, probe-knob module, physics-config builder.
 SOLVER_KEYS = ("physics", "renderer", "solver", "settings", "builder")
 
 

@@ -253,9 +253,8 @@ def limit_joint_velocities(solver) -> None:
 
 
 def install_newton_velocity_limits() -> None:
-    """Wrap ``SolverMuJoCo._mujoco_warp_step`` (solver_mujoco.py:4152) once per process; MuJoCo-Warp path only.
-    Its ``__init__`` wrapper also checks the dense-Jacobian DOF limit before the model is converted, and the step
-    names Warp's int32 overflow of the deterministic workspace (realm/sim/newton_dense_limit.py)."""
+    """Wrap ``SolverMuJoCo._mujoco_warp_step`` once per process (MuJoCo-Warp path only); the ``__init__`` wrapper
+    also checks the dense-Jacobian DOF limit (realm/sim/newton_dense_limit.py)."""
     original = SolverMuJoCo._mujoco_warp_step
     if getattr(original, "_realm_velocity_limit", False):
         return

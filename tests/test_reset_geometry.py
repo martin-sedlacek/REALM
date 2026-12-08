@@ -1,4 +1,4 @@
-"""A51: planned reset geometry (host). The V-SC / VB-POSE placement rules and the reset-geometry audit's gate sample.
+"""Planned reset geometry (host). The V-SC / VB-POSE placement rules and the reset-geometry audit's gate sample.
 
 The full audit (every robot x task x kind at the census seed) is a tier-2 row:
 ``uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry --jobs 32``.

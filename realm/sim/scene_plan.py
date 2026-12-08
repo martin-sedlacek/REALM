@@ -55,7 +55,7 @@ WORLD_PATCHES = {"newton": ("realm.sim.newton_worlds", "newton_uniform_worlds"),
 
 def world_strategy(plan, family: str) -> tuple:
     """``(layout, (module, function) | None)``: the wave's layout for ``family`` and the runtime patch to install.
-    PhysX (B1, Q-R26): an object the wave varies gets one prototype per env (``build_layout(split_varying=True)``);
+    PhysX (B1): an object the wave varies gets one prototype per env (``build_layout(split_varying=True)``);
     a layout that still replicates a variant over several envs is refused, naming B1."""
     if family == "newton":
         layout = merge_view_variants(build_layout(plan))
@@ -69,8 +69,8 @@ def world_strategy(plan, family: str) -> tuple:
 
 
 def partial_variant_copies(copies, env_ids) -> list:
-    """B1 read-back (Q-R26) of Isaac Lab's PhysX replication queue: the sources replicated to more than one env but
-    not to every env (source env included), which is the structure that lost the robot's contact."""
+    """B1 check on Isaac Lab's PhysX replication queue: the sources replicated to more than one env but not to every
+    env (source env included), the structure that loses the robot's contact."""
     n = len(env_ids)
     bad = []
     for (src, _destination), world_ids in copies:

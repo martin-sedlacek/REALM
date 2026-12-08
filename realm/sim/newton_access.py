@@ -1,10 +1,8 @@
 """The running Newton simulation's solver, contacts and substep force hooks, on either Isaac Lab Newton layer.
 
-isaaclab_newton 9.1.4 (Isaac Lab 3.0.0) keeps them on ``NewtonManager`` itself (``_solver``, ``_contacts``,
-``_state_force_callbacks``); 18.x (Isaac Lab main, Newton 1.9) moved them to its backend
-(``SimulationContext.instance().backend_manager.backend``: ``solver``, ``contacts``, ``state_force_callbacks``,
-newton_backend.py). Every
-reader goes through here, so one tree runs in both images.
+isaaclab_newton 9.1.4 (Isaac Lab 3.0.0) keeps them on ``NewtonManager`` itself; 18.x (Isaac Lab main, Newton 1.9)
+keeps them on its backend (``SimulationContext.instance().backend_manager.backend``). Every reader goes through here,
+so one tree runs in both images.
 """
 from __future__ import annotations
 
@@ -34,8 +32,7 @@ def backend():
 def physics_cfg():
     """The running simulation's physics config (``PhysicsCfg``: ``use_cuda_graph``, ``num_substeps``, ``solver_cfg``).
 
-    9.1.4 keeps it on the manager class (``NewtonManager._cfg``, inherited); on 18.x it is per instance and the class forwards
-    no private names (physics_manager.py ``_PhysicsManagerMeta``), so it is read from ``backend_manager``."""
+    9.1.4 keeps it on the manager class (``NewtonManager._cfg``); 18.x keeps it per instance on ``backend_manager``."""
     module = sys.modules.get("isaaclab.sim.simulation_context")
     context = getattr(module, "SimulationContext", None)
     instance = context.instance() if isinstance(context, type) and hasattr(context, "instance") else None

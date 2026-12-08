@@ -38,10 +38,8 @@ def initial_root_poses(default_pose, initial_pose, lift: float, origins, placed=
 
 
 def placed_root_pose(record, T_base_torso, table_z_in_torso: float, centre_offset, root_quat_wxyz) -> np.ndarray:
-    """(7,) env-local root pose (Isaac Lab order: xyz, quaternion xyzw) of an object whose box centre a plan puts at
-    ``record``'s ``xy_torso`` and ``centre_z_above_table`` with ``orientation_torso_xyzw`` (torso frame), as the
-    object is spawned: the root ``centre_offset`` (its frame) back from the centre, ``root_quat_wxyz`` after the
-    box orientation (an articulated prop's root link)."""
+    """(7,) env-local root pose (xyz, quaternion xyzw) of an object whose box centre ``record`` places (torso frame):
+    the root ``centre_offset`` back from the centre, ``root_quat_wxyz`` applied after the box orientation."""
     T = np.asarray(T_base_torso, float)
     x, y = (float(v) for v in record["xy_torso"])
     centre = (T @ np.array([x, y, table_z_in_torso + float(record["centre_z_above_table"]), 1.0]))[:3]
@@ -69,11 +67,9 @@ def substep_plan(decimation: int, dt: float, render: bool) -> list:
 
 
 def run_substeps(scene, sim, plan, control=None, before=None, timings=None) -> None:
-    """One control step's physics, the one substep loop of both envs (both engines). Per substep of ``plan``
-    (:func:`substep_plan`): the provider's ``before()`` (the shared scene's cache and belt), the robot's
-    ``control(i)``, then the scene's buffers written, one physics step (rendering when the plan says) and the
-    buffers updated. ``timings`` times the control and the physics as ``control`` / ``physics`` (both robots' scopes;
-    ``control`` is the speed gate's); without it nothing is timed here."""
+    """One control step's physics, the one substep loop of both engines. Per substep of ``plan``: ``before()``,
+    ``control(i)``, scene buffers written, one physics step (rendering when the plan says), buffers updated.
+    ``timings``, when given, times ``control`` and ``physics``."""
     for i, (render, dt) in enumerate(plan):
         if before is not None:
             before()

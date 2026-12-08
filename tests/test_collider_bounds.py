@@ -1,8 +1,8 @@
-"""A-R40.1: every planned box is the bound of the delivered collider under the planned rotation (host, dummy hulls).
+"""Every planned box is the bound of the delivered collider under the planned rotation (host, dummy hulls).
 
-R2.3 (PhysX SB-VRB s2026 put_banana_into_box, env 9): an orange turned 166 deg onto its rest was planned with its
+In PhysX SB-VRB s2026 put_banana_into_box, env 9, an orange turned 166 deg onto its rest was planned with its
 rotated extent box on the tray's top, so its collider (a rounded hull far inside the turned box's corners) started
-20 mm above the tray; on main 99 of the 340 R4.3 twin cells planned objects this way (up to 51 mm in the air) or with a
+20 mm above the tray; on main 99 of the 340 twin cells planned objects this way (up to 51 mm in the air) or with a
 proud hull 1.2 mm into the counter. ``realm.environments.collider_hull.planned_z`` is the one rule, read by
 ``ObjectSpec.height`` / ``bottom`` / ``rest_bottom_at`` and ``tooling.physics.reset_geometry``; ``rest_authored``
 rests the twin's authored layout on it.
@@ -118,8 +118,8 @@ def _authored(o, bottom):
 
 
 def test_rest_authored_rests_riders_on_the_receivers_planned_top(hulls):
-    """The R2.3 layout on dummies: a tray on the table, a turned ball authored with its box on the tray, a cube on
-    the ball and a proud slab on the table. ``rest_authored`` (the AUTHORED stage's first rule) drops the ball
+    """The orange-on-tray layout of the module docstring on dummies: a tray on the table, a turned ball authored
+    with its box on the tray, a cube on the ball and a proud slab on the table. ``rest_authored`` (the AUTHORED stage's first rule) drops the ball
     onto the tray by its collider, the cube follows its holder, the slab rises; the tray and the main stay bit for
     bit; a second pass moves nothing."""
     tray = ObjectSpec(name="tray", role="target", kind="primitive", primitive={"shape": "cube"},
@@ -225,12 +225,11 @@ def test_an_unmeasured_object_falls_back_to_its_box_with_a_counted_warning(hulls
 
 
 # ------------------------------------------------------------------------------------------------
-# rest_poses.yaml is derived data (A-R41.1): generator output, never hand-edited
+# rest_poses.yaml is derived data: generator output, never hand-edited
 # ------------------------------------------------------------------------------------------------
 # The generator reads the USDs (usd-core and the asset root, about 11 min on 48 cores), so the full equality is its
 # own check, not a host test: the rest-pose generator's ``--check-fields`` (maintainer tool, not shipped)
-# compares every field the planner reads (PLANNER_FIELDS) row by row (2026-11-29: all 343 rows and the 3 skipped
-# equal; ``--check`` byte-compares the whole file and differs only in one review-only rest order).
+# compares every field the planner reads (PLANNER_FIELDS) row by row; ``--check`` byte-compares the whole file.
 PLANNER_FIELDS = ("extent", "hash", "colliders", "hull_gap_m", "com", "hull")
 
 

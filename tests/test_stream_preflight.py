@@ -1,4 +1,4 @@
-"""A46.2: the drivers plan a cell's whole evaluation stream before building a scene
+"""The drivers plan a cell's whole evaluation stream before building a scene
 (``realm.environments.stream_preflight``). The run then uses exactly the plans it used before (the preflight draws
 from a copy of the generator, or is the driver's own up-front plan), a rollout that cannot be laid out makes the
 cell ``UnplannableCell`` (not ``UnsupportedCell``), and a resumed run plans the full stream again. Host."""

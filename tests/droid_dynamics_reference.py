@@ -1,4 +1,4 @@
-"""The CPU MuJoCo reference of DROID's Coriolis term (moved from realm/robots/droid_control.py in P5c).
+"""The CPU MuJoCo reference of DROID's Coriolis term.
 
 Container only: needs ``mujoco``. The runtime computes the same term with ``TorchCoriolis``."""
 
@@ -16,9 +16,8 @@ PANDA_DIR = Path(__file__).resolve().parents[1] / "realm" / "robots"
 
 
 class DroidDynamics:
-    """DROID's Coriolis term on a CPU MuJoCo model of ``n`` independent welded Pandas (never stepped): the path the
-    runtime took until P5c-B (a readback and MuJoCo every tick), kept as the reference ``coriolis_rne`` is pinned
-    against (tests/test_droid_mujoco.py, tests/test_droid_torch.py, tests/golden/droid_coriolis.json).
+    """DROID's Coriolis term on a CPU MuJoCo model of ``n`` independent welded Pandas (never stepped): the
+    reference ``coriolis_rne`` is pinned against (tests/test_droid_mujoco.py, tests/test_droid_torch.py, tests/golden/droid_coriolis.json).
 
     Each copy's tree root is its own ``panda_link0``, so every env's RNE is bitwise the single-arm model's."""
 

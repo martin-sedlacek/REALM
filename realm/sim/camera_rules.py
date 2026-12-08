@@ -197,9 +197,8 @@ def blank_envs(images, stride: int = BLANK_CHECK_STRIDE) -> np.ndarray:
     flat = a.reshape(a.shape[0], -1)
     return np.flatnonzero(flat.max(axis=1) == flat.min(axis=1))
 
-#: An env whose views stay blank (every view, or one while its others render) for BLANK_FRAMES_S of sim time
-#: (``realm.environments.ladder``, next to the holds) over at least this many consecutive captures ends
-#: (``realm.wave.BLANK_FRAMES``): one glitch frame never ends an env.
+#: An env ends BLANK_FRAMES once a view stays blank for BLANK_FRAMES_S of sim time and at least this many
+#: consecutive captures, so one glitch frame never ends an env.
 MIN_BLANK_CAPTURES = 2
 
 
@@ -221,14 +220,11 @@ def check_views(views, renderer=None, stride: int = BLANK_CHECK_STRIDE, streaks=
 def check_blank(blank, renderer, num_envs: int, streaks=None, ended=None, t: float = 0.0) -> np.ndarray:
     """The (N,) envs whose views stayed blank too long: they end ``realm.wave.BLANK_FRAMES``, the wave goes on.
 
-    ``blank`` maps camera -> :func:`blank_envs` of the capture at sim time ``t`` (s). An env with a blank view (every
-    view, or one while its others render: the same rule) is tracked in ``streaks`` (owned by the caller across
-    captures, cleared at reset): blank since the last capture at which it was not, and how many captures in a row.
-    It is returned once that is BLANK_FRAMES_S of sim time and at least MIN_BLANK_CAPTURES captures: 30 captures when
-    every step renders at 15 Hz, the second blank capture under render on demand at 15 Hz with horizon 16. Raises
-    :class:`BlankFrameError` only when every checked env's every view is blank in one capture: the renderer failed
-    (RTX / OVRTX out of device memory hands back all-zero buffers). Envs in the (N,) ``ended`` mask (finished, held
-    or blown) are not checked; ``renderer`` labels the log lines."""
+    ``blank`` maps camera -> :func:`blank_envs` of the capture at sim time ``t`` (s). ``streaks`` (owned by the caller,
+    cleared at reset) records per env since when it has been blank and for how many captures; an env is returned once
+    that reaches BLANK_FRAMES_S and MIN_BLANK_CAPTURES. Raises :class:`BlankFrameError` when every checked env's every
+    view is blank in one capture (an out-of-memory renderer returns zeros). Envs in the (N,) ``ended`` mask are skipped.
+    """
     skip = set() if ended is None else set(np.flatnonzero(ended).tolist())
     checked = set(range(num_envs)) - skip
     blank = {camera: set(np.asarray(envs).tolist()) - skip for camera, envs in blank.items()}

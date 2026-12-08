@@ -410,7 +410,7 @@ def test_retired_switches_are_refused_loudly(name):
 
 
 def test_the_remaining_switches_are_diagnostics_or_need_a_policy_server():
-    "P4b (2026-11-17): every other switch became the default path or was removed."
+    "Every other switch became the default path or was removed."
     assert set(PERF_FLAGS) == {"profile", "sync_profile", "nvtx", "parallel_inference", "skip_finished_inference"}
     assert "always on" in RETIRED_PERF_FLAGS["ffmpeg_video"]
 

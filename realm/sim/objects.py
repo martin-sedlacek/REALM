@@ -157,11 +157,8 @@ def usd_spawner(spec: ObjectSpec, usd_path: str, preset: SimPreset, one_body: bo
 
 
 def normalizer_spawner(base, engine: str, material: dict | None = None, hints=()):
-    """``base``, then REALM's collision-API rule (``realm.sim.mass.resolve_collision_api_prims``: a collision API on
-    a non-gprim moves to its gprims, as ``finish_spawn`` does for rigid spawns), the mass rule on every link without an authored mass (``realm.sim.mass.apply_mass_rule``
-    ``unauthored_only``: the planner's ``masses.articulated_mass``; authored links keep theirs), ``material`` on every
-    collider (``realm.sim.materials.bind_material``, as ``finish_spawn`` binds it) and the spawn normaliser (for
-    spawns finish_spawn skips: articulated objects)."""
+    """``base``, then for spawns ``finish_spawn`` skips (articulated objects): the collision-API rule, the mass rule on
+    every link without an authored mass, ``material`` on every collider, and the spawn normaliser."""
 
     def spawn_fn(prim_path, spawn_cfg, *args, **kwargs):
         prim = base(prim_path, spawn_cfg, *args, **kwargs)
@@ -186,9 +183,8 @@ def normalizer_spawner(base, engine: str, material: dict | None = None, hints=()
 def collider_rules_spawner(base, precise: bool, newton: bool, grasped: bool = False, hints=(),
                            support: dict | None = None, material: dict | None = None,
                            receiver_dt: float | None = None):
-    """``base`` (a ``UsdFileCfg.func``), then REALM's collider default and the spawn normaliser via ``finish_spawn``;
-    ``support``: the spawn is a robot's static support, reduced by this rule (``reduce_support_hulls``);
-    ``material``: the spawn's declared physics material (its class, or a support's), bound on every collider."""
+    """``base`` (a ``UsdFileCfg.func``), then the collider default and the spawn normaliser via ``finish_spawn``;
+    ``support``: a robot's static support rule; ``material``: the declared physics material for every collider."""
     func = finish_spawn(base, engine="newton" if newton else "physx", precise=precise, grasped=grasped,
                         hints=hints, support=support, material=material, receiver_dt=receiver_dt)
     func._realm_collider_rules = ColliderRulesSpawn(base, precise, newton, grasped, hints, material)

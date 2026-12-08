@@ -1,4 +1,4 @@
-"""A scripted environment for the wave loop (``WaveEnv`` in wiki/Code-Quality-Plan.md, Target structure)."""
+"""A scripted environment for the wave loop."""
 from __future__ import annotations
 
 import numpy as np

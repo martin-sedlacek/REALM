@@ -1,5 +1,4 @@
-"""The one engine layout, host only: every function P6 stage 1 merged equals its retired body exactly on the same
-inputs."""
+"""The one engine layout, host only: every merged function equals its retired body exactly on the same inputs."""
 from __future__ import annotations
 
 from pathlib import Path

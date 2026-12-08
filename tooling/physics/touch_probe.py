@@ -3,19 +3,11 @@
     ./scripts/run_apptainer.sh python -u -m tooling.physics.touch_probe --task put_green_block_into_bowl \
         --kind SB-VRB --sim_preset physx --num_envs 8 --seed 1234 --checks table,press --require_contact --out <dir>
 
-Per env, after reset, the closed hand's tips are pressed 3 cm into a surface from 5 cm above: ``table`` the bare
-support beside the main object, ``press`` the top of the main object's AABB (then the target's, when the task has
-one; a container's verdict is not meaningful: the tips enter its cavity). A surface the robot collides with stops
-the tips (``penetration_m`` about 0, or a contact force); one it does not lets them reach the command (about 3 cm,
-0 N). ``--require_contact`` exits non-zero unless the support and the main collide in every env.
-
-Further checks: ``push`` (a slow side push of the main: its displacement), ``drop`` (a distractor dropped onto the
-main: object-object contact), ``cycle`` (the gripper opened and closed in free space: self-contact steps and the
-gripper's range per env, the self-contact unit's exclusion), ``census`` (per env, the main's and the robot's
-colliders, collision groups and filtered-pairs targets on the stage), ``swap`` / ``swapinv`` (each env's main moved to the
-env the PhysX world-order rule of Q-R26 pairs it with, or its inverse, then pressed: which direction a robot-to-scene
-mix-up runs; the B1 diagnostic for a new image). Writes ``touch__<cell>.json``; prints
-``TOUCH <cell> ok | FAIL <check>:[envs] | error``. Tooling only.
+Per env, the closed hand's tips are pressed from 5 cm above to 3 cm into a surface (``table``: the bare support;
+``press``: the top of the main object, then the target). A colliding surface stops the tips (penetration ~0 or a
+contact force); a non-colliding one lets them reach ~3 cm at 0 N. ``--require_contact`` fails unless the support and
+the main collide in every env. Other checks: ``push``, ``drop``, ``cycle``, ``census`` and ``swap`` / ``swapinv`` (mains
+moved by :func:`world_order`). Writes ``touch__<cell>.json`` and prints ``TOUCH <cell> ok | FAIL <check>:[envs] | error``.
 """
 from __future__ import annotations
 
@@ -64,8 +56,7 @@ def pad_midpoint(run):
 
 
 class Run:
-    """One wave: steps the env with EE commands (env frame) and records every control step. ``drawer``: the object read
-    every step (:class:`MainBody`: ``read()``, ``ROW`` and ``finite(state)``)."""
+    """One wave stepped with env-frame EE commands, recording every control step; ``drawer``: an object read each step."""
 
     def __init__(self, env, drawer):
         from scipy.spatial.transform import Rotation
@@ -176,9 +167,7 @@ def press_down(run, top, read_force, read_position, name) -> dict:
 
 
 def push_side(run, centre, half_x, read_force, read_position, step_m=0.001) -> dict:
-    """The closed hand's tips driven slowly (``step_m`` per control step) along +x (away from the robot) from 5 cm short
-    of the main object's near face to 2 cm past its centre, at the centre's height: the main's displacement and the
-    peak contact force. A collision pushes the body (moved ~ the overrun) or stops the tips; none leaves it unmoved."""
+    """Push the main object slowly along +x with the closed tips: its displacement and the peak contact force."""
     up = np.array([0.0, 0.0, 1.0])
     ex = np.array([1.0, 0.0, 0.0])
     tips = pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
@@ -202,8 +191,7 @@ def push_side(run, centre, half_x, read_force, read_position, step_m=0.001) -> d
 
 
 def drop_onto(env, name, top, height=0.10, settle_steps=45, step=None) -> dict:
-    """Engine pose write: ``name`` (a free body of every env) placed ``height`` above ``top`` (N, 3, env frame) at rest,
-    then ``settle_steps`` control steps; its root z before and after, and the after minus the main's top."""
+    """Place free body ``name`` ``height`` above ``top`` (N, 3) at rest and settle; its root z before and after."""
     import torch
 
     from realm.sim.arrays import N as host
@@ -229,9 +217,7 @@ def drop_onto(env, name, top, height=0.10, settle_steps=45, step=None) -> dict:
 
 
 def robot_group_census(env) -> list:
-    """Per env, every collider of the robot and of the main object on the stage, traversed WITH instance proxies:
-    whether it is an instance proxy, its prototype, and which collision groups' collections include it
-    (UsdCollectionAPI membership query, the rule PhysX's parser applies). A collider no group includes is ungrouped."""
+    """Per env, every robot and main-object collider (through instance proxies) with the collision groups that include it."""
     import omni.usd
     from pxr import Usd, UsdPhysics
 
@@ -267,8 +253,7 @@ def robot_group_census(env) -> list:
 
 
 def filtered_pairs_census(env) -> list:
-    """Per env, every UsdPhysics.FilteredPairsAPI and every joint body relationship under the robot: how many targets
-    point inside that env's own robot, into another env (which), or nowhere (a missing prim)."""
+    """Per env, where the robot's FilteredPairsAPI and joint body targets point: own env, another env, or nowhere."""
     import re
 
     import omni.usd
@@ -329,10 +314,8 @@ def robot_finger_census(env) -> list:
 
 
 def collider_census(env, name) -> list:
-    """Per env, ``name``'s colliders as the stage and the PhysX view hold them: every prim under the env's object with
-    a CollisionAPI (enabled, approximation, SDF / convex APIs, contact / rest offset), and the view's instance row
-    (prim path, contact / rest offsets per shape). Simulation filter words are not exposed by Isaac Lab or the PhysX
-    tensor API; the collision-group membership (UsdPhysics.CollisionGroup includes) stands in for them."""
+    """Per env, ``name``'s colliders on the stage and in the PhysX view (offsets per shape); collision-group
+    membership stands in for the filter words, which neither Isaac Lab nor PhysX's tensor API exposes."""
     import omni.usd
     from pxr import Usd, UsdPhysics
 
@@ -379,9 +362,7 @@ def collider_census(env, name) -> list:
 
 
 def gripper_cycle(run, cycles: int = 2) -> dict:
-    """NOTE 106.2: the gripper opened and closed ``cycles`` times in free space; per env the steps with robot
-    self-contact (the self-contact sensor, every robot body pair outside the adjacent and filtered ones) and the
-    gripper joint's range. The self-contact unit's exclusion holds when no env reports any self-contact step."""
+    """Open and close the gripper ``cycles`` times in free space; per env the self-contact steps and the gripper range."""
     start = len(run.rows)
     for _ in range(cycles):
         run.hold(15, "cycle_open", grip=1.0)
@@ -398,10 +379,7 @@ RESTS_ON_SUPPORT_M = 0.05
 
 
 def support_top(plan, main_low) -> np.ndarray | None:
-    """(N,) the support's top z per env under the main object, or None when the main does not rest on a support.
-    The plan's ``surface`` object's top where its extent is known; else the main's AABB bottom (it rests on the
-    support). A wall-mounted main (task type ``push``: the light switch) or one whose bottom is more than
-    ``RESTS_ON_SUPPORT_M`` above the known top rests on nothing the hand can press beside it."""
+    """(N,) the support's top z under the main object per env, or None when the main rests on no support (a wall switch)."""
     tops = []
     for spec, low in zip(plan.env_specs, np.asarray(main_low, float)):
         if spec.task_type == "push":
@@ -439,8 +417,8 @@ def verdict_lines(stem, status) -> list:
 
 
 def world_order(layout) -> list:
-    """The PhysX replicator's world order of a heterogeneous wave (Q-R26 rule, host-fitted on six waves): one source env
-    per combination in first-seen order, then each combination's replicas, by combination."""
+    """The PhysX replicator's world order of a heterogeneous wave (host-fitted on six waves): one source env per
+    combination in first-seen order, then each combination's replicas."""
     groups = {}
     for env, k in enumerate(layout.env_layout):
         groups.setdefault(k, []).append(env)
@@ -449,9 +427,7 @@ def world_order(layout) -> list:
 
 
 def swap_mains(env, name, mapping) -> dict:
-    """Engine pose write: the main of env ``mapping[i]`` moved to env ``i``'s spot (same env-frame pose), every env at
-    once, at rest. If the robot of env i collides only with the scene of env ``mapping[i]``, every press then
-    collides; if the rule's direction is the inverse, the presses miss where ``mapping`` is not an involution."""
+    """Move the main of env ``mapping[i]`` to env ``i``'s spot in every env at once, at rest."""
     import torch
 
     from realm.sim.arrays import N as host

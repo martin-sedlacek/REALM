@@ -205,14 +205,14 @@ def test_nan_command_is_refused_by_the_native_mapper(solver_factory):
         _step(solver_factory(), RESET_Q, np.full(6, np.nan))
 
 
-#: The joint state the R3.1 unreachable-target replay (synthetic episode 900005, PhysX and Newton, 05e1ec59) was
+#: The joint state the unreachable-target replay (synthetic episode 900005, PhysX and Newton, 05e1ec59) was
 #: left in: 5 s at a target 1.2 m out along base x, then 3 s commanded back to the start pose, 248 mm short.
 STUCK_Q = np.array([0.0078, 0.6239, -0.0446, -0.3718, 0.0315, 1.0345, 0.773])
 SYNTHETIC_Q0 = np.array([0.0, -0.4, 0.0, -2.2, 0.0, 1.85, 0.785])
 
 
 def test_after_an_unreachable_target_the_arm_stays_pinned_at_the_joint4_keep_out(solver_factory):
-    """Inherited DROID behaviour, pinned (A-R38 b): from the stuck state the shipped solver does not return to the
+    """Inherited DROID behaviour, pinned: from the stuck state the shipped solver does not return to the
     reachable start pose. The Cartesian solve wants joint 4 to move +0.08 rad towards its upper limit, but joint 4 sits
     at the 0.3 rad keep-out (MIN_DISTANCE_FROM_JOINT_LIMIT), which allows ~0.002 rad that way; with joint 4 held the
     other six joints move the flange < 1 mm per step. So the QP's step is ~0 and the flange stays ~248 mm off for

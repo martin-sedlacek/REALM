@@ -1,9 +1,6 @@
-"""The Franka Panda as a DM Robotics MoMa robot arm, the model ``robot_ik_solver`` maps Cartesian velocities on.
+"""The Franka Panda as a DM Robotics MoMa ``RobotArm`` over ``franka/panda.xml``, the model ``robot_ik_solver`` uses.
 
-Implements the abstract members of ``dm_robotics.moma.models.robots.robot_arms.robot_arm.RobotArm`` (a dm_control
-``composer.Entity``: ``_build``, ``name``, ``joints``, ``actuators``, ``mjcf_model``, ``wrist_site`` and
-``set_joint_angles``) over ``franka/panda.xml``. The model is only posed, never stepped: the solver writes the live
-robot's joint state onto it and reads kinematics back.
+The model is only posed, never stepped: the solver writes the live joint state onto it and reads kinematics back.
 """
 from __future__ import annotations
 

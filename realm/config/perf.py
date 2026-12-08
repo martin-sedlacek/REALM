@@ -1,4 +1,4 @@
-"""Opt-in `--perf` switches, OFF unless named; none changes a plan (risks: wiki/Performance.md).
+"""Opt-in `--perf` switches, OFF unless named; none changes a plan.
 
 Risk if wrong on the GPU: `medium` can shift an image, a timing or an artifact; `high` can change results
 and must be A/B-verified before any benchmark use.

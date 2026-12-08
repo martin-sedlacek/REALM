@@ -1,7 +1,6 @@
 """Host-side unit checks on realm/rollout.py: camera selection, gripper convention, render schedule.
 
-`realm.rollout` is host-importable in 2.0 (numpy + scipy), so what used to need the container is a
-plain pytest module now.
+`realm.rollout` imports only numpy + scipy, so this runs on the host.
 
 1. `wants_base_im_second` selects the SECOND exterior camera for the drawer task types only, and
    never when the second image is absent -- the openpi adapter resizes whatever it is handed, so

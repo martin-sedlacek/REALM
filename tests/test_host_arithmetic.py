@@ -1,4 +1,4 @@
-"""Plans are the same bits on every host: plan-building math goes through ``realm/plan_math.py`` (planner decision A40).
+"""Plans are the same bits on every host: plan-building math goes through ``realm/plan_math.py``.
 
 numpy picks CPU-specific code at load time (OpenBLAS SkylakeX vs Haswell kernels; numpy's own AVX-512 ``exp`` /
 ``log`` instead of libm), so a plan value computed with ``np.linalg``, a long BLAS product or a SIMD-dispatched ufunc

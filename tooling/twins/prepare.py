@@ -3,31 +3,11 @@
     uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare --asset-root DIR [--tasks TASK ...]
     options: --check-only (fetch and build nothing) --reference ROOT (compare pixels against another root)
 
-The ten twin stages (``realm/config/stages/twin_<task>.yaml``) reference a panorama ``hdri:twin__<task>``, a room
-proxy ``${REALM_ASSET_ROOT}/twins/<task>/room_proxy.usda`` and furniture ``${REALM_ASSET_ROOT}/twins/<task>/*.usda``.
-All three are generated: this step downloads their sources, checks each against its SHA-256 in
-:data:`SOURCES`, and writes into ``DIR`` (the root the run's ``REALM_ASSET_ROOT`` names):
-
-  realm/assets/third_party/polyhaven_ldr/<name>.jpg     Poly Haven tonemapped panorama (CC0), as downloaded
-  realm/assets/third_party/droid_hdri/twin__<task>.jpg  that panorama at 4096 x 2048 (background hdri:twin__<task>)
-  twins/sources/<package>/<file>                           SimReady tile textures (CC-BY-4.0), as downloaded (or
-                                                           copied from a fetched package under simready/)
-  twins/<task>/<piece>.usda + textures/                    the furniture (tooling/twins/furniture.py)
-  twins/<task>/room_proxy.usda                             the panorama room (realm.sim.background_usd)
-
-What is built comes from :data:`RECIPE`, which the REALM twin builder (maintainer tool, not shipped) writes beside
-the stage configs (the builder, size, options and materials of every piece; the room each panorama is projected on);
-the builder writes its own assets through this module, so both build the same bytes. Each output is then compared with
-:data:`DIGESTS` (the SHA-256 of the files this commit builds) and reported per file: ``equal``, ``differs`` or
-``missing``. With ``--reference ROOT`` (another asset root, e.g. one built by an earlier version) each file is
-compared with ROOT's copy instead, and a file whose bytes differ can still pass: ``within bound (max abs diff N)``
-for an image whose pixels are within :data:`PIXEL_BOUND` of it, ``same content`` for a USD file whose prims and
-values are its, written in another order. The exit status is 1 unless every file passes.
-
-Reproducibility: the USD files are text written by OpenUSD (``usd-core``, pinned above); the images are written by
-Pillow (pinned by ``uv.lock``: 12.3.0) -- a Lanczos resize and a quality-95 JPEG for the panoramas, a float32 tint
-and a PNG for the tinted albedos. Pillow 10.4 to 12.3 gave the same bytes; another encoder is what ``--reference``
-and the pixel bound are for.
+Downloads each twin's panorama and SimReady tile textures (checked against :data:`SOURCES`), and writes under ``DIR``
+the panoramas, the furniture (``tooling/twins/furniture.py``) and the room proxies from :data:`RECIPE`. Each output is
+compared with :data:`DIGESTS` (``equal`` / ``differs`` / ``missing``), or with ``--reference ROOT`` also ``within
+bound`` (pixels within :data:`PIXEL_BOUND`) or ``same content`` (USD in another order). Exit 1 unless every file
+passes. Images depend on the Pillow version pinned in ``uv.lock``.
 """
 from __future__ import annotations
 
@@ -92,9 +72,8 @@ def _urlopen(url: str) -> bytes:
 
 
 def download(url: str, dest: Path, sha256: str, opener=None, local=None) -> str:
-    """``dest`` holding the file at ``url`` whose SHA-256 is ``sha256``: "present" when it already does, "copied"
-    from ``local`` (the same file already on disk, e.g. in a fetched SimReady package) when that has the hash,
-    else "downloaded". A download with another hash is refused and nothing is written."""
+    """Ensure ``dest`` holds the file at ``url`` with SHA-256 ``sha256``: "present", "copied" from ``local`` or
+    "downloaded"; a download with another hash is refused."""
     dest = Path(dest)
     if dest.is_file() and sha256_file(dest) == sha256:
         return "present"
@@ -182,8 +161,7 @@ def build_piece(piece: dict, out_dir: Path, tiles: dict) -> dict:
 
 
 def panorama(src, yaw_deg: float, out) -> Path:
-    """The panorama ``src`` at :data:`PANORAMA_SIZE` (Lanczos), turned by ``yaw_deg`` (left positive), as a
-    quality-:data:`JPEG_QUALITY` JPEG at ``out``."""
+    """The panorama ``src`` at :data:`PANORAMA_SIZE`, turned by ``yaw_deg`` (left positive), as a JPEG at ``out``."""
     import numpy as np
     from PIL import Image
 
@@ -196,8 +174,7 @@ def panorama(src, yaw_deg: float, out) -> Path:
 
 
 def build_task(task: str, entry: dict, root, tiles: dict) -> None:
-    """Write a twin's furniture, panorama and room proxy under ``root`` from its recipe ``entry`` (the panorama's
-    source and the tile textures already fetched)."""
+    """Write a twin's furniture, panorama and room proxy under ``root`` from its recipe ``entry``."""
     root, out_dir = Path(root), Path(root) / "twins" / task
     out_dir.mkdir(parents=True, exist_ok=True)
     for piece in entry["pieces"]:
@@ -237,8 +214,7 @@ TEXTURE_REF = re.compile(r"asset inputs:file = @(textures/[^@]+)@")
 
 
 def outputs(root, recipe: dict, tasks) -> list:
-    """Asset-root-relative paths of what ``tasks`` reference: the panorama, the room proxy, every piece and the
-    textures the written pieces name."""
+    """Asset-root-relative paths of what ``tasks`` reference: panorama, room proxy, pieces and their textures."""
     root, out = Path(root), []
     for task in tasks:
         entry = recipe[task]
@@ -273,10 +249,8 @@ def native_extent(path):
 
 
 def compare(root, rel: str, sha256, reference=None, bound: int = PIXEL_BOUND, content=None) -> tuple:
-    """(status, detail) of ``root/rel``: against its recorded ``sha256`` (None: not recorded) and, for a USD file,
-    its recorded ``content`` hash; or with ``reference`` against ``reference/rel``. "equal"; "same content" (a USD
-    file whose prims and values are the recorded or reference ones, written in another order); against a reference
-    also "within bound" (an image whose pixels are within ``bound`` of it); else "differs", or "missing"."""
+    """(status, detail) of ``root/rel`` against its recorded hashes or, with ``reference``, ``reference/rel``:
+    "equal", "same content", "within bound", "differs" or "missing"."""
     path = Path(root) / rel
     if not path.is_file():
         return "missing", ""
@@ -318,8 +292,7 @@ def compare(root, rel: str, sha256, reference=None, bound: int = PIXEL_BOUND, co
 
 
 def check(root, tasks, recipe=None, digests=None, reference=None, bound: int = PIXEL_BOUND, content=None) -> list:
-    """[(path, status, detail)] for every output of ``tasks`` and every recorded digest of theirs. A furniture
-    piece whose size is not the recipe's says so (``native_extent X, configs Y``)."""
+    """[(path, status, detail)] for every output and recorded digest of ``tasks``, including size mismatches."""
     recipe = recipe or load_recipe()
     digests = load_digests() if digests is None else digests
     content = load_content() if content is None else content
@@ -353,8 +326,7 @@ def report(rows) -> bool:
 
 
 def record(reference, tasks, recipe=None, path=DIGESTS, content_hash=None) -> dict:
-    """Write :data:`DIGESTS` from the outputs of ``tasks`` as they are in ``reference`` (a root this commit
-    prepared): every file's SHA-256 and every USD file's content hash (needs pxr)."""
+    """Write :data:`DIGESTS` from the outputs of ``tasks`` in ``reference`` (file and USD content hashes; needs pxr)."""
     recipe = recipe or load_recipe()
     files, content = load_digests(path), load_content(path)
     for rel in outputs(reference, recipe, tasks):

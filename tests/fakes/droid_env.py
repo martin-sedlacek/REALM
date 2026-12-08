@@ -11,7 +11,7 @@ behind the rebind snapshot, the timer scopes (``Timings`` with its range hooks r
 inputs are recorded; it answers with a fixed function of them). Every ``sim.step`` moves the fake robot and objects by
 a fixed increment, so each substep reads, and writes, different values.
 
-Host independence (NOTE 78): the float32 values the env writes come from the stand-in ``torch``, whose matmul and
+Host independence: the float32 values the env writes come from the stand-in ``torch``, whose matmul and
 trigonometry are computed here on IEEE elementwise operations and the C library (no BLAS, no SIMD-dispatched
 transcendental), so they are the same bits on every x86 host; float64 values are rounded before they are hashed
 (``sim_data.DIGEST_DECIMALS``).

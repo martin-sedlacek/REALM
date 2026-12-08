@@ -180,7 +180,7 @@ def _evaluate_droid(config):
     request = PlanRequest(task_cfg_path, perturbation, config.num_envs, rng, catalog=catalog, config_root=config_root,
                           robot=config.robot, multi_view=config.cameras.multi_view, control=config.control,
                           seed=config.seed, full_res=config.render.full_res)
-    # A46.2: the whole stream, on a copy of the generator (the run's draws are untouched), before any scene exists
+    # Preflight the whole stream, on a copy of the generator (the run's draws are untouched), before any scene exists
     preflight = replace(request, rng=copy.deepcopy(rng))
     plan_stream(lambda ids: build_plan(replace(preflight, num_envs=len(ids), run_ids=ids)),
                 wave_partition(config.repeats, config.num_envs), cell=f"{config.robot}/{task}/{perturbation}",

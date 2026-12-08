@@ -161,11 +161,9 @@ def select_simready_variants(prim, family) -> list:
 
 
 def reduce_support_hulls(prim, rule: dict) -> int:
-    """A robot's static support, one rule for both engines: each enabled mesh collider becomes the fitted pieces of
-    :func:`support_hulls` (``rule``: the robot definition's ``support``; the shipped derived file when its key matches,
-    else the collider cache, else built by single-threaded CoACD in a child process), authored
-    as ``convexHull`` meshes beside it (hull limit = the piece's own vertex count for each engine; material bindings
-    copied), and the original collider is disabled. Build-time only: the composed stage, never the asset."""
+    """A robot's static support, both engines: each enabled mesh collider is replaced by the fitted pieces of
+    :func:`support_hulls`, authored beside it as ``convexHull`` meshes (material bindings copied), and disabled.
+    Composed stage only, never the asset."""
     started = time.perf_counter()
     paths = [part.GetPath() for part in mesh_colliders(prim)]
     _editable(prim, paths)
@@ -269,12 +267,8 @@ def apply_thin_floor_rule(prim, *, engine: str, dt: float) -> dict | None:
 def finish_spawn(base, *, engine: str, precise: bool = False, grasped: bool = False, hints=(),
                  support: dict | None = None, material: dict | None = None, receiver_dt: float | None = None):
     """``base``, then every spawn rule in order: collision API placement, collider rules, thin floor, support hulls,
-    material, normaliser.
-    ``material``: the spawn's REALM-declared physics material (``RigidBodyMaterialCfg`` keywords: an object's class,
-    ``realm.assets.contact_material``, or a support's declared one), bound on every collider after the collider
-    rules (``realm.sim.materials.bind_material``). ``receiver_dt``: the spawn is a placement receiver of a scene stepped
-    at this physics dt; the thin-floor rule (``realm.sim.colliders.thin_floor``) runs after the collider rules (PhysX
-    authors the offset; Newton reads the same measurement and authors nothing)."""
+    material, normaliser. ``material``: the declared physics material (``RigidBodyMaterialCfg`` keywords) bound on
+    every collider; ``receiver_dt``: the physics dt of a placement receiver's scene, for the thin-floor rule."""
     if engine == "newton":
         newton_decomposition_filter()
 
@@ -285,7 +279,7 @@ def finish_spawn(base, *, engine: str, precise: bool = False, grasped: bool = Fa
             print(f"colliders: {prim.GetPath()} collision API on a non-gprim moved to its gprims {resolved}", flush=True)
         changed = apply_collider_rules(prim, engine=engine, precise=precise, static=is_static_spawn(spawn_cfg),
                                        grasped=grasped, hints=hints)
-        if receiver_dt is not None:  # a placement receiver: the thin-floor contact offset (A-R43)
+        if receiver_dt is not None:  # a placement receiver: the thin-floor contact offset
             rule = apply_thin_floor_rule(prim, engine=engine, dt=receiver_dt)
             if rule is not None:
                 print(f"colliders: {prim.GetPath()} thin floor {rule['thickness'] * 1000:.2f} mm: contact offset "

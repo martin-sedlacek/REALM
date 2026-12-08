@@ -1,10 +1,9 @@
 """The 1.x per-env ladder (``TaskProgression``) as a view of one ``WaveScorer`` row, and ``snapshot_from_states``: a
 DROID ``Snapshot`` stacked from ``EnvState``s.
 
-Commit 6 of d2 (planner A37.3, the 1.x facades) removed both from ``realm``: the DROID driver reads the wave scorer
-through ``env_logic.DroidWaveLogic``'s per-env reads. The tests that compare the one scorer with the legacy ladders of
-main 91ca724 env by env keep them here, with the behaviour ``realm/environments/task_progression.py`` and
-``Snapshot.from_states`` had at da2c93b.
+Neither is in ``realm`` any more (the DROID driver reads the wave scorer through ``env_logic.DroidWaveLogic``'s
+per-env reads). The tests that compare the one scorer with the legacy ladders of main 91ca724 env by env keep them
+here, with the behaviour ``realm/environments/task_progression.py`` and ``Snapshot.from_states`` had at da2c93b.
 """
 from __future__ import annotations
 
@@ -54,7 +53,7 @@ def snapshot_from_states(states: Sequence[EnvState], main: str, target: str | No
 
 
 def row_reset(wave: WaveScorer, snapshot, rows, clear: bool = True) -> None:
-    """``WaveScorer.reset`` of the envs ``rows`` only, as it was until d2's commit 6: their ladders and memory cleared
+    """The legacy ``WaveScorer.reset`` of the envs ``rows`` only: their ladders and memory cleared
     (unless not ``clear``), then their references captured from ``snapshot`` (a one-env snapshot feeds each)."""
     for g, (group, key, scorer) in enumerate(wave.groups):
         local = [wave.where[env][1] for env in rows if wave.where[env][0] == g]
@@ -78,7 +77,7 @@ def row_reset(wave: WaveScorer, snapshot, rows, clear: bool = True) -> None:
 
 def row_check(wave: WaveScorer, stage: str, snapshot, env: int, own: bool = False) -> bool:
     """``stage`` on a one-env ``snapshot`` against env ``env``'s memory, which it does not change (``own``: a one-env
-    wave's own memory, which PUSH updates): ``WaveScorer.check`` until d2's commit 6."""
+    wave's own memory, which PUSH updates): the legacy ``WaveScorer.check``."""
     (_, key, scorer), row = wave.groups[wave.where[env][0]], wave.where[env][1]
     ref = scorer.reference
     if not own:
@@ -245,7 +244,7 @@ class TaskProgression:
 
 
 def env_rows(env) -> list:
-    "A ``DroidWaveLogic``'s per-env ladders as row views of its scorer (what ``env._progress`` held before commit 6)."
+    "A ``DroidWaveLogic``'s per-env ladders as row views of its scorer (what the legacy ``env._progress`` held)."
     return [TaskProgression.row(env.scorer, i, main, target, observed=lambda: getattr(env, "_states", None))
             for i, (main, target) in enumerate(zip(env._main_names, env._target_names))]
 

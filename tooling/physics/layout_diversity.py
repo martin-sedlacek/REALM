@@ -1,18 +1,10 @@
-"""P8.4.4 layout diversity (host): how many different layouts do a cell's episodes see?
+"""Layout diversity (host): how many different layouts do a cell's episodes see?
 
     uv run python -m tooling.physics.layout_diversity --out tmp/p8/layout_diversity [--jobs 6] [--repeats 25]
 
-Two samples per robot x task x kind of the twin matrix:
-
-* ``matrix``: the twin matrix's seeds (``twin_matrix.SEEDS``, run id 0 each), the plans the goldens pin;
-* ``eval``: one evaluation stream as ``realm.eval`` / ``realm.shared_eval`` plan it: one generator seeded with
-  ``DEFAULT_SEED``, ``--repeats`` rollouts in order (run ids 0..R-1). Every env draws its own task stream from
-  that generator (``planner.build_plan``: one draw per env), so planning one env per call gives the plans a wave
-  of any width gives (asserted for DROID on the first wave by ``tests/test_layout_diversity.py``).
-
-Per sample: distinct layout hashes (:func:`layout_digest`: the env spec without its run id and notes), distinct
-main-object poses (position rounded to 1 mm, orientation to 1e-3), and the minimum pairwise main-object
-translation (m) and rotation (deg) over the episodes. Writes ``<out>.json`` and ``<out>.md``.
+Per robot x task x kind, two samples: the twin matrix's seeds (``matrix``) and one evaluation stream of ``--repeats``
+rollouts from ``DEFAULT_SEED`` (``eval``). Reports distinct layouts, distinct main-object poses and the closest pair of
+main poses. Writes ``<out>.json`` and ``<out>.md``.
 """
 from __future__ import annotations
 
@@ -67,8 +59,7 @@ def diversity(env_specs: list) -> dict:
 
 
 def plan_one(robot, task, kind, rng, run_id, seed) -> dict:
-    """The one-env plan dict of the cell, run ``run_id``, drawn from ``rng`` as the robot's evaluation driver does
-    (DROID: ``ScenePlan.to_dict``; the planner itself, so a parked task plans too)."""
+    """The one-env plan dict of the cell for ``run_id``, drawn from ``rng`` as the evaluation driver does."""
     from realm.environments.planner import build_plan, default_background
     from tooling.common import twin_config
 

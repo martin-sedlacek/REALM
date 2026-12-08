@@ -1,11 +1,9 @@
 """Newton's importer on REALM's CoACD route (realm/sim/colliders/newton_coacd.py), installed once per Newton process.
 
-``coacd.run_coacd`` becomes :func:`realm.sim.colliders.newton_coacd.run_filtered` (one-thread child processes, cached),
-and ``ModelBuilder.approximate_meshes(method="coacd")`` (newton 1.6.1 ``_src/sim/builder.py:8248``) first builds the
-batch's components in a pool of such children (:func:`realm.sim.colliders.newton_coacd.prefetch`), so the importer's
-own calls read them from the cache in its order. Each component's hull test is in metres at its shape's scale: the
-batch is split by scale only when a component's test differs between its scales
-(:func:`realm.sim.colliders.newton_coacd.scale_groups`).
+``coacd.run_coacd`` becomes :func:`realm.sim.colliders.newton_coacd.run_filtered`, and
+``ModelBuilder.approximate_meshes(method="coacd")`` first prebuilds the batch's components in a pool
+(:func:`~realm.sim.colliders.newton_coacd.prefetch`). Hull tests are in metres at each shape's scale; a batch is split
+by scale only when a component's test differs between scales (:func:`~realm.sim.colliders.newton_coacd.scale_groups`).
 """
 from __future__ import annotations
 
