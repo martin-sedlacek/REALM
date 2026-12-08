@@ -73,6 +73,8 @@ def _views_only(counts, drop=("Observation.member", "stage_flags")):
 #: ``task_progression`` once, not twice. Since d3 (A36) DROID reads status (``check_collisions``,
 #: ``check_grasp_condition``, ``get_ee_pose``) after the step, as the shared engine does: each of main's reads one
 #: tick later (none at the reset state, one at each env's last step), the same count per env.
+#: Since 1.5.0 (upstream issue #52) a grasp ends after GRASP_RELEASE_STEPS misses in a row, so the placement read at a
+#: grasp's end comes two steps later (steps 8 and 9, not 6 and 7), the same count.
 REFERENCE = {
     'droid_blind': {
         0: {"Observation.member": 2, "object_poses": 2, "world2robot": 2},   # d3: no status read of the reset state
@@ -81,10 +83,10 @@ REFERENCE = {
         3: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         4: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
         5: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
-        6: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
-        7: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
-        8: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
-        9: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        6: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        7: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        8: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2, "is_placed_on_target": 1},
+        9: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
         10: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         11: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         12: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
@@ -108,10 +110,10 @@ REFERENCE = {
         3: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         4: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
         5: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
-        6: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
-        7: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
-        8: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
-        9: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        6: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        7: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
+        8: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2, "is_placed_on_target": 1},
+        9: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "is_placed_on_target": 1},
         10: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         11: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2},
         12: {"Observation.member": 2, "check_collisions": 2, "check_grasp_condition": 2, "get_ee_pose": 2, "world2robot": 2},
