@@ -135,7 +135,7 @@ class SceneLayout:
 
 def _assign(specs_per_env, signature, kind, split_varying=False):
     """Group per-env specs by name and signature into prototypes + per-env key maps. ``split_varying``: a name whose
-    spec varies across the wave gets one prototype per env (B1: every env its own variant's source on PhysX)."""
+    spec varies across the wave gets one prototype per env (on PhysX every env gets its own variant's source)."""
     varying = set()
     if split_varying:
         seen = {}
@@ -277,7 +277,7 @@ def reusable(built: ScenePlan, plan: ScenePlan, *, light_in_place: bool) -> bool
 
 
 def build_layout(plan: ScenePlan, split_varying: bool = False) -> SceneLayout:
-    """ScenePlan -> SceneLayout. Keys are unique across objects and lights. ``split_varying`` (PhysX, B1): an object
+    """ScenePlan -> SceneLayout. Keys are unique across objects and lights. ``split_varying`` (PhysX mixed waves): an object
     the wave varies gets one prototype per env, so no variant is replicated from another env's source; a uniform
     wave's layout is unchanged."""
     objects, env_object_keys = _assign([spec.objects for spec in plan.env_specs], object_signature, "object",
@@ -375,9 +375,9 @@ def world_compositions(layout: SceneLayout) -> tuple:
 
 
 def physx_world_order(layout: SceneLayout) -> list:
-    """The order in which a mixed PhysX wave's envs come out of Isaac Lab 47.2's clone (B1): one source env per
+    """The order in which a mixed PhysX wave's envs come out of Isaac Lab 47.2's clone: one source env per
     combination in first-seen order, then each combination's remaining envs. An env placed off its own index loses
-    every robot contact (B1). A uniform wave's order is the identity."""
+    every robot contact (Known-Issues: robot collision in mixed PhysX waves). A uniform wave's order is the identity."""
     groups: dict = {}
     for env, combination in enumerate(layout.env_layout):
         groups.setdefault(combination, []).append(env)
@@ -387,7 +387,7 @@ def physx_world_order(layout: SceneLayout) -> list:
 
 def multi_env_variants(layout: SceneLayout) -> list:
     """Keys of object prototypes that are a variant (their name has several prototypes) and span more than one env:
-    the B1 structure. ``build_layout(plan, split_varying=True)`` leaves none."""
+    that structure. ``build_layout(plan, split_varying=True)`` leaves none."""
     return [p.key for p in layout.objects if p.num_variants > 1 and len(p.env_ids) > 1]
 
 
@@ -406,8 +406,8 @@ def clone_plan_multi_env_variants(world_prototypes, world_prototype_starts, worl
     return sorted(a for a, envs in worlds_of.items() if 1 < len(envs) < n)
 
 
-def b1_exposed_envs(layout: SceneLayout) -> list:
-    "The envs ``physx_world_order`` places off their own index (B1's predicted robot-contact loss without the fix)."
+def contact_exposed_envs(layout: SceneLayout) -> list:
+    "The envs ``physx_world_order`` places off their own index (the predicted robot-contact loss without one prototype per env)."
     order = physx_world_order(layout)
     return [env for env in range(layout.num_envs) if order[env] != env]
 

@@ -43,15 +43,15 @@ cannot be placed is drawn again from the same stream (`PLACEMENT_TRIES`, noted i
 properties are read once as the baseline; every reset writes `mass = min(baseline x mass_scale, 2 kg)` per link,
 `inertia = baseline inertia x (mass / baseline mass)`, and joint stiffness, damping, friction, effort and velocity
 limits as baseline x factor (`realm/sim/hidden_physics.py`, both backends). The centre of mass, collider and
-surface friction are not changed. REALM 1.x drew the joint factors but never applied them (R1.2 change list).
-On the drawers (R1.5, PhysX, release reference): the end points stay openable but not always: `close_drawer`
+surface friction are not changed. REALM 1.x drew the joint factors but never applied them (change list).
+On the drawers (PhysX, release reference): the end points stay openable but not always: `close_drawer`
 8/8 at min, max and hard; `open_drawer` 8/8 at hard, 6/8 at max (the two misses slip on the bar and run into the
 EE controller's joint-limit keep-out at 86-90 % open) and 6/8 at min (the first close does not hold: on a drawer
 with little resistance the first pad pushes it away before the second closes; a reference grasp limit).
 
 **VB-POSE on the drawers.** The yaw is clipped to REALM 1.x's window. `open_drawer` VB-POSE needs a wrist
 reorientation: with the per-env wrist choice the reference opens 31/32 and 30/32 (seeds 1234, 2026), with a
-fixed wrist only 2/32 and 1/32 (R1.5); `close_drawer` VB-POSE 8/8.
+fixed wrist only 2/32 and 1/32; `close_drawer` VB-POSE 8/8.
 
 **Nouns.** The noun SB-NOUN, SB-VRB and VSB-NOBJ write into an instruction describes the rendered asset
 (`realm/assets/nouns.py`): a primitive's colour and shape ("white block"), a stand-in's catalogue noun, or a noun
@@ -60,15 +60,14 @@ beside "white cup"), clash; SB-NOUN promotes only distractors without a clash th
 and a clashing VSB-NOBJ replacement or SB-VRB receiver is drawn again once. V-SC can still add a distractor that
 shares the main or target noun.
 
-**Single-variant settings, in line with 1.x** (maintainer, 2026-11-28; R4.3,
-layout diversity). Two DROID cells draw one variant on purpose:
+**Single-variant settings, in line with 1.x.** Two DROID cells draw one variant on purpose:
 - `SB-NOUN` on `put_banana_into_box` and `stack_cubes` is one layout: each scene has one promotable distractor (the
   orange stands in the box; the two dice share "white block", ambiguous under the noun rule), so the setting always
   promotes the same object. Adding a candidate would need a twin edit or another noun rule; 1.x behaves the same.
 - `V-VIEW` on the drawers (`open_drawer`, `close_drawer`) is pinned to one camera pair, `DRAWER_V_VIEW_KEYS`, as
   1.x `v_view.py` did: the drawers' cameras are not drawn from the episode pool. `close_drawer` V-VIEW uses the pinned
   drawer camera pair and is the Default view at every seed, so the cell is declared `not_applicable`, never a pass.
-- `SB-NOUN` on the drawers keeps the 1.x draw (maintainer, 2026-12-06): the task's own drawer can be drawn (48 of 100
+- `SB-NOUN` on the drawers keeps the 1.x draw: the task's own drawer can be drawn (48 of 100
   seeds for `open_drawer`, 46 of 100 for `close_drawer`). A cell whose draw is the task's own drawer reproduces Default
   and is declared `not_applicable`, never a pass.
 
@@ -132,7 +131,7 @@ stages reached. Thresholds live in `realm/config/shared.py` and `realm/environme
 | LIFT_* | The lowest point risen and the object moved: LIFT_SLIGHT 1 cm / 5 cm, LIFT_LARGE 3 cm / 10 cm; with the grasp held |
 | ROTATED | Table-plane heading change > 1.1 rad, the object not tipped more than 20 deg from its reset attitude and released |
 | MOVE_CLOSE | Within 0.125 m of the target centre; for `put`, of the target's box |
-| PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame (Simulation truth) |
+| PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame |
 | Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold |
 | MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |
 | POUR | The held object's z axis more than 90 deg from up, its centre within 0.125 m of the target's in the table plane |
@@ -153,7 +152,6 @@ a movable object is one rigid body at its own prim on both backends (`layout.var
 never share a wave.
 
 ## Placement on the support
-<a id="placement-on-the-support-2026-11-10"></a>
 
 Layout legality is one ordered pipeline without random draws (`realm/environments/layout_rules.py`).
 
@@ -167,19 +165,18 @@ Layout legality is one ordered pipeline without random draws (`realm/environment
   spot at a 1 cm gap, with whatever stands on it, without a draw (`realm.common.placement.nearest_spot`).
 - **Resting on another object.** An object rests on the highest surface under its footprint; on an open container
   that is the container's measured floor plus 2 mm (`realm/config/objects/top_profiles.yaml`).
-- **Spawn height (the delivered collider, 2026-11-29).** What rests is the delivered collider, not the extent box:
+- **Spawn height (the delivered collider).** What rests is the delivered collider, not the extent box:
   a planned box's bottom and top are the bound, under the planned rotation, of the measured hull of the colliders
   both engines spawn (`realm/config/objects/rest_poses.yaml`, generated by the rest-pose generator (maintainer tool, not shipped),
   scaled to the planned size), wherever that differs from the turned extent box by more than 1 mm
   (`COLLIDER_BOUND_TOL_M`, `realm/environments/collider_hull.py`); the twin's authored layout is rested on it
   first (layout rule `collider_rest`). An unmeasured object keeps its extent box, with a counted warning.
-  Change list: spawn heights now rest the delivered collider; 1.x and earlier 2.0 trees dropped rest-turned objects
+  Change list: spawn heights now rest the delivered collider; 1.x dropped rest-turned objects
   by up to 51 mm (99 of the 340 DROID twin cells move, z only; REALM 1.5).
 
 History of each rule: archive.
 
 ## Object sampling
-<a id="shipped-categories-droid-domains-and-object-sampling-2026-11-12"></a>
 
 Object draws use the measured, pinned SimReady catalogue (`realm/config/objects/simready_catalog.yaml`, 227
 entries); an asset without measured geometry is never spawned. `simready_semantics.yaml` maps all 2,677 NVIDIA

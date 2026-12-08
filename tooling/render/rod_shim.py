@@ -242,7 +242,7 @@ def main(argv=None):
         return run(argv)
     import argparse
 
-    p = argparse.ArgumentParser(description="R3.4: on-demand frames against the every-step noise floor")
+    p = argparse.ArgumentParser(description="Render on demand: on-demand frames against the every-step noise floor")
     p.add_argument("compare")
     p.add_argument("--every", type=Path, required=True)
     p.add_argument("--every2", type=Path, required=True)

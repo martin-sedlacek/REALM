@@ -258,7 +258,7 @@ def _merge(results) -> list:
 def markdown(results) -> str:
     rows = _merge(results)
     ok = [r for r in rows if r["status"] == "ok"]
-    lines = ["# Drawer reset audit (R1.1)", "",
+    lines = ["# Drawer reset audit", "",
              f"{len(ok)} ready (task, setting) pairs, {sum(r['rollouts'] for r in ok)} rollouts (seeds "
              f"{sorted({s for r in ok for s in r['seeds']})}); {sum(r['violations'] for r in ok)} pairs over 1 mm, "
              f"{sum(r['excepted'] for r in ok)} excepted; stages credited at reset in "

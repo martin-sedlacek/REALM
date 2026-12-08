@@ -1,5 +1,5 @@
 """Scene-layout decisions the builder takes from a plan on the host: which objects are spawned as one
-merged rigid body and the contact-filter form that follows from it. The spawn itself is owed on a
+merged rigid body and the contact-filter form that follows from it. The spawn itself is tested on a
 GPU (realm.sim.scene_builder.spawn_usd_as_one_body)."""
 
 from __future__ import annotations

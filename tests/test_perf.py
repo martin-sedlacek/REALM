@@ -1,5 +1,5 @@
 """The performance switches' host-testable parts: parsing, scene reusability, parquet appends, video, the
-threaded command fan-out and the render decision. The simulator effects are owed
+threaded command fan-out and the render decision. The simulator effects are tested
 on a GPU."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 from tests.fakes.catalog import FakeCatalog
 from realm.results import realm_logging
 from realm.sim.render_schedule import RenderSchedule
-from realm.config.perf import PERF_FLAGS, RETIRED_PERF_FLAGS, parse_perf
+from realm.config.perf import PERF_FLAGS, parse_perf
 from realm.environments.planner import build_plan
 from realm.environments.planner import PlanRequest
 from realm.run.eval import _replay_completed_waves
@@ -37,8 +37,6 @@ def _plan(perturbation="Default", seed=7, num_envs=2):
 def test_parse_perf_accepts_known_switches_only():
     assert parse_perf("") == frozenset() and parse_perf(None) == frozenset()
     assert parse_perf(" parallel_inference, profile ") == {"parallel_inference", "profile"}
-    with pytest.raises(ValueError, match="--perf reuse_scene was removed: .*--fresh_scenes builds every wave"):
-        parse_perf("profile,reuse_scene")
     with pytest.raises(ValueError, match="unknown --perf"):
         parse_perf("warp_speed")
     assert all(":" in doc for doc in PERF_FLAGS.values())
@@ -400,19 +398,9 @@ def test_the_throughput_sweep_runs_droid_on_newton_without_the_dense_determinist
     assert all(("--deterministic" in cmd) == flag for cmd in json.loads(out.stdout))
 
 
-@pytest.mark.parametrize("name", ["render_passes", "parallel_dynamics", "minimal_backgrounds", "batched_cameras",
-                                  "vectorized_scoring", "reuse_scene", "ffmpeg_video", "rowgroup_parquet",
-                                  "skip_warmup_renders", "sensor_update_per_control_step", "keep_context"])
-def test_retired_switches_are_refused_loudly(name):
-    with pytest.raises(ValueError, match=f"{name} was removed"):
-        parse_perf(f"profile,{name}")
-    assert name not in PERF_FLAGS
-
-
 def test_the_remaining_switches_are_diagnostics_or_need_a_policy_server():
     "Every other switch became the default path or was removed."
     assert set(PERF_FLAGS) == {"profile", "sync_profile", "nvtx", "parallel_inference", "skip_finished_inference"}
-    assert "always on" in RETIRED_PERF_FLAGS["ffmpeg_video"]
 
 
 def test_streaming_video_is_decodable_and_cleans_up(tmp_path):

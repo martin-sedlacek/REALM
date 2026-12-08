@@ -4,11 +4,10 @@
 | --- | --- |
 | Published paper tables | `v0.1.1`, OmniGibson 1.1.1-era release |
 | Last OmniGibson 3.9.1 line | `v1.0.0` |
-| Current Isaac Lab experiments | Same 2.5 source/configuration, assets, seed and execution settings |
+| Isaac Lab (DROID) | `v1.5.0`, with its assets, seed and execution settings |
 
-These are different measurements. The port changes physics, renderer, objects, stage and robot.
-Do not pool paper, 1.x or different 2.x releases. Original scope remains incomplete;
-see Benchmark parity.
+These are different measurements: 1.5 changes the physics engine, renderer, objects, stages and robot model.
+Do not pool results across these versions.
 
 ## Paper results
 
@@ -57,9 +56,8 @@ commit boundary; old runs without manifests require fresh cells.
 
 ### Plans do not depend on the host CPU
 
-Comparisons run on a node during the week of 2026-11-16, before the fix, were like for like: BASE and NEW were planned
-on the same node, so both used the node's plans (<= 47 ulp from login's in a reset posture, identical discrete
-decisions).
+Plan-building arithmetic goes through `realm/common/plan_math.py` (no BLAS or SIMD ufuncs on a plan value), so a
+seed plans the same bits on every x86-64 host; `tests/test_host_arithmetic.py` guards it.
 
 ## Record every experiment
 
@@ -115,10 +113,7 @@ videos and contacts. Numerical trajectory equality cannot establish image equiva
 
 ## Version boundaries
 
-`VERSION` (2.5.9) is the release source of truth and is recorded in every plan. Intentional changes
-to the measurement (predicates, asset extents, catalogue membership, random draws) need review;
-VERSION bumps are parked by the maintainer, so record the source identity of every run.
+`VERSION` (1.5.0) is the release source of truth and is recorded in every plan. Intentional changes
+to the measurement (predicates, asset extents, catalogue membership, random draws) need review
+and a VERSION bump; record the source identity of every run.
 
-- **2.4:** back wall/switch support, corrected grasp closure, expanded metrics/failure schema.
-
-Record source identity even when VERSION is unchanged.

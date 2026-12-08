@@ -118,5 +118,5 @@ REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm validate
 ```
 
 Then run the [Quickstart](Quick-Start.md) rollout on a GPU node. A debug rollout checks the plumbing, not task
-success or physical fidelity; the maintainer's acceptance gates are in the
-verification protocol.
+success or physical fidelity; the release's validation is
+summarised in the [release notes](Release-Notes.md#validation).

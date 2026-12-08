@@ -152,14 +152,14 @@ SUITE = {
     "test_light_body_plan": _pytest("tests/test_light_body_plan.py",
                                     "Nothing planned on or within toppling reach of a body under 1/50 of its mass."),
     "test_collider_bounds": _pytest("tests/test_collider_bounds.py",
-                                    "A-R40.1: planned boxes are the delivered collider's bound under the planned "
+                                    "planned boxes are the delivered collider's bound under the planned "
                                     "rotation (placement and reset_geometry), on dummy hulls."),
     "test_layout_rules": _pytest("tests/test_layout_rules.py",
                                  "plan layout rules on tiny specs: nearest-free moves, notes, and the pinned LAYOUT_RULES order."),
     "test_sb_noun_drawer_joint": _pytest("tests/test_sb_noun_drawer_joint.py",
                                          "SB-NOUN drawers: each env's prototype, handle joint and scored openness follow the plan's joint."),
-    "test_b1_world_order": _pytest("tests/test_b1_world_order.py",
-                                   "B1: the mixed-wave PhysX world-order predictor names exactly the envs 11 GPU cells measured as exposed."),
+    "test_mixed_wave_order": _pytest("tests/test_mixed_wave_order.py",
+                                   "the mixed-wave PhysX world-order predictor names exactly the envs 11 GPU cells measured as exposed."),
     "test_newton_pad_friction": _pytest("tests/test_newton_pad_friction.py",
                                         "Newton finger pads: condim 6 and patch coefficients on the robot's finger-link shapes only."),
     "test_newton_worlds_builder": _asset(
@@ -170,10 +170,10 @@ SUITE = {
         "a spawn's declared material (class or support) bound on every enabled collider (physics purpose); asset file byte-identical."),
     "test_mass_two_evaluations_usd": _asset(
         "tests/test_mass_two_evaluations_usd.py",
-        "A-R15: the plan's mass-rule decision and the PhysX spawn's on the shipped package agree within 0.2 % per twin object."),
+        "the plan's mass-rule decision and the PhysX spawn's on the shipped package agree within 0.2 % per twin object."),
     "test_drawer_audit_usd": _asset(
         "tests/test_drawer_audit_usd.py",
-        "R1.1: the drawer measured from the cabinet USD with pxr; drawer twin sample at 0 violations, nothing credited."),
+        "the drawer measured from the cabinet USD with pxr; drawer twin sample at 0 violations, nothing credited."),
     "test_body_offset_usd": _asset(
         "tests/test_body_offset_usd.py",
         "rigid body offset from the asset root, measured with pxr: SimReady Geometry/<package>_obj_NN, both variants."),
@@ -301,11 +301,11 @@ SUITE = {
                                     "write and timer scope of construction, reset, warm-up, steps, parking, rebind and close, in "
                                     "order, and every written value by digest (tests/droid_env_order.json)."),
     "test_action_timing": _pytest("tests/test_action_timing.py",
-                                  "R3.4: 15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
+                                  "15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
                                   "(no dropped, repeated or reordered row, first horizon rows kept); renders only on "
                                   "query-feeding steps; each query handed the frame of the step before it."),
     "test_rod_shim": _pytest("tests/test_rod_shim.py",
-                             "R3.4 GPU fidelity shim (tooling/render/rod_shim.py): importing it patches nothing; queries at "
+                             "GPU fidelity shim for render on demand (tooling/render/rod_shim.py): importing it patches nothing; queries at "
                              "the horizon (8 / 16 / 32), first horizon rows kept; physics state on rendered steps; the "
                              "noise-floor and physics comparison."),
     "test_vlight_in_place": _pytest(
@@ -314,30 +314,30 @@ SUITE = {
     "test_reset_geometry": _pytest("tests/test_reset_geometry.py",
                                    "A51: V-SC/VB-POSE placement rules; reset-geometry audit sample at 0 violations."),
     "test_drawer_audit": _pytest("tests/test_drawer_audit.py",
-                                 "R1.1: drawer twins' reset geometry, start-pose clearance and stage margins on a "
+                                 "drawer twins' reset geometry, start-pose clearance and stage margins on a "
                                  "stand-in drawer; nothing credited at reset."),
     "test_thin_floor": _pytest("tests/test_thin_floor.py",
-                               "A-R43: the thin-floor receiver contact offset and its thickness reading, pure."),
+                               "the thin-floor receiver contact offset and its thickness reading, pure."),
     "test_scoring_cases": _pytest("tests/test_scoring_cases.py",
-                                  "P8.4.3: the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
+                                  "the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
     "test_scoring_package": _pytest("tests/test_scoring_package.py",
                                     "S1-S4, S8: each scoring-package rule refuses its cheat and keeps an honest state."),
     "test_layout_diversity": _pytest("tests/test_layout_diversity.py",
-                                     "P8.4.4: layout hashes and main poses per cell; one env per call equals a wave."),
+                                     "layout hashes and main poses per cell; one env per call equals a wave."),
     "test_policy_inputs": _pytest("tests/test_policy_inputs.py",
-                                  "R3.5: a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
+                                  "a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
                                   "order, cameras vs their config, proprioception, the instruction per S-* setting."),
     "test_asset_install": _pytest("tests/test_asset_install.py",
-                                  "R7.4: setup.sh --assets runs the registry fetch; the asset check and the scene build "
+                                  "setup.sh --assets runs the registry fetch; the asset check and the scene build "
                                   "resolve the registry root and SimReady by one rule each (REALM_ASSET_DIR set: "
                                   "unchanged); every fetched source has a licence row, none NC / SA."),
     "test_multi_view_plan": _pytest("tests/test_multi_view_plan.py",
                                     "external_1 is opt-in: a multi-view DROID twin plan changes only the camera list "
                                     "(and, in V-VIEW, the drawn episode with a redraw note); default plan hashes kept."),
     "test_delivery_compare": _pytest("tests/test_delivery_compare.py",
-                                     "P8.1.2-3: declared side and comparison rule on dummy dumps, three planted defects."),
+                                     "declared side and comparison rule on dummy dumps, three planted defects."),
     "test_delivery_reference": _pytest("tests/test_delivery_reference.py",
-                                       "R2.1: the committed declared reference (DROID x 10 twins x Default / B-HOBJ x "
+                                       "the committed declared reference (DROID x 10 twins x Default / B-HOBJ x "
                                        "both presets) equals this checkout; silent on delivery, one row per planted defect."),
     "test_wrappers": _pytest("tests/test_wrappers.py",
                              "One object list, data-only rows, wrappers built from a row at a size (no shipped files); "
@@ -499,23 +499,23 @@ for suffix, preset in (("", DEFAULT_PRESET), ("_newton", "newton")):
               "--num_envs", "1", "--viz", "none"],
         note=f"every built REALM10 twin scene on {preset}: reset, cameras, finite robot/object states and "
              "60-step hold; visual review separate")
-#: B1: one mixed PhysX wave per twin whose old layout lost robot contact (exposure scan, 8 envs, seed 1234);
+#: One mixed PhysX wave per twin whose old layout lost robot contact (exposure scan, 8 envs, seed 1234);
 #: touch_probe --require_contact fails unless the robot meets the support and the main in every env.
-B1_TOUCH_CELLS = (("put_green_block_into_bowl", "SB-VRB"), ("pick_spoon", "VSB-NOBJ"), ("pick_water_bottle", "SB-VRB"),
+MIXED_WAVE_TOUCH_CELLS = (("put_green_block_into_bowl", "SB-VRB"), ("pick_spoon", "VSB-NOBJ"), ("pick_water_bottle", "SB-VRB"),
                   ("put_banana_into_box", "SB-VRB"), ("rotate_marker", "SB-VRB"), ("rotate_mug", "VSB-NOBJ"),
                   ("stack_cubes", "VSB-NOBJ"), ("push_switch", "Default"), ("open_drawer", "SB-NOUN"),
                   ("close_drawer", "SB-NOUN"))
-#: B1 cells measured above 8 envs: (suite name, task, kind, envs). VB-MOBJ varies only the main and is exposed only
+#: Mixed-wave cells measured above 8 envs: (suite name, task, kind, envs). VB-MOBJ varies only the main and is exposed only
 #: in wide waves: pick_spoon at seed 1234 is the one twin the old layout exposes, from 20 envs (envs 18, 19;
-#: 32 of 50 at the B1 analysis's 50), and no VB-MOBJ twin is exposed at seed 2026 (``realm.sim.layout.b1_exposed_envs``).
-B1_TOUCH_WIDE_CELLS = (("test_b1_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20),)
-for name, task, kind, envs in [(f"test_b1_touch_{t}", t, k, 8) for t, k in B1_TOUCH_CELLS] + list(B1_TOUCH_WIDE_CELLS):
+#: 32 of 50 at the analysis's 50), and no VB-MOBJ twin is exposed at seed 2026 (``realm.sim.layout.contact_exposed_envs``).
+MIXED_WAVE_TOUCH_WIDE_CELLS = (("test_mixed_wave_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20),)
+for name, task, kind, envs in [(f"test_mixed_wave_touch_{t}", t, k, 8) for t, k in MIXED_WAVE_TOUCH_CELLS] + list(MIXED_WAVE_TOUCH_WIDE_CELLS):
     SUITE[name] = dict(
         SUITE["test_env_smoke"], timeout=1800, cells=r"^TOUCH .*",
         argv=["tooling/physics/touch_probe.py", "--task", task, "--kind", kind, "--checks", "table,press",
               "--require_contact", "--sim_preset", "physx", "--num_envs", str(envs), "--seed", "1234", "--out",
               "tmp/suite/touch"],
-        note=f"B1: {task} {kind}, {envs} envs on PhysX: the robot meets the support and the main in every env")
+        note=f"mixed wave: {task} {kind}, {envs} envs on PhysX: the robot meets the support and the main in every env")
 SUITE["test_benchmark_e2e"] = _gpu(
     ["tests/test_benchmark_e2e.py", "--scope", "smoke"],
     "one supported task per perturbation and DROID control mode, complete artifacts",
@@ -525,8 +525,8 @@ SUITE["test_benchmark_e2e_newton"] = dict(
     note="the end-to-end smoke matrix on Newton + OVRTX")
 
 LEVELS = {
-    "scenes": ["test_droid_scene_hold", *(f"test_b1_touch_{task}" for task, _kind in B1_TOUCH_CELLS),
-               *(name for name, *_cell in B1_TOUCH_WIDE_CELLS)],
+    "scenes": ["test_droid_scene_hold", *(f"test_mixed_wave_touch_{task}" for task, _kind in MIXED_WAVE_TOUCH_CELLS),
+               *(name for name, *_cell in MIXED_WAVE_TOUCH_WIDE_CELLS)],
     "scenes_newton": ["test_droid_scene_hold_newton"],
     "preflight": ["test_newton_velocity_limit", "test_newton_joint_limits", "test_control_cpu", "test_droid_dynamics", "test_droid_torch", "test_droid_ik", "test_droid_actuation_torch", "test_sim_snapshots", "test_prepared_assets", "test_twin_prepare_assets", "test_spawn_normalize_usd"],
     "performance": ["test_throughput", "test_throughput_newton"],

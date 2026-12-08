@@ -755,7 +755,7 @@ def reference_page(ref: dict, command: str) -> str:
     keys = sorted(cells)
     seed = keys[0].split("/")[3]
     tasks = list(dict.fromkeys(k.split("/")[1] for k in sorted(keys, key=lambda k: TASK_ORDER(k.split("/")[1]))))
-    out = ["# R2.1 delivery census, declared side (reference)", "",
+    out = ["# Delivery census, declared side (reference)", "",
            "Generated; do not edit. The reference the GPU dump is compared against "
            "(`tooling/physics/delivery_compare.py`, JSON `tests/golden/r15_delivery_declared.json`; tests "
            "`tests/test_delivery_reference.py`).", "", "```sh", command, "```", "",
@@ -834,8 +834,8 @@ def main():
     dec.add_argument("--preset", default="physx")
     cmp_ = sub.add_parser("compare", help="compare a dump with its cell's declared side")
     cmp_.add_argument("--dump", type=Path, required=True)
-    cmp_.add_argument("--reference", type=Path, help="the committed declared side (R2.1) instead of this checkout's")
-    ref = sub.add_parser("reference", help="write R2.1's declared reference: DROID x ten twins x {Default, B-HOBJ} x "
+    cmp_.add_argument("--reference", type=Path, help="the committed declared side instead of this checkout's")
+    ref = sub.add_parser("reference", help="write the declared reference: DROID x ten twins x {Default, B-HOBJ} x "
                                            "both presets (run with usd-core for the asset-authored joint fields)")
     ref.add_argument("--json", type=Path, required=True)
     ref.add_argument("--page", type=Path)

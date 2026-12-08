@@ -1,4 +1,4 @@
-"""Per-env robot contact check of one twin wave (B1, Known-Issues): does the robot collide in every env?
+"""Per-env robot contact check of one twin wave (Known-Issues, mixed PhysX waves): does the robot collide in every env?
 
     ./scripts/run_apptainer.sh python -u -m tooling.physics.touch_probe --task put_green_block_into_bowl \
         --kind SB-VRB --sim_preset physx --num_envs 8 --seed 1234 --checks table,press --require_contact --out <dir>
@@ -468,7 +468,7 @@ def main(argv=None):
     parser.add_argument("--checks", default="press",
                         help="comma list: press (down on main and target), push (slow side push of the main), "
                              "table (press on the bare support beside the main), drop (a distractor onto the main), cycle, census, "
-                             "swap / swapinv (mains moved by the Q-R26 world-order rule, then pressed)")
+                             "swap / swapinv (mains moved by the world-order rule, then pressed)")
     parser.add_argument("--step_m", type=float, default=TOUCH_STEP_M, help="press / push step per control step (m)")
     parser.add_argument("--drop_body", default=None, help="drop: the free body to drop (default: first distractor)")
     parser.add_argument("--require_contact", action="store_true",

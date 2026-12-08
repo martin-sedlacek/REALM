@@ -131,7 +131,7 @@ The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`),
 - **Ladder:** `open_drawer`: REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL
 - **Objects:** drawer
 - **Refused settings:** `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ`
-- **No-skill credit:** touching the cabinet earns REACH; a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (R1.6, measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (R1.4, PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
+- **No-skill credit:** touching the cabinet earns REACH; a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
 - **Config:** `realm/config/tasks/REALM_DROID10_TWIN/open_drawer/default.yaml`
 
 ### 9. `close_drawer`

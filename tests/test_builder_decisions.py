@@ -1,7 +1,7 @@
 """Host decisions of the two builders: DROID object frames (realm.sim.frames), the object cfg's
 pure parts (realm.sim.object_rules), the scene builder's instance map / world strategy / root poses, the spawn
 normaliser's predicates and the shared engine's step and reset rules (realm.sim.step_rules, importable
-without torch or isaaclab). Dummy inputs in, expected outputs out; the simulator adapters are owed in the container."""
+without torch or isaaclab). Dummy inputs in, expected outputs out; the simulator adapters are tested in the container."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -100,14 +100,14 @@ def test_world_strategy_per_engine(monkeypatch):
     monkeypatch.setattr(sb, "merge_view_variants", lambda layout: merged)
     monkeypatch.setattr(sb, "multi_env_variants", lambda layout: [])
     assert sb.world_strategy("hetero", "newton") == (merged, ("realm.sim.newton_worlds", "newton_uniform_worlds"))
-    assert built["hetero"] is False                       # Newton merges variants into slots, no B1 split
+    assert built["hetero"] is False                       # Newton merges variants into slots, no per-env split
     merged.slots = {}
     assert sb.world_strategy("hetero", "newton") == (merged, None)
     assert sb.world_strategy("hetero", "physx") == (hetero, ("realm.sim.physx_worlds", "physx_single_env_sources"))
-    assert built["hetero"] is True                        # PhysX: B1's one prototype per env for a varying object
+    assert built["hetero"] is True                        # PhysX: one prototype per env for a varying object
     assert sb.world_strategy("uniform", "physx") == (uniform, None)
     monkeypatch.setattr(sb, "multi_env_variants", lambda layout: ["bowl__v0"])
-    with pytest.raises(ValueError, match="B1"):
+    with pytest.raises(ValueError, match="mixed PhysX wave"):
         sb.world_strategy("hetero", "physx")
     import importlib.util
     from pathlib import Path

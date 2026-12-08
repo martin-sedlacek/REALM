@@ -63,7 +63,7 @@ gripper_closed: 0.7853982
 gripper_passive_joints: [".*_inner_finger_joint", ".*_inner_finger_knuckle_joint", "right_outer_knuckle_joint"]
 # franka.usd leaves the Robotiq's inner finger / knuckle joints unlimited (+-180 deg); each gets the finger joint's own
 # 0..47 deg (0.8203 rad) range in the direction it travels over the stroke (PhysX free-space open/close, 16 envs,
-# 2026-11-21: finger_joint 0..0.787, left_inner_finger -0.787..0, right_inner_finger 0..0.787, both
+# finger_joint 0..0.787, left_inner_finger -0.787..0, right_inner_finger 0..0.787, both
 # inner_finger_knuckle -0.787..0). Unlimited, ~50 N on the open fingertips folded the linkage and blew it apart on
 # PhysX (DROID push probe: 10/16 envs, objects thrown at up to 73 m/s; limited: 0/16). Authored at spawn
 # (realm/sim/articulation_usd.py author_joint_limits); measured on this asset only.
@@ -96,7 +96,7 @@ joint_frame_overrides:
 flange_coupler: {link: panda_hand, radius: 0.0375, length: 0.018, rgba: [0.08, 0.08, 0.08, 1.0]}
 
 # REALM 1.x wrist camera: droid.usd /panda/gripper_link_camera/Camera, fixed to panda_link8 by
-# camera_joint (original REALM repo asset; read with pxr on 2026-11-04), re-expressed in panda_hand
+# camera_joint (original REALM repo asset; read with pxr), re-expressed in panda_hand
 # (panda_link8's origin rotated -45 deg about z). USD-camera (opengl) convention; 1280x720,
 # focal 2.8 mm, apertures 5.376 x 3.024 mm.
 wrist_camera:
@@ -153,11 +153,11 @@ actuators:
     # 1650 N m let the 17 N m/rad drive squeeze a held object with its full position error (about 8 N m at
     # the knuckle on a 7 cm apple, over 100 N at the pads); on Newton's stiff contacts the stored
     # penetration then flung the apple off the plate at release in about one run in five. 4 N m bounds the
-    # pad force near the Dex1's 40 N; the real 2F-85 grips at 20-235 N. 2026-11-08.
+    # pad force near the Dex1's 40 N; the real 2F-85 grips at 20-235 N.
     effort_limit: 4.0
     # Real DROID episodes (droid_1.0.1 ep 0/1/3/7) close and open in 0.4-0.8 s (10-90 %); at 10 rad/s the
     # sim did it in 0.07-0.13 s. 1.6 rad/s covers the 0.785 rad stroke in 0.5 s (replays: 0.6 s at 1.3; PhysX solver limit,
-    # the Newton gripper target is slewed at this rate in RealmEnv.step). 2026-11-08.
+    # the Newton gripper target is slewed at this rate in RealmEnv.step).
     velocity_limit: 1.6
   gripper_finger:                            # parallel closing
     joints: [".*_inner_finger_joint"]

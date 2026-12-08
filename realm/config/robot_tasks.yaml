@@ -6,7 +6,7 @@
 # Keys: a robot by its definition's `name` (realm/robots/definitions/*.yaml; every `--robot` settings file of that
 # definition shares it). A robot not listed under `robots` executes `default`.
 #
-# The drawers (open_drawer, close_drawer) run on DROID (R1.7, after the drawer acceptance; wiki/Release-Notes.md)
+# The drawers (open_drawer, close_drawer) run on DROID
 # and stay parked for every other robot.
 default: [put, pick, rotate, push, stack]
 robots:

@@ -25,9 +25,8 @@ EXCEPTIONS = {
     "under-support": "static scenery whose box spans the support the object rests on (a chair pushed under the desk): "
                      "its collider cannot reach above the support's top inside its footprint",
     "scenery-bound": "a robot link inside the box of twin scenery (a built table, chair or counter model): that box "
-                     "bounds legs, seat and back with open space between them, so it is no evidence of contact (GPU "
-                     "2026-11-21: robot joints moved 0.00 deg at reset on pick_water_bottle G1D / YAM_bimanual and "
-                     "put_banana_into_box G1D / YAM, boxes 26-98 mm deep)",
+                     "bounds legs, seat and back with open space between them, so it is no evidence of contact (on the GPU, "
+                     "robot joints inside such boxes, 26-98 mm deep, moved 0.00 deg at reset)",
 }
 _UNIT = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
 

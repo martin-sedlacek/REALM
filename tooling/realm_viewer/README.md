@@ -26,7 +26,7 @@ Runs live at `<logs>/<experiment>/<model>/<run>` (`realm.common.paths.run_log_di
 Runs under `<logs>/nvdata_box_frompolicy_*` get one-click **Load** buttons.
 `tooling/realm_viewer/videos_parquet_to_mp4.py RUN_DIR` extracts videos without the dashboard.
 
-The layout is the same for 1.x and 2.x runs, so both load, but do not compare them: they come from
+The layout is the same for 1.x and 1.5 runs, so both load, but do not compare them: they come from
 different simulators ([Reproducibility](../../wiki/Reproducibility.md)).
 
 ## Known issues

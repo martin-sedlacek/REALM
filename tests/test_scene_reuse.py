@@ -63,7 +63,7 @@ EXPECTED = {
 VERDICTS = {
     "V-BG": "one env per wave; rebinds only between consecutive waves that drew the same room (background equal)",
     "V-LIGHT": "one env per wave; on Newton + OVRTX (SimPreset.light_in_place) rebinds and writes the wave's light draw "
-               "into the kept scene (realm.sim.relight); on PhysX + Kit RTX rebuilds every wave (maintainer D2)",
+               "into the kept scene (realm.sim.relight); on PhysX + Kit RTX rebuilds every wave",
     "VB-MOBJ": "rebuilds: the object set changes (sizes / variants)",
     "V-SC": "rebuilds: object scale is spawn-time",
     "VSB-NOBJ": "rebuilds: the distractor set changes",

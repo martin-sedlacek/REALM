@@ -12,7 +12,7 @@ from realm.run.wave import StepResult
 from tests.test_env_smoke import check_motion, ee_motion
 
 
-def test_clara_control_gate_covers_all_droid_assets_modes_and_backends():
+def test_control_gate_covers_all_droid_assets_modes_and_backends():
     from itertools import product
 
     from tests.run_suite import LEVELS, SUITE

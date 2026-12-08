@@ -17,8 +17,6 @@ HOST_ASSET_ROOT_ENV = "REALM_ASSET_ROOT_HOST"
 #: The host data roots of the cluster this checkout is developed on (``null``: none); the release cut writes nulls.
 HOST_PATHS = REPO_ROOT / "realm/config/host_paths.yaml"
 ASSET_DIR_ENV = "REALM_ASSET_DIR"
-#: The pre-1.5 name of ASSET_DIR_ENV: naming it is an error, never silently ignored.
-RETIRED_ASSET_DIR_ENV = "REALM_BIMANUAL_ROOT"
 #: The SimReady catalogue's folder under the asset root (``setup.sh --assets``, ``realm.assets.fetch``).
 SIMREADY_SUBDIR = "simready"
 
@@ -43,16 +41,9 @@ def simready_dirs(folder: str, registry_root, environ: Optional[Mapping[str, str
 def realm_asset_dir(environ: Mapping[str, str]) -> Path:
     """The object-list registry's install root: ``$REALM_ASSET_DIR`` when set, else ``$REALM_ASSET_ROOT/realm`` when
     that holds ``assets/``, else the checkout's ``custom_assets/realm``. Host tools and the runtime share this rule."""
-    if RETIRED_ASSET_DIR_ENV in environ:
-        raise RuntimeError(f"{RETIRED_ASSET_DIR_ENV} is retired: unset it (set {ASSET_DIR_ENV} only to override "
-                           "$REALM_ASSET_ROOT/realm)")
     if ASSET_DIR_ENV in environ:
         return Path(environ[ASSET_DIR_ENV])
     root = asset_root_of(environ)
-    if (root / "bimanual" / "assets").is_dir() and not (root / "realm" / "assets").is_dir():
-        raise RuntimeError(f"{root}/bimanual is REALM's asset directory under its pre-1.5 name: run "
-                           f"mv {root}/bimanual {root}/realm, then python -m tooling.twins.prepare --asset-root {root} "
-                           "(wiki/Release-Notes.md, Changes from 1.x)")
     candidate = root / "realm"
     if (candidate / "assets").is_dir():
         return candidate

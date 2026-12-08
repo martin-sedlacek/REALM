@@ -55,21 +55,21 @@ WORLD_PATCHES = {"newton": ("realm.sim.newton_worlds", "newton_uniform_worlds"),
 
 def world_strategy(plan, family: str) -> tuple:
     """``(layout, (module, function) | None)``: the wave's layout for ``family`` and the runtime patch to install.
-    PhysX (B1): an object the wave varies gets one prototype per env (``build_layout(split_varying=True)``);
-    a layout that still replicates a variant over several envs is refused, naming B1."""
+    PhysX mixed waves: an object the wave varies gets one prototype per env (``build_layout(split_varying=True)``);
+    a layout that still replicates a variant over several envs is refused."""
     if family == "newton":
         layout = merge_view_variants(build_layout(plan))
         return layout, WORLD_PATCHES["newton"] if layout.slots else None
     layout = build_layout(plan, split_varying=True)
     if multi_env_variants(layout):
-        raise ValueError(f"B1 (Q-R26): this PhysX wave would replicate variant prototype(s) "
+        raise ValueError(f"this mixed PhysX wave would replicate variant prototype(s) "
                          f"{multi_env_variants(layout)} over several envs, which loses the robot's contact in some "
                          f"envs on Isaac Lab 47.2")
     return layout, WORLD_PATCHES["physx"] if layout.heterogeneous else None
 
 
 def partial_variant_copies(copies, env_ids) -> list:
-    """B1 check on Isaac Lab's PhysX replication queue: the sources replicated to more than one env but not to every
+    """Mixed-wave check on Isaac Lab's PhysX replication queue: the sources replicated to more than one env but not to every
     env (source env included), the structure that loses the robot's contact."""
     n = len(env_ids)
     bad = []

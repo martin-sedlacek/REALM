@@ -1,7 +1,7 @@
-"""B1: the host predictor of the envs a mixed PhysX wave exposed, against the 11 measured GPU cells.
+"""The host predictor of the envs a mixed PhysX wave exposed, against the 11 measured GPU cells.
 
 Measured with tooling/physics/touch_probe on the 47.2 image (runs r2_x/q26_*): the envs whose robot still
-collided. ``b1_exposed_envs`` must name exactly the others; a uniform wave exposes none.
+collided. ``contact_exposed_envs`` must name exactly the others; a uniform wave exposes none.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pytest
 
 from realm.environments.planner import build_plan
 from realm.environments.spec import ScenePlan
-from realm.sim.layout import b1_exposed_envs, build_layout, physx_world_order
+from realm.sim.layout import contact_exposed_envs, build_layout, physx_world_order
 
 MEASURED = [  # (task, kind, seed, envs, envs that collided)
     ("put_green_block_into_bowl", "SB-VRB", 1234, 8, [0]),
@@ -35,13 +35,13 @@ def _layout(task, kind, seed, n):
 @pytest.mark.parametrize("task,kind,seed,n,collided", MEASURED)
 def test_the_predictor_names_exactly_the_envs_that_lost_robot_contact(task, kind, seed, n, collided):
     layout = _layout(task, kind, seed, n)
-    assert b1_exposed_envs(layout) == [e for e in range(n) if e not in collided]
+    assert contact_exposed_envs(layout) == [e for e in range(n) if e not in collided]
     assert sorted(physx_world_order(layout)) == list(range(n))
 
 
 def test_a_uniform_wave_is_in_identity_order():
     layout = _layout("put_green_block_into_bowl", "Default", 1234, 16)
-    assert physx_world_order(layout) == list(range(16)) and b1_exposed_envs(layout) == []
+    assert physx_world_order(layout) == list(range(16)) and contact_exposed_envs(layout) == []
 
 
 def _split(task, kind, seed, n):
@@ -56,11 +56,11 @@ def _split(task, kind, seed, n):
     ("put_green_block_into_bowl", "SB-VRB", 1234, 16), ("rotate_mug", "VSB-NOBJ", 2026, 50),
     ("pick_spoon", "VB-MOBJ", 1234, 50), ("stack_cubes", "SB-VRB", 2026, 16)])
 def test_the_split_rule_exposes_no_env_and_keeps_what_the_wave_does_not_vary_shared(task, kind, seed, n):
-    """The B1 rule (PhysX): a name the wave varies gets one prototype per env; a name it does not vary (the SB-VRB
+    """The mixed-wave rule (PhysX): a name the wave varies gets one prototype per env; a name it does not vary (the SB-VRB
     cube, the robot's scene, distractors, the support) keeps one shared prototype. Then every env is the first env
     of its own combination, the world order is the identity, and no env is exposed (measured: r2_x/q26_split_*)."""
     old, new, plan = _split(task, kind, seed, n)
-    assert b1_exposed_envs(new) == []
+    assert contact_exposed_envs(new) == []
     by_name = {}
     for proto in new.objects:
         by_name.setdefault(proto.name, []).append(proto)
@@ -92,7 +92,7 @@ def test_the_structural_assertion_flags_the_b1_layout_and_passes_the_split_one()
 def test_the_clone_plan_read_back_names_assets_in_several_but_not_all_worlds():
     from realm.sim.layout import clone_plan_multi_env_variants
 
-    # shared world [9]; world 0 = robot 0 + bowl A 1; world 1 = robot 0 + bowl B 2; envs 0, 0, 1, 1 (B1 layout)
+    # shared world [9]; world 0 = robot 0 + bowl A 1; world 1 = robot 0 + bowl B 2; envs 0, 0, 1, 1 (the old layout)
     members, starts = [9, 0, 1, 0, 2], [0, 1, 3, 5]
     assert clone_plan_multi_env_variants(members, starts, [0, 0, 1, 1]) == [1, 2]
     # one world per env, each variant in one world: nothing flagged (the robot is in every world)
@@ -112,7 +112,7 @@ def test_the_replication_read_back_refuses_a_variant_copied_to_some_envs():
 
     env_ids = list(range(8))
     robot = (("/World/envs/env_0/Robot", "/World/envs/env_{}/Robot"), [1, 2, 3, 4, 5, 6, 7])
-    bowl_v0 = (("/World/envs/env_0/bowl__v0", "/World/envs/env_{}/bowl__v0"), [1, 2])     # the old B1 layout
+    bowl_v0 = (("/World/envs/env_0/bowl__v0", "/World/envs/env_{}/bowl__v0"), [1, 2])     # the old layout
     bowl_v4 = (("/World/envs/env_4/bowl__v4", "/World/envs/env_{}/bowl__v4"), [4])        # split: its own env
     assert partial_variant_copies([robot, bowl_v0], env_ids) == ["/World/envs/env_0/bowl__v0"]
     assert partial_variant_copies([robot, bowl_v4], env_ids) == []
@@ -137,9 +137,9 @@ def test_the_touch_verdict_lines_parse_as_the_suite_reads_them(record, require, 
 
 
 def _touch_cells():
-    from tests.run_suite import B1_TOUCH_CELLS, B1_TOUCH_WIDE_CELLS
+    from tests.run_suite import MIXED_WAVE_TOUCH_CELLS, MIXED_WAVE_TOUCH_WIDE_CELLS
 
-    return [(f"test_b1_touch_{t}", t, k, 8) for t, k in B1_TOUCH_CELLS] + list(B1_TOUCH_WIDE_CELLS)
+    return [(f"test_mixed_wave_touch_{t}", t, k, 8) for t, k in MIXED_WAVE_TOUCH_CELLS] + list(MIXED_WAVE_TOUCH_WIDE_CELLS)
 
 
 def test_the_scenes_level_runs_every_b1_touch_cell_with_its_env_count():
@@ -148,7 +148,7 @@ def test_the_scenes_level_runs_every_b1_touch_cell_with_its_env_count():
 
     cells = _touch_cells()
     assert LEVELS["scenes"] == ["test_droid_scene_hold", *(name for name, *_ in cells)]
-    assert ("test_b1_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20) in cells
+    assert ("test_mixed_wave_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20) in cells
     for name, task, kind, envs in cells:
         argv = SUITE[name]["argv"]
         assert argv[argv.index("--task") + 1] == task and argv[argv.index("--kind") + 1] == kind, name
@@ -159,5 +159,5 @@ def test_the_scenes_level_runs_every_b1_touch_cell_with_its_env_count():
 def test_a_wide_touch_cell_is_the_smallest_wave_the_old_layout_exposed(name, task, kind, n):
     "The wide cell's env count is the first the old layout exposes (so the fix is measured there), and the split none."
     old, new, _ = _split(task, kind, 1234, n)
-    assert b1_exposed_envs(old) and b1_exposed_envs(new) == []
-    assert all(not b1_exposed_envs(_split(task, kind, 1234, m)[0]) for m in range(2, n))
+    assert contact_exposed_envs(old) and contact_exposed_envs(new) == []
+    assert all(not contact_exposed_envs(_split(task, kind, 1234, m)[0]) for m in range(2, n))

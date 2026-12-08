@@ -29,7 +29,7 @@ def physx_single_env_sources(settings: EngineSettings | None = None):
         copies = list(copies)
         partial = partial_variant_copies(copies, env_ids)
         if partial:
-            raise ValueError(f"B1 (Q-R26): Isaac Lab's PhysX replication copies {partial} to several but not all "
+            raise ValueError(f"mixed PhysX wave: Isaac Lab's PhysX replication copies {partial} to several but not all "
                              f"envs; refusing the wave (the robot's contact would be lost in some envs)")
         copied, own = (copies, []) if settings_or_env(settings).physx_self_copy else split_self_copies(copies, env_ids)
         if not own:
