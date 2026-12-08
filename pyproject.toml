@@ -52,6 +52,9 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+# Warp kernels: bool(False)/float(1.0) declare dynamic variables, `in` and merged `and`
+# guards do not compile (or short-circuit) the same way inside @wp.kernel / @wp.func.
+"realm/sim/newton_*.py" = ["UP018", "SIM102", "SIM109"]
 "examples/**" = ["PLC0415"]
 "scripts/**" = ["PLC0415"]
 "tests/**" = ["PLC0415"]
