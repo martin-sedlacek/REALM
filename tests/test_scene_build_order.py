@@ -4,7 +4,7 @@ What the builder hands Isaac Lab, recorded over simulator stand-ins and compared
 
 - (a) DROID: every entity-function call with its arguments (object spec, prim path, ``one_body``; support; robot;
   camera and mount; lights; backdrop keywords; contact-sensor inputs), the entity keys in the scene cfg's order and
-  the scene-cfg keywords, for every executable twin x 17 perturbations x both engines, every wave ``realm.eval``
+  the scene-cfg keywords, for every executable twin x 17 perturbations x both engines, every wave ``realm.run.eval``
   would build (4 envs, seed 1234, as ``tests/test_scene_reuse.py``);
 - (b) DROID: the calls after the cfg: clone, stage edits, the reset bracket, the handles (same journal).
 
@@ -26,7 +26,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from realm.eval import SUPPORTED_PERTURBATIONS
+from realm.run.eval import SUPPORTED_PERTURBATIONS
 from tests._paths import droid_task_cfg
 from tests._sweeps import cases
 
@@ -161,7 +161,7 @@ def _catalog():
 def _executable_tasks(robot: str = "DROID") -> list:
     "The twins ``robot`` executes (its robot data, realm/config/robot_tasks.yaml)."
     from realm.environments.availability import require_droid_task_execution
-    from realm.eval import SUPPORTED_TASKS
+    from realm.run.eval import SUPPORTED_TASKS
 
     tasks = []
     for task in SUPPORTED_TASKS:
@@ -175,12 +175,12 @@ def _executable_tasks(robot: str = "DROID") -> list:
 
 @functools.cache
 def _droid_waves(kind: str) -> tuple:
-    """((case, wave plan), ...): every wave ``realm.eval`` builds for one wave of NUM_ENVS rollouts per task and
+    """((case, wave plan), ...): every wave ``realm.run.eval`` builds for one wave of NUM_ENVS rollouts per task and
     engine (host only: built before any stand-in is installed)."""
     from realm.assets.shipped import engine_plan
     from realm.environments.planner import PlanRequest, build_plan, default_background
     from realm.environments.waves import wave_plans, wave_size
-    from realm.eval import DEFAULT_CONFIG_ROOT, _resolve_task_cfg_path
+    from realm.run.eval import DEFAULT_CONFIG_ROOT, _resolve_task_cfg_path
 
     def bodies(spec):
         return _catalog().get(spec.asset).bodies if spec.kind == "simready" else 1

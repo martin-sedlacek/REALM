@@ -28,7 +28,7 @@ CLEARANCES = ("cabinet", "drawer", "travel", "table")
 # the drawer, from the cabinet USD
 # ------------------------------------------------------------------------------------------------
 def _usd(path: str) -> str:
-    from realm.paths import REPO_ROOT
+    from realm.common.paths import REPO_ROOT
 
     return path.replace("${REALM_REPO}", str(REPO_ROOT))
 
@@ -158,7 +158,7 @@ def layout_moves(spec) -> list:
     import copy
 
     from realm.environments.layout_rules import AUTHORED, PERTURBED, legalize
-    from realm.placement import PlacementError
+    from realm.common.placement import PlacementError
 
     again = copy.deepcopy(spec)
     try:

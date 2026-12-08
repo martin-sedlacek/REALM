@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 
 #: Smallest body quaternion norm read as a pose: the solver's are unit to float32 rounding (~1e-7), so a norm below
 #: this is a corrupt or unwritten pose; it also keeps clear of float64 underflow to scipy's zero-norm refusal.

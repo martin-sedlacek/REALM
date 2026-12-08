@@ -18,7 +18,7 @@ import cells
 
 from realm.config.shared import DROID_SUITE
 from realm.environments.planner import build_plan, default_background
-from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+from realm.run.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
 from tests._sweeps import cases
 
 SEED = 1234

@@ -7,7 +7,7 @@ themselves are in the [task catalogue](Tasks.md).
 ## Select a cell
 
 `--perturbation` overrides `--perturbation_id`; `--task_cfg_path` (relative to `realm/config/tasks/` or absolute)
-overrides `--task_id`. The ordered lists `SUPPORTED_TASKS` and `SUPPORTED_PERTURBATIONS` in `realm/eval.py` define
+overrides `--task_id`. The ordered lists `SUPPORTED_TASKS` and `SUPPORTED_PERTURBATIONS` in `realm/run/eval.py` define
 the IDs. One setting applies per cell.
 
 ## Settings
@@ -157,14 +157,14 @@ never share a wave.
 
 Layout legality is one ordered pipeline without random draws (`realm/environments/layout_rules.py`).
 
-- **Usable top.** The support's footprint inset by 5 cm (`SUPPORT_EDGE_MARGIN`; `realm.placement.Top`). A round
+- **Usable top.** The support's footprint inset by 5 cm (`SUPPORT_EDGE_MARGIN`; `realm.common.placement.Top`). A round
   top (`surface.top_shape: disc`) is its inscribed disc; a top turned more than 1 deg off the env axes is its own
   rectangle (`surface.top_rectangle`). A footprint is on the top when all four corners are.
 - **Sampling.** Objects a setting places (V-SC distractors, the VB-POSE main, the SB-VRB receiver) are drawn in the
   spawn box clipped to the usable top, bottom on the top. VB-POSE draws the yaw first. An exhausted sampler raises
   `PlacementError` and the planner redraws the layout (`tests/test_placement_sampling.py`).
 - **Nearest free spot.** A swapped or rescaled main or target that collides or overhangs moves to the nearest free
-  spot at a 1 cm gap, with whatever stands on it, without a draw (`realm.placement.nearest_spot`).
+  spot at a 1 cm gap, with whatever stands on it, without a draw (`realm.common.placement.nearest_spot`).
 - **Resting on another object.** An object rests on the highest surface under its footprint; on an open container
   that is the container's measured floor plus 2 mm (`realm/config/objects/top_profiles.yaml`).
 - **Spawn height (the delivered collider, 2026-11-29).** What rests is the delivered collider, not the extent box:

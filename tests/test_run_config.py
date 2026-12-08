@@ -1,4 +1,4 @@
-"""``realm.run_config``: defaults are the one table's, keyword round trips are exact, the CLI's ``evaluate_kwargs``
+"""``realm.run.run_config``: defaults are the one table's, keyword round trips are exact, the CLI's ``evaluate_kwargs``
 is unchanged, and the identity equals the run manifest the driver writes."""
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import realm.eval as droid_driver
-from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
-from realm.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args, run_config
+import realm.run.eval as droid_driver
+from realm.run.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+from realm.run.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args, run_config
 from realm.config.engine import full_res_or_env
-from realm.run_config import CameraSetup, PolicyConfig, RenderConfig, RunConfig
+from realm.run.run_config import CameraSetup, PolicyConfig, RenderConfig, RunConfig
 from tests.test_driver_replay import DROID_TASK, droid_runner
 
 REQUIRED_ARGS = ["--model_type", "openpi", "--model_name", "pi05", "--port", "8000", "--experiment_name", "test"]
@@ -34,7 +34,7 @@ def _comparable(kwargs):
 
 def test_defaults_are_the_tables_api_row():
     "RunConfig's own defaults are evaluate()'s with no argument: entry_defaults('api', 'DROID')."
-    from realm.run_config import entry_defaults
+    from realm.run.run_config import entry_defaults
 
     assert RunConfig.from_evaluate_kwargs({}, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS) == RunConfig()
     row = entry_defaults("api", "DROID")
@@ -134,7 +134,7 @@ def test_full_resolution_is_a_render_setting(flag):
 
 def test_the_episode_is_the_robots():
     "max_steps / horizon left out are the robot definition's at every entry: DROID 500 / 8."
-    from realm.run_config import robot_episode
+    from realm.run.run_config import robot_episode
 
     assert robot_episode("DROID") == dict(max_steps=500, horizon=8)
     config = RunConfig.from_evaluate_kwargs(dict(robot="DROID"), SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)

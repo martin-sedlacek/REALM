@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm.trajectory import TrajectoryBuffer
+from realm.results.trajectory import TrajectoryBuffer
 
 
 @pytest.mark.parametrize("dtypes", [(np.float32,) * 4, (np.uint64, np.float32, np.int16, ">f8"),

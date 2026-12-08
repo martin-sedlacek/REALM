@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import json
 
-import realm.eval as droid_driver
+import realm.run.eval as droid_driver
 from realm.assets.catalog import Catalog
 from realm.environments.planner import build_plan
-from realm.performance import Timings
+from realm.common.performance import Timings
 from realm.sim.presets import resolve_preset
 from tests.test_driver_replay import FakeRealmEnv, droid_runner
 

@@ -14,11 +14,11 @@ import warnings
 import numpy as np
 import yaml
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.assets.wrappers import axes_matrix
 from realm.config.io import load_yaml
 from realm.environments.resting import box_half_z, profile_key, registry_axes
-from realm.geometry import quat_rows_xyzw
+from realm.common.geometry import quat_rows_xyzw
 
 REST_POSES_PATH = Path(__file__).resolve().parents[1] / "config" / "objects" / "rest_poses.yaml"
 #: Hull vertices are stored in units of this (m).

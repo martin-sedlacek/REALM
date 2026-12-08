@@ -16,7 +16,7 @@ torch = pytest.importorskip("torch")
 @pytest.mark.parametrize("profile", [False, True])
 def test_runtime_impedance_uses_robot_joint_order_and_root_frame_jacobian(monkeypatch, compensate, profile):
     from realm.robots.droid_control import DroidController, EFFORT_LIMIT, KQ, KQD, KX, KXD, impedance_effort
-    from realm.performance import Timings
+    from realm.common.performance import Timings
 
     for name in ("isaaclab", "isaaclab.utils", "isaaclab.utils.math"):
         monkeypatch.setitem(sys.modules, name, ModuleType(name))

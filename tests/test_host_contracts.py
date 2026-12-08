@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from realm.policy_conventions import policy_convention
-from realm.rollout import gripper_is_inverted
+from realm.common.policy_conventions import policy_convention
+from realm.run.rollout import gripper_is_inverted
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +24,7 @@ def test_policy_conventions_preserve_gripper_direction_and_wire_units():
 
 @pytest.mark.slow
 def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
-    from realm.validate import validate
+    from realm.run.validate import validate
 
     monkeypatch.setenv("REALM_AUTO_DOWNLOAD", "0")
     report = validate()

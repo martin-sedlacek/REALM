@@ -1,4 +1,4 @@
-"""ObjectSpecs from YAML entries and catalogue entries, and the plain cfg dicts ``realm.placement`` works on."""
+"""ObjectSpecs from YAML entries and catalogue entries, and the plain cfg dicts ``realm.common.placement`` works on."""
 from __future__ import annotations
 
 import numpy as np
@@ -80,7 +80,7 @@ def fit_extent(extent, maximum_dim) -> tuple[list[float], bool]:
 
 
 def object_cfgs(objects: list[ObjectSpec]) -> list[dict]:
-    """Plain dicts for ``realm.placement`` (bounding_box = env-frame extent or the default)."""
+    """Plain dicts for ``realm.common.placement`` (bounding_box = env-frame extent or the default)."""
     cfgs = []
     for obj in objects:
         extent = env_extent(obj)
@@ -94,7 +94,7 @@ def object_cfgs(objects: list[ObjectSpec]) -> list[dict]:
 
 
 def apply_cfg_positions(spec, cfgs: list[dict]) -> None:
-    """Write placed positions back; note objects that overflowed the spawn bbox. ``realm.placement`` rests a placed
+    """Write placed positions back; note objects that overflowed the spawn bbox. ``realm.common.placement`` rests a placed
     object's extent box on the support; where the planned box is the delivered collider's (``planned_z``), that is
     rested there instead."""
     for cfg in cfgs:

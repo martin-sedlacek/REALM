@@ -7,7 +7,7 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-VERSION_FILE = Path(__file__).resolve().parents[1] / "VERSION"
+VERSION_FILE = Path(__file__).resolve().parents[2] / "VERSION"
 
 
 def realm_version() -> str:

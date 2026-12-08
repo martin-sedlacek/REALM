@@ -378,7 +378,7 @@ def test_v_aug_sharpens_and_brightens_as_often_as_it_blurs_and_darkens():
 def test_v_view_draws_one_real_droid_camera_pair():
     """Both external cameras take the two cameras of ONE episode of the DROID pool, unjittered; the named
     task-default poses (default, CP*, the 1.x ep_* picks) are never drawn."""
-    from realm.geometry import camera_pose_in_env
+    from realm.common.geometry import camera_pose_in_env
     from realm.environments.perturbations.v_view import droid_pool
     from realm.environments.planner import load_camera_extrinsics
 

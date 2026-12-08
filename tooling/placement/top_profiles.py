@@ -25,7 +25,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from realm.environments.resting import PROFILES_PATH, profile_key
-from realm.paths import host_asset_root
+from realm.common.paths import host_asset_root
 from realm.sim.colliders import COARSE_APPROXIMATIONS, PRECISE_MIN_DEPTH_M, concavity_depth, hull_mesh
 
 ASSET_ROOT = host_asset_root(os.environ)

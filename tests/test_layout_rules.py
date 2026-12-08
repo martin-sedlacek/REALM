@@ -23,7 +23,7 @@ from realm.environments.legalize import (
 )
 from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec
 from realm.environments.view_rules import aligned_box
-from realm.placement import PlacementError
+from realm.common.placement import PlacementError
 
 TOP = 0.8          # the table's top; its usable support is x 0.25..0.95, y -0.55..0.55 (5 cm edge margin)
 

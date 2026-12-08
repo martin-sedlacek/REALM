@@ -345,7 +345,7 @@ def test_droid_geometry_boxes_are_the_shared_engines_object_boxes():
     "DROID's geometry box of an object is the shared engine's ``object_aabb`` formula on the same points and pose."
     from scipy.spatial.transform import Rotation
 
-    from realm.geometry import transformed_bounds
+    from realm.common.geometry import transformed_bounds
 
     points, extent = _banana()
     rng = np.random.default_rng(5)

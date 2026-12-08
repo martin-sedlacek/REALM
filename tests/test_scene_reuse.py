@@ -1,7 +1,7 @@
 """Scene reuse over real plans: which consecutive DROID waves ``layout.reusable`` rebinds, and that a rebind
 never skips a spawn-time difference.
 
-Every executable twin task x every perturbation x both engines, three waves of four as ``realm.eval`` plans
+Every executable twin task x every perturbation x both engines, three waves of four as ``realm.run.eval`` plans
 them (wave size, background, ``engine_plan``, ``wave_plans``), each wave compared with the plan its scene was
 built for. An accepted pair may differ only in fields ``apply_initial_state`` / ``_bind`` write per wave.
 """
@@ -24,7 +24,7 @@ from realm.environments.env_logic import wave_main_names
 from realm.environments.availability import require_droid_task_execution
 from realm.environments.planner import PlanRequest, build_plan, default_background
 from realm.environments.waves import wave_plans, wave_size
-from realm.eval import DEFAULT_CONFIG_ROOT, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, _resolve_task_cfg_path
+from realm.run.eval import DEFAULT_CONFIG_ROOT, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, _resolve_task_cfg_path
 from realm.sim.layout import reusable
 from realm.sim.presets import PRESETS
 from tests._paths import droid_task_cfg
@@ -93,7 +93,7 @@ def _executable_tasks():
 
 
 def _waves(task, kind, engine):
-    """The scenes ``realm.eval`` would run for 12 rollouts, as (plan the scene was built for, wave plan) pairs."""
+    """The scenes ``realm.run.eval`` would run for 12 rollouts, as (plan the scene was built for, wave plan) pairs."""
     cfg = _resolve_task_cfg_path(droid_task_cfg(task), DEFAULT_CONFIG_ROOT)
     background = default_background(cfg, DEFAULT_CONFIG_ROOT)
     size = wave_size(kind, "droid", NUM_ENVS, background)

@@ -12,7 +12,7 @@ pytest.importorskip("pxr")
 
 from pxr import Usd
 
-from realm.paths import host_asset_root
+from realm.common.paths import host_asset_root
 from realm.sim.colliders import precise_manipulated_colliders
 
 

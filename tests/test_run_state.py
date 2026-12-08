@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from realm import realm_logging as logging
-from realm.run_state import completed_rows, prepare_cell
+from realm.results import realm_logging as logging
+from realm.run.run_state import completed_rows, prepare_cell
 
 
 @pytest.fixture(autouse=True)

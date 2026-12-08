@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.environments import view_rules
 from realm.robots import occupancy
 

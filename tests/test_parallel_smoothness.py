@@ -8,7 +8,7 @@ from threading import Barrier, get_ident
 import numpy as np
 import pytest
 
-from realm import metrics
+from realm.results import metrics
 
 
 @pytest.mark.parametrize("samples", [1024, 1025, 2000, 10000])

@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm import realm_logging
-from realm.stats import beta_credible_interval, compare_runs, summarize
+from realm.results import realm_logging
+from realm.results.stats import beta_credible_interval, compare_runs, summarize
 
 
 def test_credible_interval_is_wide_at_small_n_and_contains_the_rate():
@@ -49,8 +49,8 @@ def test_simulator_fault_rollouts_are_not_scored(fault):
     """A row ended by the simulator carries no score (binary_SR / task_progression None, or "" read back from the
     CSV) and counts in no statistic: the summary equals the one of the scored rows alone, plus ``sim_faults``. The
     three verdicts are treated identically."""
-    from realm.stats import SIM_FAULT_STAGES
-    from realm.wave import BLANK_FRAMES, PHYSICS_DIVERGED, PHYSICS_NAN
+    from realm.results.stats import SIM_FAULT_STAGES
+    from realm.run.wave import BLANK_FRAMES, PHYSICS_DIVERGED, PHYSICS_NAN
 
     assert SIM_FAULT_STAGES == (PHYSICS_NAN, BLANK_FRAMES, PHYSICS_DIVERGED)
     scored = [dict(run_id=0, binary_SR=1.0, task_progression=1.0, joint_jerk=1.0, stage="SUCCESS"),
@@ -213,7 +213,7 @@ def test_compare_runs_bounds_continuous_columns_and_trajectories_by_their_own_to
 
 
 def test_determinism_gate_runs_droid_on_newton_against_the_fresh_spread_and_everything_else_exactly():
-    from realm.stats import continuous_report_columns, solver_peak_columns
+    from realm.results.stats import continuous_report_columns, solver_peak_columns
     from tests.test_determinism import NEWTON_DROID, comparison_rule
 
     for preset in ("newton", "smoke"):

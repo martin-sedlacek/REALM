@@ -62,7 +62,7 @@ def test_containment_draws_have_measured_basins_and_stack_draws_have_support_cat
 
 
 def test_standing_cutting_boards_are_placed_flat_before_scene_construction():
-    from realm.geometry import rotate_extent
+    from realm.common.geometry import rotate_extent
 
     for entry in CATALOG.by_category("cutting_board"):
         assert entry.extent[0] == min(entry.extent)  # shipped on edge, not in usable stacking posture

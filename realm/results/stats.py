@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from realm.artifacts import trajectory_array
+from realm.results.artifacts import trajectory_array
 
 
 def beta_credible_interval(successes, trials, level=0.95):
@@ -76,7 +76,7 @@ def summarize(rows):
 def continuous_report_columns():
     """Report columns measured on continuous trajectories (motion metrics, environment contact force): on Newton they
     carry run-to-run float spread."""
-    from realm.metrics import RESULT_COLUMNS
+    from realm.results.metrics import RESULT_COLUMNS
 
     return tuple(c for c in RESULT_COLUMNS if c.startswith(("joint_", "cart_", "ee_", "env_contact_")))
 

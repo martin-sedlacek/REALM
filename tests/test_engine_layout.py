@@ -16,7 +16,7 @@ def _same(a, b):
 def test_the_registry_is_in_public_order():
     "The perturbation registry's order is --perturbation_id's (SUPPORTED_PERTURBATIONS)."
     from realm.environments.perturbations.registry import PERTURBATION_FNS
-    from realm.eval import SUPPORTED_PERTURBATIONS
+    from realm.run.eval import SUPPORTED_PERTURBATIONS
 
     assert list(PERTURBATION_FNS) == SUPPORTED_PERTURBATIONS and len(set(PERTURBATION_FNS)) == 17
 

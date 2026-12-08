@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from realm.paths import DATA_ROOT as ROOT
+from realm.common.paths import DATA_ROOT as ROOT
 from realm.config.shared import BACKGROUND_ROOMS
 
 ISAAC = ROOT / "assets/third_party/isaac/Isaac/Environments"

@@ -18,13 +18,13 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 from tests.fakes.catalog import FakeCatalog
-from realm import realm_logging
+from realm.results import realm_logging
 from realm.sim.render_schedule import RenderSchedule
 from realm.config.perf import PERF_FLAGS, RETIRED_PERF_FLAGS, parse_perf
 from realm.environments.planner import build_plan
 from realm.environments.planner import PlanRequest
-from realm.eval import _replay_completed_waves
-from realm import rollout
+from realm.run.eval import _replay_completed_waves
+from realm.run import rollout
 from realm.sim.layout import reusable
 from tests._paths import droid_task_cfg
 
@@ -110,7 +110,7 @@ def test_rewrite_mode_appends_without_rereading_and_survives_resume(tmp_path, pa
 def test_phase_timing_writes_only_when_enabled_and_records_failures(tmp_path):
     import json
 
-    from realm.performance import Timings
+    from realm.common.performance import Timings
 
     disabled = Timings()
     with disabled.measure("noop"):
@@ -129,7 +129,7 @@ def test_phase_timing_writes_only_when_enabled_and_records_failures(tmp_path):
 def test_nvtx_ranges_balance_nested_phases_and_exceptions_without_device_sync():
     from types import SimpleNamespace
 
-    from realm.performance import Timings
+    from realm.common.performance import Timings
 
     calls = []
     ranges = SimpleNamespace(range_push=lambda name: calls.append(name), range_pop=lambda: calls.append("pop"))
@@ -145,7 +145,7 @@ def test_nvtx_ranges_balance_nested_phases_and_exceptions_without_device_sync():
 def test_sync_profile_synchronizes_around_every_phase_and_records_it(tmp_path):
     import json
 
-    from realm.performance import Timings
+    from realm.common.performance import Timings
 
     syncs = []
     timer = Timings(sync=lambda: syncs.append(len(syncs)))
@@ -165,7 +165,7 @@ def test_sync_profile_synchronizes_around_every_phase_and_records_it(tmp_path):
 
 @pytest.mark.parametrize("stop", [None, [.2,.1]])
 def test_vectorized_conveyor_mask_preserves_scalar_contact_and_stop_tests(stop):
-    from realm.geometry import conveyor_mask
+    from realm.common.geometry import conveyor_mask
 
     rng = np.random.default_rng(14)
     origins = np.c_[rng.uniform(-10,10,(1024,2)), np.zeros(1024)]

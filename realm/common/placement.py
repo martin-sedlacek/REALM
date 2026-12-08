@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.config.shared import (
     DEFAULT_BBOX_EXTENT,
     DISTRACTOR_MAX_DIM,

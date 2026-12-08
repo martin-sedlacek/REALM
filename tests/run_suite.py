@@ -253,7 +253,7 @@ SUITE = {
     "test_plan_golden": _pytest("tests/test_plan_golden.py",
                                 "twin-matrix plan hashes / refusals, every robot at seed 0, against tests/golden."),
     "test_host_arithmetic": _pytest("tests/test_host_arithmetic.py",
-                                    "plan-building math goes through realm/plan_math (no np.linalg, BLAS or SIMD ufuncs on a plan value)."),
+                                    "plan-building math goes through realm/common/plan_math (no np.linalg, BLAS or SIMD ufuncs on a plan value)."),
     "test_collider_snapshot": _pytest("tests/test_collider_snapshot.py",
                                       "plan masses and stored mass decisions; with pxr + assets, twin collider decisions."),
     "test_newton_depth_cap": _pytest("tests/test_newton_depth_cap.py",
@@ -715,7 +715,7 @@ def verdict_status(results, strict):
 def suite_revision():
     import hashlib
 
-    from realm.version import source_sha256
+    from realm.common.version import source_sha256
 
     digest = hashlib.sha256(source_sha256().encode())
     paths = [path for folder in ("tests", "tooling") for path in (PROJECT_ROOT / folder).rglob("*.py")]

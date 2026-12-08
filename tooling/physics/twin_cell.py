@@ -347,7 +347,7 @@ def task_binding(payload, env):
     names = {role: next((o['name'] for o in spec['objects'] if o['role'] == role), None)
              for role in twin_checks.TASK_ROLES}
     expected = [spec['task_type'], names['main'], names['target']]
-    # Env 0's row of the wave scorer (``DroidWaveLogic.scorer``, as ``realm.rollout`` reads stages) and
+    # Env 0's row of the wave scorer (``DroidWaveLogic.scorer``, as ``realm.run.rollout`` reads stages) and
     # the main / target the snapshot binds (the env's plan, as ``DroidWaveLogic._bind`` derives them).
     group, _ = env.scorer.where[0]
     bound = env.plan.env_specs[0]
@@ -641,7 +641,7 @@ def build_env(payload, args, engine_class):
     require_droid(payload)
     from realm.environments.env import droid_env
     from realm.environments.spec import ScenePlan
-    from realm.rollout import CameraSetup
+    from realm.run.rollout import CameraSetup
     from realm.sim.presets import resolve_preset
 
     # the cameras the plan carries: the two default policy views (external_0, wrist); external_1 under --multi-view

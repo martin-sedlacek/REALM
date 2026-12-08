@@ -85,8 +85,8 @@ def test_a_solvers_probe_knobs_are_recorded_with_the_engine_knobs(name):
 
 
 def test_the_preset_choices_are_the_registry_presets():
-    from realm import eval as realm_eval
-    from realm.evaluation_cli import build_evaluation_parser
+    from realm.run import eval as realm_eval
+    from realm.run.evaluation_cli import build_evaluation_parser
     from realm.sim import presets
 
     names = tuple(registry.presets())

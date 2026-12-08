@@ -7,7 +7,7 @@ from realm.config.shared import DISTRACTOR_MAX_DIM, V_SC_NUM_DISTRACTORS
 from realm.environments.footprints import fixed_obstacles, placement_region, spawn_centre
 from realm.environments.object_specs import apply_cfg_positions, object_category, object_cfgs, spec_from_entry
 from realm.environments.perturbations.object_sampling import candidates, sample_objects
-from realm.placement import place_within
+from realm.common.placement import place_within
 
 
 def v_sc(spec, rng, ctx) -> None:

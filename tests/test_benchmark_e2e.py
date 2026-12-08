@@ -19,14 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from realm.artifacts import check_run as check_artifacts
+from realm.results.artifacts import check_run as check_artifacts
 from tests._paths import droid_task_available, droid_task_cfg
 
 
 def manifest(scope, robots=None, runnable=droid_task_available):
     from realm.config.shared import UNSUPPORTED_BY_PERTURBATION
     from realm.environments.planner import load_task_config
-    from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+    from realm.run.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
 
     droid_profiles = ("DROID",)
     names = robots or list(droid_profiles)

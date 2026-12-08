@@ -39,7 +39,7 @@ def digest(value):
 
 
 def source_identity():
-    from realm.version import git_revision, realm_version, source_sha256
+    from realm.common.version import git_revision, realm_version, source_sha256
 
     commit = git_revision()
     dirty = checkout_dirty() if commit else None

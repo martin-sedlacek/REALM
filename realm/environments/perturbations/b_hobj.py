@@ -1,7 +1,7 @@
 """B-HOBJ: six log-uniform physics factors of the main object from ONE draw, in PHYSICS_KEYS order."""
 from __future__ import annotations
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.config.shared import MASS_CLIP_KG
 
 PHYSICS_KEYS = ("mass_scale", "max_velocity_scale", "max_effort_scale",

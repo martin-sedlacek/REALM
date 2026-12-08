@@ -61,7 +61,7 @@ def test_report_requires_current_complete_selected_evidence_and_junit(tmp_path):
 
 def test_verification_fingerprint_covers_runtime_tests_and_diagnostics(tmp_path, monkeypatch):
     monkeypatch.setattr(suite, "PROJECT_ROOT", tmp_path)
-    monkeypatch.setattr("realm.version.source_sha256", lambda: "runtime-a")
+    monkeypatch.setattr("realm.common.version.source_sha256", lambda: "runtime-a")
     (tmp_path/"tests").mkdir()
     test = tmp_path/"tests/test_example.py"
     test.write_text("first")
@@ -82,7 +82,7 @@ def test_verification_fingerprint_covers_runtime_tests_and_diagnostics(tmp_path,
     viewer.with_name("analytics.md").write_text("help")
     fifth = suite.suite_revision()
     assert fifth != fourth
-    monkeypatch.setattr("realm.version.source_sha256", lambda: "runtime-b")
+    monkeypatch.setattr("realm.common.version.source_sha256", lambda: "runtime-b")
     assert suite.suite_revision() != fifth
 
 

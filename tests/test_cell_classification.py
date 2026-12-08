@@ -19,7 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "tests"))
 
 # Safe at collection time: test_vector_integrity is a DRIVER. It reads SUPPORTED_TASKS /
-# SUPPORTED_PERTURBATIONS out of realm/eval.py with ast.literal_eval precisely so it never imports
+# SUPPORTED_PERTURBATIONS out of realm/run/eval.py with ast.literal_eval precisely so it never imports
 # the simulator. If that ever changes, this import starts failing on the host and the change is the
 # bug, not this test. The driver itself is owned by the evaluation engine; when it is absent the
 # classifier it carries cannot be pinned, so this module skips rather than errors.
@@ -45,7 +45,7 @@ SB_VRB_REFUSAL = "\n".join([
     "[0m[00:02:18.326] [INFO] [realm.sim.launcher] -------- Isaac Lab 3.0.0 ready --------[0m",
     isaac(
         TRACEBACK,
-        '  File "/app/realm/eval.py", line 130, in evaluate',
+        '  File "/app/realm/run/eval.py", line 130, in evaluate',
         "    plan = build_plan(task_cfg_path, perturbation, num_envs, rng, run_ids=run_ids)",
         "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
         '  File "/app/realm/environments/planner.py", line 350, in build_plan',

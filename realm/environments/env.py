@@ -19,7 +19,7 @@ from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, SETTLE_S, WARM
 from realm.environments.availability import require_droid_plan_execution
 from realm.environments.env_logic import FALLBACK_IMAGE_HW, DroidWaveLogic, contact_columns, own_columns
 from realm.environments.spec import Observation, ScenePlan
-from realm.performance import Timings
+from realm.common.performance import Timings
 from realm.robots.droid_franka import DroidFranka
 from realm.sim import solvers
 from realm.sim.arrays import N, snapshot_tensors
@@ -37,7 +37,7 @@ from realm.sim.render_products import installed_versions, reset_render_history
 from realm.sim.render_schedule import RESET_PASSES, refresh_cameras
 from realm.sim.scene_handles import SceneHandles
 from realm.sim.step_rules import (run_substeps, substep_plan)
-from realm.wave import StepResult
+from realm.run.wave import StepResult
 from realm.sim.scene_builder import (
     applied_physics,
     apply_initial_state,

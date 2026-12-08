@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm.metrics import RESULT_COLUMNS, result_row
+from realm.results.metrics import RESULT_COLUMNS, result_row
 from realm.sim import solver_overflow as so
-from realm.stats import summarize
+from realm.results.stats import summarize
 
 
 @pytest.fixture(autouse=True)

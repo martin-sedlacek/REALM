@@ -667,7 +667,7 @@ def fake_scene(journal, plan, preset, camera_setup, seed=0):
 
 
 def plan_of(task, control, run_ids=(0, 1), perturbation="Default", seed=0):
-    "The DROID twin plan ``realm.eval`` would build for ``task`` (the twin suite) with ``control``."
+    "The DROID twin plan ``realm.run.eval`` would build for ``task`` (the twin suite) with ``control``."
     from realm.config.shared import DROID_SUITE
     from realm.environments.planner import build_plan
 
@@ -678,7 +678,7 @@ def plan_of(task, control, run_ids=(0, 1), perturbation="Default", seed=0):
 def open_env(monkeypatch, module, journal, plan, family, cameras=True, seed=0):
     """DROID's env of ``plan`` through its own constructor on ``family``'s preset; the build is
     :func:`fake_scene`, the timers record their scopes, the IK worker is :class:`IKWorker`. Returns the env."""
-    from realm.performance import Timings
+    from realm.common.performance import Timings
     from realm.sim.presets import resolve_preset
     from realm.sim.render_products import PINNED_VERSIONS
 

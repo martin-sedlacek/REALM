@@ -21,9 +21,9 @@ from realm.environments.planner import PlanRequest, default_background
 from realm.environments.stream_preflight import plan_stream, waves as wave_partition
 from realm.environments.waves import wave_plans, wave_size
 from realm.inference.client import InferenceClient, PolicyChunks
-from realm.metrics import EpisodeMetrics
-from realm.performance import Timings
-from realm.realm_logging import (
+from realm.results.metrics import EpisodeMetrics
+from realm.common.performance import Timings
+from realm.results.realm_logging import (
     DROID_VIDEO_FPS,
     VideoRecorder,
     append_plan_line,
@@ -35,22 +35,22 @@ from realm.realm_logging import (
     scenes_path,
     write_plan_line,
 )
-from realm.rollout import DroidPolicy, DroidReads, droid_commands, droid_row, gripper_is_inverted, resolve_task
-from realm.run_config import RenderConfig, RunConfig
-from realm.run_state import prepare_cell
+from realm.run.rollout import DroidPolicy, DroidReads, droid_commands, droid_row, gripper_is_inverted, resolve_task
+from realm.run.run_config import RenderConfig, RunConfig
+from realm.run.run_state import prepare_cell
 from realm.sim.background_plan import STUDIO_LOOK, validate_background
 from realm.sim.presets import PRESET_NAMES
 from realm.sim.layout import reusable
 from realm.sim.render_products import RebindRefused
 from realm.sim.render_schedule import RenderSchedule
-from realm.version import file_sha256, git_revision, realm_version, source_sha256
-from realm.video import ffmpeg_executable
-from realm.wave import EnvWave, StageProgress, WaveConfig, WaveSinks, run_wave
+from realm.common.version import file_sha256, git_revision, realm_version, source_sha256
+from realm.results.video import ffmpeg_executable
+from realm.run.wave import EnvWave, StageProgress, WaveConfig, WaveSinks, run_wave
 
 log = logging.getLogger("realm")
 
 #: Task, stage, robot and object configs; overridable per call with `config_root=`.
-DEFAULT_CONFIG_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config")
+DEFAULT_CONFIG_ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config")
 
 
 # The list index is the --task_id / --perturbation_id: the published order, parked drawer twins included.
@@ -101,7 +101,7 @@ def _import_stack():
         from realm.sim.presets import resolve_preset
     except ImportError as exc:
         raise ImportError(
-            "realm.eval.evaluate() needs the simulator stack (realm.sim, realm.environments.env, "
+            "realm.run.eval.evaluate() needs the simulator stack (realm.sim, realm.environments.env, "
             f"realm.environments.planner, realm.assets.catalog): {exc}. Run inside the REALM "
             "container; on the host only the planner-level tests can run.") from exc
     return Catalog, droid_env, build_plan, resolve_preset, _body_count_factory
@@ -146,7 +146,7 @@ def evaluate(
         perturbation=None,
 ):
     """Evaluate one policy on one (task, perturbation): `repeats` rollouts, `num_envs` at a time; the result rows.
-    An argument left None takes ``realm.run_config.entry_defaults("api", robot)``."""
+    An argument left None takes ``realm.run.run_config.entry_defaults("api", robot)``."""
     # Runs inside realm.sim.launcher.launch(...); `model_type` is taken verbatim.
     config = RunConfig.from_evaluate_kwargs(locals(), SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)
     return _evaluate_droid(config)
@@ -220,7 +220,7 @@ def _evaluate_droid(config):
 
     save_results(results, run.reports_dir, task, perturbation)
     if results:
-        from realm.stats import summarize
+        from realm.results.stats import summarize
 
         summary = summarize(results)
         sr, tp = summary["success_rate"], summary["task_progression_mean"]

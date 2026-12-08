@@ -43,8 +43,8 @@ from realm.config.shared import (
 )
 from realm.environments import predicates as P
 from realm.environments.utils import TASK_PROGRESSIONS_PATH
-from realm.geometry import quat_to_matrix_xyzw
-from realm.performance import Timings
+from realm.common.geometry import quat_to_matrix_xyzw
+from realm.common.performance import Timings
 
 #: POUR: the main object's centre within this table-plane distance (m) of the target's.
 POUR_MOVE_CLOSE_XY_DIST = 0.125

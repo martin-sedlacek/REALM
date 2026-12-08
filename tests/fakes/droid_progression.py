@@ -250,7 +250,7 @@ def env_rows(env) -> list:
 
 
 class ViewEnv:
-    """A DROID env's per-env reads (``env_logic.DroidWaveLogic``, what ``realm.rollout`` reads) over 1.x-style view
+    """A DROID env's per-env reads (``env_logic.DroidWaveLogic``, what ``realm.run.rollout`` reads) over 1.x-style view
     objects (``task_type``, ``instruction``, ``spec``, ``get_ee_pose()``, ``check_grasp_condition()``, ...): the
     tests that script one env through such a view keep their scripts."""
 

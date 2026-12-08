@@ -26,7 +26,7 @@ from pathlib import Path
 import re
 import urllib.parse
 
-from realm.paths import DATA_ROOT, REPO_ROOT, simready_dirs
+from realm.common.paths import DATA_ROOT, REPO_ROOT, simready_dirs
 
 #: The one object list.
 REGISTRY_FILE = REPO_ROOT / "realm/config/objects/objects.yaml"
@@ -131,7 +131,7 @@ def cache_path(key: str, inputs: dict, root=None) -> Path:
 
 
 def simready_package(folder, root=None):
-    """The installed SimReady package ``folder``: the first existing :func:`realm.paths.simready_dirs` entry, or None."""
+    """The installed SimReady package ``folder``: the first existing :func:`realm.common.paths.simready_dirs` entry, or None."""
     return next((d for d in simready_dirs(folder, root or DATA_ROOT) if d.is_dir()), None)
 
 

@@ -93,7 +93,7 @@ def _trace_speed(env, plan, limit: float = 5.0):
 def run_wave(task, perturbation, num_envs, seed, args, preset, catalog):
     from realm.environments.env import droid_env
     from realm.environments.planner import build_plan
-    from realm.rollout import CameraSetup
+    from realm.run.rollout import CameraSetup
 
     plan = build_plan(f"{args.suite}/{task}/default.yaml", perturbation, num_envs,
                       np.random.default_rng(seed), catalog=catalog, robot="DROID", seed=seed,

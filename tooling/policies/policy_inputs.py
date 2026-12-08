@@ -77,7 +77,7 @@ def recording_transports():
 # a plan, its observation and the driver's request path
 # ------------------------------------------------------------------------------------------------
 def plan(task, kind="Default", seed=SEED, multi_view=True, run_id=0, control=None):
-    "The one-env DROID plan ``realm.eval`` builds for rollout ``run_id`` of the twin ``task``."
+    "The one-env DROID plan ``realm.run.eval`` builds for rollout ``run_id`` of the twin ``task``."
     from realm.environments.planner import build_plan
     from tooling.common import twin_config
 
@@ -126,7 +126,7 @@ class PlanEnv:
 def received(model_type, plan_, obs=None) -> dict:
     """What ``model_type``'s policy receives on env 0's first query: ``payload`` and the driver's ``request``."""
     from realm.inference.client import InferenceClient, PolicyChunks
-    from realm.rollout import DroidPolicy, DroidReads
+    from realm.run.rollout import DroidPolicy, DroidReads
 
     obs = observation(plan_) if obs is None else obs
     env = PlanEnv(plan_)

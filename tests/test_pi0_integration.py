@@ -28,7 +28,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.paths import run_log_dir
+from realm.common.paths import run_log_dir
 from tests._paths import eval_const_list, print_verdict, run_eval_cell, scratch_log_root
 
 SUPPORTED_TASKS = eval_const_list("SUPPORTED_TASKS")

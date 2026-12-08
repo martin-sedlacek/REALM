@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.config.shared import LIGHT_SCALE_RANGE, LIGHT_TEMPERATURE_RANGE_K
 
 

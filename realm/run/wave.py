@@ -14,12 +14,12 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from realm.metrics import EpisodeMetrics
-from realm.performance import Timings
+from realm.results.metrics import EpisodeMetrics
+from realm.common.performance import Timings
 from realm.sim import solver_overflow
 from realm.sim.divergence import REASONS
 from realm.sim.render_schedule import RenderSchedule
-from realm.trajectory import TrajectoryBuffer
+from realm.results.trajectory import TrajectoryBuffer
 
 
 #: The report ``stage`` of an env whose world went non-finite or whose step read was unusable.

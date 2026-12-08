@@ -6,7 +6,7 @@ The reader's host half (``realm.environments.env_logic.DroidWaveLogic``) is driv
 (tests/fakes/sim_data.py);
 the expected values come from ``LegacyTaskProgression`` (main at 91ca724) on the env's EnvStates, and from the
 frozen DroidWaveScorer of 056dcf5 (tests/frozen_ladders.py) on the env's own Snapshot, bit for bit. The env is read
-through the per-env reads ``realm.rollout`` uses (``stage_done``, ``grasping``); the rest of the 1.x ladder (touch, a
+through the per-env reads ``realm.run.rollout`` uses (``stage_done``, ``grasping``); the rest of the 1.x ladder (touch, a
 row's reset and memory) through row views of its scorer (tests/fakes/droid_progression.py).
 """
 
@@ -20,7 +20,7 @@ from scipy.spatial.transform import Rotation
 
 from realm.environments.env_logic import DroidWaveLogic, contact_columns, own_columns, wave_main_names
 from realm.environments.spec import ObjectSpec
-from realm.performance import Timings
+from realm.common.performance import Timings
 from tests import frozen_ladders
 from tests.fakes.droid_progression import env_rows
 from tests.fakes.sim_data import FakeArticulation

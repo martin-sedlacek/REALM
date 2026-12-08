@@ -1,5 +1,5 @@
-"""``realm.wave.run_wave`` on a scripted environment (``tests/fakes/wave_env.FakeWaveEnv``), and DROID's pieces
-for it in ``realm.rollout`` against what they replace."""
+"""``realm.run.wave.run_wave`` on a scripted environment (``tests/fakes/wave_env.FakeWaveEnv``), and DROID's pieces
+for it in ``realm.run.rollout`` against what they replace."""
 from __future__ import annotations
 
 from functools import partial
@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 
 from realm.inference.utils import extract_from_obs
-from realm.metrics import EpisodeMetrics
-from realm.rollout import DroidReads, binarize_gripper, droid_commands
+from realm.results.metrics import EpisodeMetrics
+from realm.run.rollout import DroidReads, binarize_gripper, droid_commands
 from realm.sim.render_schedule import RenderSchedule
-from realm.wave import EnvWave, StageProgress, StepResult, WaveConfig, WaveSinks, run_wave
+from realm.run.wave import EnvWave, StageProgress, StepResult, WaveConfig, WaveSinks, run_wave
 from tests.fakes.wave_env import FakeWaveEnv
 
 N, STAGES = 3, ("reach", "grasp", "place")

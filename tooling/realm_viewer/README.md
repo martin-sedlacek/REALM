@@ -12,16 +12,16 @@ Streamlit serves it at <http://localhost:8501>.
 
 ## What it reads
 
-Runs live at `<logs>/<experiment>/<model>/<run>` (`realm.paths.run_log_dir`); any folder with a
+Runs live at `<logs>/<experiment>/<model>/<run>` (`realm.common.paths.run_log_dir`); any folder with a
 `reports/` directory or videos counts as a run. The layout is the frozen contract in
-`realm/realm_logging.py`:
+`realm/results/realm_logging.py`:
 
 | Path | Used for |
 |---|---|
 | `reports/*.csv` | every table, plot and the [causal insights](analytics.md) |
 | `videos/*.mp4`, `videos/{task}.parquet` | the video grid; the **Unpack Parquet Videos** button writes MP4s next to the parquet |
 | `metadata.json` (experiment) | completeness checks against the intended run budget; optional |
-| `plans/{task}_{perturbation}.jsonl` | not read; open with `realm.realm_logging.read_plan_lines` or any JSONL tool |
+| `plans/{task}_{perturbation}.jsonl` | not read; open with `realm.results.realm_logging.read_plan_lines` or any JSONL tool |
 
 Runs under `<logs>/nvdata_box_frompolicy_*` get one-click **Load** buttons.
 `tooling/realm_viewer/videos_parquet_to_mp4.py RUN_DIR` extracts videos without the dashboard.

@@ -23,9 +23,9 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd
 
 from realm.config.perf import parse_perf
-from realm.realm_logging import read_plan_lines
+from realm.results.realm_logging import read_plan_lines
 from realm.sim.presets import PRESETS
-from realm.stats import compare_runs, continuous_report_columns
+from realm.results.stats import compare_runs, continuous_report_columns
 
 #: DROID on Newton: two same-seed runs without --deterministic, judged against Newton's fresh-vs-fresh spread.
 #: Plans and every discrete report column (stage, success, progression and its timestamps, steps, contact / drop /

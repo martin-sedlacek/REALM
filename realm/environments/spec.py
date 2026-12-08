@@ -11,7 +11,7 @@ from typing import Any
 from collections.abc import Iterator
 
 from realm.environments.collider_hull import planned_z
-from realm.geometry import quat_rows_xyzw
+from realm.common.geometry import quat_rows_xyzw
 
 OBJECT_ROLES = ("main", "target", "distractor", "surface", "immutable")
 OBJECT_KINDS = ("simready", "usd", "primitive")

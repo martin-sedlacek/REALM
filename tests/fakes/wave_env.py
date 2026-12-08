@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm.wave import StepResult  # noqa: F401  (re-exported: tests build scripts from it)
+from realm.run.wave import StepResult  # noqa: F401  (re-exported: tests build scripts from it)
 
 
 class FakeWaveEnv:

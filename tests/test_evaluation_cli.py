@@ -2,14 +2,14 @@
 
 One parser serves both entry points; this pins what differs (defaults) and what must not
 (every flag present on both), that the Isaac Lab launcher flags are on the parser, and that
-`evaluate_kwargs` hands `realm.eval.evaluate` exactly the keywords it accepts.
+`evaluate_kwargs` hands `realm.run.eval.evaluate` exactly the keywords it accepts.
 """
 import inspect
 
 import pytest
 
-from realm import eval as realm_eval
-from realm.evaluation_cli import (
+from realm.run import eval as realm_eval
+from realm.run.evaluation_cli import (
     CONTROL_MODES,
     RENDERING_MODES,
     build_evaluation_parser,
@@ -59,7 +59,7 @@ def test_parked_droid_drawers_refuse_before_simulator_import(monkeypatch, parked
                                      ["--task_cfg_path", "REALM_DROID10_TWIN/close_drawer/default.yaml"]])
 def test_parked_drawer_cli_refuses_before_launch(monkeypatch, parked_drawers, vectorized, selector):
     import sys
-    from realm.evaluation_cli import run_evaluation_cli
+    from realm.run.evaluation_cli import run_evaluation_cli
 
     # This host has no Isaac Lab: reaching the launch import would fail instead of this explicit gate.
     monkeypatch.setattr(sys, "argv", ["evaluate"] + REQUIRED_ARGS + selector)
@@ -107,7 +107,7 @@ def test_direct_drawer_plan_and_scene_reuse_refuse_even_with_a_renamed_task(park
 
 def test_single_evaluation_defaults():
     args = build_evaluation_parser().parse_args(REQUIRED_ARGS)
-    assert args.log_dir is None and args.seed is None    # per entry and robot: realm.run_config.entry_defaults
+    assert args.log_dir is None and args.seed is None    # per entry and robot: realm.run.run_config.entry_defaults
     assert resolve_args(args, "cli") == "/app/logs/test/pi05"
 
     assert args.num_envs == 1
@@ -163,7 +163,7 @@ def test_default_preset_is_physx_with_kit_rtx_and_newton_is_unchanged():
     """One default for every entry point (realm.sim.presets.DEFAULT_PRESET); timing follows the preset selected."""
     import inspect
 
-    from realm.evaluation_cli import resolve_preset_from_args
+    from realm.run.evaluation_cli import resolve_preset_from_args
     from realm.sim import presets
 
     assert presets.DEFAULT_PRESET == "physx"
@@ -249,7 +249,7 @@ def test_plan_line_schema():
     """The plans/*.jsonl record carries what rebuilds a rollout: run id, seed, version, EnvSpec."""
     from realm.environments.spec import (CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec,
                                          ScenePlan)
-    from realm.realm_logging import droid_plan_line
+    from realm.results.realm_logging import droid_plan_line
 
     spec = EnvSpec(
         task="stack_cubes", task_type="stack", instruction="stack the green cube on the yellow cube",
@@ -283,17 +283,17 @@ def test_evaluate_takes_none_of_the_shared_engines_arguments(name):
 
 
 def _no_ffmpeg(monkeypatch):
-    "Neither lookup of realm.video.ffmpeg_executable finds a binary: no ffmpeg on PATH, no imageio_ffmpeg."
+    "Neither lookup of realm.results.video.ffmpeg_executable finds a binary: no ffmpeg on PATH, no imageio_ffmpeg."
     import sys
 
-    import realm.video as video
+    import realm.results.video as video
 
     monkeypatch.setattr(video, "which", lambda name: None)
     monkeypatch.setitem(sys.modules, "imageio_ffmpeg", None)     # `import imageio_ffmpeg` raises ImportError
 
 
 def test_ffmpeg_lookup_without_any_binary_names_the_install(monkeypatch):
-    from realm.video import ffmpeg_executable
+    from realm.results.video import ffmpeg_executable
 
     _no_ffmpeg(monkeypatch)
     with pytest.raises(RuntimeError, match="needs an ffmpeg binary.*imageio-ffmpeg.*--no_record"):
@@ -304,7 +304,7 @@ def test_ffmpeg_lookup_without_any_binary_names_the_install(monkeypatch):
 def test_droid_cli_without_ffmpeg_refuses_a_recording_run_before_launch(monkeypatch, vectorized):
     import sys
 
-    from realm.evaluation_cli import run_evaluation_cli
+    from realm.run.evaluation_cli import run_evaluation_cli
 
     import realm.sim.launcher as launcher
 
@@ -317,7 +317,7 @@ def test_droid_cli_without_ffmpeg_refuses_a_recording_run_before_launch(monkeypa
         run_evaluation_cli(vectorized=vectorized)
     assert started == []
     # A run that does not record never asks for ffmpeg: it reaches the (stand-in) launch.
-    monkeypatch.setattr("realm.evaluation_cli.evaluate", lambda **kwargs: started.append("evaluate"))
+    monkeypatch.setattr("realm.run.evaluation_cli.evaluate", lambda **kwargs: started.append("evaluate"))
     monkeypatch.setattr(launcher, "launch", _NullLaunch)
     monkeypatch.setattr(sys, "argv", ["evaluate"] + REQUIRED_ARGS + ["--no_record"])
     run_evaluation_cli(vectorized=vectorized)

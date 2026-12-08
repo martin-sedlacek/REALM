@@ -10,9 +10,9 @@ from typing import Any, Optional
 
 import numpy as np
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.config.io import load_yaml
-from realm.paths import DEFAULT_ASSET_ROOT, Paths
+from realm.common.paths import DEFAULT_ASSET_ROOT, Paths
 
 DEFINITIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "definitions")
 #: ``realm/config/robots`` relative to the repo (overridable per call with ``config_root``).

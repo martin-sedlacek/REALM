@@ -218,7 +218,7 @@ def check_views(views, renderer=None, stride: int = BLANK_CHECK_STRIDE, streaks=
 
 
 def check_blank(blank, renderer, num_envs: int, streaks=None, ended=None, t: float = 0.0) -> np.ndarray:
-    """The (N,) envs whose views stayed blank too long: they end ``realm.wave.BLANK_FRAMES``, the wave goes on.
+    """The (N,) envs whose views stayed blank too long: they end ``realm.run.wave.BLANK_FRAMES``, the wave goes on.
 
     ``blank`` maps camera -> :func:`blank_envs` of the capture at sim time ``t`` (s). ``streaks`` (owned by the caller,
     cleared at reset) records per env since when it has been blank and for how many captures; an env is returned once
@@ -247,7 +247,7 @@ def check_blank(blank, renderer, num_envs: int, streaks=None, ended=None, t: flo
         if count == 0:
             print(f"[realm.sim.cameras] {renderer}: {what} is one flat value in env {env}", flush=True)
         if count + 1 >= MIN_BLANK_CAPTURES and t - since >= BLANK_FRAMES_S - 1e-9:
-            print(f"[realm.sim.cameras] {renderer}: env {env} ends BLANK_FRAMES (realm.wave): {what} flat for "
+            print(f"[realm.sim.cameras] {renderer}: env {env} ends BLANK_FRAMES (realm.run.wave): {what} flat for "
                   f"{t - since:.2f} s, {count + 1} captures", flush=True)
             out[env] = True
     return out

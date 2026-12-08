@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from realm.config.shared import CONTROL_DT, SHORT_TRAJECTORY_SAMPLES
-from realm.metrics import (
+from realm.results.metrics import (
     EpisodeMetrics,
     RESULT_COLUMNS,
     failure_events,
@@ -21,7 +21,7 @@ from realm.metrics import (
     tracking_rmse,
 )
 from tests.fakes.droid_progression import ViewEnv
-from realm.rollout import droid_row
+from realm.run.rollout import droid_row
 
 
 def _reference(positions, dt):
@@ -128,9 +128,9 @@ def test_result_row_fills_the_shared_schema():
 def test_droid_rows_and_saved_trajectories_are_the_stacked_steps(tmp_path):
     import pandas as pd
 
-    from realm import realm_logging
-    from realm.trajectory import TrajectoryBuffer
-    from realm.wave import StageProgress, WaveRun
+    from realm.results import realm_logging
+    from realm.results.trajectory import TrajectoryBuffer
+    from realm.run.wave import StageProgress, WaveRun
 
     rng = np.random.default_rng(17)
     steps = {"qpos": rng.normal(size=(80, 8)).cumsum(axis=0), "actions": rng.normal(size=(80, 8)).astype(np.float32),
@@ -185,7 +185,7 @@ STAGE_LADDER = ("REACH", "GRASP", "ROTATED")
     (STAGE_LADDER, True, "SUCCESS"),
 ])
 def test_failing_stage_is_the_first_stage_never_passed(passed, succeeded, expected):
-    from realm.metrics import failing_stage
+    from realm.results.metrics import failing_stage
 
     assert failing_stage({s: s in passed for s in STAGE_LADDER}, succeeded) == expected
 

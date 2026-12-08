@@ -43,9 +43,9 @@ from realm.environments.spec import (
     ScenePlan,
 )
 from realm.environments.utils import load_task_progressions
-from realm.geometry import camera_pose_in_env, quat_to_euler_xyz, yaw_quat
-from realm.placement import PlacementError
-from realm.version import realm_version
+from realm.common.geometry import camera_pose_in_env, quat_to_euler_xyz, yaw_quat
+from realm.common.placement import PlacementError
+from realm.common.version import realm_version
 
 REALM_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_ROOT = REALM_ROOT / "realm" / "config"

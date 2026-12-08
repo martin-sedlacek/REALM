@@ -10,7 +10,7 @@ videos/ parquets -- so anything that reads a single-env run reads this too.
 Inference defaults to sequential calls; --perf parallel_inference queries the envs' policy
 connections concurrently.
 """
-from realm.evaluation_cli import run_evaluation_cli
+from realm.run.evaluation_cli import run_evaluation_cli
 
 if __name__ == "__main__":
     run_evaluation_cli(vectorized=True)

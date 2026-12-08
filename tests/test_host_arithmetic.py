@@ -1,10 +1,10 @@
-"""Plans are the same bits on every host: plan-building math goes through ``realm/plan_math.py``.
+"""Plans are the same bits on every host: plan-building math goes through ``realm/common/plan_math.py``.
 
 numpy picks CPU-specific code at load time (OpenBLAS SkylakeX vs Haswell kernels; numpy's own AVX-512 ``exp`` /
 ``log`` instead of libm), so a plan value computed with ``np.linalg``, a long BLAS product or a SIMD-dispatched ufunc
 depends on the host: the golden plan hashes once passed on an AVX2 login node and failed on an AVX-512 compute node.
 
-- ``test_plan_math_digests``: ``realm.plan_math`` gives fixed bits (digests written on a login node, AVX2; they must hold on
+- ``test_plan_math_digests``: ``realm.common.plan_math`` gives fixed bits (digests written on a login node, AVX2; they must hold on
   every x86-64 host -- run this file on a compute node before merging a change to plan arithmetic);
 - ``test_plan_math_values``: it computes what numpy computes (to rounding);
 - ``test_plan_code_uses_no_host_arithmetic``: plans every twin-matrix cell at seed 0 (every robot, task and kind) with
@@ -34,7 +34,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 
 #: numpy ufuncs with CPU-dispatched (SIMD) float64 loops, or whose value may come from one: never on a plan value.
 SIMD_UFUNCS = ("exp", "exp2", "expm1", "log", "log2", "log10", "log1p", "sin", "cos", "tan", "arcsin", "arccos",
@@ -46,7 +46,7 @@ BLAS_PRODUCTS = ("dot", "matmul", "inner", "vdot", "tensordot")
 EXACT_EXPONENTS = (2, 0.5, 1, -1, 0)
 #: Source trees whose executed functions are read.
 SCANNED = ("realm", "tooling")
-PLAN_MATH = str(PROJECT_ROOT / "realm" / "plan_math.py")
+PLAN_MATH = str(PROJECT_ROOT / "realm" / "common" / "plan_math.py")
 #: Library calls on the plan path that reach a trapped entry point, and why their result is no plan value. A library's
 #: product with a reduction of at most ``pm.EXACT_REDUCTION`` is pm.matmul's own case and needs no entry.
 LIBRARY_CALLS = {
@@ -297,7 +297,7 @@ def test_plan_code_uses_no_host_arithmetic():
     hits, ran = run_audit()
     assert len(ran) > 100, "the trace saw almost nothing: did planning run?"
     found = scan(ran)
-    assert not hits and not found, ("host-dependent arithmetic on the plan path (realm/plan_math.py):\n  "
+    assert not hits and not found, ("host-dependent arithmetic on the plan path (realm/common/plan_math.py):\n  "
                                     + "\n  ".join(sorted(hits) + found))
 
 

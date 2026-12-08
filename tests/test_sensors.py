@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from realm.environments.spec import CameraSpec, Observation
-from realm.rollout import CameraSetup
+from realm.run.rollout import CameraSetup
 from realm.sim.camera_rules import camera_prim_path, data_types, mask_labels, object_masks
 
 

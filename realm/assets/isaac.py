@@ -13,7 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
-from realm.paths import DATA_ROOT as ROOT
+from realm.common.paths import DATA_ROOT as ROOT
 
 BASE = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/"
 DEST = ROOT / "assets/third_party/isaac"

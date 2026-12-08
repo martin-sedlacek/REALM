@@ -10,7 +10,7 @@ from realm.config.io import load_yaml
 REPO_ENV, ASSET_ROOT_ENV, NUCLEUS_ENV = "REALM_REPO", "REALM_ASSET_ROOT", "REALM_NUCLEUS_DIR"
 DEFAULT_ASSET_ROOT = "/data/realm_assets"
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 #: The host's asset root (the container's ``/data/realm_assets``) for host tools and tests: this variable, else
 #: ``asset_root`` of :data:`HOST_PATHS`, else the checkout's ``data/realm_assets``.
 HOST_ASSET_ROOT_ENV = "REALM_ASSET_ROOT_HOST"

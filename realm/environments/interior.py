@@ -14,7 +14,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from realm.environments.resting import CONTAINER_SCALE_MARGIN, load_profiles, profile_key, registry_axes, turn_top
-from realm.geometry import quat_to_matrix_xyzw
+from realm.common.geometry import quat_to_matrix_xyzw
 
 #: Footprint cells per side of an unmeasured target (the measured maps' grid).
 GRID = 24

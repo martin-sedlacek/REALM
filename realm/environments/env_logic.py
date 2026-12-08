@@ -1,5 +1,5 @@
 """The simulator-free half of DROID's reader (``env.DroidReader``): scorer binding, states and snapshot assembly,
-and the per-env reads ``realm.rollout`` makes of the last state read."""
+and the per-env reads ``realm.run.rollout`` makes of the last state read."""
 from __future__ import annotations
 
 import functools
@@ -15,7 +15,7 @@ from realm.environments.object_snapshot import ObjectStateReader
 from realm.environments.scoring import Snapshot, droid_ladders, droid_scorer
 from realm.environments.spec import EnvState, ScenePlan
 from realm.environments.utils import load_task_progressions
-from realm.geometry import POSE_QUAT_MIN_NORM, usable_poses, world_to_robot  # noqa: F401  (re-exported)
+from realm.common.geometry import POSE_QUAT_MIN_NORM, usable_poses, world_to_robot  # noqa: F401  (re-exported)
 from realm.sim.divergence import Watch
 
 #: Default image size when a run builds no cameras (--no_render) and the plan has no camera spec.
@@ -262,7 +262,7 @@ class DroidWaveLogic:
     def states(self) -> list:
         return self._states
 
-    # the per-env reads of the last state read (``realm.rollout``)
+    # the per-env reads of the last state read (``realm.run.rollout``)
     def ee_pose(self, i: int):
         "Env ``i``'s EE (position, xyzw), env frame."
         s = self._states[i]

@@ -6,7 +6,7 @@
 Each cell runs 2 repeats in one wave of 2 envs (so one scene holds two heterogeneous EnvSpecs --
 the case a single env cannot see), 5 steps, the debug client, rendering ON on the smoke preset.
 A cell PASSes when every artifact carries exactly `repeats` rows for that perturbation, including
-plans/*.jsonl. The SUPPORTED_* lists are AST-parsed out of realm/eval.py, never imported.
+plans/*.jsonl. The SUPPORTED_* lists are AST-parsed out of realm/run/eval.py, never imported.
 
 Verdict classification (shared with tests/test_cell_classification.py, which pins it on the host):
 a child log with crash signatures is CRASH, unless its only exception is NotImplementedError, in

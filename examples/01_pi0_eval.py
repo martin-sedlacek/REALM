@@ -10,8 +10,8 @@ import argparse
 import os
 
 from realm.config.shared import DEFAULT_SEED
-from realm.eval import SIM_PRESET_NAMES, evaluate
-from realm.paths import run_log_dir
+from realm.run.eval import SIM_PRESET_NAMES, evaluate
+from realm.common.paths import run_log_dir
 from realm.sim.launcher import add_realm_launcher_args, launch
 from realm.sim.presets import DEFAULT_PRESET, resolve_preset
 

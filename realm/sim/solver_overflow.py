@@ -14,7 +14,7 @@ from typing import Callable, Optional
 
 import numpy as np
 
-#: The report columns this module fills (realm.metrics.RESULT_COLUMNS).
+#: The report columns this module fills (realm.results.metrics.RESULT_COLUMNS).
 COLUMNS = ("constraint_rows_dropped", "nefc_peak", "nefc_overflow_substeps", "ncon_peak", "ncon_overflow_substeps")
 
 

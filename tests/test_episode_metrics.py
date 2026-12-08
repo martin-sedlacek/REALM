@@ -1,4 +1,4 @@
-"""One episode bookkeeping for both engines (realm.metrics.EpisodeMetrics): random synthetic sequences
+"""One episode bookkeeping for both engines (realm.results.metrics.EpisodeMetrics): random synthetic sequences
 replayed through each engine's old code and the new class give the same counts, drops, terminations and
 pose snapshots."""
 from __future__ import annotations
@@ -9,11 +9,11 @@ import numpy as np
 import pytest
 
 from realm.config.shared import PLACEMENT_TASK_TYPES, TERMINAL_STEPS
-from realm.metrics import GRASP_RELEASE_STEPS, EpisodeMetrics
+from realm.results.metrics import GRASP_RELEASE_STEPS, EpisodeMetrics
 from tests.fakes.droid_progression import ViewEnv
-from realm.rollout import DroidReads, droid_row
-from realm.trajectory import TrajectoryBuffer
-from realm.wave import StageProgress, StepResult, WaveRun
+from realm.run.rollout import DroidReads, droid_row
+from realm.results.trajectory import TrajectoryBuffer
+from realm.run.wave import StageProgress, StepResult, WaveRun
 
 
 def _sequence(rng, steps, n):
@@ -140,7 +140,7 @@ class _View:
 
 
 def _droid_step(metrics, reads, view, progress, step, fraction):
-    "One DROID step of an active env as realm.wave.run_wave makes it (reads before the step)."
+    "One DROID step of an active env as realm.run.wave.run_wave makes it (reads before the step)."
     active = np.ones(1, bool)
     grasping, placed = reads.status(active)
     metrics.grasps(grasping, placed, active)
@@ -237,7 +237,7 @@ def test_droid_row_names_an_env_ended_by_blank_frames(blown, blanked, stage):
                           task_progression={"reach": True, "grasp": False})
     row = droid_row(ViewEnv(env), run, 0, 0, "debug", "t", "Default")
     assert row["stage"] == stage
-    # a rollout the simulator ended is not scored (realm.stats.SIM_FAULT_STAGES); the policy's failure is
+    # a rollout the simulator ended is not scored (realm.results.stats.SIM_FAULT_STAGES); the policy's failure is
     assert (row["binary_SR"], row["task_progression"]) == ((0.0, 0.5) if stage == "grasp" else (None, None))
 
 

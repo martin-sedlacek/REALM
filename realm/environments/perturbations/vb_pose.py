@@ -18,8 +18,8 @@ from realm.config.shared import (
 )
 from realm.environments.footprints import env_extent, fixed_obstacles, placement_region
 from realm.environments.object_specs import apply_cfg_positions, object_cfgs
-from realm.geometry import add_rotation_noise, compose_pose, euler_xyz_to_quat
-from realm.placement import place_within
+from realm.common.geometry import add_rotation_noise, compose_pose, euler_xyz_to_quat
+from realm.common.placement import place_within
 
 
 def vb_pose(spec, rng, ctx) -> None:

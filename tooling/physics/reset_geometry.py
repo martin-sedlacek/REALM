@@ -310,7 +310,7 @@ def _summarise(cell, rows, rollouts) -> dict:
 def twin_cell(robot, task, kind, seed, repeats) -> dict:
     "Audit of one twin cell: ``layout_diversity.plan_env`` per rollout on one generator."
     from realm.environments.capabilities import UnsupportedCell
-    from realm.placement import PlacementError
+    from realm.common.placement import PlacementError
     from tooling.physics.layout_diversity import plan_env
 
     cell = dict(suite="twin", robot=robot, task=task, kind=kind, seed=seed)
@@ -420,7 +420,7 @@ def main(argv=None):
     parser.add_argument("--repeats", type=int, default=25)
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args(argv)
-    from realm.realm_logging import registry_sha256
+    from realm.results.realm_logging import registry_sha256
 
     results = run(cells(args.suites, args.robots, args.tasks, args.kinds, args.seeds, args.repeats), args.jobs)
     args.out.parent.mkdir(parents=True, exist_ok=True)

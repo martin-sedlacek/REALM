@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm.policy_conventions import (  # noqa: F401
+from realm.common.policy_conventions import (  # noqa: F401
     GRIPPER_OPEN_ABOVE_HALF,
     GRIPPER_OPEN_BELOW_HALF,
 )

@@ -1,4 +1,4 @@
-"""Action timing on the wave loop (``realm.wave.run_wave``), host only: DROID's 15 Hz control over 120 Hz
+"""Action timing on the wave loop (``realm.run.wave.run_wave``), host only: DROID's 15 Hz control over 120 Hz
 physics, chunk boundaries at the model horizon (no dropped, repeated or reordered action), render on demand only on
 the steps whose observation feeds a query, and each query handed the frame rendered at the step before it."""
 from __future__ import annotations
@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 
 from realm.inference.chunks import ChunkClient
-from realm.metrics import EpisodeMetrics
+from realm.results.metrics import EpisodeMetrics
 from realm.sim.presets import BUILT_IN_PRESETS, DROID_DECIMATION, DROID_PHYSICS_DT
 from realm.sim.render_schedule import RESET_PASSES, RenderSchedule
-from realm.wave import StageProgress, StepResult, WaveConfig, WaveSinks, run_wave
+from realm.run.wave import StageProgress, StepResult, WaveConfig, WaveSinks, run_wave
 
 N, STEPS = 2, 48
 RESET_FRAME = -1

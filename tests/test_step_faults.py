@@ -1,7 +1,7 @@
 """A step read the wave cannot use ends that env alone as PHYSICS_NAN.
 
 DROID: a finger or EE body pose that is non-finite or has a degenerate quaternion, while the joints stay finite
-(``env_logic._assemble_states`` masks it; ``DroidReads.faults`` hands the mask to ``realm.wave``). Driven through
+(``env_logic._assemble_states`` masks it; ``DroidReads.faults`` hands the mask to ``realm.run.wave``). Driven through
 the env's host half on faked simulator data (tests/test_scoring_env.py) and through the driver on the scripted
 envs of tests/test_driver_replay.py. An env blown at step 0 still gets its row, with empty trajectories.
 """
@@ -17,9 +17,9 @@ from scipy.spatial.transform import Rotation
 
 from realm.robots.definition import load_definition
 from tests.fakes.sim_data import FakeTensor
-from realm.trajectory import TrajectoryBuffer
-from realm.wave import WaveRun
-import realm.eval as droid_driver
+from realm.results.trajectory import TrajectoryBuffer
+from realm.run.wave import WaveRun
+import realm.run.eval as droid_driver
 from realm.assets.catalog import Catalog
 from realm.environments.planner import build_plan
 from realm.sim.presets import resolve_preset
@@ -129,7 +129,7 @@ def _ee_env(monkeypatch, simulator, mode, corrupt=None, joint_state=None):
     """``_droid_env`` under ``mode`` with its real ``EEControl`` read (Isaac Lab and the IK worker stood in), run
     through ``warmup`` and one ``step``; (env, IK worker calls, warm-up faults, step faults, observation)."""
     from realm.environments.env_logic import ee_resolve_substeps
-    from realm.performance import Timings
+    from realm.common.performance import Timings
     from realm.robots.droid_franka import DroidFranka
     from realm.robots.ee_control import EEControl
 
@@ -490,6 +490,6 @@ def test_one_blank_env_of_four_ends_blank_frames_and_the_others_score_as_without
     rows = run(tmp_path / "blank", repeats=4, num_envs=4, no_record=True)
     assert "BLANK_FRAMES step 2 run_ids [1]" in capsys.readouterr().out
     assert [row["stage"] for row in rows].count("BLANK_FRAMES") == 1 and rows[1]["stage"] == "BLANK_FRAMES"
-    assert rows[1]["steps"] == 2 and rows[1]["binary_SR"] is None   # not scored (realm.stats.SIM_FAULT_STAGES)
+    assert rows[1]["steps"] == 2 and rows[1]["binary_SR"] is None   # not scored (realm.results.stats.SIM_FAULT_STAGES)
     for i in (0, 2, 3):
         assert rows[i] == clean[i]

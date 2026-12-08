@@ -1,5 +1,5 @@
 """Renderer history on a rebind (realm.sim.render_products) and the fresh-build fall-back of
-``realm.eval._DroidRun._scene``: host only, renderers and environments faked."""
+``realm.run.eval._DroidRun._scene``: host only, renderers and environments faked."""
 from __future__ import annotations
 
 import ast
@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from realm import eval as realm_eval
-from realm.run_config import RunConfig
+from realm.run import eval as realm_eval
+from realm.run.run_config import RunConfig
 from realm.sim.render_products import PINNED_VERSIONS, RebindRefused, installed_versions, reset_render_history
 
 ROOT = Path(__file__).resolve().parents[1]

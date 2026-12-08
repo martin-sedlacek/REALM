@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-import realm.eval as droid_driver
+import realm.run.eval as droid_driver
 from tests.test_driver_replay import Interrupted, _interrupt_after, droid_runner
 
 DRIVERS = {"droid": (droid_runner, droid_driver, {})}

@@ -13,7 +13,7 @@ from functools import lru_cache, cache
 from pathlib import Path
 
 from realm.assets.catalog import asset_root
-from realm.paths import REPO_ROOT
+from realm.common.paths import REPO_ROOT
 from realm.sim.background_plan import background_of
 
 DIGESTS = REPO_ROOT / "realm/config/twins/derived_assets.json"

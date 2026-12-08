@@ -14,7 +14,7 @@ import pytest
 
 from realm.assets import wrappers as w
 from realm.assets.registry import registry
-from realm.paths import host_asset_root
+from realm.common.paths import host_asset_root
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = Path(os.environ.get("REALM_ASSET_DIR", host_asset_root(os.environ) / "realm"))

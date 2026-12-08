@@ -1,6 +1,6 @@
-"""Host-side unit checks on realm/rollout.py: camera selection, gripper convention, render schedule.
+"""Host-side unit checks on realm/run/rollout.py: camera selection, gripper convention, render schedule.
 
-`realm.rollout` imports only numpy + scipy, so this runs on the host.
+`realm.run.rollout` imports only numpy + scipy, so this runs on the host.
 
 1. `wants_base_im_second` selects the SECOND exterior camera for the drawer task types only, and
    never when the second image is absent -- the openpi adapter resizes whatever it is handed, so
@@ -15,7 +15,7 @@ import pytest
 import yaml
 
 from realm.sim.render_schedule import RenderSchedule
-from realm.rollout import (
+from realm.run.rollout import (
     DRAWER_TASK_TYPES,
     binarize_gripper,
     gripper_is_inverted,

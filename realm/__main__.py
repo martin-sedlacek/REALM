@@ -20,12 +20,12 @@ def main():
     check.add_argument("--video", action="store_true")
     args = parser.parse_args()
     if args.command == "check-run":
-        from realm.artifacts import check_run
+        from realm.results.artifacts import check_run
 
         check_run(args.path, args.repeats, task=args.task, perturbation=args.perturbation, video=args.video)
         print("PASSED -- complete cell artifacts")
         return 0
-    from realm.validate import validate
+    from realm.run.validate import validate
 
     report = validate(assets=args.assets)
     if args.out:

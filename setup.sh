@@ -132,7 +132,7 @@ fetch_assets() {
     cd "$SCRIPT_DIR"
     REALM_ASSET_ROOT="$ASSET_ROOT" uv run python -m realm.assets.fetch --catalog
     # The object list's other sources (Hugging Face meshes the plans draw), the V-BG rooms and the default HDRIs,
-    # into the registry root beside the catalogue (realm.paths.realm_asset_dir: $REALM_ASSET_ROOT/realm), after
+    # into the registry root beside the catalogue (realm.common.paths.realm_asset_dir: $REALM_ASSET_ROOT/realm), after
     # staging the checkout's shipped half of it (committed sources, the room dependency manifest).
     echo "Fetching the object list's other sources, the rooms and the HDRIs into $ASSET_ROOT/realm ..."
     mkdir -p "$ASSET_ROOT/realm/assets"

@@ -13,7 +13,7 @@ import pytest
 
 from realm.environments.capabilities import UnsupportedCell
 from realm.environments.stream_preflight import UnplannableCell, plan_stream, waves
-from realm.placement import PlacementError
+from realm.common.placement import PlacementError
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
@@ -45,7 +45,7 @@ def test_a_placement_error_is_its_own_outcome():
 
 @pytest.mark.parametrize("kind", ["Default", "VB-POSE"])
 def test_droid_preflight_leaves_the_runs_plans_unchanged(kind):
-    "realm.eval: the preflight plans on a deep copy; the run's waves are the plans it planned without one."
+    "realm.run.eval: the preflight plans on a deep copy; the run's waves are the plans it planned without one."
     from realm.environments.planner import PlanRequest, build_plan
 
     def run_waves(rng, num_envs=4, repeats=8):
@@ -62,7 +62,7 @@ def test_droid_preflight_leaves_the_runs_plans_unchanged(kind):
 
 
 def test_the_driver_plans_the_full_stream_before_any_scene():
-    eval_src = (ROOT / "realm/eval.py").read_text()
+    eval_src = (ROOT / "realm/run/eval.py").read_text()
     droid = eval_src[eval_src.index("def _evaluate_droid("):]
     assert droid.index("plan_stream(") < droid.index("prepare_cell(") < droid.index("_replay_completed_waves(")
     assert "rng=copy.deepcopy(rng)" in droid and "wave_partition(config.repeats, config.num_envs)" in droid

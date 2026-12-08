@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm import plan_math as pm
-from realm.geometry import quat_to_matrix_xyzw_unnormalized as camera_rotation
+from realm.common import plan_math as pm
+from realm.common.geometry import quat_to_matrix_xyzw_unnormalized as camera_rotation
 
 #: Roles whose visibility defines whether a camera shows the task.
 TASK_ROLES = ("main", "target")

@@ -20,7 +20,7 @@ class DroidFranka(Manipulator):
     """The Franka of a DROID wave over its scene handles ``h``: joint (8 values) or EE (7) commands, gripper
     {1 open, -1 closed}. ``torch`` is the env's (this module stays host-importable)."""
 
-    #: Default episode at every entry point (realm.run_config.robot_episode): control steps, actions per query.
+    #: Default episode at every entry point (realm.run.run_config.robot_episode): control steps, actions per query.
     max_steps = 500
     horizon = 8
     # Newton gripper slew state (set by command, cleared by reset); class defaults so a partially built env steps.

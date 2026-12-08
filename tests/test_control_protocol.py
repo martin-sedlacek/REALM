@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
-from realm.wave import StepResult
+from realm.run.wave import StepResult
 from tests.test_env_smoke import check_motion, ee_motion
 
 

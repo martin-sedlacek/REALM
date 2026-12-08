@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 from pxr import Gf
 
-from realm.geometry import quat_to_matrix_wxyz
+from realm.common.geometry import quat_to_matrix_wxyz
 from realm.sim.lights import LightWrite
 from realm.sim.render_cfg import OVRTX_AMBIENT_COLOR_ATTR, OVRTX_AMBIENT_INTENSITY, note_ovrtx_draw, ovrtx_ambient_value
 from realm.sim.render_products import PINNED_VERSIONS, RebindRefused, installed_versions

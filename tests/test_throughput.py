@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from realm.config.perf import parse_perf
-from realm.realm_logging import read_plan_lines
+from realm.results.realm_logging import read_plan_lines
 from realm.sim.presets import DEFAULT_PRESET
-from realm.stats import compare_runs
+from realm.results.stats import compare_runs
 from tests.test_benchmark_e2e import check_artifacts
 from tests.test_determinism import comparison_rule
 

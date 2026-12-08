@@ -1,6 +1,6 @@
 """The evaluation command line of examples/02_evaluate.py (``cli``) and examples/04_vector_evaluate.py (``cli_vector``).
 
-Per-entry defaults live in ``realm.run_config.ENTRY_DEFAULTS``. Without isaaclab the parser adds
+Per-entry defaults live in ``realm.run.run_config.ENTRY_DEFAULTS``. Without isaaclab the parser adds
 ``realm.sim.launcher.HOST_LAUNCHER_FLAGS`` (kept in step by tests/test_evaluation_cli.py); simulator imports wait
 until after parsing.
 """
@@ -12,12 +12,12 @@ import dataclasses
 from realm.config.engine import RenderSettings, full_res_or_env
 from realm.config.perf import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
-from realm.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
-from realm.paths import run_log_dir
-from realm.run_config import RenderConfig, RunConfig, entry_defaults
+from realm.run.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
+from realm.common.paths import run_log_dir
+from realm.run.run_config import RenderConfig, RunConfig, entry_defaults
 from realm.sim import launcher
 from realm.sim.presets import NEWTON_PHYSICS, RENDER_MODES
-from realm.video import ffmpeg_executable
+from realm.results.video import ffmpeg_executable
 
 RENDERING_MODES = RENDER_MODES
 CONTROL_MODES = ("joint", "ee_absolute", "ee_delta")
@@ -110,7 +110,7 @@ def build_evaluation_parser(*, vectorized=False, entry=None):
     row = entry_defaults(entry, None)
     parser = argparse.ArgumentParser(description=f"REALM evaluation ({entry})",
                                      epilog="A flag left out takes its entry's and robot's default: "
-                                            "realm.run_config.entry_defaults.")
+                                            "realm.run.run_config.entry_defaults.")
     parser.per_entry = set()     # the flags whose default is in ENTRY_DEFAULTS
     for names, kwargs in FLAGS:
         kwargs = dict(kwargs)
@@ -147,7 +147,7 @@ def resolve_args(args, entry):
 
 
 def evaluate_kwargs(args, log_dir, preset):
-    """The `realm.eval.evaluate` keyword arguments one resolved namespace maps to."""
+    """The `realm.run.eval.evaluate` keyword arguments one resolved namespace maps to."""
     return dict(
         task_id=args.task_id, perturbation_id=args.perturbation_id, repeats=args.repeats, max_steps=args.max_steps,
         horizon=args.horizon, model_type=args.model_type, port=args.port, host=args.host, log_dir=log_dir,
@@ -175,7 +175,7 @@ def run_evaluation_cli(*, vectorized=False, entry=None):
     full_res = full_res_or_env(args.full_res)
     require_droid_task_execution(args.task or SUPPORTED_TASKS[args.task_id], robot=droid_robot(args.robot))
     if not args.no_record:
-        ffmpeg_executable()     # before the runtime starts (realm.video.ffmpeg_executable)
+        ffmpeg_executable()     # before the runtime starts (realm.results.video.ffmpeg_executable)
     preset = resolve_preset_from_args(args)
     with launcher.launch(preset, args, full_res=full_res):
         evaluate(**evaluate_kwargs(args, log_dir, preset))

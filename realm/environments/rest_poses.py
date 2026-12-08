@@ -11,15 +11,15 @@ import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.environments.footprints import _half_footprint, crossing, placement_region
 from realm.environments.legalize import keep_on_support, move_to_nearest_free
 from realm.environments.resting import (box_half_z, box_rest_height, container_top, rest_height)
 from realm.environments.spec import MOVABLE_ROLES, RIDER_TOL_M
-from realm.geometry import quat_to_matrix_xyzw
+from realm.common.geometry import quat_to_matrix_xyzw
 from realm.environments.collider_hull import (  # noqa: F401 - re-exported: the rest-pose data and the planned box
     COLLIDER_BOUND_TOL_M, QUANTUM_M, REST_POSES_PATH, delivered_hull, delivered_z, load_rest_poses, planned_z, _shape)
-from realm.placement import PlacementError
+from realm.common.placement import PlacementError
 
 #: Bumped whenever the predicate, its thresholds or the measurement change: the data file records it.
 METHOD_VERSION = 1

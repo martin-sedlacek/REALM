@@ -28,7 +28,7 @@ from realm.config.shared import (
     UPRIGHT_MAX_TILT_DEG,
 )
 from realm.environments.spec import EnvState, ObjectState
-from realm.geometry import quat_to_matrix_xyzw
+from realm.common.geometry import quat_to_matrix_xyzw
 
 
 def _out(value):

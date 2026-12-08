@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from realm.assets import catalog
-from realm.paths import DEFAULT_ASSET_ROOT, Paths
+from realm.common.paths import DEFAULT_ASSET_ROOT, Paths
 from realm.robots.definition import expand_asset_path
 
 CHECKOUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +50,7 @@ def test_empty_and_home_relative_values_keep_each_readers_rule(environ):
 
 
 def test_host_asset_root_is_the_variable_else_the_host_default(monkeypatch, tmp_path):
-    from realm import paths
+    from realm.common import paths
 
     assert paths.host_asset_root(dict(REALM_ASSET_ROOT_HOST="/h")) == Path("/h")
     assert paths.host_asset_root(dict(REALM_ASSET_ROOT_HOST="")) == Path("")       # as set, like os.environ.get

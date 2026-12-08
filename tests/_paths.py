@@ -22,7 +22,7 @@ sys.path.append(str(PROJECT_ROOT))
 
 from realm.config.shared import DROID_SUITE
 from realm.environments.availability import require_droid_task_execution
-from realm.paths import run_log_dir
+from realm.common.paths import run_log_dir
 
 #: The script every single-env cell drives. A module constant so a test harness can substitute a
 #: stub (the real one cannot run outside the container), and so the choice is stated once.
@@ -36,23 +36,23 @@ DEFAULT_SIM_PRESET = os.environ.get("REALM_TEST_SIM_PRESET", "smoke")
 
 
 def eval_const_list(name):
-    """Read a top-level list literal out of realm/eval.py WITHOUT importing it.
+    """Read a top-level list literal out of realm/run/eval.py WITHOUT importing it.
 
-    realm/eval.py is host-importable in 2.0, but the drivers still read the two lists as text: it
-    keeps them independent of anything realm.eval imports, and ast.parse fails loudly if the
+    realm/run/eval.py is host-importable in 2.0, but the drivers still read the two lists as text: it
+    keeps them independent of anything realm.run.eval imports, and ast.parse fails loudly if the
     lists ever stop being plain literals -- which the batch scripts (scripts/*) also rely on.
     """
     import ast
-    tree = ast.parse((PROJECT_ROOT / "realm" / "eval.py").read_text())
+    tree = ast.parse((PROJECT_ROOT / "realm" / "run" / "eval.py").read_text())
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(
                 getattr(t, "id", None) == name for t in node.targets):
             return [ast.literal_eval(e) for e in node.value.elts]
-    raise RuntimeError(f"{name} not found as a top-level list in realm/eval.py")
+    raise RuntimeError(f"{name} not found as a top-level list in realm/run/eval.py")
 
 
 def droid_task_cfg(task):
-    """The config path `--task_id` resolves a task name to (realm.rollout.resolve_task)."""
+    """The config path `--task_id` resolves a task name to (realm.run.rollout.resolve_task)."""
     return f"{DROID_SUITE}/{task}/default.yaml"
 
 

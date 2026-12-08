@@ -7,7 +7,7 @@ import numpy as np
 
 from realm.sim.divergence import (DISTANCE, DIVERGENCE_BOUND_M, JOINT_SPEED, JOINT_SPEED_FACTOR, REASONS, Parking,
                                   divergence, fast_joints, far)
-from realm.wave import PHYSICS_DIVERGED
+from realm.run.wave import PHYSICS_DIVERGED
 from tests.fakes.sim_data import FakeTensor
 
 N, FAULTY = 4, 2
@@ -92,7 +92,7 @@ def test_droid_driver_ends_a_diverged_env_and_the_others_score_as_without_it(mon
     # the cell's artifacts pass check-run with the unscored rows, and its summary leaves them out
     import json
 
-    from realm.artifacts import check_run
+    from realm.results.artifacts import check_run
 
     cell = next(p.parent.parent for p in (tmp_path / "fault").rglob("reports/*.csv"))
     check_run(cell, 4)
@@ -105,7 +105,7 @@ def test_droid_driver_ends_a_diverged_env_and_the_others_score_as_without_it(mon
 
 def test_a_fault_on_the_first_step_passes_check_run(monkeypatch, tmp_path):
     "An env that faults on its first step records 0 steps and empty trajectories: a complete, unscored rollout."
-    from realm.artifacts import check_run
+    from realm.results.artifacts import check_run
     from tests.test_driver_replay import FakeRealmEnv, droid_runner
 
     monkeypatch.setattr(FakeRealmEnv, "DIVERGES_AT", {1: (1, DISTANCE)})
@@ -115,7 +115,7 @@ def test_a_fault_on_the_first_step_passes_check_run(monkeypatch, tmp_path):
 
 
 def test_a_nan_verdict_wins_over_divergence_and_a_success_stands():
-    from realm.wave import PHYSICS_NAN, WaveRun
+    from realm.run.wave import PHYSICS_NAN, WaveRun
 
     run = WaveRun(None, None, None, done=np.zeros(3, bool), blown=np.array([True, False, False]),
                   lengths=np.zeros(3, int), placed_at_end=np.zeros(3), diverged=np.array([DISTANCE, JOINT_SPEED, 0],

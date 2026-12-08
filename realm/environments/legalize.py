@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.config.shared import PLACEMENT_FALLBACK_SEPARATION, SPAWN_DROP_M
 from realm.environments.footprints import (
     _footprint,
@@ -19,7 +19,7 @@ from realm.environments.footprints import (
 )
 from realm.environments.masses import plan_mass
 from realm.environments.resting import _inside_footprint, solid_overlap
-from realm.placement import PlacementError, nearest_spot
+from realm.common.placement import PlacementError, nearest_spot
 
 
 def move_to_nearest_free(spec, obj, why, placed=None, kept=None, support=None):

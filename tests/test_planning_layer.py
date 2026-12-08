@@ -14,7 +14,7 @@ from realm.config.shared import DEFAULT_BBOX_EXTENT, PLACEMENT_FALLBACK_SEPARATI
 from realm.environments import footprints, object_specs
 from realm.environments.perturbations._context import refuse_if_unsupported
 from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec
-from realm import geometry
+from realm.common import geometry
 
 ROOT = Path(__file__).resolve().parents[1]
 PERTURBATIONS = ROOT / "realm" / "environments" / "perturbations"
@@ -94,7 +94,7 @@ def test_footprints_of_a_turned_object_and_its_crossings():
 
 
 # ------------------------------------------------------------------------------------------------
-# rotations: one home (realm.geometry), the folded duplicates bit-identical to the bodies they replaced
+# rotations: one home (realm.common.geometry), the folded duplicates bit-identical to the bodies they replaced
 # ------------------------------------------------------------------------------------------------
 def _quats(n=200, seed=7):
     q = np.random.default_rng(seed).normal(size=(n, 4))

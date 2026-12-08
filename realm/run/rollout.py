@@ -1,4 +1,4 @@
-"""DROID's side of the one wave loop (``realm.wave``): the command convention, the policy, the reads and the result row.
+"""DROID's side of the one wave loop (``realm.run.wave``): the command convention, the policy, the reads and the result row.
 
 Host-importable: numpy and scipy only. What this module reads of a DROID env (``realm.environments.env.Env`` over its
 ``DroidReader``, ``env_logic.DroidWaveLogic``): ``plan.env_specs``, ``definition.name``, ``ee_control`` and, per env
@@ -21,9 +21,9 @@ from realm.config.shared import (  # noqa: F401  (re-exported: callers import th
     TERMINAL_STEPS,
 )
 from realm.inference.utils import DROID_ARM_DOF, extract_from_obs
-from realm.policy_conventions import policy_convention
-from realm.metrics import failing_stage, failure_events, motion_fields, result_row
-from realm.run_config import CameraSetup  # noqa: F401  (re-exported: droid_env's callers import it from here)
+from realm.common.policy_conventions import policy_convention
+from realm.results.metrics import failing_stage, failure_events, motion_fields, result_row
+from realm.run.run_config import CameraSetup  # noqa: F401  (re-exported: droid_env's callers import it from here)
 
 
 def wants_base_im_second(task_type, base_im_second):
@@ -181,13 +181,13 @@ class DroidReads:
 
 
 def droid_row(env, run, i, run_id, model_type, task, perturbation):
-    """Env ``i``'s report row of the finished ``run`` (realm.metrics.RESULT_COLUMNS)."""
+    """Env ``i``'s report row of the finished ``run`` (realm.results.metrics.RESULT_COLUMNS)."""
     qpos, actions, ee = (run.trajectory(channel, i) for channel in ("qpos", "actions", "hands"))
     flags, reached = env.stage_done(i), run.progress.timestamps[i]
     succeeded = list(flags)[-1] in reached
     spec, metrics = env.plan.env_specs[i], run.metrics
     fault, reason = run.sim_fault(i, succeeded)
-    # a sim-faulted rollout (realm.stats.SIM_FAULT_STAGES) is not scored
+    # a sim-faulted rollout (realm.results.stats.SIM_FAULT_STAGES) is not scored
     return result_row(
         run_id=run_id, task=task, perturbation=perturbation, instruction=spec.instruction,
         model=model_type, robot=env.definition.name,

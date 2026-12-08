@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from realm.config.shared import VIDEO_TARGET_HEIGHT
-from realm.realm_logging import VideoRecorder, _to_uint8, tile_views
+from realm.results.realm_logging import VideoRecorder, _to_uint8, tile_views
 
 
 def _old_droid_frame(base_im, wrist_im, base_im_second=None):

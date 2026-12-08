@@ -132,7 +132,7 @@ Third-party code and assets, with the credit each needs:
   model's licence and NOTICE are next to it. Its inertials are the
   identification of Gaz et al., "Dynamic Identification of the Franka Emika Panda Robot With Retrieval of Feasible
   Parameters Using Penalty-Based Optimization", IEEE RA-L 4(4), 2019.
-- REALM carries no RoboLab code: the smoothness metrics of `realm/metrics.py` follow RoboLab's metric definitions
+- REALM carries no RoboLab code: the smoothness metrics of `realm/results/metrics.py` follow RoboLab's metric definitions
   (ISJ, SPARC after Balasubramanian et al. 2012, joint tracking RMSE) and are written independently.
 - NVIDIA Isaac Lab and Isaac Sim, and the NVIDIA Isaac Sim assets REALM uses (the V-BG rooms, the KLT bin, the Franka
   and Robotiq robot USD): NVIDIA's terms (the NVIDIA Isaac Sim Additional Software and Materials License for the

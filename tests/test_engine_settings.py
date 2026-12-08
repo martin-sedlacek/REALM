@@ -95,7 +95,7 @@ def test_one_default_seed_everywhere():
     import inspect
 
     from realm.environments.planner import PlanRequest
-    from realm.run_config import DEFAULT_ROBOT, ENTRY_DEFAULTS, RunConfig, entry_defaults
+    from realm.run.run_config import DEFAULT_ROBOT, ENTRY_DEFAULTS, RunConfig, entry_defaults
     from realm.sim import launcher
 
     assert DEFAULT_SEED == 1234 and RunConfig().seed == DEFAULT_SEED

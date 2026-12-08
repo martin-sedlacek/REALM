@@ -16,7 +16,7 @@ from realm.environments.availability import is_twin
 from realm.robots.droid_franka import DroidFranka
 from realm.sim.render_schedule import RENDER_SCHEDULE
 
-#: The robot of each entry point when none is given: "api" realm.eval.evaluate, "cli" examples/02,
+#: The robot of each entry point when none is given: "api" realm.run.eval.evaluate, "cli" examples/02,
 #: "cli_vector" examples/04.
 DEFAULT_ROBOT = dict(api="DROID", cli="DROID", cli_vector="DROID")
 _DROID = dict(task=None, background=None, rendering_mode=None)
@@ -139,7 +139,7 @@ class RunConfig:
     @classmethod
     def from_evaluate_kwargs(cls, kwargs: dict, perturbations: Sequence[str], tasks: Sequence[str] = (),
                              entry: str = "api") -> RunConfig:
-        """From ``realm.eval.evaluate``'s keywords (``perturbations`` / ``tasks`` indexed by the ids); a keyword left
+        """From ``realm.run.eval.evaluate``'s keywords (``perturbations`` / ``tasks`` indexed by the ids); a keyword left
         out or None takes ``entry``'s default (``ENTRY_DEFAULTS``). Refuses REALM_RENDER_SCALE."""
         RenderSettings.from_env()
         flat = cls().evaluate_kwargs(perturbations)
@@ -171,7 +171,7 @@ class RunConfig:
         )
 
     def evaluate_kwargs(self, perturbations: Sequence[str]) -> dict:
-        "``realm.eval.evaluate``'s DROID keywords for this configuration (every one of them)."
+        "``realm.run.eval.evaluate``'s DROID keywords for this configuration (every one of them)."
         return dict(
             task_id=self.task_id, perturbation_id=list(perturbations).index(self.perturbation),
             repeats=self.repeats, max_steps=self.max_steps, horizon=self.policy.horizon,

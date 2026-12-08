@@ -116,7 +116,7 @@ def run_cell(label, task_cfg, args, problems):
     from realm.assets.catalog import Catalog
     from realm.environments.env import droid_env
     from realm.environments.planner import build_plan
-    from realm.rollout import CameraSetup
+    from realm.run.rollout import CameraSetup
 
     preset = resolve_preset_from_args(args)
     rng = np.random.default_rng(args.seed)
@@ -282,7 +282,7 @@ def main():
     args = parse_args()
     cells, skipped = CELLS, []
     if args.all_tasks:
-        from realm.eval import SUPPORTED_TASKS
+        from realm.run.eval import SUPPORTED_TASKS
         from tests._paths import droid_scene_cells
 
         cells, skipped = droid_scene_cells(SUPPORTED_TASKS)

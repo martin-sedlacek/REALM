@@ -32,7 +32,7 @@ RETIRED_PERF_FLAGS = {
     "reuse_scene": "the DROID engine rebinds a built scene to the next wave whenever layout.reusable accepts it, by "
                    "default on every preset; --fresh_scenes builds every wave",
     "ffmpeg_video": "it is always on: every recorded video streams through the bounded asynchronous ffmpeg encoder "
-                    "(realm.video.FfmpegPipe) on both engines; the PNG spool and the in-memory frame list are gone",
+                    "(realm.results.video.FfmpegPipe) on both engines; the PNG spool and the in-memory frame list are gone",
     "rowgroup_parquet": "no measurable gain (T9); trajectory and video parquets are rewritten after every rollout, "
                         "so they stay readable while a run is going",
     "skip_warmup_renders": "no measurable gain (T9); the DROID warm-up always renders WARMUP_RENDERS frames "

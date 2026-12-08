@@ -18,7 +18,7 @@ def test_fixed_sizes_and_native_override(native, small):
 def test_relative_scaling_is_refused(monkeypatch):
     from realm.config.engine import RenderSettings
 
-    from realm.evaluation_cli import run_evaluation_cli
+    from realm.run.evaluation_cli import run_evaluation_cli
 
     monkeypatch.setenv("REALM_RENDER_SCALE", "0.5")
     with pytest.raises(ValueError, match="removed"):
@@ -31,9 +31,9 @@ def test_relative_scaling_is_refused(monkeypatch):
 
 def test_relative_scaling_is_refused_by_evaluate(monkeypatch):
     "A direct evaluate() builds its RunConfig first, which refuses REALM_RENDER_SCALE."
-    import realm.eval as droid_driver
-    from realm.eval import SUPPORTED_PERTURBATIONS
-    from realm.run_config import RunConfig
+    import realm.run.eval as droid_driver
+    from realm.run.eval import SUPPORTED_PERTURBATIONS
+    from realm.run.run_config import RunConfig
 
     monkeypatch.setenv("REALM_RENDER_SCALE", "0.5")
     for build in (lambda: RunConfig.from_evaluate_kwargs({}, SUPPORTED_PERTURBATIONS), droid_driver.evaluate):
@@ -42,7 +42,7 @@ def test_relative_scaling_is_refused_by_evaluate(monkeypatch):
 
 
 def test_cli_offers_only_fixed_presets():
-    from realm.evaluation_cli import build_evaluation_parser
+    from realm.run.evaluation_cli import build_evaluation_parser
 
     parser = build_evaluation_parser()
     assert "--full-res" in parser._option_string_actions
@@ -71,7 +71,7 @@ def test_droid_full_resolution_preserves_other_plan_fields(monkeypatch):
 def test_evaluate_takes_full_resolution_from_the_argument_or_an_exported_variable(monkeypatch, exported, given,
                                                                                 expected):
     """evaluate(): an exported REALM_FULL_RES=1 counts when no full_res is given; a given one wins."""
-    import realm.eval as droid_driver
+    import realm.run.eval as droid_driver
 
     if exported is None:
         monkeypatch.delenv("REALM_FULL_RES", raising=False)
@@ -91,7 +91,7 @@ def test_the_cli_flag_wins_and_an_exported_variable_counts_without_one(monkeypat
     as for evaluate(). The CLI writes no variable."""
     import os
 
-    import realm.evaluation_cli as cli
+    import realm.run.evaluation_cli as cli
 
     calls = []
     monkeypatch.setenv("REALM_FULL_RES", exported)

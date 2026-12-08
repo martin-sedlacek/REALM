@@ -10,7 +10,7 @@ from scipy.spatial.transform import Rotation
 
 from realm.environments.scoring import Body
 from realm.environments.spec import ObjectState
-from realm.geometry import transformed_bounds
+from realm.common.geometry import transformed_bounds
 from realm.sim.frames import aabb_bounds, aabb_centre, articulation_prim_pose, prim_origin, scaled_offset
 
 

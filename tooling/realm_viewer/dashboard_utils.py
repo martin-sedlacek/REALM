@@ -9,7 +9,7 @@ import re
 
 import pandas as pd
 
-from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+from realm.run.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
 from tooling.realm_viewer.columns import clean_perturbation
 
 # metadata.json may abbreviate an index list as "[3-7]".

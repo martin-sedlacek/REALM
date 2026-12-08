@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 
 DIRECTORY = Path(__file__).resolve().parent / "occupancy"
 

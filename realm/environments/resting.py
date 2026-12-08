@@ -7,12 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 from realm.assets.registry import registry
 from realm.assets.wrappers import IDENTITY_AXES, axes, axes_matrix
 from realm.config.io import load_yaml
 from realm.config.shared import CONTAINER_REST_CLEARANCE
-from realm.geometry import quat_rows_xyzw
+from realm.common.geometry import quat_rows_xyzw
 
 PROFILES_PATH = Path(__file__).resolve().parents[1] / "config" / "objects" / "top_profiles.yaml"
 #: Footprint samples per side: the rider's footprint is tested on a lattice of this many points each way.

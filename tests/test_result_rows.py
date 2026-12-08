@@ -1,5 +1,5 @@
-"""The one motion-column builder (``realm.metrics.motion_fields``) and the one plan-line builder
-(``realm.realm_logging.plan_line``) against what each driver computes today."""
+"""The one motion-column builder (``realm.results.metrics.motion_fields``) and the one plan-line builder
+(``realm.results.realm_logging.plan_line``) against what each driver computes today."""
 from __future__ import annotations
 
 import dataclasses
@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 
 from realm.config.shared import CONTROL_DT
-from realm.metrics import motion_fields, motion_metrics, smoothness_metrics, tracking_rmse
+from realm.results.metrics import motion_fields, motion_metrics, smoothness_metrics, tracking_rmse
 from realm.inference.utils import DROID_ARM_DOF
-from realm.realm_logging import droid_plan_line, plan_line
+from realm.results.realm_logging import droid_plan_line, plan_line
 
 
 def joint_space_metrics(qpos):

@@ -5,7 +5,7 @@ from contextlib import nullcontext
 
 import numpy as np
 
-from realm.geometry import matrix_to_quat_wxyz, quat_mul_wxyz, quat_to_matrix_wxyz
+from realm.common.geometry import matrix_to_quat_wxyz, quat_mul_wxyz, quat_to_matrix_wxyz
 from realm.sim.arrays import lab_q
 
 

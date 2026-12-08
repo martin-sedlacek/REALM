@@ -1,4 +1,4 @@
-"""Characterisation of the driver end to end on the host: ``realm.eval.evaluate`` (DROID) runs with the debug policy
+"""Characterisation of the driver end to end on the host: ``realm.run.eval.evaluate`` (DROID) runs with the debug policy
 against scripted environments substituted at its seam (``eval._import_stack``), and every artifact it writes is
 pinned: the report CSV and summary, the plan journal, the run manifest, the trajectory and video parquets, and the
 order of the environment calls.
@@ -28,14 +28,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import realm.eval as droid_driver
+import realm.run.eval as droid_driver
 from realm.assets.catalog import Catalog
 from realm.environments.planner import build_plan
 from realm.sim.presets import resolve_preset
 from tests.conftest import machine_variable
 from realm.config.shared import CONTROL_HZ
 from realm.environments.env_logic import ViewPoses
-from realm.wave import StepResult
+from realm.run.wave import StepResult
 
 
 VOLATILE = frozenset({"git_commit", "source_sha256", "registry_sha256"})
@@ -130,7 +130,7 @@ class FakeRealmEnv:
     def num_envs(self):
         return self.plan.num_envs
 
-    # the per-env reads realm.rollout makes (env_logic.DroidWaveLogic's), scripted per run id
+    # the per-env reads realm.run.rollout makes (env_logic.DroidWaveLogic's), scripted per run id
     def run_id(self, i):
         return self.plan.run_ids[i]
 
@@ -386,7 +386,7 @@ def test_droid_rows_show_the_scripted_episodes(droid, tmp_path):
 
 def test_droid_requests_carry_the_ee_pose_the_env_reads_at_the_query(droid, tmp_path, monkeypatch):
     "The request's EE pose comes from the Observation, the same pose the env reads at that step."
-    import realm.rollout as rollout
+    import realm.run.rollout as rollout
 
     request, checked = rollout.inference_request, []
 
@@ -416,7 +416,7 @@ def test_droid_waves_rebind_by_default_and_journal_each_scene(droid, tmp_path):
     assert [call[0] for call in FakeRealmEnv.calls if call[0] in ("build", "rebind")] == ["build"] * 3
     assert [s["scene"] for s in scenes(tmp_path / "fresh")] == ["built"] * 3
     assert digest(reused) == digest(fresh)
-    # plans/ holds only the cell's plan journal: readers (realm.artifacts.check_run, the determinism and
+    # plans/ holds only the cell's plan journal: readers (realm.results.artifacts.check_run, the determinism and
     # throughput gates) take every plans/*.jsonl for one
     for root in (tmp_path / "reuse", tmp_path / "fresh"):
         assert [p.name for p in (root / "plans").glob("*.jsonl")] == [f"{DROID_TASK}_Default.jsonl"]

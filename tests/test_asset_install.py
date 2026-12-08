@@ -1,12 +1,12 @@
 """The documented install (``setup.sh --assets`` = catalogue + registry fetch) and the asset check resolve
-the same files. One registry-root rule (``realm.paths.realm_asset_dir``) and one SimReady lookup
+the same files. One registry-root rule (``realm.common.paths.realm_asset_dir``) and one SimReady lookup
 (``realm.assets.wrappers.simready_package``) serve ``realm validate --assets`` and the scene build; with
 ``REALM_ASSET_DIR`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""
 from pathlib import Path
 
 import pytest
 
-from realm import paths as P
+from realm.common import paths as P
 from realm.assets import registry_fetch as F
 from realm.assets import wrappers as W
 

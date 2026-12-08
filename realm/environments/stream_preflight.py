@@ -6,7 +6,7 @@ stream, so it reaches the same verdict.
 """
 from __future__ import annotations
 
-from realm.placement import PlacementError
+from realm.common.placement import PlacementError
 
 
 class UnplannableCell(RuntimeError):

@@ -257,7 +257,7 @@ def test_rest_poses_file_is_the_generators_serialisation_of_this_checkouts_rules
 
 def test_every_movable_object_of_the_twin_defaults_is_measured():
     "No shipped twin object falls back to its extent box (the 340-cell audit: tooling.physics.reset_geometry)."
-    from realm.eval import SUPPORTED_TASKS
+    from realm.run.eval import SUPPORTED_TASKS
     from tooling.physics.layout_diversity import eval_stream
     from tooling.physics.reset_geometry import fallback_objects
 

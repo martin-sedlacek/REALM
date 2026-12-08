@@ -21,7 +21,7 @@ def completed_rows(report):
 
 def prepare_cell(root, task, kind, identity, *, resume=False):
     """Ready one cell: on ``resume`` keep the committed prefix after checking the manifest, else clear; write it."""
-    from realm.realm_logging import close_parquets, plans_path
+    from realm.results.realm_logging import close_parquets, plans_path
 
     root = Path(root)
     identity = json.loads(json.dumps(identity, sort_keys=True))

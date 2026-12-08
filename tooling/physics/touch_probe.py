@@ -487,7 +487,7 @@ def main(argv=None):
         from realm.environments.env import droid_env
         from realm.environments.planner import build_plan, default_background
         from realm.environments.spec import ScenePlan
-        from realm.rollout import CameraSetup
+        from realm.run.rollout import CameraSetup
         from realm.sim.layout import build_layout
 
         cfg = twin_config(args.task)

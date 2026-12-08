@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from realm.config.shared import DRAWER_TASK_TYPES
-from realm.policy_conventions import OPENPI_IMAGE_SIZE, policy_convention
+from realm.common.policy_conventions import OPENPI_IMAGE_SIZE, policy_convention
 from tooling.policies import policy_inputs as P
 
 TASKS = ("put_green_block_into_bowl", "open_drawer")
@@ -88,7 +88,7 @@ def test_debug_gets_the_driver_request_unchanged(plans, multi):
 
 
 def test_every_twin_and_semantic_setting_prompts_its_own_instruction():
-    from realm.eval import SUPPORTED_TASKS
+    from realm.run.eval import SUPPORTED_TASKS
 
     for task in SUPPORTED_TASKS:
         default = P.plan(task).env_specs[0].instruction

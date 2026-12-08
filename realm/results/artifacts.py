@@ -24,11 +24,11 @@ def check_run(path, repeats, *, task=None, perturbation=None, video=False):
     expected = list(range(repeats))
     if sorted(int(row["run_id"]) for row in rows) != expected:
         raise ValueError("missing or duplicated report rows")
-    from realm.stats import SIM_FAULT_STAGES
+    from realm.results.stats import SIM_FAULT_STAGES
 
     empty = set()                                    # repeats a fault ended on their first step: no samples
     for row in rows:
-        if row.get("stage") in SIM_FAULT_STAGES:     # not scored (realm.stats.SIM_FAULT_STAGES): no score to check
+        if row.get("stage") in SIM_FAULT_STAGES:     # not scored (realm.results.stats.SIM_FAULT_STAGES): no score to check
             if row.get("binary_SR") not in (None, "") or row.get("task_progression") not in (None, ""):
                 raise ValueError(f"a {row['stage']} rollout carries a score; sim-fault rollouts are not scored")
             if int(row["steps"]) < 0:
@@ -67,7 +67,7 @@ def check_run(path, repeats, *, task=None, perturbation=None, video=False):
                     raise ValueError(f"invalid {folder} trajectory")
         if sorted(ids) != expected:
             raise ValueError(f"incomplete {folder} rows")
-    from realm.realm_logging import read_plan_lines
+    from realm.results.realm_logging import read_plan_lines
 
     ids = [record["run_id"] for record in read_plan_lines(journals[0])]
     if ids != expected:

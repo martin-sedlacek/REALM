@@ -11,8 +11,8 @@ from realm.environments.object_specs import apply_cfg_positions, object_cfgs, sp
 from realm.environments.perturbations._context import refuse_if_unsupported
 from realm.environments.perturbations.object_sampling import candidates, draw
 from realm.environments.perturbations.receivers import allowed, support_orientation
-from realm.geometry import compose_pose
-from realm.placement import place_within
+from realm.common.geometry import compose_pose
+from realm.common.placement import place_within
 
 RECEIVER_NAME = "receiver"
 

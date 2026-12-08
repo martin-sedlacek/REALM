@@ -59,7 +59,7 @@ def test_droid_packed_snapshot_preserves_values_and_skips_fixed_root_reads():
     env = DroidReader.__new__(DroidReader)
     from realm.environments.object_snapshot import ObjectStateReader
     from realm.environments.scoring import droid_scorer
-    from realm.performance import Timings
+    from realm.common.performance import Timings
 
     env.timings = Timings()
     env.num_envs = 2

@@ -3,7 +3,7 @@
     ./scripts/run_apptainer.sh python -u tooling/gallery/render.py --sim_preset physx --viz none \
         --cell rotate_mug:V-SC --suite /logs/suite --out /logs
 
-Builds, resets and warms up the examples' scenes as ``realm.eval`` does and keeps what the policy sees at step 0.
+Builds, resets and warms up the examples' scenes as ``realm.run.eval`` does and keeps what the policy sees at step 0.
 Writes ``<out>/cells/<task>__<KIND>.json`` (``ok`` | ``refused`` | ``crashed``, with settle and blank-image flags), the
 JPEGs under ``<out>/img/<task>/<KIND>/``, and a ``.attempt`` file before the simulator starts (an attempt without a
 cell file is a crash). Prints one ``GALLERY_CELL {...}`` line, since Kit's exit code says nothing.
@@ -96,7 +96,7 @@ def render_scene(plan, preset, args):
     from tooling.placement.support_probe import measure
 
     from realm.environments.env import droid_env
-    from realm.rollout import CameraSetup
+    from realm.run.rollout import CameraSetup
 
     env = droid_env(plan, preset, CameraSetup(multi_view=args.multi_view, render=True, record=False), args.device)
     monitor = None
@@ -147,7 +147,7 @@ def main():
     task_cfg_path = f"{args.suite}/{task}/default.yaml"
     preset = resolve_preset_from_args(args)
     started = time.time()
-    from realm.version import git_revision, realm_version
+    from realm.common.version import git_revision, realm_version
 
     base = dict(task=task, kind=kind, seed=args.seed, suite=str(args.suite), preset=preset.name,
                 collider_rules=os.environ.get("REALM_COLLIDER_RULES", "auto"), multi_view=args.multi_view,

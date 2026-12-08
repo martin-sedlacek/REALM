@@ -6,7 +6,7 @@
 Same engine and artifacts as examples/04_vector_evaluate.py; only the defaults differ.
 See `--help`.
 """
-from realm.evaluation_cli import run_evaluation_cli
+from realm.run.evaluation_cli import run_evaluation_cli
 
 if __name__ == "__main__":
     run_evaluation_cli()

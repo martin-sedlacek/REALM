@@ -19,7 +19,7 @@ import yaml
 
 from realm.config.io import load_yaml
 from realm.config.shared import DISTRACTOR_MAX_DIM, RECEIVER_MAX_DIM
-from realm.paths import SIMREADY_SUBDIR, Paths, asset_root_of
+from realm.common.paths import SIMREADY_SUBDIR, Paths, asset_root_of
 
 log = logging.getLogger(__name__)
 

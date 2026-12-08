@@ -129,7 +129,7 @@ import numpy, torch, yaml, pandas, pyarrow, moviepy, imageio_ffmpeg, huggingface
 import realm_policy_clients.dreamzero
 import isaaclab, isaaclab_newton, isaaclab_physx, isaaclab_ov
 import newton, mujoco_warp
-import realm.environments.spec, realm.rollout, realm.eval, realm.evaluation_cli
+import realm.environments.spec, realm.run.rollout, realm.run.eval, realm.run.evaluation_cli
 assert torch.__version__.startswith("2.11"), torch.__version__
 assert int(numpy.__version__.split(".")[0]) >= 2, numpy.__version__
 assert m.version("newton").startswith("1.9"), m.version("newton")

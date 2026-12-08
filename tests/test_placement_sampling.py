@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm import plan_math as pm
+from realm.common import plan_math as pm
 
 
 # ------------------------------------------------------------------------------------------------
@@ -21,7 +21,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from realm.config.shared import DEFAULT_RESET_JOINTPOS, SUPPORT_EDGE_MARGIN
 from realm.environments.resting import rest_height
 from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec
-from realm.placement import PlacementError, get_non_colliding_positions_for_objects, place_within, support_region
+from realm.common.placement import PlacementError, get_non_colliding_positions_for_objects, place_within, support_region
 
 CUBE = dict(kind="primitive", primitive={"shape": "cube"})
 
@@ -326,7 +326,7 @@ def _interpenetrating(spec, tol=1e-3):
 # ------------------------------------------------------------------------------------------------
 # 2.5.2: the nearest free spot (swapped / rescaled mains, authored overhang) and the turned VB-POSE main
 # ------------------------------------------------------------------------------------------------
-from realm.placement import nearest_free_position, nearest_spot
+from realm.common.placement import nearest_free_position, nearest_spot
 
 
 def _brute_force_nearest(placed, hw, hd, rect, gap, at, step=0.0025):
@@ -463,7 +463,7 @@ def test_twin_regressions_a_swapped_rescaled_or_turned_main_overlaps_nothing(tas
 # ------------------------------------------------------------------------------------------------
 # 2.5.3: a round top's usable region is the inscribed disc, not its bounding square
 # ------------------------------------------------------------------------------------------------
-from realm.placement import Top, support_top
+from realm.common.placement import Top, support_top
 
 COFFEE = ((0.6156, 0.1007, 0.5574), (0.7461, 0.7461, 0.4456))   # the banana twin's round table: centre, extent
 BANANA_SPAWN = {"x_min": 0.25, "x_max": 0.85, "y_min": -0.14, "y_max": 0.36, "z": 0.7802}
@@ -629,7 +629,7 @@ def test_the_banana_twin_plans_every_object_on_the_round_table():
 # ------------------------------------------------------------------------------------------------
 # A rectangular top turned off the env axes is the table's own rectangle, not its env-frame bounding box
 # ------------------------------------------------------------------------------------------------
-from realm.placement import off_axes
+from realm.common.placement import off_axes
 
 BOTTLE_TABLE = ((1.1593, -0.3118, 0.3787), (1.8639, 1.115, 0.7147))   # pick_water_bottle's table: centre, OWN extent
 BOTTLE_YAW_DEG = 133.68

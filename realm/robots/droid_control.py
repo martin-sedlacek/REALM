@@ -237,7 +237,7 @@ class TorchCoriolis:
 class DroidController:
     def __init__(self, robot, arm_ids, ee_id, compensate, timings=None):
         import torch
-        from realm.performance import Timings
+        from realm.common.performance import Timings
 
         self.timings = timings or Timings()
         self.robot, self.arm_ids, self.ee_id = robot, list(arm_ids), ee_id

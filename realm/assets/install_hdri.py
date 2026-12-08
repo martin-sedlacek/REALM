@@ -13,7 +13,7 @@ import argparse
 import zipfile
 from pathlib import Path
 
-from realm.paths import DATA_ROOT
+from realm.common.paths import DATA_ROOT
 
 VARIANTS = {"hdri_robot_base": "base", "hdri_wrist_cam": "wrist"}
 

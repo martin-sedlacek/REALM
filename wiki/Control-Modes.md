@@ -34,7 +34,7 @@ isolated worker (`/opt/realm-control-venv`), separate from Isaac Lab's Python en
 | --- | --- | --- | --- |
 | DROID (Robotiq 2F-85) | `+1` open, `−1` closed | closure in `[0, 1]` (1 = closed) | 0.5 s |
 
-Policy adapters convert to their own convention (`realm/policy_conventions.py`). DROID-trained adapters (openpi,
+Policy adapters convert to their own convention (`realm/common/policy_conventions.py`). DROID-trained adapters (openpi,
 DreamZero) use the DROID gripper position, 1 = closed, in both state and action, as in REALM 1.x.
 
 ## Checks

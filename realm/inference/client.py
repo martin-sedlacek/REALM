@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from realm.inference.chunks import ChunkClient, close_connection, hold_chunk
-from realm.policy_conventions import OPENPI_IMAGE_SIZE
+from realm.common.policy_conventions import OPENPI_IMAGE_SIZE
 
 log = logging.getLogger("realm")
 
@@ -83,7 +83,7 @@ class _DreamZeroAdapter:
         })
 
 
-# Keep these keys aligned with the gripper conventions in realm.rollout.
+# Keep these keys aligned with the gripper conventions in realm.run.rollout.
 ADAPTERS = {
     "debug": _DebugAdapter,
     "openpi": _OpenPIAdapter,

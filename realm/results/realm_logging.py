@@ -22,7 +22,7 @@ from PIL import Image
 
 from realm.config.shared import VIDEO_TARGET_HEIGHT
 from realm.environments.spec import env_spec_dict
-from realm.version import file_sha256
+from realm.common.version import file_sha256
 
 log = logging.getLogger("realm")
 
@@ -43,7 +43,7 @@ def save_results(results, log_dir, task, perturbation, filename=None):
 
     csv_filename = f"{base_filename}.csv"
     if results:
-        from realm.stats import summarize
+        from realm.results.stats import summarize
 
         csv_rows = [{k: v for k, v in r.items() if k not in PARQUET_COLUMNS} for r in results]
         with open(csv_filename + ".tmp", "w", newline="") as output_file:
@@ -188,10 +188,10 @@ def tile_views(views, columns=None):
 
 
 class VideoRecorder:
-    """One rollout's camera frames, streamed to H.264 through the bounded ffmpeg queue (realm.video.FfmpegPipe)."""
+    """One rollout's camera frames, streamed to H.264 through the bounded ffmpeg queue (realm.results.video.FfmpegPipe)."""
 
     def __init__(self, fps):
-        from realm.video import FfmpegPipe
+        from realm.results.video import FfmpegPipe
 
         self.pipe = FfmpegPipe(fps)
         self.count = 0

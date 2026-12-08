@@ -5,8 +5,8 @@ import numpy as np
 
 from realm.config.shared import SUPPORT_EDGE_MARGIN
 from realm.environments.spec import ObjectSpec
-from realm.geometry import rotate_extent
-from realm.placement import PlacementError, support_region, support_top
+from realm.common.geometry import rotate_extent
+from realm.common.placement import PlacementError, support_region, support_top
 
 
 #: Footprint overlap (m) above which two objects cross (``crossing``).
@@ -95,7 +95,7 @@ def top_yaw(spec) -> float | None:
 
 
 def top_extent(spec, surface) -> list[float]:
-    """Extent of the top for ``realm.placement.support_top``: AABB, a round top's own, or a turned top's own-frame."""
+    """Extent of the top for ``realm.common.placement.support_top``: AABB, a round top's own, or a turned top's own-frame."""
     turned = turned_top(spec)
     if turned is not None:
         return [float(turned["extent"][0]), float(turned["extent"][1]), float(surface.extent[2])]
@@ -103,7 +103,7 @@ def top_extent(spec, surface) -> list[float]:
 
 
 def surface_top(spec, margin=0.0):
-    """The surface top inset by ``margin`` (a ``realm.placement.Top``), or None without a surface of known size."""
+    """The surface top inset by ``margin`` (a ``realm.common.placement.Top``), or None without a surface of known size."""
     surface = _surface(spec)
     if surface is None:
         return None

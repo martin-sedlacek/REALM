@@ -3,7 +3,7 @@
     uv run python tooling/gallery/cells.py list                    # task:KIND, one per line (every cell)
     uv run python tooling/gallery/cells.py manifest --out DIR      # DIR/gallery.json (what the index lists)
 
-Examples are evaluation rollouts: :func:`select_examples` replays ``realm.eval``'s seed and waves and takes the first
+Examples are evaluation rollouts: :func:`select_examples` replays ``realm.run.eval``'s seed and waves and takes the first
 ``count`` rollouts with distinct plans, so each is reproducible as "rollout ``run_id`` of ``--seed S --num_envs 8``".
 :func:`describe_changes` diffs an example's ``EnvSpec`` against the task's Default, field by field.
 """
@@ -36,17 +36,17 @@ MANIFEST = "gallery.json"
 def kinds() -> list:
     "Every perturbation kind, in id order; the eval table and the planner registry must agree."
     from realm.environments.perturbations.registry import PERTURBATION_FNS
-    from realm.eval import SUPPORTED_PERTURBATIONS
+    from realm.run.eval import SUPPORTED_PERTURBATIONS
 
     if set(SUPPORTED_PERTURBATIONS) != set(PERTURBATION_FNS) or len(set(SUPPORTED_PERTURBATIONS)) != len(SUPPORTED_PERTURBATIONS):
-        raise RuntimeError(f"realm.eval.SUPPORTED_PERTURBATIONS {SUPPORTED_PERTURBATIONS} and the planner registry "
+        raise RuntimeError(f"realm.run.eval.SUPPORTED_PERTURBATIONS {SUPPORTED_PERTURBATIONS} and the planner registry "
                            f"{list(PERTURBATION_FNS)} differ: the gallery would skip a kind")
     return list(SUPPORTED_PERTURBATIONS)
 
 
 def tasks(parked=PARKED_TASKS) -> tuple:
     "(tasks to render, parked tasks), both in task-id order."
-    from realm.eval import SUPPORTED_TASKS
+    from realm.run.eval import SUPPORTED_TASKS
 
     return [t for t in SUPPORTED_TASKS if t not in parked], [t for t in SUPPORTED_TASKS if t in parked]
 
@@ -59,7 +59,7 @@ def cell_name(task: str, kind: str) -> str:
 # examples
 # ------------------------------------------------------------------------------------------------
 def spec_dict(spec) -> dict:
-    "The ``env_spec`` of a plans/*.jsonl line (``realm.realm_logging.droid_plan_line``), JSON round-tripped."
+    "The ``env_spec`` of a plans/*.jsonl line (``realm.results.realm_logging.droid_plan_line``), JSON round-tripped."
     return json.loads(json.dumps(dataclasses.asdict(spec), default=str))
 
 
@@ -90,7 +90,7 @@ def select_examples(task_cfg_path, kind: str, *, seed: int, catalog=None, count:
     def plan(perturbation, n, rng, run_ids):
         p = build_plan(task_cfg_path, perturbation, n, rng, run_ids=run_ids, catalog=catalog, robot="DROID",
                        multi_view=multi_view, seed=seed)
-        for spec in p.env_specs:   # as realm.eval: V-BG's room wins over the run's background
+        for spec in p.env_specs:   # as realm.run.eval: V-BG's room wins over the run's background
             spec.extras.setdefault("background", background)
         return p
 
