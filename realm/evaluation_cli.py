@@ -72,9 +72,9 @@ FLAGS = [
     (("--segmentation",), dict(action="store_true",
                                help="Also render ground-truth object masks (Observation.masks / mask_labels)")),
     (("--perf",), dict(type=parse_perf, default=frozenset(), metavar="A,B", help="opt-in performance switches, "
-                       "comma-separated (wiki/Performance.md): " + ", ".join(PERF_FLAGS))),
+                       "comma-separated: " + ", ".join(PERF_FLAGS))),
     (("--fresh_scenes",), dict(action="store_true", help="DROID: build every wave's scene instead of rebinding the "
-                               "previous one when the plans allow it (the default reuses; wiki/Performance.md)")),
+                               "previous one when the plans allow it (the default reuses)")),
     (("--resume",), dict(_ENTRY, action="store_true", default=None,
                          help="Resume from an existing run report (same --run_id)")),
     (("--render_on_demand",), dict(action=argparse.BooleanOptionalAction, default=True, help="Render only the steps "
@@ -110,7 +110,7 @@ def build_evaluation_parser(*, vectorized=False, entry=None):
     row = entry_defaults(entry, None)
     parser = argparse.ArgumentParser(description=f"REALM evaluation ({entry})",
                                      epilog="A flag left out takes its entry's and robot's default: "
-                                            "realm.run_config.entry_defaults (wiki/CLI-Reference.md).")
+                                            "realm.run_config.entry_defaults.")
     parser.per_entry = set()     # the flags whose default is in ENTRY_DEFAULTS
     for names, kwargs in FLAGS:
         kwargs = dict(kwargs)

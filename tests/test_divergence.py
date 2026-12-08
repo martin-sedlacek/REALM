@@ -14,8 +14,8 @@ N, FAULTY = 4, 2
 
 
 def test_the_bounds_are_the_justified_data():
-    """25 m and 5x (wiki/Status.md "Simulator faults": clean recordings reach 1.94 m and 2.46x, blown-up envs
-    75 m+ and 9.26x+); a change of either is a result change and must come with its table."""
+    """25 m and 5x (clean recordings reach 1.94 m and 2.46x, blown-up envs 75 m+ and 9.26x+); a change of either
+    is a result change and must come with its measurements."""
     from realm.sim.divergence import JOINT_SPEED_BLOWUP_MIN, JOINT_SPEED_CLEAN_MAX
 
     assert (DIVERGENCE_BOUND_M, JOINT_SPEED_FACTOR) == (25.0, 5.0)

@@ -1,6 +1,6 @@
 """The performance switches' host-testable parts: parsing, scene reusability, parquet appends, video, the
 threaded command fan-out and the render decision. The simulator effects are owed
-on a GPU (wiki/Performance.md)."""
+on a GPU."""
 
 from __future__ import annotations
 
