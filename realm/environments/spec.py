@@ -7,7 +7,8 @@ import copy
 import dataclasses
 import json
 from dataclasses import dataclass, field
-from typing import Any, Iterator
+from typing import Any
+from collections.abc import Iterator
 
 from realm.environments.collider_hull import planned_z
 from realm.geometry import quat_rows_xyzw
@@ -341,7 +342,7 @@ class ScenePlan:
         return json.dumps(self.to_dict(), **kwargs)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "ScenePlan":
+    def from_dict(cls, data: dict) -> ScenePlan:
         data = copy.deepcopy(data)
         env_specs = []
         for e in data.pop("env_specs"):
@@ -353,7 +354,7 @@ class ScenePlan:
         return cls(env_specs=env_specs, **data)
 
     @classmethod
-    def from_json(cls, text: str) -> "ScenePlan":
+    def from_json(cls, text: str) -> ScenePlan:
         return cls.from_dict(json.loads(text))
 
 
@@ -403,8 +404,8 @@ class Observation:
     masks: Any = None
     mask_labels: Any = None
 
-    def member(self, i: int) -> "Observation":
-        pick = lambda d: None if d is None else {k: v[i] for k, v in d.items()}  # noqa: E731
+    def member(self, i: int) -> Observation:
+        pick = lambda d: None if d is None else {k: v[i] for k, v in d.items()}
         return Observation(
             base_im=self.base_im[i],
             base_im_second=None if self.base_im_second is None else self.base_im_second[i],

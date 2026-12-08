@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +19,7 @@ def droid_occupancy_name(definition) -> str:
     return "__".join([stem, *(str(value) for _, value in sorted(dict(definition.variants).items()))])
 
 
-@lru_cache(maxsize=None)
+@cache
 def load(name: str) -> dict:
     path = DIRECTORY / f"{name}.json"
     if not path.exists():

@@ -71,7 +71,7 @@ def render_metric_bar_chart(df, metric_col, title, ylabel, model_to_marker, mode
             st.info(f"No data available for metric '{metric_col}'.")
             return
         stats = mean_by_task_and_model(df, metric_col)
-        colors = model_to_color or {model: color or 'gold' for model in stats['model']}
+        colors = model_to_color or dict.fromkeys(stats['model'], color or 'gold')
         labels, colors, symbols, model_names = model_series(stats, 'task', colors, model_to_marker)
         fig = plot_grouped_bars_with_symbols(labels, stats[metric_col].tolist(), colors, symbols, model_names, model_colors=model_to_color, ylabel=ylabel, title=title, hline=hline, hline_label=hline_label)
         st.plotly_chart(fig, use_container_width=True)

@@ -22,7 +22,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from tests._paths import (  # noqa: E402
+from tests._paths import (
     DEFAULT_SIM_PRESET, droid_task_available, eval_const_list, print_verdict, run_eval_cell, scratch_log_root,
     summarize,
 )

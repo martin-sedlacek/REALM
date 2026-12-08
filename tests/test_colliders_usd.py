@@ -10,10 +10,10 @@ import pytest
 
 pytest.importorskip("pxr")
 
-from pxr import Usd  # noqa: E402
+from pxr import Usd
 
-from realm.paths import host_asset_root  # noqa: E402
-from realm.sim.colliders import precise_manipulated_colliders  # noqa: E402
+from realm.paths import host_asset_root
+from realm.sim.colliders import precise_manipulated_colliders
 
 
 @pytest.mark.parametrize("key,decomposed", [("food_beverage_bottledWater_c01", False), ("food_produce_banana_b01", True)])

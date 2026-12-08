@@ -13,12 +13,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import realm.eval as droid_driver  # noqa: E402
-from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS  # noqa: E402
-from realm.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args, run_config  # noqa: E402
-from realm.config.engine import full_res_or_env  # noqa: E402
-from realm.run_config import CameraSetup, PolicyConfig, RenderConfig, RunConfig  # noqa: E402
-from tests.test_driver_replay import DROID_TASK, droid_runner  # noqa: E402
+import realm.eval as droid_driver
+from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+from realm.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args, run_config
+from realm.config.engine import full_res_or_env
+from realm.run_config import CameraSetup, PolicyConfig, RenderConfig, RunConfig
+from tests.test_driver_replay import DROID_TASK, droid_runner
 
 REQUIRED_ARGS = ["--model_type", "openpi", "--model_name", "pi05", "--port", "8000", "--experiment_name", "test"]
 

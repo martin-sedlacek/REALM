@@ -28,14 +28,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import realm.eval as droid_driver  # noqa: E402
-from realm.assets.catalog import Catalog  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from realm.sim.presets import resolve_preset  # noqa: E402
-from tests.conftest import machine_variable  # noqa: E402
-from realm.config.shared import CONTROL_HZ  # noqa: E402
-from realm.environments.env_logic import ViewPoses  # noqa: E402
-from realm.wave import StepResult  # noqa: E402
+import realm.eval as droid_driver
+from realm.assets.catalog import Catalog
+from realm.environments.planner import build_plan
+from realm.sim.presets import resolve_preset
+from tests.conftest import machine_variable
+from realm.config.shared import CONTROL_HZ
+from realm.environments.env_logic import ViewPoses
+from realm.wave import StepResult
 
 
 VOLATILE = frozenset({"git_commit", "source_sha256", "registry_sha256"})

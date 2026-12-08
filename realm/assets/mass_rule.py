@@ -12,7 +12,8 @@ from functools import lru_cache
 import math
 from pathlib import Path
 import re
-from typing import Iterable, NamedTuple, Optional, Sequence
+from typing import NamedTuple, Optional
+from collections.abc import Iterable, Sequence
 
 from realm.config.shared import PLAUSIBLE_MASS_RATIO
 
@@ -104,7 +105,7 @@ class PhraseTables:
     colours: tuple = ()
 
     @classmethod
-    def from_dict(cls, data: dict) -> "PhraseTables":
+    def from_dict(cls, data: dict) -> PhraseTables:
         overrides = tuple((c, tuple(p)) for c, p in (data.get("override_phrases") or {}).items())
         nouns = [(p, c) for c, phrases in (data.get("noun_classes") or {}).items() for p in phrases]
         unknown = sorted(({c for c, _ in overrides} | {c for _, c in nouns}) - set(CLASSES))
@@ -356,6 +357,6 @@ def object_hint(obj, catalog=None) -> tuple:
 
                 catalog = Catalog.load()
             category = catalog.get(obj.asset).category
-        except Exception:  # noqa: BLE001 - an unknown package has no category
+        except Exception:
             category = None
     return tuple(h for h in (getattr(obj, "semantic_class", None), category, getattr(obj, "name", None)) if h)

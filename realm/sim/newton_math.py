@@ -110,7 +110,7 @@ def velocity_limit_covered(capped_joint: bool, dofs, eq_rows, dof_address, exemp
     """Whether the velocity-limit kernels cap a Newton joint with MuJoCo DOFs ``dofs``."""
     if not capped_joint:
         return False
-    dofs = set(int(d) for d in dofs)
+    dofs = {int(d) for d in dofs}
     rows = [(int(a), int(b)) for a, b in eq_rows]
     followers = {a for a, _ in rows}
     if exempt and any(int(dof_address[x]) in dofs for row in rows for x in row if x >= 0):

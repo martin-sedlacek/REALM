@@ -20,8 +20,8 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.insert(0, str(PROJECT_ROOT))
-from realm.environments.ladder import STAGE_CHECKS  # noqa: E402
-from realm.environments.scoring import droid_ladders  # noqa: E402
+from realm.environments.ladder import STAGE_CHECKS
+from realm.environments.scoring import droid_ladders
 RUBRICS = PROJECT_ROOT / "realm/config/tasks/task_progressions.yaml"
 
 #: What the MOVE_JOINT_* stages are since P6s2a (2026-11-17): openness moved from its reset value by more than

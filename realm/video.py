@@ -10,6 +10,7 @@ from pathlib import Path
 from shutil import which
 
 import numpy as np
+import contextlib
 
 FFMPEG_INSTALL_HINT = ("install ffmpeg on PATH (e.g. `apt install ffmpeg`) or `pip install imageio-ffmpeg` "
                        "(the container image ships it, .docker/requirements.txt), or pass --no_record")
@@ -91,9 +92,7 @@ class FfmpegPipe:
         self.writer.shutdown(wait=True, cancel_futures=True)
         self.frame_buffers.clear()
         if self.process is not None and not self.process.stdin.closed:
-            try:
+            with contextlib.suppress(BrokenPipeError):
                 self.process.stdin.close()
-            except BrokenPipeError:
-                pass
         self.log.close()
         self.directory.cleanup()

@@ -32,9 +32,9 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from realm.assets.mass_rule import MASS_RULE_VERSION, decide_body, normalise  # noqa: E402
-from realm.config.shared import PLAUSIBLE_MASS_RATIO  # noqa: E402
-from realm.environments.masses import MASSES_PATH  # noqa: E402
+from realm.assets.mass_rule import MASS_RULE_VERSION, decide_body, normalise
+from realm.config.shared import PLAUSIBLE_MASS_RATIO
+from realm.environments.masses import MASSES_PATH
 
 DIGITS = 7
 
@@ -125,7 +125,7 @@ def build(verbose=True) -> dict:
     for key, (usd, _) in plan_assets().items():
         try:
             bodies = measure(usd)
-        except Exception as exc:  # noqa: BLE001 - an asset that cannot be measured is listed, not fatal
+        except Exception as exc:
             skipped[key] = f"{type(exc).__name__}: {exc}"[:200]
             if verbose:
                 print(key, skipped[key], flush=True)

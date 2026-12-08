@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -60,7 +60,7 @@ class ObjectStateReader:
         dynamic_rows = []
         groups = {}
         self.body_offsets = []
-        for row, (env_i, name, h) in enumerate(self.records):
+        for row, (env_i, _name, h) in enumerate(self.records):
             spec = h.spec
             self.extents[row] = spec.extent if spec.extent is not None else [0., 0., 0.]
             if h.has_view and not spec.fixed_base:

@@ -33,10 +33,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.config.shared import DEFAULT_SEED, DROID_SUITE  # noqa: E402
-from realm.sim.presets import resolve_preset_from_args  # noqa: E402
-from tooling.common import add_preset_args  # noqa: E402
-from tooling.gallery import cells  # noqa: E402
+from realm.config.shared import DEFAULT_SEED, DROID_SUITE
+from realm.sim.presets import resolve_preset_from_args
+from tooling.common import add_preset_args
+from tooling.gallery import cells
 
 BLANK_STD = 3.0     # an image whose pixel spread is below this is flagged as blank
 THUMB_WIDTH = 320
@@ -213,7 +213,7 @@ def main():
             if len(rendered) != len(record["examples"]):
                 raise RuntimeError(f"{len(rendered)} envs rendered for {len(record['examples'])} examples")
             finish(dict(record, status="ok", mode=mode, flags=flags))
-    except Exception as exc:  # noqa: BLE001  (the verdict must be written; Isaac may exit 0 regardless)
+    except Exception as exc:
         traceback.print_exc()
         finish(dict(record, status="crashed", reason=f"{type(exc).__name__}: {str(exc)[:400]}"))
 

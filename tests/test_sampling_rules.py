@@ -9,15 +9,15 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from realm.assets import semantics  # noqa: E402
-from realm.assets.catalog import Catalog  # noqa: E402
-from realm.assets.nouns import head  # noqa: E402
-from realm.config.io import load_yaml  # noqa: E402
-from realm.environments.perturbations import receivers  # noqa: E402
-from realm.environments.perturbations.sb_vrb import _sample_receiver  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from tests._paths import droid_task_cfg  # noqa: E402
-from tests._sweeps import TYPE_TASKS, cases  # noqa: E402
+from realm.assets import semantics
+from realm.assets.catalog import Catalog
+from realm.assets.nouns import head
+from realm.config.io import load_yaml
+from realm.environments.perturbations import receivers
+from realm.environments.perturbations.sb_vrb import _sample_receiver
+from realm.environments.planner import build_plan
+from tests._paths import droid_task_cfg
+from tests._sweeps import TYPE_TASKS, cases
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEWED = load_yaml((ROOT / "realm/config/twins/semantic_variants.yaml").read_text())

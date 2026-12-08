@@ -12,10 +12,10 @@ import hashlib
 import pytest
 
 pytest.importorskip("pxr")
-from pxr import Usd, UsdShade  # noqa: E402
+from pxr import Usd, UsdShade
 
-from realm.assets.contact_material import contact_material, material  # noqa: E402
-from realm.sim.materials import (CONTACT_MATERIAL, DEFAULT_MATERIAL, bind_default_material, bind_material,  # noqa: E402
+from realm.assets.contact_material import contact_material, material
+from realm.sim.materials import (CONTACT_MATERIAL, DEFAULT_MATERIAL, bind_default_material, bind_material,
                                  usd_material_attributes)
 
 SURFACE = """#usda 1.0

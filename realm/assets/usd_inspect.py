@@ -367,7 +367,7 @@ def main(argv=None) -> int:
                 print(json.dumps(inspect_stage(os.path.join(d, root_usd_of(d))), indent=None))
                 continue
             e = inspect_package(d, category=args.category, pinned=args.pinned)
-        except Exception as exc:  # noqa: BLE001 - the CLI reports and continues
+        except Exception as exc:
             failures.append((d, repr(exc)))
             print(json.dumps({"package": os.path.basename(d.rstrip('/')), "error": repr(exc)}), file=sys.stderr)
             if not args.skip_failures:

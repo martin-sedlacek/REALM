@@ -56,12 +56,10 @@ def _spawn_contacts(
     if b >= 0:
         pb = wp.transform_point(pose[b], pb)
     d = wp.dot(normal[i], pa - pb) + margin0[i] + margin1[i]
-    if a >= 0:
-        if wp.atomic_max(depth, a, d) < d:
-            partner[a] = b
-    if b >= 0:
-        if wp.atomic_max(depth, b, d) < d:
-            partner[b] = a
+    if a >= 0 and wp.atomic_max(depth, a, d) < d:
+        partner[a] = b
+    if b >= 0 and wp.atomic_max(depth, b, d) < d:
+        partner[b] = a
 
 
 class NewtonMonitor:

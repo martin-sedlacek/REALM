@@ -59,7 +59,7 @@ def robot_variants(definition: RobotDefinition, physics_family: str) -> dict:
     return variants
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _rigid_body_paths(usd_path: str, variants: tuple) -> dict:
     from pxr import Usd, UsdPhysics
 

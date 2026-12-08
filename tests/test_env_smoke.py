@@ -27,7 +27,7 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.sim.presets import PRESET_NAMES, resolve_preset_from_args  # noqa: E402
+from realm.sim.presets import PRESET_NAMES, resolve_preset_from_args
 
 CELLS = [
     # (label with the task index into SUPPORTED_TASKS, task config path)

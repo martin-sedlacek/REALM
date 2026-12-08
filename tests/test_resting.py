@@ -14,8 +14,8 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.config.shared import CONTAINER_REST_CLEARANCE  # noqa: E402
-from realm.environments.resting import (  # noqa: E402
+from realm.config.shared import CONTAINER_REST_CLEARANCE
+from realm.environments.resting import (
     CONTAINER_SCALE_MARGIN,
     PROFILES_PATH,
     container_top,
@@ -26,8 +26,8 @@ from realm.environments.resting import (  # noqa: E402
     rest_height,
     turn_top,
 )
-from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec  # noqa: E402
-from realm.environments.footprints import crossing  # noqa: E402
+from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec
+from realm.environments.footprints import crossing
 
 CUBE = dict(kind="primitive", primitive={"shape": "cube"})
 SPHERE = dict(kind="primitive", primitive={"shape": "sphere"})

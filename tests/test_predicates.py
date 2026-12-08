@@ -9,17 +9,17 @@ from scipy.spatial.transform import Rotation
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.config.shared import (  # noqa: E402
+from realm.config.shared import (
     CONTACT_FORCE_EPS,
     MOVE_CLOSE_DISTANCE,
     ON_TOP_Z_TOL,
     REACH_DISTANCE,
     SWITCH_TOGGLE_FRACTION,
 )
-from realm.environments import predicates as P  # noqa: E402
-from realm.environments.spec import EnvState, ObjectState  # noqa: E402
-from tests.fakes.droid_progression import TaskProgression  # noqa: E402
-from tests.test_scoring_equivalence import droid_checks_only  # noqa: E402
+from realm.environments import predicates as P
+from realm.environments.spec import EnvState, ObjectState
+from tests.fakes.droid_progression import TaskProgression
+from tests.test_scoring_equivalence import droid_checks_only
 
 
 @pytest.fixture(autouse=True)

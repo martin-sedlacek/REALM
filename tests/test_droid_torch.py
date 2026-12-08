@@ -99,7 +99,7 @@ def test_joint_mode_effort_matches_the_per_env_reference_controller(monkeypatch)
 
     for name in ("isaaclab", "isaaclab.utils", "isaaclab.utils.math"):
         monkeypatch.setitem(sys.modules, name, ModuleType(name))
-    matrix_from_quat = lambda q: torch.tensor(Rotation.from_quat(q.numpy()).as_matrix(), dtype=q.dtype)  # noqa: E731
+    matrix_from_quat = lambda q: torch.tensor(Rotation.from_quat(q.numpy()).as_matrix(), dtype=q.dtype)
     sys.modules["isaaclab.utils.math"].matrix_from_quat = matrix_from_quat
     torch.manual_seed(3)
     count, ids = 33, [2, 0, 1, 3, 4, 6, 5]

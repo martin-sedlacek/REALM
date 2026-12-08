@@ -2,20 +2,20 @@
 from __future__ import annotations
 
 import copy
-from functools import lru_cache
+from functools import cache
 
 import numpy as np
 import pytest
 
 from tooling.physics import twin_checks
 from tooling.physics.twin_matrix import plan_cell
-from tests._sweeps import TYPE_TASKS, cases  # noqa: E402
+from tests._sweeps import TYPE_TASKS, cases
 
 TASKS = ("put_green_block_into_bowl", "put_banana_into_box", "rotate_marker", "rotate_mug", "pick_spoon",
          "pick_water_bottle", "stack_cubes", "push_switch")      # pick_water_bottle: a yawed, rounded quaternion
 
 
-@lru_cache(maxsize=None)
+@cache
 def spec(robot, task, kind, seed=0):
     "The env spec of a twin-matrix cell, planned once per module; callers read it."
     cell = plan_cell(robot, task, kind, seed)

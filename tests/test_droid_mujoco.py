@@ -170,7 +170,7 @@ def test_isolated_worker_solves_batches_and_keeps_zero_commands_stationary(monke
         delta = worker.solve(q, qd, command)
         assert delta.shape == (2,7) and np.isfinite(delta).all()
         np.testing.assert_array_equal(delta[0], 0)
-        assert 0 < np.linalg.norm(delta[1]) and np.abs(delta).max() <= .2 + 1e-8
+        assert np.linalg.norm(delta[1]) > 0 and np.abs(delta).max() <= .2 + 1e-8
         worker.reset()
         np.testing.assert_allclose(worker.solve(q, qd, command), delta, atol=1e-8)
     finally:

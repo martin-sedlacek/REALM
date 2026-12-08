@@ -21,7 +21,7 @@ def _open_box(floor, wall, w=0.2, h=0.1):
 
 def test_offset():
     dt = 1 / 120
-    assert T.V_REF_MPS == pytest.approx(1.7155, abs=1e-3) and T.MARGIN_M == 0.0025
+    assert pytest.approx(1.7155, abs=1e-3) == T.V_REF_MPS and T.MARGIN_M == 0.0025
     assert T.receiver_contact_offset(0.00176, dt) == pytest.approx(0.01504, abs=1e-5)       # the box: 15.0 mm
     assert T.receiver_contact_offset(0.0018, dt) == pytest.approx(T.V_REF_MPS * dt - 0.0018 + T.MARGIN_M)
     assert T.receiver_contact_offset(T.THIN_X_M, dt) is None and T.receiver_contact_offset(None, dt) is None

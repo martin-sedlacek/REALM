@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping
 from types import SimpleNamespace
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -129,7 +129,7 @@ class TaskProgression:
 
     @classmethod
     def row(cls, wave: WaveScorer, env: int, main_name: str, target_name: str | None,
-            observed=lambda: None) -> "TaskProgression":
+            observed=lambda: None) -> TaskProgression:
         """Env ``env`` of a wave's scorer, read only: the scorer's owner advances it."""
         progression = cls.__new__(cls)
         progression._attach(wave, env, main_name, target_name, owner=False, observed=observed)

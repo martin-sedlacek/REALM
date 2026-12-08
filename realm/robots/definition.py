@@ -43,7 +43,7 @@ class ActuatorGroup:
     friction: Any = None
     viscous_friction: Any = None
 
-    def with_overrides(self, overrides: dict) -> "ActuatorGroup":
+    def with_overrides(self, overrides: dict) -> ActuatorGroup:
         unknown = set(overrides) - set(ACTUATOR_KEYS[1:])
         if unknown:
             raise ValueError(f"actuator group {self.name!r}: unknown override keys {sorted(unknown)}")
@@ -242,7 +242,7 @@ def expand_asset_path(path: str) -> str:
         if nucleus is None:
             try:
                 from isaaclab.utils.assets import (
-                    ISAAC_NUCLEUS_DIR as nucleus,  # noqa: N813
+                    ISAAC_NUCLEUS_DIR as nucleus,
                 )
             except Exception:  # host without isaaclab: leave the macro for the caller to see
                 nucleus = None

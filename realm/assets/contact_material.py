@@ -23,7 +23,8 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple, Optional, Sequence
+from typing import NamedTuple, Optional
+from collections.abc import Sequence
 
 from realm.assets.mass_rule import (CLASSES, PRIMITIVE_DEFAULT_CLASS, PhraseTables, hint_class, normalise, object_hint,
                                     phrase_tables, resolve_class)

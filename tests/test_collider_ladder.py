@@ -107,7 +107,7 @@ def test_thin_is_physx_grasped_and_finite_only():
 # ---- the per-part depth -------------------------------------------------------------------------------
 
 def test_effective_depth_measures_against_the_body_only_when_needed():
-    never = lambda: pytest.fail("the body depth is only measured for a deep part with siblings")  # noqa: E731
+    never = lambda: pytest.fail("the body depth is only measured for a deep part with siblings")
     assert effective_depth(0.005, never, 3, 0.010) == 0.005          # within the switch already
     assert effective_depth(0.030, never, 1, 0.010) == 0.030          # alone on its body
     assert effective_depth(0.030, lambda: 0.004, 2, 0.010) == 0.004  # a cap whose hull reaches into its can
@@ -132,7 +132,7 @@ def test_piece_volume_and_cap():
 
 
 def test_a_component_its_hull_follows_never_reaches_coacd():
-    run = lambda mesh, cap: pytest.fail("CoACD is not called for a box")  # noqa: E731
+    run = lambda mesh, cap: pytest.fail("CoACD is not called for a box")
     pieces = merge_pieces(run, _mesh(*box([0, 0, 0], [0.02, 0.02, 0.02])), 32, depth=0.010)
     assert len(pieces) == 1 and len(pieces[0][0]) == 8
 
@@ -300,7 +300,7 @@ def test_importer_requests_predict_newtons_calls():
     a, b = types.SimpleNamespace(maxhullvert=64), types.SimpleNamespace(maxhullvert=16)
     builder = types.SimpleNamespace(default_mesh_approximation_cfg=types.SimpleNamespace(coacd_threshold=0.05),
                                     shape_source=[a, b, a, None], shape_scale=[(1, 1, 1), (2, 2, 2), (0.5, 1, 1), (1, 1, 1)])
-    split = lambda mesh: [(np.eye(3) * k, np.array([0, 1, 2])) for k in (1, 2)]  # noqa: E731 - two components
+    split = lambda mesh: [(np.eye(3) * k, np.array([0, 1, 2])) for k in (1, 2)]
     requests = importer_requests(builder, [0, 1, 2, 3], dict(threshold=0.1), split)
     # every shape's components with Newton's settings (remeshing kwargs on top) and the shape's scale
     assert [(shape, scale) for shape, _, _, scale in requests] == [(0, (1.0, 1.0, 1.0))] * 2 + [(1, (2.0, 2.0, 2.0))] * 2 \
@@ -353,7 +353,7 @@ def test_the_support_route_is_the_same_in_a_pool(monkeypatch):
     parts = [_u_at(x) for x in (0.0, 0.5, 1.0)]
     mesh = _mesh(np.concatenate([p.vertices for p in parts]),
                  np.concatenate([np.asarray(p.indices).reshape(-1, 3) + 24 * i for i, p in enumerate(parts)]))
-    run = lambda m, cap, settings: _fake_child(m, cap, settings)  # noqa: E731
+    run = lambda m, cap, settings: _fake_child(m, cap, settings)
     hashes = []
     for workers in (1, 3):
         monkeypatch.setenv("REALM_COLLIDER_COACD_WORKERS", str(workers))

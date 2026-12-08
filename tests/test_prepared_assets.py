@@ -8,11 +8,11 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pxr")
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
-from realm.sim.wrapper_usd import wrapper_file  # noqa: E402
-from realm.assets.nucleus import mirror, verify  # noqa: E402
-from realm.assets.registry import registry  # noqa: E402
+from realm.sim.wrapper_usd import wrapper_file
+from realm.assets.nucleus import mirror, verify
+from realm.assets.registry import registry
 
 
 @pytest.mark.parametrize("key", ["realm_beaker", "realm_test_tube_rack"])

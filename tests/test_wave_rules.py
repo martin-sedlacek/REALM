@@ -13,9 +13,9 @@ import pytest
 
 from realm.assets.catalog import Catalog
 from realm.environments.planner import build_plan
-from tests._paths import droid_task_cfg  # noqa: E402
+from tests._paths import droid_task_cfg
 from realm.environments.waves import one_env_plans, plan_serial_required, serial_required, wave_plans, wave_size
-from tests._sweeps import cases  # noqa: E402
+from tests._sweeps import cases
 
 DROID_KINDS = ("Default", "V-AUG", "V-VIEW", "V-SC", "V-LIGHT", "S-PROP", "B-HOBJ", "SB-NOUN", "SB-VRB",
                "VB-POSE", "VB-MOBJ", "VSB-NOBJ", "V-BG")
@@ -167,6 +167,6 @@ def test_body_counts_a_filter_cannot_name_fall_back():
     catalog = Catalog.load()
     plan = _twin_plan("push_switch", "VB-MOBJ", catalog)
     counts = iter([1, 2] * 8)
-    stub = lambda spec: 1 if not spec.is_articulated else next(counts)    # noqa: E731
+    stub = lambda spec: 1 if not spec.is_articulated else next(counts)
     reason = plan_serial_required(plan, "physx", stub)
     assert reason is not None and "rigid-body count per env" in reason

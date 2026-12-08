@@ -35,9 +35,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.config.shared import DRAWER_TASK_TYPES  # noqa: E402
-from realm.environments.availability import accepted_task_types  # noqa: E402
-from tooling.common import write_json as atomic_write_json  # noqa: E402
+from realm.config.shared import DRAWER_TASK_TYPES
+from realm.environments.availability import accepted_task_types
+from tooling.common import write_json as atomic_write_json
 
 #: Task types DROID does not execute (its robot data, realm/config/robot_tasks.yaml), even with their assets installed.
 PARKED_TASKS = tuple(t for t in DRAWER_TASK_TYPES if t not in accepted_task_types("DROID"))
@@ -335,7 +335,7 @@ def plan_cell(task_cfg_path, kind: str, *, seed: int, catalog=None, count: int =
     ``status: refused`` with the reason; nothing is rendered for it."""
     try:
         sel = select_examples(task_cfg_path, kind, seed=seed, catalog=catalog, count=count, multi_view=multi_view)
-    except Exception as exc:  # noqa: BLE001  (every plan-time failure is the cell's verdict)
+    except Exception as exc:
         declared = isinstance(exc, NotImplementedError)
         return dict(status="refused", reason=f"{'' if declared else type(exc).__name__ + ': '}{exc}",
                     declared=declared), None

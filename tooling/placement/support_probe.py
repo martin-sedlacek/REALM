@@ -34,9 +34,9 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.config.shared import DEFAULT_SEED, DROID_SUITE  # noqa: E402
-from realm.sim.presets import resolve_preset_from_args  # noqa: E402
-from tooling.common import add_preset_args, write_json  # noqa: E402
+from realm.config.shared import DEFAULT_SEED, DROID_SUITE
+from realm.sim.presets import resolve_preset_from_args
+from tooling.common import add_preset_args, write_json
 
 DEFAULT_CELLS = ("put_banana_into_box:V-SC,put_green_block_into_bowl:V-SC,rotate_marker:V-SC,"
                  "pick_water_bottle:V-SC,stack_cubes:V-SC,"

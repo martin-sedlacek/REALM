@@ -58,7 +58,7 @@ def above(force, eps) -> np.ndarray:
     return force > force.dtype.type(eps)
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def task_progressions() -> dict:
     """DROID task_type -> OrderedDict(stage -> False), read on first use; callers copy before mutating."""
     return droid_ladders(load_task_progressions())
@@ -193,7 +193,7 @@ class DroidWaveLogic:
 
         asset_pose = {}
         asset_joints = {}
-        for key, asset in h.objects.items():
+        for key in h.objects.keys():
             spec = h.layout.prototype(key).spec
             if not spec.fixed_base:
                 pose = snapshot["pose", key]

@@ -27,8 +27,8 @@ import yaml
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.config.shared import UNSUPPORTED_BY_PERTURBATION  # noqa: E402
-from tests._paths import (  # noqa: E402
+from realm.config.shared import UNSUPPORTED_BY_PERTURBATION
+from tests._paths import (
     DEFAULT_SIM_PRESET, crash_lines, droid_task_cfg, eval_const_list, print_verdict, run_eval_cell,
     scratch_log_root, summarize,
 )

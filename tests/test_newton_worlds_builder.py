@@ -10,8 +10,8 @@ import pytest
 newton = pytest.importorskip("newton")
 wp = pytest.importorskip("warp")
 
-from realm.sim.newton_world_layout import PAD_LABEL, SHAPE_LISTS  # noqa: E402
-from realm.sim.newton_world_shapes import builder_shape_fields, uniform_variant_shapes  # noqa: E402
+from realm.sim.newton_world_layout import PAD_LABEL, SHAPE_LISTS
+from realm.sim.newton_world_shapes import builder_shape_fields, uniform_variant_shapes
 
 
 def hull(builder, body, offset, label):
@@ -51,7 +51,7 @@ def test_padded_variants_compose_into_identical_worlds():
     # real shapes keep their own data after the reorder
     assert [lab.rsplit("/", 1)[-1] for lab in a.shape_label if PAD_LABEL not in lab] == ["visual_0", "piece_0", "piece_1"]
     assert sorted(i for s in a.body_shapes.values() for i in s) == list(range(6))
-    labels = {i: lab for i, lab in enumerate(a.shape_label)}
+    labels = dict(enumerate(a.shape_label))
     pair = a.shape_collision_filter_pairs[0]
     assert {labels[pair[0]], labels[pair[1]]} == {"/src/a/piece_0", "/src/a/piece_1"}
 

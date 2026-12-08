@@ -173,7 +173,7 @@ def _executable_tasks(robot: str = "DROID") -> list:
     return tasks
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _droid_waves(kind: str) -> tuple:
     """((case, wave plan), ...): every wave ``realm.eval`` builds for one wave of NUM_ENVS rollouts per task and
     engine (host only: built before any stand-in is installed)."""
@@ -337,7 +337,7 @@ def _droid_journal(sb, journal, plan, engine, camera_setup) -> list:
     journal.clear()
     try:
         sb.build_scene(plan, PRESETS[engine], camera_setup, catalog=_catalog())
-    except Exception as exc:  # noqa: BLE001 (a refusal is part of the record)
+    except Exception as exc:
         journal.call("raised", type(exc).__name__, str(exc)[:200])
     return list(journal)
 

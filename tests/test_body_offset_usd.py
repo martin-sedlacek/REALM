@@ -11,11 +11,11 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pxr")
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
-from realm.assets.catalog import Catalog  # noqa: E402
-from realm.sim.object_usd import body_offset_of  # noqa: E402
-from realm.sim.spawn_rules import SIMREADY_VARIANTS  # noqa: E402
+from realm.assets.catalog import Catalog
+from realm.sim.object_usd import body_offset_of
+from realm.sim.spawn_rules import SIMREADY_VARIANTS
 
 
 def _stage(path, body_at=None, bodies=1, root_body=False):

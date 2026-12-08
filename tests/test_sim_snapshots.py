@@ -9,7 +9,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from realm.sim.arrays import N, snapshot_tensors  # noqa: E402
+from realm.sim.arrays import N, snapshot_tensors
 
 
 def test_numpy_snapshots_copy_cpu_buffers_and_retain_transferred_storage():

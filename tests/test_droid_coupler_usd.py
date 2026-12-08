@@ -17,7 +17,7 @@ from realm.robots.definition import load_definition
 from realm.sim.articulation_usd import add_flange_coupler
 
 pytest.importorskip("pxr")
-from pxr import Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Usd, UsdGeom, UsdPhysics
 
 MOUNT = "Robotiq_2F_85_edit/Robotiq_2F_85/base_link/AssemblerFixedJoint"
 

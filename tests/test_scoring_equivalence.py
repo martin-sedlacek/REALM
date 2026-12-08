@@ -157,7 +157,7 @@ def test_ladder_matches_the_scalar_walk_on_scripted_outcomes(seed):
 def test_ladder_holds_count_consecutive_updates_and_restart_on_a_miss():
     ladder = StageLadder(["REACH", "LIFT_SLIGHT"], {"LIFT_SLIGHT": 3}, lift_requires_grasp=True)
     ladder.reset(1)
-    yes = lambda stage, pending: np.ones(1, bool)  # noqa: E731
+    yes = lambda stage, pending: np.ones(1, bool)
     ladder.advance(yes, lambda: np.zeros(1, bool))        # lifted without the grasp: no hold
     assert ladder.hold.tolist() == [[1, 0]] and first_incomplete(ladder, 0) == "LIFT_SLIGHT"
     ladder.advance(yes, lambda: np.ones(1, bool))
@@ -260,7 +260,7 @@ def test_droid_progression_scores_as_the_legacy_ladder(task_type):
                     continue
                 try:
                     wanted = bool(checker(state))
-                except Exception as error:                     # noqa: BLE001 - the same failure, not a score
+                except Exception as error:
                     with pytest.raises(type(error)):
                         cur.success_conditions[stage](state)
                     continue

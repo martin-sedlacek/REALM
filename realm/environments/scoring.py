@@ -6,7 +6,7 @@ The ladder, its checks and the per-env reference are the one implementation of `
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -59,7 +59,7 @@ class Snapshot:
     def num_envs(self) -> int:
         return len(self.gripper_q)
 
-    def take(self, rows: np.ndarray, with_target: bool = True) -> "Snapshot":
+    def take(self, rows: np.ndarray, with_target: bool = True) -> Snapshot:
         "The envs ``rows`` of this snapshot (no target body unless ``with_target``)."
         def pick(value):
             return None if value is None else value[rows]
@@ -98,7 +98,7 @@ class DroidInputs(Inputs):
 
     PROVIDES = frozenset({"contact", "fingers", "main", "target", "boxes", "openness", "switch", "closure", "frame"})
 
-    def __init__(self, snapshot: "Snapshot", options: DroidOptions, rows=None):
+    def __init__(self, snapshot: Snapshot, options: DroidOptions, rows=None):
         self.s, self.options, self.rows = snapshot, options, rows
         self.num_envs = snapshot.num_envs
         self.main_name = snapshot.main.name

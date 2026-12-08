@@ -24,8 +24,8 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.assets import catalog as cat_mod  # noqa: E402
-from realm.assets.catalog import (  # noqa: E402
+from realm.assets import catalog as cat_mod
+from realm.assets.catalog import (
     DISTRACTOR_MAX_DIM,
     DISTRACTOR_NATIVE_CEILING,
     REALM_CATEGORIES,

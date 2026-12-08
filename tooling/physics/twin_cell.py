@@ -447,7 +447,7 @@ def stage_lights(stage):
         if not (prim.HasAPI(UsdLux.LightAPI) or prim.IsA(UsdLux.BoundableLightBase)
                 or prim.IsA(UsdLux.NonboundableLightBase)):
             continue
-        value = lambda name: prim.GetAttribute(name).Get() if prim.GetAttribute(name) else None  # noqa: E731
+        value = lambda name: prim.GetAttribute(name).Get() if prim.GetAttribute(name) else None
         texture = value('inputs:texture:file')
         rows.append(dict(path=str(prim.GetPath()), type=str(prim.GetTypeName()),
                          intensity=value('inputs:intensity'), exposure=value('inputs:exposure'),
@@ -474,7 +474,7 @@ def authored_velocity_limits(main):
 
         return {joint['path'].rsplit('/', 1)[-1]: joint.get('max_velocity')
                 for joint in inspect_stage(expand_path(main['usd_path']))['joints']}
-    except Exception as exc:  # noqa: BLE001 - an unreadable asset keeps the cell partial
+    except Exception as exc:
         print(f'[twin_cell] authored joint limits unreadable: {type(exc).__name__}: {exc}', flush=True)
         return {}
 

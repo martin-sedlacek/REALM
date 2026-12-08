@@ -18,7 +18,7 @@ class Manipulator:
 
     def take_faults(self):
         "(N,) envs whose command input was unusable since the last call, or None when none can be."
-        return None
+        return
 
     def warmup_actions(self, hold_q) -> list:
         "The warm-up's commands, one (N, A) per control step; none by default."

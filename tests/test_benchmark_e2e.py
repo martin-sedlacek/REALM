@@ -19,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from realm.artifacts import check_run as check_artifacts  # noqa: E402
-from tests._paths import droid_task_available, droid_task_cfg  # noqa: E402
+from realm.artifacts import check_run as check_artifacts
+from tests._paths import droid_task_available, droid_task_cfg
 
 
 def manifest(scope, robots=None, runnable=droid_task_available):

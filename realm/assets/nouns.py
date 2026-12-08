@@ -6,7 +6,8 @@ or its object-list row's ``noun``. A noun that clashes with another object's in 
 from __future__ import annotations
 
 import colorsys
-from typing import TYPE_CHECKING, Iterable, Optional, Sequence
+from typing import TYPE_CHECKING, Optional
+from collections.abc import Iterable, Sequence
 
 
 if TYPE_CHECKING:

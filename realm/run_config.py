@@ -7,7 +7,8 @@ same at every entry. ``droid_identity`` is the manifest ``run_state.prepare_cell
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Optional, Sequence
+from typing import Any, NamedTuple, Optional
+from collections.abc import Sequence
 
 from realm.config.engine import RenderSettings, full_res_or_env
 from realm.config.shared import DEFAULT_SEED

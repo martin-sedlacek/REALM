@@ -17,16 +17,16 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-from tests.fakes.catalog import FakeCatalog  # noqa: E402
-from realm import realm_logging  # noqa: E402
-from realm.sim.render_schedule import RenderSchedule  # noqa: E402
-from realm.config.perf import PERF_FLAGS, RETIRED_PERF_FLAGS, parse_perf  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from realm.environments.planner import PlanRequest  # noqa: E402
-from realm.eval import _replay_completed_waves  # noqa: E402
-from realm import rollout  # noqa: E402
-from realm.sim.layout import reusable  # noqa: E402
-from tests._paths import droid_task_cfg  # noqa: E402
+from tests.fakes.catalog import FakeCatalog
+from realm import realm_logging
+from realm.sim.render_schedule import RenderSchedule
+from realm.config.perf import PERF_FLAGS, RETIRED_PERF_FLAGS, parse_perf
+from realm.environments.planner import build_plan
+from realm.environments.planner import PlanRequest
+from realm.eval import _replay_completed_waves
+from realm import rollout
+from realm.sim.layout import reusable
+from tests._paths import droid_task_cfg
 
 
 def _plan(perturbation="Default", seed=7, num_envs=2):

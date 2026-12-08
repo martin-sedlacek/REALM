@@ -253,7 +253,7 @@ def diff_rows(old: dict, new: dict) -> list:
         lines.append(f"  ~ {key}: {', '.join(fields)}")
         for field in fields:
             if field == "colliders":
-                for i, (ca, cb) in enumerate(zip(a.get(field) or [], b.get(field) or [])):
+                for _i, (ca, cb) in enumerate(zip(a.get(field) or [], b.get(field) or [])):
                     if ca != cb:
                         lines.append(f"      collider {ca.get('path')}: {ca} -> {cb}")
                 if len(a.get(field) or []) != len(b.get(field) or []):

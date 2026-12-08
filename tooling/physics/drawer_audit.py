@@ -210,7 +210,7 @@ def audit_cell(args) -> dict:
     rng = np.random.default_rng(seed)
     try:
         runs = [audit_plan(plan_one("DROID", task, kind, rng, run_id, seed)) for run_id in range(repeats)]
-    except Exception as exc:  # noqa: BLE001 - a planning failure is a row, not a crash of the audit
+    except Exception as exc:
         return dict(cell, status="error", reason=f"{type(exc).__name__}: {exc}"[:300])
     return dict(cell, status="ok", **summarise_runs(runs))
 

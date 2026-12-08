@@ -13,10 +13,10 @@ import os
 import pytest
 
 pytest.importorskip("pxr")
-from pxr import Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Usd, UsdGeom, UsdPhysics
 
-from realm.assets.catalog import Catalog  # noqa: E402
-from realm.sim.spawn_rules import SIMREADY_VARIANTS  # noqa: E402
+from realm.assets.catalog import Catalog
+from realm.sim.spawn_rules import SIMREADY_VARIANTS
 
 CATALOG = Catalog.load()
 

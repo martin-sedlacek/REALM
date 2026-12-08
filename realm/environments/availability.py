@@ -44,7 +44,7 @@ def droid_robot(settings: str, config_root=None) -> str:
     return _definition_name(load_robot_settings(settings, config_root).definition)
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _definition_name(definition: str) -> str:
     return load_definition(definition).name
 

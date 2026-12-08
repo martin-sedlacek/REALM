@@ -457,7 +457,7 @@ def usd_colliders(stage, root=ENV0, extra_roots=("/World",)):
         return -1
 
     done = set()
-    for path, part in prims:
+    for _path, part in prims:
         if not part.HasAPI(UsdPhysics.CollisionAPI) or UsdPhysics.CollisionAPI(part).GetCollisionEnabledAttr().Get() is False:
             continue
         # A collider authored on a non-geometry prim collides with every geometry prim below it.

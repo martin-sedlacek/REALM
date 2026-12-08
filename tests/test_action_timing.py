@@ -19,7 +19,7 @@ RESET_FRAME = -1
 
 
 def test_droid_control_is_15_hz_over_120_hz_physics_on_every_preset():
-    assert DROID_PHYSICS_DT == pytest.approx(1 / 120) and DROID_DECIMATION == 8
+    assert pytest.approx(1 / 120) == DROID_PHYSICS_DT and DROID_DECIMATION == 8
     for name in ("physx", "newton"):
         preset = BUILT_IN_PRESETS[name]
         assert preset.physics_dt * preset.decimation == pytest.approx(1 / 15), name

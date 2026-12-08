@@ -56,13 +56,13 @@ A round top (``radius``) or one turned off the env axes (``half``, ``yaw`` rad) 
         return (x0 >= x1 or y0 >= y1 or (self.round and self.radius <= 0)
                 or (self.turned and min(self.half) <= 0))
 
-    def clipped(self, x_min, x_max, y_min, y_max) -> "Top":
+    def clipped(self, x_min, x_max, y_min, y_max) -> Top:
         "The same top with its bounds cut to the rectangle."
         x0, x1, y0, y1 = self.bounds
         return Top((max(x0, x_min), min(x1, x_max), max(y0, y_min), min(y1, y_max)), self.centre, self.radius,
                    self.half, self.yaw)
 
-    def whole(self) -> "Top":
+    def whole(self) -> Top:
         "A round or turned top without the clipping of its bounds: the disc / the turned rectangle itself."
         cx, cy = self.centre
         rx, ry = (self.radius, self.radius) if self.round else self._across(*self.half)
@@ -223,7 +223,7 @@ def _edge_coordinates(placed, half_width, half_depth, lo, hi, min_separation, at
 
 def _closest_allowed(X, Y, placed, half_width, half_depth, lo, hi, min_separation, at, top):
     """The candidate closest to ``at`` on ``top``, inside ``lo``..``hi`` and clear, or None; ties: smaller (x, y)."""
-    ok = top.holds(X, Y, half_width, half_depth) & (X >= lo[0]) & (X <= hi[0]) & (Y >= lo[1]) & (Y <= hi[1])
+    ok = top.holds(X, Y, half_width, half_depth) & (lo[0] <= X) & (hi[0] >= X) & (lo[1] <= Y) & (hi[1] >= Y)
     for px, py, phw, phd in placed:
         ok &= ~((np.abs(X - px) < half_width + phw + min_separation) & (np.abs(Y - py) < half_depth + phd + min_separation))
     if not ok.any():

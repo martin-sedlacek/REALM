@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_physx_settings_keep_each_engines_values():
-    assert presets.DROID_PHYSX == dict(bounce_threshold_velocity=0.01, friction_correlation_distance=0.00625)
+    assert dict(bounce_threshold_velocity=0.01, friction_correlation_distance=0.00625) == presets.DROID_PHYSX
 
 
 def test_reset_settle_is_seconds_in_both_engines():
@@ -57,7 +57,7 @@ def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monk
     from realm.config.shared import NEWTON_SPAWN_DROP_M
 
     landing_speed = (2 * 9.81 * NEWTON_SPAWN_DROP_M) ** 0.5
-    assert 2 * presets.NEWTON_CONTACT_GAP >= landing_speed / presets.NEWTON_COLLIDE_HZ
+    assert landing_speed / presets.NEWTON_COLLIDE_HZ <= 2 * presets.NEWTON_CONTACT_GAP
     monkeypatch.setenv("REALM_NEWTON_CONTACT_GAP", "authored")
     assert presets.set_newton_contact_gap() is None                 # the per-asset values, for probes
     monkeypatch.setenv("REALM_NEWTON_CONTACT_GAP", "-0.001")

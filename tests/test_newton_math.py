@@ -70,8 +70,8 @@ def test_velocity_kernel_is_the_reference():
         pytest.skip("mujoco_warp not importable")
     vec11 = wp.types.vector(length=11, dtype=wp.float32)
     for mode in (0, 1, 2):
-        f = lambda a, t=wp.float32: wp.array(np.asarray(a), dtype=t, device="cpu")  # noqa: E731
-        two = lambda a, t=wp.float32: wp.array(np.asarray(a)[None], dtype=t, device="cpu")  # noqa: E731
+        f = lambda a, t=wp.float32: wp.array(np.asarray(a), dtype=t, device="cpu")
+        two = lambda a, t=wp.float32: wp.array(np.asarray(a)[None], dtype=t, device="cpu")
         target, marked, impulse = (wp.zeros((1, 4), dtype=t, device="cpu") for t in (wp.float32, wp.int32, wp.float32))
         clamps = wp.zeros(4, dtype=wp.int32, device="cpu")
         data = np.zeros((1, 1, 11), np.float32)

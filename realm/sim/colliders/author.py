@@ -293,9 +293,9 @@ def _articulated(prim) -> bool:
     from pxr import Usd, UsdPhysics
 
     for p in Usd.PrimRange(prim, Usd.TraverseInstanceProxies()):
-        if p.IsA(UsdPhysics.RevoluteJoint) or p.IsA(UsdPhysics.PrismaticJoint) or p.IsA(UsdPhysics.SphericalJoint):
-            if UsdPhysics.Joint(p).GetJointEnabledAttr().Get() is not False:
-                return True
+        is_joint = p.IsA(UsdPhysics.RevoluteJoint) or p.IsA(UsdPhysics.PrismaticJoint) or p.IsA(UsdPhysics.SphericalJoint)
+        if is_joint and UsdPhysics.Joint(p).GetJointEnabledAttr().Get() is not False:
+            return True
     return False
 
 

@@ -24,7 +24,7 @@ def partner_labels(sensor):
         view = sensor.contact_view
         rows = view.counterpart_indices
         labels = sensor._get_model_labels(view.counterpart_type)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
     if not rows:
         return []

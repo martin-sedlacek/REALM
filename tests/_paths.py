@@ -20,9 +20,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.config.shared import DROID_SUITE  # noqa: E402  (numpy only)
-from realm.environments.availability import require_droid_task_execution  # noqa: E402  (numpy only)
-from realm.paths import run_log_dir  # noqa: E402  (import-light: realm/__init__.py is empty)
+from realm.config.shared import DROID_SUITE
+from realm.environments.availability import require_droid_task_execution
+from realm.paths import run_log_dir
 
 #: The script every single-env cell drives. A module constant so a test harness can substitute a
 #: stub (the real one cannot run outside the container), and so the choice is stated once.

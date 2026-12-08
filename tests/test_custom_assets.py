@@ -20,7 +20,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.assets.catalog import Catalog  # noqa: E402
+from realm.assets.catalog import Catalog
 
 SWITCH = PROJECT_ROOT / "custom_assets" / "realm_switch" / "switch.usda"
 CABINET = PROJECT_ROOT / "custom_assets" / "impact_drawer" / "usd" / "cabinet.usd"

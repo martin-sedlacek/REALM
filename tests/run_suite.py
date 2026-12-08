@@ -37,7 +37,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from tests.conftest import host_environment  # noqa: E402
+from tests.conftest import host_environment
 
 # pytest -q prints one summary line: "3 passed in 0.04s", "1 failed, 2 passed in 0.1s",
 # "2 passed, 1 warning in 0.1s", "1 error in 0.1s", "no tests ran in 0.01s". Failure patterns

@@ -9,7 +9,8 @@ is read after it, from the state the step produced, as the stages are.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Optional, Protocol, Sequence
+from typing import Any, NamedTuple, Optional, Protocol
+from collections.abc import Sequence
 
 import numpy as np
 

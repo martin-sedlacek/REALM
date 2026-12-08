@@ -22,6 +22,7 @@ from realm.sim.colliders.geometry import (compact_hull, concavity_depth, fit_hul
                                           piece_thickness)
 from realm.sim.colliders.ladder import (MAX_DECOMPOSITION_PIECES, PRECISE_MIN_DEPTH_M, collider_cache_dir,
                                         collider_rules_mode, coacd_workers, precise_min_depth)
+import contextlib
 
 
 #: Thinnest convex piece kept (m): 1.5 m/s crosses 3 mm in one 480 Hz substep; thinner pieces went NaN.
@@ -401,8 +402,6 @@ def support_hulls(run, mesh, rule: dict, depth: float | None = None, frame_scale
             return loaded[0], source
     groups = support_decomposition(run, mesh, rule, depth, frame_scale)
     if root:
-        try:
+        with contextlib.suppress(OSError):
             save_support(os.path.join(root, name), groups)
-        except OSError:
-            pass
     return [piece for _, pieces in groups for piece in pieces], "built"

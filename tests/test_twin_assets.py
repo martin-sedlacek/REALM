@@ -53,8 +53,8 @@ def test_every_twin_stage_file_has_a_recorded_digest_and_content():
     recorded = TA.load_digests()
     for path in glob.glob(str(REPO / "realm/config/stages/twin_*.yaml")):
         text = Path(path).read_text()
-        for rel in sorted(set(line.split("${REALM_ASSET_ROOT}/", 1)[1].strip() for line in text.splitlines()
-                              if "${REALM_ASSET_ROOT}/twins/" in line)):
+        for rel in sorted({line.split("${REALM_ASSET_ROOT}/", 1)[1].strip() for line in text.splitlines()
+                              if "${REALM_ASSET_ROOT}/twins/" in line}):
             assert rel in recorded["files"] and rel in recorded["content"], rel
         assert yaml.safe_load(text)["name"].startswith("twin_")
 

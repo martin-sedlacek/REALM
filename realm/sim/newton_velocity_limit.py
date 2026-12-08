@@ -50,7 +50,7 @@ def _targets(
     kind = jnt_type[jnt]
     if kind != _MJ_SLIDE and kind != _MJ_HINGE:
         return
-    leader = bool(False)
+    leader = False
     for e in range(eq_type.shape[0]):
         if eq_type[e] == _EQ_JOINT and eq_active[world, e]:
             if eq_obj1id[e] == jnt:
@@ -66,8 +66,8 @@ def _targets(
     w0 = world % invweight0.shape[0]
     v = qvel[world, d_l]
     cap = limit[n_l]
-    over = bool(False)
-    scale = float(1.0)
+    over = False
+    scale = 1.0
     if wp.abs(v) > cap:
         over = True
         scale = cap / wp.abs(v)
@@ -122,7 +122,7 @@ def _apply(
     qvel[world, dof] = new
     jnt = dof_jntid[dof]
     kind = jnt_type[jnt]
-    if kind == _MJ_SLIDE or kind == _MJ_HINGE:
+    if kind in (_MJ_SLIDE, _MJ_HINGE):
         q = jnt_qposadr[jnt] + dof - jnt_dofadr[jnt]
         qpos[world, q] = qpos[world, q] + timestep[world % timestep.shape[0]] * (new - old)
 

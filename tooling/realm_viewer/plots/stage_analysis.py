@@ -163,7 +163,7 @@ def plot_stage_frequency_per_task(df, model_to_marker=None, model_to_color=None,
                            for (task, model), p in zip(task_model_pairs, proportions_by_stage[stage])],
         ))
     if model_to_marker:
-        for j, (task, model) in enumerate(task_model_pairs):
+        for j, (_task, model) in enumerate(task_model_pairs):
             total = sum(proportions_by_stage[s][j] for s in ordered_stages)
             if model in model_to_marker and total > 0:
                 fig.add_trace(model_marker(j, total + 0.025, model_to_marker[model], size=7))

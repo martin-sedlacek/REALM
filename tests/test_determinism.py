@@ -22,10 +22,10 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 
-from realm.config.perf import parse_perf  # noqa: E402
-from realm.realm_logging import read_plan_lines  # noqa: E402
-from realm.sim.presets import PRESETS  # noqa: E402
-from realm.stats import compare_runs, continuous_report_columns  # noqa: E402
+from realm.config.perf import parse_perf
+from realm.realm_logging import read_plan_lines
+from realm.sim.presets import PRESETS
+from realm.stats import compare_runs, continuous_report_columns
 
 #: DROID on Newton: two same-seed runs without --deterministic, judged against Newton's fresh-vs-fresh spread.
 #: Plans and every discrete report column (stage, success, progression and its timestamps, steps, contact / drop /
@@ -43,7 +43,7 @@ from realm.stats import compare_runs, continuous_report_columns  # noqa: E402
 #: ``continuous_spread`` in comparison.json reports a run's own.
 NEWTON_DROID = dict(
     atol=0.0, trajectory_atol=1e-5,
-    continuous={**{column: (1.6e-3, 1e-4) for column in continuous_report_columns()},
+    continuous={**dict.fromkeys(continuous_report_columns(), (0.0016, 0.0001)),
                 "ee_sparc": (0.4, 0.0), "joint_sparc_mean": (0.4, 0.0), "ncon_peak": (24.0, 0.0), "nefc_peak": (3.0, 0.0)})
 
 

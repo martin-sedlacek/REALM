@@ -153,7 +153,7 @@ def fetch_url_or_path(u):
                     (shutil.copytree if src.is_dir() else shutil.copy2)(src, dest)
             return True, None
         return False, f"{u} (not found)"
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return False, f"{u} ({e.__class__.__name__}: {str(e)[:80]})"
 
 

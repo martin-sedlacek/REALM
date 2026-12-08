@@ -47,7 +47,7 @@ def mdl_dependencies(text: str) -> set:
     return found
 
 
-def layer_dependencies(layer, Sdf) -> set:  # noqa: N803 - the pxr module, imported lazily by the caller
+def layer_dependencies(layer, Sdf) -> set:
     "Composition arcs and asset-valued attribute defaults of one ``Sdf.Layer``."
     found = set(layer.GetCompositionAssetDependencies())
 
@@ -86,13 +86,13 @@ def get(rel):
         with urllib.request.urlopen(BASE + urllib.parse.quote(rel), timeout=30) as r:
             out.write_bytes(r.read())
         return out
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print(f"  missing {rel}: {e}", flush=True)
         return None
 
 
 def deps(rel):
-    Sdf = _sdf()  # noqa: N806
+    Sdf = _sdf()
     f = DEST / rel
     found = set()
     if f.suffix == ".mdl":
@@ -127,7 +127,7 @@ def _record_in_manifest_csv(rel):
 
 
 def fetch(rel):
-    Sdf = _sdf()  # noqa: N806
+    Sdf = _sdf()
     rel = posixpath.normpath(rel)
     if not rel.startswith("Isaac/") and posixpath.normpath("Isaac/" + rel) in _manifest():
         rel = posixpath.normpath("Isaac/" + rel)

@@ -176,7 +176,7 @@ def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
                     try:
                         plan = build_plan(cfg, kind, n, np.random.default_rng(seed), seed=seed, run_ids=list(range(n)))
                         break
-                    except Exception as exc:  # noqa: BLE001 - recorded, never silently dropped
+                    except Exception as exc:
                         plan = f"{type(exc).__name__}: {exc}"
                 yield task, kind, seed, plan
 
@@ -271,7 +271,7 @@ def _census_one(item):
     (usd, scale, static), label = item
     try:
         return label, importer_components(usd, scale, static), None
-    except Exception as exc:  # noqa: BLE001 - reported per object, never silently dropped
+    except Exception as exc:
         return label, [], f"{label} ({usd}): {type(exc).__name__}: {exc}"[:400]
 
 

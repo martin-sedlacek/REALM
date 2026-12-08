@@ -240,7 +240,7 @@ def _stub(monkeypatch, name, **attrs):
 @pytest.mark.parametrize("self_copy,expected", [(False, "split"), (True, "original")])
 def test_physx_self_copy_switch(simulator, self_copy, expected):
     calls = []
-    original = lambda stage, copies, env_ids, usd_only, exclude: calls.append((copies, usd_only))  # noqa: E731
+    original = lambda stage, copies, env_ids, usd_only, exclude: calls.append((copies, usd_only))
     replicate = simulator("isaaclab_physx.cloner.replicate", _replicate_instances=original)
     from realm.sim.physx_worlds import physx_single_env_sources
 

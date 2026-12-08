@@ -25,8 +25,8 @@ from tests import frozen_ladders
 from tests.fakes.droid_progression import env_rows
 from tests.fakes.sim_data import FakeArticulation
 from tests.test_scoring_equivalence import LegacyTaskProgression, droid_checks_only, stages_completed
-from tests._paths import droid_task_cfg  # noqa: E402
-from tests._sweeps import COVERING  # noqa: E402
+from tests._paths import droid_task_cfg
+from tests._sweeps import COVERING
 
 GRIPPER_OPEN, GRIPPER_CLOSED = 0.0, 0.8
 @pytest.fixture(autouse=True)
@@ -503,7 +503,7 @@ def test_every_droid_cell_reads_each_env_s_forces_as_that_env_run_alone(task, pe
             env._contact_tensors = lambda env=env, rows=rows: reduce_forces(
                 env, *sensor_forces(env, rows, force, unexplained))
             refresh(env)
-        for env, rows in envs[:2]:
+        for env, _rows in envs[:2]:
             for i, (solo, _) in enumerate(envs[2:]):
                 state, one = env.states[i], solo.states[0]
                 assert list(state.finger_contact_force) == list(one.finger_contact_force), (t, i)
@@ -528,7 +528,7 @@ def test_every_droid_cell_reads_each_env_s_forces_as_that_env_run_alone(task, pe
         if t == 2:
             for env, _ in envs:
                 start_episode(env)
-        for env, rows in envs[:2]:
+        for env, _rows in envs[:2]:
             for i, (solo, _) in enumerate(envs[2:]):
                 assert env._progress_values[i] == solo._progress_values[0], (t, i)
                 assert list(env.stage_done(i).items()) == list(solo.stage_done(0).items()), (t, i)

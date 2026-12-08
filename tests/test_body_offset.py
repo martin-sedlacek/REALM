@@ -103,7 +103,7 @@ def test_body_at_prim_for_slots_merged_assemblies_and_primitives():
     plan = build_plan(droid_task_cfg("rotate_mug"), "VSB-NOBJ", 8, np.random.default_rng(1237),   # env 5 draws the bulb
                       run_ids=list(range(8)), catalog=Catalog.load(), robot="DROID", control="joint", seed=1237)
     bodies = {"consumable_lightBulb_h7_a01": 2}
-    count = lambda spec: 1 if spec.kind == "primitive" else bodies.get(spec.asset, 1)   # noqa: E731
+    count = lambda spec: 1 if spec.kind == "primitive" else bodies.get(spec.asset, 1)
     newton = merge_view_variants(build_layout(plan))
     physx = build_layout(plan)
     slot_protos = [p for p in newton.objects if p.key in newton.slot_of]

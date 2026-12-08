@@ -28,8 +28,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.paths import run_log_dir  # noqa: E402
-from tests._paths import eval_const_list, print_verdict, run_eval_cell, scratch_log_root  # noqa: E402
+from realm.paths import run_log_dir
+from tests._paths import eval_const_list, print_verdict, run_eval_cell, scratch_log_root
 
 SUPPORTED_TASKS = eval_const_list("SUPPORTED_TASKS")
 TASK_ID = 1   # put_banana_into_box

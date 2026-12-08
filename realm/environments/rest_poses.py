@@ -75,7 +75,7 @@ def _faces(points: np.ndarray):
     """(normals, offsets, triangles, boundary edges) per merged hull face, counter-clockwise from outside."""
     try:
         hull = ConvexHull(points, qhull_options=f"Qt C-{MERGE_M}")
-    except Exception:  # noqa: BLE001 - a body thinner than the merge (a card): its own facets are its faces
+    except Exception:
         hull = ConvexHull(points)
     simplices = hull.simplices.copy()
     neighbours = hull.neighbors.copy()
@@ -201,7 +201,7 @@ def rests(points, coms) -> list:
     n_faces = len(normals)
     firm_each = np.zeros((len(results), n_faces), bool)
     held_each = np.zeros((len(results), n_faces), bool)       # held by tip and barrier alone
-    for c, (margin, height, sink, basin, barrier, roll, _) in enumerate(results):
+    for c, (margin, height, sink, _basin, barrier, _roll, _) in enumerate(results):
         for f in range(n_faces):
             tip = _tip_deg(margin[f], height[f])
             here = bool(sink[f] == f and margin[f] > 0)

@@ -71,7 +71,7 @@ def stream(plan_one, repeats=REPEATS, cell="cell", seed=0) -> dict:
     except UnplannableCell as exc:   # the drivers' third outcome: counted like a refusal, reported apart
         return dict(status="unplannable", planned=len(planned), rollout=exc.run_ids[0], error="PlacementError",
                     failure_class=failure_class("PlacementError", exc.error), reason=str(exc)[:400])
-    except Exception as exc:  # noqa: BLE001 - every failure is a census row, never dropped
+    except Exception as exc:
         message, run_id = str(exc), len(planned)
         if run_id == 0 and is_declared_refusal(exc):
             return dict(status="refused", planned=0, reason=f"{type(exc).__name__}: {message}"[:300])

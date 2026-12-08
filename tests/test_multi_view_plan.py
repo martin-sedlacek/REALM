@@ -27,7 +27,7 @@ EPISODE = re.compile(r"^V-VIEW: external_(\d) <- (.+)_cam\d$")
 
 
 def _redraw_line(note: str) -> bool:
-    return note.startswith(REDRAW_NOTE) or note.startswith("V-VIEW: external_0 <- ")
+    return note.startswith((REDRAW_NOTE, "V-VIEW: external_0 <- "))
 
 
 def multi_view_differences(base: dict, multi: dict, kind: str) -> list:

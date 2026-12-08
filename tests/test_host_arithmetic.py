@@ -34,7 +34,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm import plan_math as pm  # noqa: E402
+from realm import plan_math as pm
 
 #: numpy ufuncs with CPU-dispatched (SIMD) float64 loops, or whose value may come from one: never on a plan value.
 SIMD_UFUNCS = ("exp", "exp2", "expm1", "log", "log2", "log10", "log1p", "sin", "cos", "tan", "arcsin", "arccos",
@@ -173,7 +173,7 @@ def _trace(frame, event, arg):
         code = frame.f_code
         if code.co_filename.startswith(str(PROJECT_ROOT)) and "/.venv/" not in code.co_filename:
             _RAN.add((code.co_filename, code.co_firstlineno, code.co_name))
-    return None
+    return
 
 
 def _install():
@@ -195,7 +195,7 @@ def _plan(cell):
         from tooling.physics.twin_matrix import plan_cell
 
         plan_cell(robot, task, kind, 0)
-    except Exception:  # noqa: BLE001 - a refused or failing cell still ran its planning code
+    except Exception:
         pass
     return set(_HITS), set(_RAN)
 

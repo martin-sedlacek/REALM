@@ -13,8 +13,8 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from tests.fakes.catalog import FakeCatalog  # noqa: E402
-from realm.config.shared import (  # noqa: E402
+from tests.fakes.catalog import FakeCatalog
+from realm.config.shared import (
     DISTRACTOR_MAX_DIM,
     DRAWER_V_VIEW_KEYS,
     GAIN_RANGE,
@@ -22,18 +22,18 @@ from realm.config.shared import (  # noqa: E402
     UNSUPPORTED_BY_PERTURBATION,
     V_SC_NUM_DISTRACTORS,
 )
-from realm.environments.footprints import env_extent  # noqa: E402
-from realm.environments.perturbations.b_hobj import PHYSICS_KEYS  # noqa: E402
-from realm.environments.perturbations.registry import PERTURBATION_FNS  # noqa: E402
-from realm.environments.perturbations.v_aug import signed_magnitude  # noqa: E402
-from realm.environments.planner import (  # noqa: E402
+from realm.environments.footprints import env_extent
+from realm.environments.perturbations.b_hobj import PHYSICS_KEYS
+from realm.environments.perturbations.registry import PERTURBATION_FNS
+from realm.environments.perturbations.v_aug import signed_magnitude
+from realm.environments.planner import (
     build_plan,
     load_stage_config,
     load_task_config,
     planner_robot_settings,
 )
-from tests._paths import droid_task_built, droid_task_cfg, eval_const_list  # noqa: E402
-from tests._sweeps import COVERING, FAMILY_PERTURBATIONS, cases  # noqa: E402
+from tests._paths import droid_task_built, droid_task_cfg, eval_const_list
+from tests._sweeps import COVERING, FAMILY_PERTURBATIONS, cases
 
 ALL_TASKS = eval_const_list("SUPPORTED_TASKS")
 TASKS = [t for t in ALL_TASKS if droid_task_built(t)]       # the built REALM10 twins
@@ -320,7 +320,7 @@ def test_vb_mobj_scales_bounding_box_from_authored_anchor():
     spec = plan("put_green_block_into_bowl", "VB-MOBJ")[0]
     cube = spec.main_object()
     ratios = np.asarray(cube.bounding_box) / 0.03
-    assert np.all((0.5 <= ratios) & (ratios <= 1.5)) and np.prod(ratios) <= 1.5 + 1e-9
+    assert np.all((ratios >= 0.5) & (ratios <= 1.5)) and np.prod(ratios) <= 1.5 + 1e-9
     spec = plan("pick_water_bottle", "VB-MOBJ")[0]
     bb = spec.main_object().bounding_box
     assert all(0.02 - 1e-9 <= v <= 0.175 + 1e-9 for v in bb)
@@ -369,7 +369,7 @@ def test_v_aug_sharpens_and_brightens_as_often_as_it_blurs_and_darkens():
     cv2 = pytest.importorskip("cv2")  # noqa: F841
     image = np.zeros((32, 32, 3), np.uint8)
     image[:, 16:] = 100
-    edge = lambda out: float(np.abs(np.diff(out[16, :, 0].astype(float))).max())  # noqa: E731
+    edge = lambda out: float(np.abs(np.diff(out[16, :, 0].astype(float))).max())
     assert edge(augment_image(image, 2.0, 1.0)) < edge(image) <= edge(augment_image(image, -2.0, 1.0))
     assert augment_image(image, -2.0, 1.0)[16, 14:18, 0].max() > 100            # overshoot at the edge
     assert augment_image(image, 0.0, 1.5)[0, 31, 0] == 150

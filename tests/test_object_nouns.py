@@ -13,13 +13,13 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from realm.assets.wrappers import REGISTRY_FILE, logical_path  # noqa: E402
-from realm.assets.nouns import clash, colour_name, is_ambiguous, normalise, primitive_noun, standin_noun  # noqa: E402
-from realm.config.shared import DRAWER_TASK_TYPES, DROID_SUITE  # noqa: E402
-from realm.assets.nouns import object_noun  # noqa: E402
-from realm.environments.perturbations.sb_noun import promotable  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from tests._sweeps import TYPE_TASKS, cases  # noqa: E402
+from realm.assets.wrappers import REGISTRY_FILE, logical_path
+from realm.assets.nouns import clash, colour_name, is_ambiguous, normalise, primitive_noun, standin_noun
+from realm.config.shared import DRAWER_TASK_TYPES, DROID_SUITE
+from realm.assets.nouns import object_noun
+from realm.environments.perturbations.sb_noun import promotable
+from realm.environments.planner import build_plan
+from tests._sweeps import TYPE_TASKS, cases
 
 SUITE_DIR = PROJECT_ROOT / "realm/config/tasks" / DROID_SUITE
 TASKS = sorted(d.name for d in SUITE_DIR.iterdir() if (d / "default.yaml").exists())

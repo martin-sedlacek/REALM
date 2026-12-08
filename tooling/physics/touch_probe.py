@@ -33,7 +33,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from tooling.common import TWIN_TASKS, add_preset_args, twin_config  # noqa: E402
+from tooling.common import TWIN_TASKS, add_preset_args, twin_config
 
 TOUCH_DEPTH_M, TOUCH_STEP_M, OFF_M = 0.03, 0.003, 0.05
 STEP_M = 0.01              # free-space EE step per control step (0.15 m/s)
@@ -354,7 +354,7 @@ def collider_census(env, name) -> list:
             for p in Usd.PrimRange(prim):
                 if not p.HasAPI(UsdPhysics.CollisionAPI):
                     continue
-                attr = lambda n: (p.GetAttribute(n).Get() if p.GetAttribute(n) else None)  # noqa: E731
+                attr = lambda n: (p.GetAttribute(n).Get() if p.GetAttribute(n) else None)
                 shapes.append(dict(path=str(p.GetPath()), type=str(p.GetTypeName()),
                                    enabled=attr("physics:collisionEnabled"), approximation=attr("physics:approximation"),
                                    apis=[str(a) for a in p.GetAppliedSchemas() if "Collision" in str(a) or "SDF" in str(a)
@@ -367,12 +367,12 @@ def collider_census(env, name) -> list:
         for attr_name in ("prim_paths",):
             try:
                 row["view_prim"] = str(list(getattr(view, attr_name))[hd.inst])
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 row["view_prim"] = f"error: {type(exc).__name__}: {exc}"
         for fn in ("get_contact_offsets", "get_rest_offsets"):
             try:
                 row[fn] = np.round(_np(getattr(view, fn)())[hd.inst], 5).tolist()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 row[fn] = f"error: {type(exc).__name__}: {exc}"
         rows.append(row)
     return rows
@@ -529,7 +529,7 @@ def main(argv=None):
         try:
             run = Run(env, MainBody(env))
             run.hold(GRIP_STEPS, "close_hand", grip=-1.0)
-            snap = lambda: env.reader._snapshot  # noqa: E731
+            snap = lambda: env.reader._snapshot
             globals()["TOUCH_STEP_M"] = args.step_m
             lo, hi = snap().main.aabb_min.copy(), snap().main.aabb_max.copy()
             main_top = np.c_[(lo[:, :2] + hi[:, :2]) / 2, hi[:, 2]]
@@ -540,22 +540,22 @@ def main(argv=None):
                                            - np.asarray(env._origins, float)[i]).tolist() for i in range(env.num_envs)]
             record["robot_root"] = (_np(env.h.robot.data.root_pos_w) - np.asarray(env._origins, float)).tolist()
             record["ee_at_reset"] = np.asarray(run.obs.ee_pos, float).tolist()
-            force = lambda: np.asarray(snap().main_force, float)  # noqa: E731
-            position = lambda: np.asarray(snap().main.position, float)  # noqa: E731
+            force = lambda: np.asarray(snap().main_force, float)
+            position = lambda: np.asarray(snap().main.position, float)
             if "census" in checks:
                 main_name = scene_plan.env_specs[0].main_object().name
                 record["census"] = dict(main=collider_census(env, main_name))
                 try:
                     record["census"]["filtered_pairs"] = filtered_pairs_census(env)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     record["census"]["filtered_pairs"] = f"error: {type(exc).__name__}: {exc}"
                 try:
                     record["census"]["groups"] = robot_group_census(env)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     record["census"]["groups"] = f"error: {type(exc).__name__}: {exc}"
                 try:
                     record["census"]["robot_fingers"] = robot_finger_census(env)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     record["census"]["robot_fingers"] = f"error: {type(exc).__name__}: {exc}"
             if "table" in checks:
                 support = support_top(scene_plan, lo)
@@ -600,14 +600,14 @@ def main(argv=None):
                                                       record["target"]["peak_force_n"])
         except StopIteration:
             pass
-        except Exception as exc:  # noqa: BLE001 - a failed run is a result
+        except Exception as exc:
             traceback.print_exc()
             record["error"] = f"{type(exc).__name__}: {exc}"
         record["wall_s"] = time.time() - started
         try:
             record["steps"] = len(run.rows)
             record["step_s"] = (record["wall_s"] - record["build_s"]) / max(len(run.rows), 1)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         (out / f"{stem}.json").write_text(json.dumps(record, default=_json))
         status = touch_status(record, args.require_contact)

@@ -249,7 +249,7 @@ class Reader:
 
     def reference(self):
         "What the scorer keeps at reset; None: captured at the episode's start (the warm-up's end)."
-        return None
+        return
 
     def start_streams(self):
         "At the first observation, after the reset settle: start the camera streams' clocks (none by default)."

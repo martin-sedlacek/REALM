@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("pxr")
-from realm.assets.catalog import asset_root  # noqa: E402
-from tooling.twins import prepare as P  # noqa: E402
+from realm.assets.catalog import asset_root
+from tooling.twins import prepare as P
 
 #: One textured twin (a composite counter in walnut and painted metal), with its panorama and room proxy.
 TASK = "rotate_marker"

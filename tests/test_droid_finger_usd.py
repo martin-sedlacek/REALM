@@ -13,7 +13,7 @@ import pytest
 from realm.robots.definition import load_definition
 
 pytest.importorskip("pxr")
-from pxr import Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Usd, UsdGeom, UsdPhysics
 
 ROBOTIQ = "Robotiq_2F_85_edit/Robotiq_2F_85/"
 

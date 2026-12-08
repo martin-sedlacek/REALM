@@ -52,7 +52,7 @@ def hollow_bottle():
 
 
 def test_roles_approximations_and_depth():
-    assert PRECISE_ROLES == {"main", "target"}
+    assert {"main", "target"} == PRECISE_ROLES
     for role in ("main", "target"):
         for approximation in COARSE_APPROXIMATIONS:
             assert needs_precise_collider(role, approximation)
@@ -380,7 +380,7 @@ def test_newton_decomposition_drops_flat_component_hulls(monkeypatch, tmp_path):
     monkeypatch.setenv("REALM_COLLIDER_RULES", "auto")
     decal = box([0, 0, 0], [0.001, 0.001, 1e-8])           # 1e-14 m^3
     solid = box([0, 0, 0], [0.02, 0.02, 0.02])
-    as_mesh = lambda m: types.SimpleNamespace(vertices=m[0], indices=np.asarray(m[1]).reshape(-1))  # noqa: E731
+    as_mesh = lambda m: types.SimpleNamespace(vertices=m[0], indices=np.asarray(m[1]).reshape(-1))
     assert nc.run_filtered(as_mesh(decal), merge=False, max_convex_hull=64) == []
     pieces = nc.run_filtered(as_mesh(solid), merge=False, max_convex_hull=64)
     assert len(pieces) == 1 and len(pieces[0][0]) == 8

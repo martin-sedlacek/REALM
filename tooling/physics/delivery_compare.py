@@ -153,7 +153,7 @@ def _droid_robot(spec, family: str) -> list:
             value = getattr(group, field)
             if value is None:
                 continue
-            per_joint = value if isinstance(value, dict) else {pattern: value for pattern in group.joints}
+            per_joint = value if isinstance(value, dict) else dict.fromkeys(group.joints, value)
             for pattern, v in per_joint.items():
                 out.append(Declared("robot", "joints", pattern, field, float(v), f"{where} actuators.{group.name}"))
     if family == "physx":
@@ -584,7 +584,7 @@ def compare(declared: list, dump: dict) -> dict:
                     where=f"authored {a['path']} {a['attribute']}")
         if not found:
             rows.append(dict(base, status="authored_not_reported", name=probe.name, engine=None, ratio=None))
-        for entity, _, name, _, value in found:
+        for _entity, _, name, _, value in found:
             if not equal(field, a["value"], value):
                 rows.append(dict(base, status="authored_not_in_effect", name=name, engine=value,
                                  ratio=ratio(a["value"], value)))
@@ -617,7 +617,7 @@ def link_totals(declared: list, flat: list) -> list:
     for entity, links in by_entity.items():
         engine, seen = 0.0, set()
         for d in links:
-            for e, _, name, _, value in _matches(d, flat):
+            for _e, _, name, _, value in _matches(d, flat):
                 if name not in seen:
                     seen.add(name)
                     engine += float(value)
@@ -822,7 +822,7 @@ def reference_page(ref: dict, command: str) -> str:
     def table(columns, header):
         values, wheres, order = {}, {}, []
         for col, rows in enumerate(columns):
-            for entity, section, name, field, value, where in rows:
+            for entity, _section, name, field, value, where in rows:
                 k = (entity, name, field)
                 if k not in values:
                     values[k], wheres[k] = [None] * len(columns), set()

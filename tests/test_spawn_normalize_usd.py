@@ -10,9 +10,9 @@ import numpy as np
 import pytest
 
 pxr = pytest.importorskip("pxr")
-from pxr import Gf, Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-from realm.sim.spawn_normalize import normalize_spawned  # noqa: E402
+from realm.sim.spawn_normalize import normalize_spawned
 
 CUBE = [(x, y, z) for x in (-0.05, 0.05) for y in (-0.05, 0.05) for z in (-0.05, 0.05)]
 FACES = [0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]
@@ -86,7 +86,7 @@ def world_points(stage):
         else:
             from realm.sim.spawn_rules import primitive_points
 
-            get = lambda n, d=None: part.GetAttribute(n).Get() if part.GetAttribute(n) else d  # noqa: E731
+            get = lambda n, d=None: part.GetAttribute(n).Get() if part.GetAttribute(n) else d
             local = primitive_points(part.GetTypeName(), size=get("size", 2.0), radius=get("radius", 1.0),
                                      height=get("height", 2.0), axis=get("axis", "Z"))
         out.append(np.c_[local, np.ones(len(local))] @ m)

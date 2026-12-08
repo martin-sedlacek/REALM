@@ -13,13 +13,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tooling" / "gallery"))
 
-import build_html  # noqa: E402
-import cells  # noqa: E402
+import build_html
+import cells
 
-from realm.config.shared import DROID_SUITE  # noqa: E402
-from realm.environments.planner import build_plan, default_background  # noqa: E402
-from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS  # noqa: E402
-from tests._sweeps import cases  # noqa: E402
+from realm.config.shared import DROID_SUITE
+from realm.environments.planner import build_plan, default_background
+from realm.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
+from tests._sweeps import cases
 
 SEED = 1234
 

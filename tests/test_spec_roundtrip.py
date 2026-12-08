@@ -9,10 +9,10 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from tests.fakes.catalog import FakeCatalog  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from realm.environments.spec import CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec, ScenePlan  # noqa: E402
-from tests._paths import droid_task_cfg  # noqa: E402
+from tests.fakes.catalog import FakeCatalog
+from realm.environments.planner import build_plan
+from realm.environments.spec import CameraSpec, EnvSpec, LightSpec, ObjectSpec, RobotSpec, ScenePlan
+from tests._paths import droid_task_cfg
 
 
 def _plan(perturbation="Default", task="put_green_block_into_bowl", num_envs=2, seed=7, **kw):

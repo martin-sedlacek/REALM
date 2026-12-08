@@ -18,7 +18,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import Callable, Sequence
+from typing import Callable
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -104,7 +105,7 @@ class Body:
         return P.joint_fraction(self.joint_pos, lower, upper)
 
     @classmethod
-    def from_objects(cls, name: str, objects) -> "Body":
+    def from_objects(cls, name: str, objects) -> Body:
         "One row per ``spec.ObjectState`` (one per env)."
         joints = [o.joint_pos for o in objects]
         limits = [o.joint_limits for o in objects]
@@ -137,7 +138,7 @@ class Snapshot:
     def num_envs(self) -> int:
         return len(self.gripper_q)
 
-    def take(self, rows: np.ndarray, with_target: bool = True) -> "Snapshot":
+    def take(self, rows: np.ndarray, with_target: bool = True) -> Snapshot:
         "The envs ``rows`` of this snapshot (no target body unless ``with_target``)."
         def pick(value):
             return None if value is None else value[rows]
@@ -154,7 +155,7 @@ class Snapshot:
                            "ee_position", "ee_orientation", "joint_pos", "env_contact", "self_contact")})
 
     @classmethod
-    def from_states(cls, states: Sequence[EnvState], main: str, target: str | None = None) -> "Snapshot":
+    def from_states(cls, states: Sequence[EnvState], main: str, target: str | None = None) -> Snapshot:
         """Stack one ``EnvState`` per env; ``target`` is None (no target body) when absent from any of them."""
         has_target = target is not None and all(target in s.objects for s in states)
         target_forces = [s.robot_contact_force.get(target) for s in states] if has_target else [None]
@@ -192,12 +193,12 @@ class Reference:
     was_lifted: np.ndarray
 
     @classmethod
-    def blank(cls, planned_openness: np.ndarray) -> "Reference":
+    def blank(cls, planned_openness: np.ndarray) -> Reference:
         n = len(planned_openness)
         return cls(pos0=np.zeros((n, 3)), quat0=np.zeros((n, 4)), openness0=np.array(planned_openness, float),
                    captured=np.zeros(n, bool), was_lifted=np.zeros(n, bool))
 
-    def require(self, pending: np.ndarray) -> "Reference":
+    def require(self, pending: np.ndarray) -> Reference:
         if not self.captured[pending].all():
             raise ValueError("reference pose not captured: capture_reference() or update() first")
         return self

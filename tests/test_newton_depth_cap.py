@@ -113,7 +113,7 @@ def test_kernel_matches_the_reference_on_cpu(manager):
     c = _case()
     expected = reference(cap=DEPTH_CAP, **c)
     n = len(c["shape0"])
-    f32 = lambda a: np.asarray(a, np.float32)  # noqa: E731
+    f32 = lambda a: np.asarray(a, np.float32)
     point1 = wp.array(f32(c["point1"]), dtype=wp.vec3, device="cpu")
     wp.launch(cap_contact_depth, dim=n, device="cpu", inputs=[
         wp.array([c["count"]], dtype=int, device="cpu"),

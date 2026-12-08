@@ -216,7 +216,7 @@ def articulated_object_cfg(spec: ObjectSpec, usd_path: str, preset: SimPreset, p
         actuators["locked"] = ImplicitActuatorCfg(joint_names_expr=others, stiffness=LOCK_STIFFNESS,
                                                   damping=LOCK_DAMPING)
     # Isaac Lab 3.0.0 rejects overlapping patterns ('.*' and the task joint), so name each joint.
-    joint_pos = {name: 0.0 for name in others}
+    joint_pos = dict.fromkeys(others, 0.0)
     joint_pos[joint] = float(art.get("init_pos") or 0.0)
     origin = prim_origin(spec, origin_offset)
     return ArticulationCfg(

@@ -362,7 +362,7 @@ def twin_cell(robot, task, kind, seed, repeats) -> dict:
         return dict(cell, status="refused", reason=f"{type(exc).__name__}: {exc}"[:200])
     except PlacementError as exc:   # the drivers' third outcome (stream_preflight.UnplannableCell)
         return dict(cell, status="unplannable", reason=str(exc)[:200])
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return dict(cell, status="error", reason=f"{type(exc).__name__}: {exc}"[:300])
     out = _summarise(cell, rows, repeats)
     flagged = [r for r in delivered if r["exception"] is None]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm.config.shared import CONTACT_FORCE_EPS, SUPPORT_TOL_MIN  # noqa: F401
+from realm.config.shared import CONTACT_FORCE_EPS, SUPPORT_TOL_MIN
 from realm.environments import interior as I
 from realm.environments import predicates as P
 from tests.fakes import scoring_cases as A

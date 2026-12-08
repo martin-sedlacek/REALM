@@ -42,7 +42,7 @@ def test_debug_policy_queries_at_the_horizon(tmp_path, horizon):
     rec, adapters = _client(tmp_path, horizon)
     q = np.arange(7, dtype=float) / 10
     img = np.zeros((4, 4, 3), np.uint8)
-    for env, a in enumerate(adapters):
+    for _env, a in enumerate(adapters):
         executed = []
         while len(executed) < STEPS:
             chunk = a.infer("p", img, img, img, q, 0.0)

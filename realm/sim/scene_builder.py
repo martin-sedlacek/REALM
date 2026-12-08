@@ -538,7 +538,7 @@ def zero_object_velocities(h: SceneHandles):
 
 def write_object_joints(h: SceneHandles):
     """Articulated objects: task joint at ``init_pos`` (else from ``init_openness``), others at 0, zero velocity, held."""
-    for env_id, handles in enumerate(h.env_objects):
+    for _env_id, handles in enumerate(h.env_objects):
         for handle in handles.values():
             if not handle.articulated or not handle.has_view:
                 continue

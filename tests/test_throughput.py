@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from realm.config.perf import parse_perf  # noqa: E402
-from realm.realm_logging import read_plan_lines  # noqa: E402
-from realm.sim.presets import DEFAULT_PRESET  # noqa: E402
-from realm.stats import compare_runs  # noqa: E402
-from tests.test_benchmark_e2e import check_artifacts  # noqa: E402
-from tests.test_determinism import comparison_rule  # noqa: E402
+from realm.config.perf import parse_perf
+from realm.realm_logging import read_plan_lines
+from realm.sim.presets import DEFAULT_PRESET
+from realm.stats import compare_runs
+from tests.test_benchmark_e2e import check_artifacts
+from tests.test_determinism import comparison_rule
 
 
 def rule(args):

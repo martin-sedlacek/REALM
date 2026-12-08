@@ -12,7 +12,8 @@ import functools
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Mapping, Sequence
+from typing import Callable
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -59,7 +60,7 @@ LIFT_THRESHOLDS = {
 StageCheck = Callable[[str, np.ndarray], np.ndarray]
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def stage_lists() -> dict:
     "task_type -> stage names of the one stage table, read on first use; callers copy before mutating."
     return load_yaml(Path(TASK_PROGRESSIONS_PATH).read_text())
@@ -252,14 +253,14 @@ class Reference:
     speed: np.ndarray | None = None
 
     @classmethod
-    def blank(cls, planned_openness: np.ndarray) -> "Reference":
+    def blank(cls, planned_openness: np.ndarray) -> Reference:
         n = len(planned_openness)
         return cls(pos0=np.zeros((n, 3)), quat0=np.zeros((n, 4)), openness0=np.array(planned_openness, float),
                    captured=np.zeros(n, bool), was_lifted=np.zeros(n, bool), bottom0=np.zeros(n),
                    last_pos=np.full((n, 3), np.nan), speed=np.full(n, np.nan))
 
     @classmethod
-    def read(cls, x: Inputs) -> "Reference":
+    def read(cls, x: Inputs) -> Reference:
         "Every env's reference as ``x`` reads it: a NaN openness is a reading."
         main, n = x.main_name is not None, x.num_envs
         return cls(pos0=x.main_position() if main else None, quat0=x.main_quat() if main else None,
@@ -268,7 +269,7 @@ class Reference:
                    nan_openness_read=True, bottom0=x.main_bottom() if main else None,
                    last_pos=np.full((n, 3), np.nan), speed=np.full(n, np.nan))
 
-    def require(self, pending: np.ndarray) -> "Reference":
+    def require(self, pending: np.ndarray) -> Reference:
         if not self.captured[pending].all():
             raise ValueError("reference pose not captured: capture_reference() or update() first")
         return self
@@ -584,8 +585,8 @@ STAGE_INPUTS: dict[str, frozenset] = {
     "PLACE_ONTO": frozenset({"boxes", "contact", "frame"}),
     "POUR": frozenset({"main", "target", "contact"}),
     "TOUCH_AND_MOVE_JOINT": frozenset({"contact", "openness"}),
-    **{stage: _JOINT for stage in JOINT_STAGE_THRESHOLDS},
-    **{stage: _JOINT for stage in MOVE_JOINT_THRESHOLDS},
+    **dict.fromkeys(JOINT_STAGE_THRESHOLDS, _JOINT),
+    **dict.fromkeys(MOVE_JOINT_THRESHOLDS, _JOINT),
     "TOGGLED_ON": frozenset({"switch"}),
 }
 

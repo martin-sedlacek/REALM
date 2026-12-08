@@ -290,7 +290,7 @@ def test_stage_flags_of_a_mixed_wave_follow_each_env_s_own_ladder():
     scorer.reset()
     names, done = scorer.flags()
     assert names[:2] == ("REACH", "GRASP") and len(names) == len(set(names)) and not done.any()
-    for rows, _, group in scorer.groups:
+    for _rows, _, group in scorer.groups:
         group.ladder.done[:] = True
     names, done = scorer.flags()
     for i, task_type in enumerate(types):

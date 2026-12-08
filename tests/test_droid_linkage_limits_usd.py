@@ -17,7 +17,7 @@ from realm.robots.definition import load_definition
 from realm.sim.articulation_usd import author_joint_limits
 
 pytest.importorskip("pxr")
-from pxr import Usd, UsdPhysics  # noqa: E402
+from pxr import Usd, UsdPhysics
 
 
 @pytest.fixture(scope="module")

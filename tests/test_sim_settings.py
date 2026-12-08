@@ -78,5 +78,5 @@ def test_readers_take_the_settings_without_the_environment(monkeypatch, tmp_path
     assert precise_min_depth("physx", ColliderSettings(newton_precise_min_depth=0.004)) == PRECISE_MIN_DEPTH_M
     assert collider_rules_mode() == "auto" and collider_rules_mode(ColliderSettings(collider_rules="off")) == "off"
     assert newton_hull_vertex_limit() is None and newton_hull_vertex_limit(ColliderSettings(newton_hull_vertices=16)) == 16
-    assert DEFAULT_CACHE_DIR == ColliderSettings().collider_cache
+    assert ColliderSettings().collider_cache == DEFAULT_CACHE_DIR
     assert collider_cache_dir(ColliderSettings(collider_cache=str(tmp_path / "cache"))) == str(tmp_path / "cache")

@@ -238,7 +238,7 @@ def check_blank(blank, renderer, num_envs: int, streaks=None, ended=None, t: flo
     streaks = {} if streaks is None else streaks
     previous = streaks.get("t", t)            # the last capture's time: an env blank now was not blank since then
     streaks["t"] = t
-    flat = {env: "every view" for env in everywhere}
+    flat = dict.fromkeys(everywhere, "every view")
     for camera, envs in blank.items():
         for env in envs - everywhere:
             flat.setdefault(env, f"camera {camera!r}")

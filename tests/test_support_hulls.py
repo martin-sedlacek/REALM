@@ -220,7 +220,7 @@ def test_shipped_support_files_come_from_the_shipped_assets():
     for package, entry in _manifest().items():
         try:
             path = os.path.join(catalog.package_dir(package), entry["asset"]["usd"])
-        except Exception as exc:  # noqa: BLE001 - no asset tree here
+        except Exception as exc:
             pytest.skip(f"{package}: {exc}")
         if not os.path.exists(path):
             pytest.skip(f"{path} not here (set REALM_ASSET_ROOT)")
@@ -241,7 +241,7 @@ def test_shipped_supports(package, engine, monkeypatch, tmp_path):
     catalog = Catalog.load()
     try:
         path = catalog.resolve_usd(package)
-    except Exception as exc:  # noqa: BLE001 - no asset tree here
+    except Exception as exc:
         pytest.skip(f"{package}: {exc}")
     if not os.path.exists(path):
         pytest.skip(f"{path} not here (set REALM_ASSET_ROOT)")

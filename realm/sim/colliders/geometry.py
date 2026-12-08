@@ -71,7 +71,7 @@ def concavity_depth(points, faces, approximation: str = "convexHull", samples: i
             vertices = pts
         try:
             hull = ConvexHull(vertices)
-        except Exception:  # noqa: BLE001 - flat or degenerate point sets have no hull volume to overfill
+        except Exception:
             return 0.0
         shell = _on_triangles(hull.points, hull.simplices, samples, rng)
     surface = np.r_[pts, _on_triangles(pts, faces, 3 * samples, rng)]
@@ -145,7 +145,7 @@ def hull_mesh(points):
         return None
     try:
         hull = ConvexHull(pts)
-    except Exception:  # noqa: BLE001 - degenerate point set
+    except Exception:
         return None
     tri = hull.simplices.copy()
     a, b, c = (hull.points[tri[:, k]] for k in range(3))
@@ -218,7 +218,7 @@ def reduce_hull(points, tolerance: float):
     if full is None or tolerance <= 0:
         return full
     pts = np.asarray(full[0], float)[np.unique(full[1])]       # the full hull's vertices
-    chosen = set(int(i) for i in np.r_[pts.argmin(0), pts.argmax(0)])
+    chosen = {int(i) for i in np.r_[pts.argmin(0), pts.argmax(0)]}
     for _ in range(len(pts)):
         if len(chosen) >= len(pts):
             return full

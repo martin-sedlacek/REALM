@@ -11,14 +11,15 @@ import logging
 import os
 import warnings
 from dataclasses import asdict, dataclass, field
-from typing import Iterable, Iterator, Optional
+from typing import Optional
+from collections.abc import Iterable, Iterator
 
 import numpy as np
 import yaml
 
 from realm.config.io import load_yaml
 from realm.config.shared import DISTRACTOR_MAX_DIM, RECEIVER_MAX_DIM
-from realm.paths import SIMREADY_SUBDIR, Paths, asset_root_of  # noqa: F401 (SIMREADY_SUBDIR: this module's name)
+from realm.paths import SIMREADY_SUBDIR, Paths, asset_root_of
 
 log = logging.getLogger(__name__)
 
@@ -149,8 +150,8 @@ class CatalogEntry:
         return d
 
     @classmethod
-    def from_dict(cls, package: str, data: dict) -> "CatalogEntry":
-        known = {f for f in cls.__dataclass_fields__}
+    def from_dict(cls, package: str, data: dict) -> CatalogEntry:
+        known = set(cls.__dataclass_fields__)
         kwargs = {k: v for k, v in data.items() if k in known and k != "package"}
         unknown = set(data) - known
         if unknown:
@@ -195,7 +196,7 @@ class Catalog:
 
 
     @classmethod
-    def load(cls, path: Optional[str] = None) -> "Catalog":
+    def load(cls, path: Optional[str] = None) -> Catalog:
         path = path or DEFAULT_CATALOG_PATH
         with open(path) as f:
             data = load_yaml(f) or {}
@@ -206,7 +207,7 @@ class Catalog:
         return cls(entries, custom=data.get("custom") or {}, meta=meta)
 
     @classmethod
-    def from_entries(cls, entries: Iterable[CatalogEntry], custom: Optional[dict] = None) -> "Catalog":
+    def from_entries(cls, entries: Iterable[CatalogEntry], custom: Optional[dict] = None) -> Catalog:
         return cls(entries, custom=custom)
 
 

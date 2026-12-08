@@ -40,7 +40,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))   # run as a script path
 
-from tooling.common import write_json  # noqa: E402
+from tooling.common import write_json
 
 ENGINES = ("physx", "newton")
 #: Review flags (not fixed by the rules). Density over the collider's closed volume outside this range
@@ -224,7 +224,7 @@ def _coacd_pieces(points, faces, auto):
             kwargs.update(merge=True, max_convex_hull=MAX_DECOMPOSITION_PIECES)
         try:
             pieces += coacd.run_coacd(coacd.Mesh(pts[used], remap[cf]), **kwargs)
-        except Exception:  # noqa: BLE001 - CoACD rejects degenerate components; Newton then falls back
+        except Exception:
             continue
     vols, thin = [], 0
     for v, pf in pieces:
@@ -406,7 +406,7 @@ def audit_asset(item, coacd_pieces=False):
             row["scenery_rules"] = sorted({c["scenery_rung"] for c in cols if c.get("scenery_new")})
             row["verdict"] = ("articulated" if row["articulated"] else "review" if flags
                               else "changed" if rules else "ok")
-        except Exception as exc:  # noqa: BLE001 - one broken asset must not stop the audit
+        except Exception as exc:
             row.update(verdict="error", error=f"{type(exc).__name__}: {exc}")
         row["seconds"] = round(time.time() - t0, 2)
         rows.append(row)
@@ -416,7 +416,7 @@ def audit_asset(item, coacd_pieces=False):
 def _flat(row):
     cols = row.get("colliders") or []
     worst = max((c.get("concavity_depth") or 0 for c in cols), default=0)
-    first = lambda k: ";".join(str(c.get(k)) for c in cols)  # noqa: E731
+    first = lambda k: ";".join(str(c.get(k)) for c in cols)
     return dict(
         source=row["source"], asset=row["asset"], engine=row["engine"], verdict=row["verdict"],
         rules="|".join(row.get("rules") or []), rungs="|".join(row.get("rungs") or []),

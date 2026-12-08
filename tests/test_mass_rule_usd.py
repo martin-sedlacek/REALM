@@ -9,12 +9,12 @@ import pytest
 
 pytest.importorskip("pxr")
 
-from pxr import Gf, Usd, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-from realm.assets.catalog import asset_root  # noqa: E402
-from realm.environments.masses import plan_mass  # noqa: E402
-from realm.environments.spec import ObjectSpec  # noqa: E402
-from realm.sim.colliders import apply_mass_rule  # noqa: E402
+from realm.assets.catalog import asset_root
+from realm.environments.masses import plan_mass
+from realm.environments.spec import ObjectSpec
+from realm.sim.colliders import apply_mass_rule
 
 
 @pytest.mark.parametrize("key,hints,scale", [

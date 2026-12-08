@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from functools import lru_cache
+from functools import lru_cache, cache
 from pathlib import Path
 
 from realm.assets.catalog import asset_root
@@ -53,7 +53,7 @@ def plan_twin_files(plan) -> list:
     return sorted(rels)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _status(path: str, size: int, mtime_ns: int, sha: str, content: str | None, content_hash) -> str:
     "``ok`` (bytes, or a USD file's content, as recorded) or why the file is stale; cached per file state."
     if sha256_file(path) == sha:

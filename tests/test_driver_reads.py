@@ -19,7 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from tests.test_driver_replay import FakeObservation, FakeRealmEnv, droid_runner  # noqa: E402
+from tests.test_driver_replay import FakeObservation, FakeRealmEnv, droid_runner
 
 #: The DROID env's per-env reads (``env_logic.DroidWaveLogic``) under the names main's EnvView gave them, which
 #: ``REFERENCE`` keeps (d2's commit 6 removed the view; the reads and their counts are the same).

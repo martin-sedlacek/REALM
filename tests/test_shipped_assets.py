@@ -15,10 +15,10 @@ from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from realm.assets import shipped  # noqa: E402
-from realm.environments.planner import build_plan  # noqa: E402
-from realm.sim.frames import aabb_bounds  # noqa: E402
-from tests.fakes.catalog import FakeCatalog  # noqa: E402
+from realm.assets import shipped
+from realm.environments.planner import build_plan
+from realm.sim.frames import aabb_bounds
+from tests.fakes.catalog import FakeCatalog
 
 #: The wrapper turned its source a quarter turn about z and another about x: axes permuted, signs mixed.
 ROT = Rotation.from_euler("zx", [90, 90], degrees=True).as_matrix().round()

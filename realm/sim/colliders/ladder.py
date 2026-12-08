@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Callable, Optional, Union
+from typing import Callable, Optional
 
 from realm.config.engine import ColliderSettings, collider_settings_or_env
 from realm.config.shared import THIN_GRASP_FEATURE_M
@@ -151,7 +151,7 @@ def choose_collider(approximation, metrics: dict, *, engine: str, movable: bool 
     raise AssertionError("the last LADDER row always applies")
 
 
-def effective_depth(part_depth: float, body_depth: Union[float, Callable[[], float]], n_siblings: int,
+def effective_depth(part_depth: float, body_depth: float | Callable[[], float], n_siblings: int,
                     threshold: float) -> float:
     """The ``concavity_depth`` the ladder weighs for one part (m): its whole body's when its own exceeds threshold."""
     if part_depth > threshold and n_siblings > 1:

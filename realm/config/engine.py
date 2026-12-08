@@ -7,7 +7,8 @@ from __future__ import annotations
 import dataclasses
 import os
 from dataclasses import dataclass, field
-from typing import Mapping, Optional
+from typing import Optional
+from collections.abc import Mapping
 
 #: MuJoCo-Warp substeps per physics tick, both engines: 120 Hz ticks x 4 solve at 480 Hz (a mounted gripper may ask more).
 NEWTON_SUBSTEPS = 4
@@ -125,7 +126,7 @@ class EngineSettings:
     newton_geom_solref: Optional[str] = field(default=None, metadata=_knob("REALM_NEWTON_GEOM_SOLREF"))
 
     @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "EngineSettings":
+    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> EngineSettings:
         return _from_env(cls, env)
 
     def non_defaults(self) -> dict:
@@ -184,7 +185,7 @@ class RenderSettings:
     camera_jpeg: Optional[int] = field(default=None, metadata=_knob("REALM_CAMERA_JPEG", _optional_int))
 
     @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "RenderSettings":
+    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> RenderSettings:
         "The settings of ``env`` (default ``os.environ``); ``REALM_RENDER_SCALE`` is refused."
         if REMOVED_RENDER_SCALE in (os.environ if env is None else env):
             raise ValueError("REALM_RENDER_SCALE was removed; use the fixed defaults or --full-res")
@@ -238,7 +239,7 @@ class ColliderSettings:
                                                                                _stripped_int))
 
     @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> "ColliderSettings":
+    def from_env(cls, env: Optional[Mapping[str, str]] = None) -> ColliderSettings:
         return _from_env(cls, env)
 
 

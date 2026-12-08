@@ -46,7 +46,7 @@ def _permute_shapes(builder, order) -> np.ndarray:
         setattr(builder, name, [values[i] for i in order])
     builder.body_shapes = {body: sorted(int(old_to_new[s]) for s in shapes) for body, shapes in builder.body_shapes.items()}
     builder.shape_collision_filter_pairs = remap_pairs(builder.shape_collision_filter_pairs, old_to_new)
-    for name, attr in builder.custom_attributes.items():
+    for attr in builder.custom_attributes.values():
         if attr.values is None:
             continue
         if attr.frequency == Model.AttributeFrequency.SHAPE:
@@ -55,7 +55,7 @@ def _permute_shapes(builder, order) -> np.ndarray:
             else:
                 attr.values = [attr.values[i] for i in order]
         if getattr(attr, "references", None) == "shape":
-            remap = lambda v: int(old_to_new[v]) if isinstance(v, (int, np.integer)) and v >= 0 else v  # noqa: E731
+            remap = lambda v: int(old_to_new[v]) if isinstance(v, (int, np.integer)) and v >= 0 else v
             if isinstance(attr.values, dict):
                 attr.values = {k: remap(v) for k, v in attr.values.items()}
             else:

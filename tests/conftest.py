@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -36,7 +36,7 @@ def host_environment(environ) -> dict:
     return {name: value for name, value in environ.items() if not machine_variable(name)}
 
 
-@lru_cache(maxsize=None)
+@cache
 def local_pytest_files() -> frozenset:
     """Names of the files ``run_suite.py`` runs on the host with pytest."""
     # Imported on first use: run_suite imports realm's planning stack, which the isolated DM Robotics venv

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from functools import lru_cache
+from functools import lru_cache, cache
 
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
@@ -103,7 +103,7 @@ def inspect_usd(path: str) -> dict:
     return {"bodies": bodies, "joints": joints, "root_link": root_link}
 
 
-@lru_cache(maxsize=None)
+@cache
 def body_offset_of(path: str, variants: tuple = ()) -> tuple | None:
     """Pose of the one rigid body below a file's default prim at scale 1, or None (rigid_object.py:1004-1009, Newton :1066)."""
     stage, root = _open_default_prim(path)
