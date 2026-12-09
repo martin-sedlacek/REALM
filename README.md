@@ -30,7 +30,7 @@ Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady ob
 ## The tasks
 
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows the policy's
+`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the policy's
 exterior camera at step 0 of each task under `Default`.
 
 | ID | Task | Skill | ID | Task | Skill |
