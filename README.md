@@ -8,7 +8,7 @@
   <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue" alt="Assets usable commercially"></a>
 </p>
 
-<p align="center"><img src="images/readme_hero.jpg" alt="DROID at the pick_spoon, put_banana_into_box and stack_cubes scenes" width="100%"></p>
+<p align="center"><img src="images/readme_tasks.jpg" alt="The ten DROID tasks under Default" width="100%"></p>
 
 REALM is a simulation benchmark for generalization in robotic manipulation. A policy runs seeded table-top tasks
 under **17 settings** (the unperturbed `Default` and 16 visual, semantic and behavioural perturbations), and the
@@ -30,10 +30,8 @@ Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady ob
 ## The tasks
 
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The policy's exterior camera at step 0
-of each task under `Default`:
-
-<p align="center"><img src="images/readme_tasks.jpg" alt="The ten DROID tasks under Default" width="100%"></p>
+`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows the policy's
+exterior camera at step 0 of each task under `Default`.
 
 | ID | Task | Skill | ID | Task | Skill |
 |---:|---|---|---:|---|---|
