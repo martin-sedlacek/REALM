@@ -15,7 +15,13 @@ under **17 settings** (the unperturbed `Default` and 16 visual, semantic and beh
 report gives its success rate per (task, setting) cell. REALM 1.5.0 is the DROID release: the Franka Panda with a
 Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady objects.
 
-<!-- THROUGHPUT -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_throughput_dark.png">
+  <img src="images/readme_throughput.png" alt="Throughput: REALM 1.x 11.5 environment steps per second, REALM 1.5 71.5, 6.2 times faster" width="100%">
+</picture>
+
+<sub>One L40S, debug policy, 32 rollouts x 300 steps, wall clock from launch to exit; each version at its fastest
+setting (1.x: 4 envs, 1.5: 32 envs, PhysX). Scenes differ (1.x HDRI, 1.5 twin stage), so read it as indicative.</sub>
 
 > [!TIP]
 > **Friendly licensing.** Code is MIT; every asset REALM ships is CC-BY-4.0, CC0, MIT or Apache-2.0, so research and
