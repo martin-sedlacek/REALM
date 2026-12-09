@@ -10,3 +10,4 @@
 - [Known issues](Known-Issues.md)
 - [Reproducibility](Reproducibility.md)
 - [Release notes](Release-Notes.md)
+- [Licensing](Licensing.md)
