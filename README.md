@@ -17,7 +17,7 @@ Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady ob
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_throughput_dark.png">
-  <img src="images/readme_throughput.png" alt="Throughput: REALM 1.x 11.5 environment steps per second, REALM 1.5 71.5, 6.2 times faster" width="100%">
+  <img src="images/readme_throughput.png" alt="Throughput: v1.0 11.5 environment steps per second, v1.5 71.5, 6.2 times faster" width="100%">
 </picture>
 
 <sub>One L40S, debug policy, 32 rollouts x 300 steps, wall clock from launch to exit; each version at its fastest
