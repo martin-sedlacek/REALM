@@ -1,0 +1,31 @@
+# Robot settings for `--robot DROID_sysid`: DROID joint-position control with the arm's passive dynamics
+# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). Opt-in: the default `DROID`
+# is unchanged. The controller (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not
+# part of the fit. Promoting these values to the default is a VERSION-bump decision.
+#
+# Fit 2026-12-11, stage full28 (armature, viscous + static joint friction, link mass scale; 28-d CMA-ES,
+# popsize 32, warm-started from DROID_sysid14), train 16 / held-out 7 DROID 1.0.1 episodes (droid_episodes.yaml).
+# Held-out, free span, median over episodes, sim after step t vs real row t+2:
+#   DROID (built)  worst joint 1.18 deg, TCP 0.60 cm, extra lag 1 step, loss 1.358
+#   DROID_sysid    worst joint 0.49 deg, TCP 0.37 cm, extra lag 0 step, loss 0.689
+# Static friction sits near its 1.0 N m search bound on joints 1/3/5/6/7 and viscous near 5 on joint 4.
+# WARNING (stability check, sysid.py stability): that static friction is a stiction band. A held joint step stops
+# short by ~0.6 deg (j5), ~1.1 deg (j6), ~1.5 deg (j7), 0-0.6 deg (j1), whatever the step size, and a step
+# below it (e.g. 0.005 rad on j3/j5/j6/j7, 0.02 rad on j6/j7) does not move the joint at all. joint2 is unaffected
+# (0.03 deg). Hold drift, joint7 chatter and determinism are clean. DROID_sysid14 (armature + viscous only, no
+# stiction) is the conservative alternative.
+name: DROID_sysid
+definition: droid
+control: joint
+actuator_overrides:
+  panda_shoulder:
+    armature: {panda_joint1: 0.031573, panda_joint2: 0.064626, panda_joint3: 0.013404, panda_joint4: 0.088319}
+    viscous_friction: {panda_joint1: 3.84732, panda_joint2: 2.15541, panda_joint3: 3.56972, panda_joint4: 4.93357}
+    friction: {panda_joint1: 0.939068, panda_joint2: 0.207321, panda_joint3: 0.987022, panda_joint4: 0.375021}
+  panda_forearm:
+    armature: {panda_joint5: 0.031193, panda_joint6: 0.010372, panda_joint7: 0.033261}
+    viscous_friction: {panda_joint5: 3.46904, panda_joint6: 1.91886, panda_joint7: 1.06859}
+    friction: {panda_joint5: 0.980716, panda_joint6: 0.923053, panda_joint7: 0.92033}
+link_mass_scale: {panda_link1: 1.103, panda_link2: 1.12865, panda_link3: 0.895608, panda_link4: 1.2368, panda_link5: 1.02259, panda_link6: 0.983721, panda_link7: 1.09016}
+wrist_camera: true
+ee_height_offset: 0.0

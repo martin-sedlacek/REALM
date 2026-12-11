@@ -52,7 +52,7 @@ def parse_args():
     parser.add_argument("--multi_view", action="store_true")
     parser.add_argument("--depth", action="store_true")
     parser.add_argument("--segmentation", action="store_true")
-    parser.add_argument("--robot", default="DROID", choices=("DROID",))
+    parser.add_argument("--robot", default="DROID", choices=("DROID", "DROID_sysid", "DROID_sysid14"))
     parser.add_argument("--control", default="joint", choices=("joint", "ee_absolute", "ee_delta"))
     parser.add_argument("--motion", action="store_true", help="also verify commanded joint/Cartesian motion")
     parser.add_argument("--print-robot", action="store_true", help="print the robot's joint and body names")

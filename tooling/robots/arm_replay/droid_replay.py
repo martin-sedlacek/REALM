@@ -298,9 +298,11 @@ class BatchReplay:
         self.params = ArmParams(self.env.h)
 
     def run(self, rows=None, steps=None) -> tuple:
-        "(sim (N, T, 7) arm joints after each step, start gap (N,) rad) for parameter ``rows`` (None: as built)."
+        """(sim (N, T, 7) arm joints after each step, start gap (N,) rad) for parameter ``rows``; None writes nothing (the
+        robot settings as built, or the last rows written)."""
         env = self.env
-        self.params.apply(rows if rows is not None else [{}] * env.num_envs)
+        if rows is not None:
+            self.params.apply(rows)
         obs = env.reset()
         start_gap = np.abs(np.asarray(obs.joint_pos) - np.stack([e["meas"][0, :7] for e in self.episodes])).max(1)
         sim = []

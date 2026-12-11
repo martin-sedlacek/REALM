@@ -173,6 +173,87 @@ def serve(args) -> int:
     os._exit(0)
 
 
+# ---- container: stability of a robot setting ----------------------------------------------------------------------
+
+#: ``stability``: a 10 s hold at the reset pose, then small joint steps (rad) held for the same time, one env each.
+HOLD_STEPS = 150
+STEP_SIZES = (0.005, 0.02)
+
+
+def stability_cases(reset, sizes=STEP_SIZES) -> list:
+    "(name, (T, 8) commands, reset) per env: the hold, then one +step per joint and size (the gripper open)."
+    reset = np.asarray(reset, float)
+    hold = np.c_[np.tile(reset, (HOLD_STEPS, 1)), np.zeros(HOLD_STEPS)]
+    cases = [("hold", hold)]
+    for size in sizes:
+        for j in range(7):
+            cmd = hold.copy()
+            cmd[:, j] += size
+            cases.append((f"step_j{j + 1}_{size:g}", cmd))
+    return cases
+
+
+def stability_summary(names, sim, qd, commands, reset) -> dict:
+    "Per case: max drift from the reset (hold), steady |cmd - q| over the last second, joint7 velocity statistics."
+    out = {}
+    last = slice(-FPS_STEPS, None)
+    for i, name in enumerate(names):
+        q, v = sim[i], qd[i]
+        target = commands[i][0, :7]
+        sign = np.sign(v[HOLD_STEPS // 3:, 6])
+        out[name] = dict(
+            max_drift=float(np.abs(q - reset).max()) if name == "hold" else None,
+            steady_error=np.abs(q[last] - target).mean(0).tolist(),
+            j7_vel_rms_last5s=float(np.sqrt(np.mean(v[-5 * FPS_STEPS:, 6] ** 2))),
+            j7_vel_sign_changes=int((np.diff(sign[sign != 0]) != 0).sum()),
+            max_joint_speed=float(np.abs(v).max()))
+    return out
+
+
+FPS_STEPS = 15
+
+
+def stability(args) -> int:
+    "GPU: :func:`stability_cases` for ``--robot``, run ``--repeats`` times in one process (determinism)."
+    from realm.robots.definition import load_definition
+    from realm.sim.arrays import N
+    from realm.sim.launcher import launch
+    from realm.sim.presets import resolve_preset_from_args
+
+    from tooling.robots.arm_replay.droid_replay import BatchReplay
+
+    reset = np.asarray(load_definition("droid").reset_joint_pos, float)
+    cases = stability_cases(reset, args.step_sizes)
+    episodes = [dict(cmd=c, meas=np.c_[np.tile(reset, (len(c), 1)), np.zeros(len(c))]) for _, c in cases]
+    preset = resolve_preset_from_args(args)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    with launch(preset, args, cameras=False):
+        batch = BatchReplay(episodes, preset, args.device, robot=args.robot)
+        print(f"STABILITY {args.robot} built: {json.dumps(batch.params.built_values())}", flush=True)
+        env, arm = batch.env, batch.env.h.arm_joint_ids
+        try:
+            for repeat in range(args.repeats):
+                env.reset()
+                sim, qd = [], []
+                for command in batch.commands:
+                    obs = env.step(command).obs
+                    sim.append(np.asarray(obs.joint_pos, float).copy())
+                    qd.append(N(env.h.robot.data.joint_vel)[:, arm].astype(float).copy())
+                sim, qd = np.stack(sim, 1), np.stack(qd, 1)
+                names = [n for n, _ in cases]
+                summary = stability_summary(names, sim, qd, [c for _, c in cases], reset)
+                np.savez(out / f"{args.robot}_r{repeat}.npz", sim=sim, qd=qd, names=np.asarray(names))
+                (out / f"{args.robot}_r{repeat}.json").write_text(json.dumps(summary, indent=1))
+                print(f"STABILITY {args.robot} repeat {repeat}: hold drift {summary['hold']['max_drift']:.2e} rad, "
+                      f"j7 vel rms {summary['hold']['j7_vel_rms_last5s']:.2e}", flush=True)
+        finally:
+            batch.close()
+    print("STABILITY_DONE 0", flush=True)
+    sys.stdout.flush()
+    os._exit(0)
+
+
 # ---- host: the CMA loop --------------------------------------------------------------------------------------------
 
 def _wait(path: Path, timeout: float, poll: float = 1.0):
@@ -341,16 +422,22 @@ def main(argv=None) -> int:
     c.add_argument("dirs", nargs="+", type=Path)
     c.add_argument("--split", type=Path, default=None)
     c.add_argument("--set", choices=("train", "held_out", "all"), default="held_out")
+    b = sub.add_parser("stability", help="GPU: hold drift, small-step steady error, joint7 chatter, determinism")
+    b.add_argument("--robot", default="DROID_sysid")
+    b.add_argument("--repeats", type=int, default=2)
+    b.add_argument("--step-sizes", type=float, nargs="+", default=list(STEP_SIZES), help="joint steps [rad]")
+    b.add_argument("--out", type=Path, required=True)
     w = sub.add_parser("settings", help="host: print DROID_sysid.yaml for a best.json")
     w.add_argument("--best", type=Path, required=True)
     w.add_argument("--note", default="")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv[:1] == ["serve"]:
+    if argv[:1] in (["serve"], ["stability"]):
         from tooling.common import add_launcher_args, add_preset_args
 
-        add_launcher_args(v)
-        if "--sim_preset" not in v._option_string_actions:
-            add_preset_args(v)
+        for parser_ in (v, b):
+            add_launcher_args(parser_)
+            if "--sim_preset" not in parser_._option_string_actions:
+                add_preset_args(parser_)
     args = parser.parse_args(argv)
     if args.cmd == "split":
         eps = {ep: load_episode(args.episodes_dir, ep) for ep in episode_list()}
@@ -369,6 +456,8 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "serve":
         return serve(args)
+    if args.cmd == "stability":
+        return stability(args)
     if args.cmd == "fit":
         return fit(args)
     if args.cmd == "score":
