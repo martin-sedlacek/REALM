@@ -1,20 +1,22 @@
-# Robot settings for `--robot DROID_sysid`: DROID joint-position control with the arm's passive dynamics
-# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). Opt-in: the default `DROID`
-# is unchanged. The controller (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not
-# part of the fit. Promoting these values to the default is a VERSION-bump decision.
+# Robot settings for `--robot DROID_sysid28`: DROID joint-position control with the arm's passive dynamics
+# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py), stage full28. Opt-in only (see the
+# WARNING below): the default `DROID` keeps the stage arm14 fit (no Coulomb friction, no mass change). The
+# controller (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not part of the fit.
 #
 # Fit 2026-12-11, stage full28 (armature, viscous + static joint friction, link mass scale; 28-d CMA-ES,
-# popsize 32, warm-started from DROID_sysid14), train 16 / held-out 7 DROID 1.0.1 episodes (droid_episodes.yaml).
+# popsize 32, warm-started from the arm14 fit that is the default DROID), train 16 / held-out 7 DROID 1.0.1
+# episodes (tooling/robots/arm_replay/droid_episodes.yaml).
 # Held-out, free span, median over episodes, sim after step t vs real row t+2:
-#   DROID (built)  worst joint 1.18 deg, TCP 0.60 cm, extra lag 1 step, loss 1.358
-#   DROID_sysid    worst joint 0.49 deg, TCP 0.37 cm, extra lag 0 step, loss 0.689
+#   DROID_v15pre   worst joint 1.18 deg, TCP 0.60 cm, extra lag 1 step, loss 1.358
+#   DROID (arm14)  worst joint 0.56 deg, TCP 0.38 cm, extra lag 0 step, loss 0.757
+#   DROID_sysid28  worst joint 0.49 deg, TCP 0.37 cm, extra lag 0 step, loss 0.689
 # Static friction sits near its 1.0 N m search bound on joints 1/3/5/6/7 and viscous near 5 on joint 4.
 # WARNING (stability check, sysid.py stability): that static friction is a stiction band. A held joint step stops
 # short by ~0.6 deg (j5), ~1.1 deg (j6), ~1.5 deg (j7), 0-0.6 deg (j1), whatever the step size, and a step
 # below it (e.g. 0.005 rad on j3/j5/j6/j7, 0.02 rad on j6/j7) does not move the joint at all. joint2 is unaffected
-# (0.03 deg). Hold drift, joint7 chatter and determinism are clean. DROID_sysid14 (armature + viscous only, no
-# stiction) is the conservative alternative.
-name: DROID_sysid
+# (0.03 deg). Hold drift, joint7 chatter and determinism are clean. This dead band is why the default DROID is the
+# arm14 fit (armature + viscous only, no stiction).
+name: DROID_sysid28
 definition: droid
 control: joint
 actuator_overrides:

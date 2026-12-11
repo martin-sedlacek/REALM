@@ -77,6 +77,35 @@ def test_impedance_saturates_exactly_at_each_joints_effort_limit():
     np.testing.assert_array_equal(fast, np.sign(far) * GAINS[-1])
 
 
+#: The arm14 fit (realm/robots/definitions/droid.yaml); DROID_v15pre restores PRE_FIT_ARMATURE with no viscous friction.
+FITTED_ARMATURE = {"panda_shoulder": {"panda_joint1": 0.124985, "panda_joint2": 0.427417, "panda_joint3": 0.079746,
+                                      "panda_joint4": 0.143959},
+                   "panda_forearm": {"panda_joint5": 0.060768, "panda_joint6": 0.045453, "panda_joint7": 0.057956}}
+FITTED_VISCOUS = {"panda_shoulder": {"panda_joint1": 4.15549, "panda_joint2": 2.16979, "panda_joint3": 3.53731,
+                                     "panda_joint4": 4.9885},
+                  "panda_forearm": {"panda_joint5": 3.87466, "panda_joint6": 1.38898, "panda_joint7": 1.12539}}
+PRE_FIT_ARMATURE = {"panda_shoulder": {"panda_joint1": 0.25, "panda_joint2": 0.5, "panda_joint3": 0.25, "panda_joint4": 0.5},
+                    "panda_forearm": {"panda_joint5": 0.25, "panda_joint6": 0.15, "panda_joint7": 0.03}}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+def test_droid_v15pre_restores_the_pre_fit_arm(engine):
+    "``--robot DROID_v15pre``: the arm as before the 1.5.0 sys-id (armature, no viscous friction), nothing else changed."
+    from realm.robots.definition import resolve_robot
+
+    settings, definition = resolve_robot("DROID_v15pre")
+    groups = physics_actuators(definition, engine, settings.actuator_overrides)
+    default = physics_actuators(definition, engine)
+    for group, armature in PRE_FIT_ARMATURE.items():
+        kwargs = actuator_kwargs(groups[group])
+        assert kwargs["armature"] == armature
+        assert set(kwargs["viscous_friction"].values()) == {0.0}
+        fitted = actuator_kwargs(default[group])
+        assert {k: v for k, v in kwargs.items() if k not in ("armature", "viscous_friction")} == \
+            {k: v for k, v in fitted.items() if k not in ("armature", "viscous_friction")}
+    assert settings.link_mass_scale == {} and settings.control == "joint"
+
+
 @pytest.mark.parametrize("name", DEFINITIONS)
 @pytest.mark.parametrize("engine", ENGINES)
 def test_both_engines_get_zero_implicit_arm_pd_and_the_definitions_gripper_drive(name, engine):
@@ -89,9 +118,13 @@ def test_both_engines_get_zero_implicit_arm_pd_and_the_definitions_gripper_drive
     shoulder, forearm = (actuator_kwargs(groups[g]) for g in ("panda_shoulder", "panda_forearm"))
     assert (shoulder["joint_effort_limit"], forearm["joint_effort_limit"]) == (87.0, 12.0)
     assert (shoulder["joint_velocity_limit"], forearm["joint_velocity_limit"]) == (2.175, 2.61)
-    # panda_joint7 armature: 0.03 on both engines (PhysX's value); the others are the definition's.
-    assert forearm["armature"] == {"panda_joint5": 0.25, "panda_joint6": 0.15, "panda_joint7": 0.03}
-    assert shoulder["armature"] == {"panda_joint1": 0.25, "panda_joint2": 0.5, "panda_joint3": 0.25, "panda_joint4": 0.5}
+    # The arm's passive dynamics, fitted to real DROID 1.0.1 replays since 1.5.0 (tooling/robots/arm_replay/sysid.py,
+    # stage arm14), one set for both engines; panda_joint7 stays above the 0.03 chatter floor.
+    assert forearm["armature"] == FITTED_ARMATURE["panda_forearm"]
+    assert shoulder["armature"] == FITTED_ARMATURE["panda_shoulder"]
+    assert forearm["viscous_friction"] == FITTED_VISCOUS["panda_forearm"]
+    assert shoulder["viscous_friction"] == FITTED_VISCOUS["panda_shoulder"]
+    assert forearm["armature"]["panda_joint7"] >= 0.03
     drive = actuator_kwargs(groups["gripper_drive"])
     assert drive == dict(joint_names_expr=["finger_joint"], stiffness=17.0, damping=0.02, joint_effort_limit=4.0,
                          joint_velocity_limit=1.6)
@@ -103,11 +136,11 @@ def test_actuator_overrides_layer_engine_first_then_the_robot_spec():
     definition = load_definition("droid")
     groups = physics_actuators(definition, "physx", {"panda_forearm": {"damping": 1.5},
                                                      "gripper_drive": {"effort_limit": 9.0}})
-    assert groups["panda_forearm"].armature["panda_joint7"] == 0.03 and groups["panda_forearm"].damping == 1.5
+    assert groups["panda_forearm"].armature["panda_joint7"] == 0.057956 and groups["panda_forearm"].damping == 1.5
     assert groups["gripper_drive"].effort_limit == 9.0
     spec = physics_actuators(definition, "newton", {"panda_forearm": {"armature": {"panda_joint7": 0.5}}})
     assert spec["panda_forearm"].armature == {"panda_joint7": 0.5}
-    assert definition.actuators["panda_forearm"].armature["panda_joint7"] == 0.03    # the definition is not written
+    assert definition.actuators["panda_forearm"].armature["panda_joint7"] == 0.057956    # the definition is not written
     # Optional fields reach the cfg only when set, under Isaac Lab's names.
     bare = actuator_kwargs(SimpleNamespace(joints=["j"], stiffness=1.0, damping=None, effort_limit=None,
                                            velocity_limit=2.0, armature=None, friction=0.0, viscous_friction=None))

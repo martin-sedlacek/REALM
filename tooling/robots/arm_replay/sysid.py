@@ -10,7 +10,7 @@
     # host (the pycma package, not a REALM dependency)
     uv run --with cma==4.0.0 python -m tooling.robots.arm_replay.sysid fit --dir tmp/sysid/fit_arm14 \\
         --stage arm14 --generations 60
-    uv run python -m tooling.robots.arm_replay.sysid settings --best tmp/sysid/fit_arm14/best.json   # DROID_sysid.yaml
+    uv run python -m tooling.robots.arm_replay.sysid settings --best tmp/sysid/fit_full28/best.json --name DROID_sysid28
 
 **Objective.** Every train episode's recorded ``action.joint_position`` rows go open loop through REALM's joint-mode
 path (``droid_replay.BatchReplay``, bare scene, gripper commands as recorded: open over the scored window). Per
@@ -56,7 +56,7 @@ PARAMS = {
 }
 STAGES = {"arm14": ("armature", "viscous_friction"),
           "full28": ("armature", "viscous_friction", "friction", "link_mass_scale")}
-#: The built DROID values (realm/robots/definitions/droid.yaml) the search starts from.
+#: The pre-fit DROID values (`--robot DROID_v15pre`; droid.yaml before 1.5.0's fit) the arm14 search started from.
 BASELINE = {"armature": [0.25, 0.50, 0.25, 0.50, 0.25, 0.15, 0.03], "viscous_friction": [0.0] * 7,
             "friction": [0.0] * 7, "link_mass_scale": [1.0] * 7}
 VEL_WEIGHT = 0.5
@@ -68,22 +68,22 @@ JOINT_GROUPS = {"panda_shoulder": range(0, 4), "panda_forearm": range(4, 7)}
 
 # ---- parameters ----------------------------------------------------------------------------------------------------
 
-def encode(row: dict, stage: str) -> np.ndarray:
+def encode(row: dict, stage: str, params=None) -> np.ndarray:
     "A parameter row -> the unit-box vector of ``stage`` (values clipped into the bounds)."
     out = []
     for key in STAGES[stage]:
-        lo, hi, log = PARAMS[key]
+        lo, hi, log = (params or PARAMS)[key]
         v = np.clip(np.asarray(row.get(key, BASELINE[key]), float), lo, hi)
         out.append((np.log(v) - np.log(lo)) / (np.log(hi) - np.log(lo)) if log else (v - lo) / (hi - lo))
     return np.concatenate(out)
 
 
-def decode(u, stage: str) -> dict:
+def decode(u, stage: str, params=None) -> dict:
     "Unit-box vector -> a parameter row ({key: 7 floats}); out-of-box coordinates are clipped."
     u = np.clip(np.asarray(u, float), 0.0, 1.0)
     row = {}
     for k, key in enumerate(STAGES[stage]):
-        lo, hi, log = PARAMS[key]
+        lo, hi, log = (params or PARAMS)[key]
         x = u[7 * k:7 * k + 7]
         v = np.exp(np.log(lo) + x * (np.log(hi) - np.log(lo))) if log else lo + x * (hi - lo)
         row[key] = [float(round(a, 6)) for a in v]
@@ -288,7 +288,10 @@ def fit(args) -> int:
     start = dict(BASELINE)
     if args.warm:
         start.update(json.loads(Path(args.warm).read_text())["row"])
-    x0 = np.clip(encode(start, stage), 0.02, 0.98)   # off the box faces (viscous / friction start at 0)
+    params = dict(PARAMS)
+    if args.friction_max is not None:   # a tighter static-friction bound (N m), e.g. against a stiction dead band
+        params["friction"] = (np.zeros(7), np.full(7, float(args.friction_max)), False)
+    x0 = np.clip(encode(start, stage, params), 0.02, 0.98)   # off the box faces (viscous / friction start at 0)
     es = cma.CMAEvolutionStrategy(x0, args.sigma0, dict(popsize=pop, bounds=[0.0, 1.0], seed=args.seed,
                                                        verbose=-9))
     log = (d / "generations.jsonl").open("a")
@@ -298,10 +301,10 @@ def fit(args) -> int:
     for gen in range(args.generations):
         t = time.time()
         xs = es.ask()
-        rows = [decode(x, stage) for x in xs]
+        rows = [decode(x, stage, params) for x in xs]
         if gen == 0 and not args.warm:
             rows[0] = {k: list(map(float, start[k])) for k in STAGES[stage]}
-            xs[0] = encode(rows[0], stage)
+            xs[0] = encode(rows[0], stage, params)
         losses, detail = evaluate(d, g, rows, episodes, plan["window"], chain, args.timeout)
         per = losses.mean(1)
         es.tell(xs, per.tolist())
@@ -368,17 +371,17 @@ TABLE_HEAD = ["| run | j1 | j2 | j3 | j4 | j5 | j6 | j7 | worst (free) | TCP cm 
               "| extra lag | loss | n |", "|" + "---|" * 15]
 
 
-def settings_yaml(row: dict, note: str) -> str:
-    "``realm/config/robots/DROID_sysid.yaml`` text for a fitted parameter row."
+def settings_yaml(row: dict, note: str, name: str = "DROID_sysid28") -> str:
+    """``realm/config/robots/<name>.yaml`` text for a fitted parameter row (an opt-in ``--robot``; the default DROID's
+    arm is realm/robots/definitions/droid.yaml, the arm14 fit since 1.5.0)."""
     names = [f"panda_joint{i}" for i in range(1, 8)]
     lines = [
-        "# Robot settings for `--robot DROID_sysid`: DROID joint-position control with the arm's passive dynamics",
-        "# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). Opt-in: the default `DROID`",
-        "# is unchanged. The controller (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not",
-        "# part of the fit. Promoting these values to the default is a VERSION-bump decision.",
+        f"# Robot settings for `--robot {name}`: DROID joint-position control with the arm's passive dynamics",
+        "# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). Opt-in. The controller",
+        "# (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not part of the fit.",
         "#",
     ] + [f"# {line}" for line in note.splitlines()] + [
-        "name: DROID_sysid", "definition: droid", "control: joint", "actuator_overrides:"]
+        f"name: {name}", "definition: droid", "control: joint", "actuator_overrides:"]
     for group, idx in JOINT_GROUPS.items():
         lines.append(f"  {group}:")
         for key in ("armature", "viscous_friction", "friction"):
@@ -418,16 +421,18 @@ def main(argv=None) -> int:
     f.add_argument("--warm", type=Path, default=None, help="best.json of an earlier stage to start from")
     f.add_argument("--first-request", type=int, default=0, help="the serve step's next request number")
     f.add_argument("--timeout", type=float, default=1800.0)
+    f.add_argument("--friction-max", type=float, default=None, help="static friction upper bound [N m] (default 1)")
     c = sub.add_parser("score", help="host: table of droid_replay replay directories")
     c.add_argument("dirs", nargs="+", type=Path)
     c.add_argument("--split", type=Path, default=None)
     c.add_argument("--set", choices=("train", "held_out", "all"), default="held_out")
     b = sub.add_parser("stability", help="GPU: hold drift, small-step steady error, joint7 chatter, determinism")
-    b.add_argument("--robot", default="DROID_sysid")
+    b.add_argument("--robot", default="DROID")
     b.add_argument("--repeats", type=int, default=2)
     b.add_argument("--step-sizes", type=float, nargs="+", default=list(STEP_SIZES), help="joint steps [rad]")
     b.add_argument("--out", type=Path, required=True)
-    w = sub.add_parser("settings", help="host: print DROID_sysid.yaml for a best.json")
+    w = sub.add_parser("settings", help="host: print a robot settings yaml for a best.json")
+    w.add_argument("--name", default="DROID_sysid28")
     w.add_argument("--best", type=Path, required=True)
     w.add_argument("--note", default="")
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -475,7 +480,7 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "settings":
         best = json.loads(args.best.read_text())
-        print(settings_yaml(best["row"], args.note), end="")
+        print(settings_yaml(best["row"], args.note, args.name), end="")
         return 0
     return 1
 

@@ -472,7 +472,7 @@ class DroidScene:
             instance_env_ids=instance_env_ids,
         )
         handles.physics_baseline = capture_physics_baseline(handles)
-        if plan.env_specs[0].extras.get("link_mass_scale"):   # opt-in (DROID_sysid): nothing is written without it
+        if plan.env_specs[0].extras.get("link_mass_scale"):   # opt-in (DROID_sysid28): nothing is written without it
             apply_link_mass_scale(handles)
         if "cuda" in sim.device:
             torch.cuda.synchronize()

@@ -122,7 +122,12 @@ self_collisions: true
 disable_gravity: true     # original DROID compensation assumes gravity is disabled
 
 # Arm PD is disabled: droid_control.py applies the original joint/task impedance effort.
-# Gripper drives, armature and effort limits retain the DROID settings.
+# Gripper drives and effort limits retain the DROID settings. The arm's passive dynamics (armature and
+# viscous joint friction, joints 1-7) are FITTED since 1.5.0: CMA-ES on open-loop joint replays of 16 DROID
+# 1.0.1 episodes, the controller gains frozen (tooling/robots/arm_replay/sysid.py, stage arm14). Held-out 7
+# episodes, sim after step t vs real row t+2, before the first gripper close, median: loss 1.358 -> 0.757,
+# worst joint 1.18 -> 0.56 deg, TCP 0.60 -> 0.38 cm, extra lag 1 -> 0 steps. The pre-fit values (armature
+# 0.25/0.50/0.25/0.50/0.25/0.15/0.03, no viscous friction) are `--robot DROID_v15pre`.
 # Arm friction is 0 N m. 1.x set physxJoint:jointFriction = (.05 .10 .05 .10 .75 .425 .20), a
 # unitless coefficient bounding friction by the wrench the joint transmits (PhysxSchema, Isaac Sim
 # <= 5), which is near zero for this gravity-free arm in free space. Isaac Lab 3.0.0 `friction` is
@@ -136,7 +141,9 @@ actuators:
     damping: 0.0
     effort_limit: 87.0
     velocity_limit: 2.175
-    armature: {panda_joint1: 0.25, panda_joint2: 0.50, panda_joint3: 0.25, panda_joint4: 0.50}
+    # fitted to real DROID 1.0.1 trajectories (1.5.0, see the arm note above)
+    armature: {panda_joint1: 0.124985, panda_joint2: 0.427417, panda_joint3: 0.079746, panda_joint4: 0.143959}
+    viscous_friction: {panda_joint1: 4.15549, panda_joint2: 2.16979, panda_joint3: 3.53731, panda_joint4: 4.9885}
     friction: 0.0
   panda_forearm:
     joints: ["panda_joint[5-7]"]
@@ -144,7 +151,8 @@ actuators:
     damping: 0.0
     effort_limit: 12.0
     velocity_limit: 2.61
-    armature: {panda_joint5: 0.25, panda_joint6: 0.15, panda_joint7: 0.03}   # see below
+    armature: {panda_joint5: 0.060768, panda_joint6: 0.045453, panda_joint7: 0.057956}   # see below
+    viscous_friction: {panda_joint5: 3.87466, panda_joint6: 1.38898, panda_joint7: 1.12539}
     friction: 0.0
   gripper_drive:
     joints: ["finger_joint"]                 # right_outer_knuckle_joint is its mimic
@@ -172,7 +180,9 @@ actuators:
     effort_limit: 1.0
     velocity_limit: 10.0
 
-# panda_joint7 needs armature: the impedance damping is applied explicitly once per physics tick, and a
+# Coulomb friction stays 0: a fit with up to 1 N m static friction (`--robot DROID_sysid28`) tracked the
+# replays slightly better but left a 0.6-1.5 deg stiction dead band on joints 5-7.
+# panda_joint7 needs armature (>= 0.03, the fit's lower bound; fitted 0.058): the impedance damping is applied explicitly once per physics tick, and a
 # near-massless joint7 rotor chatters at its 2.61 rad/s velocity limit. One value for both engines, PhysX's
 # since ce41383: on PhysX (120 Hz) 1.x's 0.0 was masked only by the joint7 friction effort; 0.01 still
 # chatters; 0.03 holds (zero-command drift <= 0.0002 rad over 15 steps). Newton held with 0.01 at 240 Hz;

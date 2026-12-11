@@ -23,6 +23,19 @@ Sim PhysX + Kit RTX (the default) and Newton MuJoCo-Warp + OVRTX (`--sim_preset 
   about 1e-6 kg m^2); robot gravity is disabled; the wrist keeps the Franka hand body (0.558 kg) under the Robotiq
   2F-85, which the real DROID arm does not carry. Joint control compensates the Coriolis term of the identified Panda
   model, not of these links ([Known issues](Known-Issues.md)).
+- **The arm's passive dynamics are fitted to the real DROID arm (moves numbers).** Armature and viscous joint
+  friction of joints 1-7 (`realm/robots/definitions/droid.yaml`) are identified by CMA-ES on open-loop joint replays
+  of real DROID 1.0.1 episodes (16 train, 7 held out, stratified by speed; `tooling/robots/arm_replay/sysid.py`). The
+  controller is unchanged (the DROID impedance gains, effort limits and Coriolis term of `realm/robots/droid_control.py`).
+  On the 7 held-out episodes, steps before the first gripper close, the sim state after command t against the real
+  state one control period later (row t + 2), median over episodes: objective 1.358 -> 0.757, worst-joint mean error
+  1.18 -> 0.56 deg, hand position 0.60 -> 0.38 cm, extra lag of the real arm over the sim 1 -> 0 steps. The fitted
+  arm is softer and slower than before, as the real arm is. Coulomb joint friction stays 0 and link masses are the
+  asset's: a fit that also moved them (`--robot DROID_sysid28`, opt-in) tracked slightly better (0.689) but left a
+  0.6-1.5 deg stiction dead band on joints 5-7. Hold drift at reset is 7e-8 rad over 10 s, joint 7 does not chatter,
+  small joint steps converge, and same-seed runs are bit-identical (PhysX). The fit is on PhysX; Newton uses the same
+  values. Results recorded before this change are reproduced with `--robot DROID_v15pre` (the pre-fit arm); they are
+  not comparable with the default's.
 
 ## Known limitations on Newton + OVRTX
 

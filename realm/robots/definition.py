@@ -384,8 +384,8 @@ class RobotSettings:
     wrist_camera: bool = True
     ee_height_offset: float = 0.0       # added to commanded z in ee_absolute mode
     source_path: Optional[str] = None
-    #: Opt-in {link name: factor} on the built link masses, inertia scaled with them (DROID_sysid). Empty (the
-    #: default, every shipped setting but DROID_sysid) writes nothing: the robot is built exactly as before.
+    #: Opt-in {link name: factor} on the built link masses, inertia scaled with them (DROID_sysid28). Empty (the
+    #: default, every shipped setting but DROID_sysid28) writes nothing: the robot is built exactly as before.
     link_mass_scale: dict = field(default_factory=dict)
 
     def __post_init__(self):

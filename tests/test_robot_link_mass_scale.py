@@ -1,5 +1,5 @@
-"""Opt-in ``link_mass_scale`` (DROID_sysid): absent means the default robot's settings, plan and scene identity are
-exactly what they were. Host-safe: yaml / planner only, no simulator.
+"""Opt-in ``link_mass_scale`` (DROID_sysid28): absent means the default robot's settings, plan and scene identity are
+exactly what they were, and the default arm keeps its actuator values. Host-safe: yaml / planner only, no simulator.
 
     uv run python -m pytest -q tests/test_robot_link_mass_scale.py
 
@@ -26,15 +26,18 @@ TWIN = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
 #: planner_robot_settings keys before link_mass_scale existed.
 PLANNER_KEYS_BEFORE = {"name", "definition", "base_height", "wrist_camera", "control", "actuator_overrides", "source",
                        "ee_height_offset"}
-#: The DROID arm actuator kwargs (realm/robots/definitions/droid.yaml) the default robot must keep.
+#: The DROID arm actuator kwargs (realm/robots/definitions/droid.yaml, the 1.5.0 arm14 fit) the default robot keeps.
 DROID_ARM = {
     "panda_shoulder": dict(joint_names_expr=["panda_joint[1-4]"], stiffness=0.0, damping=0.0, joint_effort_limit=87.0,
-                           joint_velocity_limit=2.175, armature={"panda_joint1": 0.25, "panda_joint2": 0.5,
-                                                                 "panda_joint3": 0.25, "panda_joint4": 0.5},
-                           friction=0.0),
+                           joint_velocity_limit=2.175, armature={"panda_joint1": 0.124985, "panda_joint2": 0.427417,
+                                                                 "panda_joint3": 0.079746, "panda_joint4": 0.143959},
+                           friction=0.0, viscous_friction={"panda_joint1": 4.15549, "panda_joint2": 2.16979,
+                                                           "panda_joint3": 3.53731, "panda_joint4": 4.9885}),
     "panda_forearm": dict(joint_names_expr=["panda_joint[5-7]"], stiffness=0.0, damping=0.0, joint_effort_limit=12.0,
-                          joint_velocity_limit=2.61, armature={"panda_joint5": 0.25, "panda_joint6": 0.15,
-                                                               "panda_joint7": 0.03}, friction=0.0),
+                          joint_velocity_limit=2.61, armature={"panda_joint5": 0.060768, "panda_joint6": 0.045453,
+                                                               "panda_joint7": 0.057956},
+                          friction=0.0, viscous_friction={"panda_joint5": 3.87466, "panda_joint6": 1.38898,
+                                                          "panda_joint7": 1.12539}),
 }
 
 
@@ -53,7 +56,7 @@ def _opt_in_root(tmp_path, scale):
 
 
 def test_default_settings_carry_no_mass_scale():
-    for name in ("DROID", "DROID_ee_control", "DROID_ee_delta_control"):
+    for name in ("DROID", "DROID_ee_control", "DROID_ee_delta_control", "DROID_v15pre"):
         assert load_robot_settings(name).link_mass_scale == {}, name
         assert set(planner_robot_settings(name)) == PLANNER_KEYS_BEFORE, name
 

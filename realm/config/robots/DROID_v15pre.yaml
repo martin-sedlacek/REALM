@@ -1,0 +1,16 @@
+# Robot settings for `--robot DROID_v15pre`: DROID joint-position control with the arm's passive dynamics as they
+# were before the 1.5.0 sys-id (armature 0.25/0.50/0.25/0.50/0.25/0.15/0.03, no viscous joint friction), so results
+# recorded with those values can be reproduced. The default `DROID` carries the fitted values since 1.5.0
+# (realm/robots/definitions/droid.yaml, the arm note). Everything else is the default's.
+name: DROID_v15pre
+definition: droid
+control: joint
+actuator_overrides:
+  panda_shoulder:
+    armature: {panda_joint1: 0.25, panda_joint2: 0.50, panda_joint3: 0.25, panda_joint4: 0.50}
+    viscous_friction: {panda_joint1: 0.0, panda_joint2: 0.0, panda_joint3: 0.0, panda_joint4: 0.0}
+  panda_forearm:
+    armature: {panda_joint5: 0.25, panda_joint6: 0.15, panda_joint7: 0.03}
+    viscous_friction: {panda_joint5: 0.0, panda_joint6: 0.0, panda_joint7: 0.0}
+wrist_camera: true
+ee_height_offset: 0.0

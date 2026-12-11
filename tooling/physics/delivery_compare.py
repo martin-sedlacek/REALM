@@ -60,6 +60,7 @@ TOLERANCE = {
     "static_friction": (1e-5, 1e-6), "dynamic_friction": (1e-5, 1e-6), "restitution": (1e-5, 1e-6),
     "lower": (1e-4, 1e-5), "upper": (1e-4, 1e-5), "velocity_limit": (1e-4, 1e-6), "effort_limit": (1e-4, 1e-6),
     "stiffness": (1e-4, 1e-8), "damping": (1e-4, 1e-8), "armature": (1e-4, 1e-8), "friction": (1e-4, 1e-8),
+    "viscous_friction": (1e-4, 1e-8),
     "physics_dt": (1e-6, 1e-9), "decimation": (0.0, 0.0), "substeps": (0.0, 0.0),
     "solver_position_iterations": (0.0, 0.0), "solver_velocity_iterations": (0.0, 0.0),
 }
@@ -130,7 +131,7 @@ def _droid_robot(spec, family: str) -> list:
     out = []
     groups = robot_cfg.physics_actuators(definition, family, spec.robot.actuator_overrides)
     for group in groups.values():
-        for field in ("stiffness", "damping", "effort_limit", "velocity_limit", "armature", "friction"):
+        for field in ("stiffness", "damping", "effort_limit", "velocity_limit", "armature", "friction", "viscous_friction"):
             value = getattr(group, field)
             if value is None:
                 continue

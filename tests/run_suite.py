@@ -207,7 +207,7 @@ SUITE = {
     "test_robot_base_column": _pytest("tests/test_robot_base_column.py",
                                       "DROID base column height across robot configs."),
     "test_robot_link_mass_scale": _pytest("tests/test_robot_link_mass_scale.py",
-                                          "opt-in link_mass_scale (DROID_sysid): absent leaves DROID's settings and plans unchanged."),
+                                          "opt-in link_mass_scale (DROID_sysid28): absent leaves the settings and plans unchanged; the default arm values."),
     "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
                                    "the CLI contract: flags, defaults, evaluate() kwargs."),
     "test_solver_imports": _pytest("tests/test_solver_imports.py",
