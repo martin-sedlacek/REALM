@@ -40,7 +40,7 @@ defaults:
 
 tasks:
   put_green_block_into_bowl:
-    hdri: {name: kiara_interior, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: small_empty_room_3, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_uhrsex_0
     furniture:
       breakfast_table_uhrsex_0: {builder: table_rect, materials: {main: wood_light, legs: wood_light}}
@@ -55,7 +55,7 @@ tasks:
       bottle_of_wine: {registry: palatial_d00941_wine_bottle, noun: wine bottle}   # Palatial D00941 Wine Bottle: empty clear glass, so not "bottle of wine"
 
   pick_spoon:
-    hdri: {name: studio_country_hall, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: relax_inn_seaview_suite, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_skczfi_0
     furniture:
       breakfast_table_skczfi_0: {builder: table_rect, options: {legs: trestle}, materials: {main: marble_white, legs: metal_brass}}
@@ -71,7 +71,7 @@ tasks:
       tray: {registry: kitchenware_tray_a01}
 
   pick_water_bottle:
-    hdri: {name: warm_restaurant, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: pine_attic, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_zypvuv_0
     furniture:
       breakfast_table_zypvuv_0: {builder: table_rect, materials: {main: marble_dark, legs: metal_black}}
@@ -90,7 +90,7 @@ tasks:
       frying_pan: {registry: palatial_d00329_frying_pan_pot, bounding_box: [0.372, 0.241, 0.062]}   # Palatial D00329 at its native size
 
   put_banana_into_box:
-    hdri: {name: lythwood_room, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: lythwood_room, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: coffee_table_mtchfd_0
     furniture:
       coffee_table_mtchfd_0: {builder: table_round, materials: {main: white_matte, legs: white_matte}}
@@ -107,7 +107,7 @@ tasks:
       toy_dice2: {primitive: cube, rgba: [0.92, 0.90, 0.85, 1.0]}
 
   rotate_marker:
-    hdri: {name: small_empty_house, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: small_empty_house, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: kitchen_counter
     composite:
       kitchen_counter:
@@ -125,7 +125,7 @@ tasks:
       plate: {registry: palatial_d00623_plate}
 
   rotate_mug:
-    hdri: {name: poly_haven_studio, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: poly_haven_studio, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: countertop_qfhqhy_0
     furniture:
       countertop_qfhqhy_0: {builder: table_rect, options: {top_t: 0.05}, materials: {main: wood_dark, legs: metal_black}}
@@ -137,7 +137,7 @@ tasks:
       bag_of_cookies: {registry: food_processed_chips_b01}
 
   stack_cubes:
-    hdri: {name: lebombo, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: lebombo, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_idnnmz_0
     furniture:
       breakfast_table_idnnmz_0: {builder: table_rect, materials: {main: wood_walnut, legs: wood_walnut}}
@@ -153,7 +153,7 @@ tasks:
       cube3: {primitive: cube}
 
   push_switch:
-    hdri: {name: reading_room, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: reading_room, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     wall_ahead: {builder: slab, materials: {main: white_matte}}   # the switch's wall
     support: null                # wall-mounted: the switch config and a wall panel come from the 2.x task
     furniture:
@@ -162,7 +162,7 @@ tasks:
       electric_switch: {from_2x: light_switch}
 
   open_drawer:
-    hdri: {name: photo_studio_london_hall, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: lythwood_lounge, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_support      # the 1.x task's own immutable table under the drawer cabinet
     # 1.x sank the cabinet 0.28 m into this table (cabinet root at z 0.5, AABB centre 0.84); the twin keeps the
     # cabinet's 1.x pose and builds the table with its top at the cabinet's bottom (top_under). On a full-height
@@ -176,7 +176,7 @@ tasks:
       drawer: {from_2x: drawer}
 
   close_drawer:
-    hdri: {name: photo_studio_london_hall, yaw_deg: 0}          # Poly Haven interior (CC0) on a generic room
+    hdri: {name: lythwood_lounge, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
     support: breakfast_table_support      # the 1.x task's own immutable table under the drawer cabinet
     # 1.x sank the cabinet 0.28 m into this table (cabinet root at z 0.5, AABB centre 0.84); the twin keeps the
     # cabinet's 1.x pose and builds the table with its top at the cabinet's bottom (top_under). On a full-height
