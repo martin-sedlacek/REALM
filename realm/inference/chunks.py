@@ -1,4 +1,4 @@
-"""Per-env action-chunk queues and the policy fan-out, for both engines (host-importable).
+"""Per-env action-chunk queues and the policy fan-out (host-importable).
 
 DROID keeps the first ``keep_rows`` (``--horizon``) rows of a chunk and takes a 1-D answer as one action
 (``single_action``).
@@ -9,7 +9,6 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-
 
 
 def hold_chunk(action, rows):

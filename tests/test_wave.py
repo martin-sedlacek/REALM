@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from realm.inference.utils import extract_from_obs
+from realm.run.rollout import extract_from_obs
 from realm.results.metrics import EpisodeMetrics
 from realm.run.rollout import DroidReads, binarize_gripper, droid_commands
 from realm.sim.render_schedule import RenderSchedule

@@ -75,7 +75,7 @@ def test_openpi_droid_request_keeps_selected_images_and_state(connections):
 @pytest.mark.parametrize("kind", ["missing", "rgb", "rgba", "strided", "cpu"])
 @pytest.mark.parametrize("closure", [-.5, .25, 1.5])
 def test_observation_extraction_keeps_legacy_tuple_pixels_and_units(kind, closure):
-    from realm.inference.utils import extract_from_obs
+    from realm.run.rollout import extract_from_obs
 
     rgba = np.arange(96, dtype=np.uint8).reshape(4, 6, 4)
 
