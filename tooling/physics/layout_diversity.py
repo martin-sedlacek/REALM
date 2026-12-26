@@ -108,18 +108,11 @@ def run(robots=None, repeats=25, seed=None, jobs=1) -> list:
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS
 
+    from tooling.common import spawn_map
+
     seed = DEFAULT_SEED if seed is None else seed
-    from tooling.common import twin_tasks
-
-    groups = [(r, t, k, repeats, seed) for r in (robots or ROBOTS) for t in twin_tasks(r, tasks(parked=())[0])
-              for k in kinds()]
-    if jobs <= 1:
-        return [audit_group(g) for g in groups]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
-
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_group, groups, chunksize=2))
+    groups = [(r, t, k, repeats, seed) for r in (robots or ROBOTS) for t in tasks(parked=())[0] for k in kinds()]
+    return spawn_map(audit_group, groups, jobs, chunksize=2)
 
 
 def markdown(results) -> str:
@@ -153,6 +146,8 @@ def flags(results, min_translation=0.01, min_rotation=5.0) -> list:
 
 
 def main():
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--robots", nargs="+")
@@ -162,14 +157,12 @@ def main():
     args = parser.parse_args()
     results = run(args.robots, args.repeats, args.seed, args.jobs)
     flagged = flags(results)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(dict(results=results, flags=flagged), indent=1) + "\n")
     text = markdown(results)
     counts = defaultdict(int)
     for r in results:
         counts[r["status"]] += 1
     text += f"\n{dict(counts)}; flagged (repeated layout or main pose, or a pair < 1 cm and < 5 deg): {len(flagged)}\n"
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, dict(results=results, flags=flagged), text)
     print(text)
 
 

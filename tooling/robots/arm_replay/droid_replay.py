@@ -1,4 +1,4 @@
-"""Real-episode replay for DROID: recorded DROID 1.0.1 joint commands through REALM's joint-mode path (R3.2).
+"""Real-episode replay for DROID: recorded DROID 1.0.1 joint commands through REALM's joint-mode path.
 
     uv run python -m tooling.robots.arm_replay.droid_replay export --out tmp/sysid/episodes \\
         --root /mnt/datasets/lerobot/droid_1.0.1                                              # host: parquet -> npz
@@ -6,8 +6,7 @@
         --episodes-dir /app/tmp/sysid/episodes --episodes 0 1 3 --out /app/tmp/sysid/runs/current
     uv run python -m tooling.robots.arm_replay.droid_replay compare tmp/sysid/runs/current
 
-Restored from the pre-cut tree (``git show 91ac219^:tooling/robots/arm_replay/droid_replay.py``) onto the 1.5 module
-paths, without the R3.3 contact trace. ``export`` (host, pandas) writes each episode of ``droid_episodes.yaml`` as one
+``export`` (host, pandas) writes each episode of ``droid_episodes.yaml`` as one
 npz, so the container needs neither pandas nor the dataset. ``replay`` (GPU) builds ONE wave of the twin's bare scene
 (``--task``'s support and main object only, :func:`replay_plan`) holding one env per (episode, parameter row): each
 env resets to its recording's first measured joints and receives its recording's ``action.joint_position`` rows
@@ -37,11 +36,9 @@ HERE = Path(__file__).resolve().parent
 EPISODES_YAML = HERE / "droid_episodes.yaml"
 FPS = 15
 DEFAULT_TASK = "put_green_block_into_bowl"
-#: panda_hand origin in the panda_link7 frame (m): the TCP the R3.2 EE statistic reads.
+#: panda_hand origin in the panda_link7 frame (m): the TCP the EE statistic reads.
 FLANGE = np.array([0.0, 0.0, 0.107])
 ARM_LINKS = tuple(f"panda_link{i}" for i in range(1, 8))
-#: Per-env arm physics :func:`apply_arm_params` writes, each a 7-vector (joints 1-7 / links 1-7).
-PARAM_KEYS = ("armature", "viscous_friction", "friction", "link_mass_scale")
 
 
 def episode_list(path=EPISODES_YAML) -> list:

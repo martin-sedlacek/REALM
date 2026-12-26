@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -38,7 +37,7 @@ def main():
     verdict = dict(status="running", cell=args.cell, seed=args.seed, num_envs=args.num_envs)
     records = {}
 
-    def monitor(env, plan, limit=None):
+    def monitor(env, plan):
         import torch
 
         step = env.h.sim.step
@@ -72,9 +71,6 @@ def main():
 
         env.h.sim.step = traced
 
-    support_probe._trace_speed = monitor
-    os.environ["REALM_TRACE_SPEED"] = "1"
-
     def emit():
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(verdict, indent=2)+"\n")
@@ -87,7 +83,8 @@ def main():
             from realm.assets.catalog import Catalog
 
             task, kind = args.cell.split(":", 1)
-            support_probe.run_wave(task, kind, args.num_envs, args.seed, args, preset, Catalog.load())
+            support_probe.run_wave(task, kind, args.num_envs, args.seed, args, preset, Catalog.load(),
+                                   monitor=monitor)
             bad = [r for r in records.values() if r["nonfinite"] or r["peak_level_mps"] > THRESHOLD_MPS]
             if not records:
                 raise AssertionError("no live bodies were monitored")

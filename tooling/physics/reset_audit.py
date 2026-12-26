@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-import json
 from pathlib import Path
 
 import numpy as np
@@ -259,20 +258,14 @@ def universe(robots=None, seeds=None):
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS, SEEDS
 
-    from tooling.common import twin_tasks
-
-    return [(r, t, k, s) for r in (robots or ROBOTS) for t in twin_tasks(r, tasks(parked=())[0]) for k in kinds()
+    return [(r, t, k, s) for r in (robots or ROBOTS) for t in tasks(parked=())[0] for k in kinds()
             for s in (seeds or SEEDS)]
 
 
 def run(cells, jobs=1) -> list:
-    if jobs <= 1:
-        return [audit_cell(c) for c in cells]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+    from tooling.common import spawn_map
 
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_cell, cells, chunksize=4))
+    return spawn_map(audit_cell, cells, jobs, chunksize=4)
 
 
 def summarise(results) -> list:
@@ -305,6 +298,8 @@ def markdown(summary, results) -> str:
 
 
 def main():
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="output stem: <out>.json, <out>.md")
     parser.add_argument("--robots", nargs="+")
@@ -313,11 +308,8 @@ def main():
     args = parser.parse_args()
     results = run(universe(args.robots, args.seeds), args.jobs)
     summary = summarise(results)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(dict(results=results, summary=summary), indent=1,
-                                                         default=float) + "\n")
     text = markdown(summary, results)
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, dict(results=results, summary=summary), text, default=float)
     print(text)
 
 

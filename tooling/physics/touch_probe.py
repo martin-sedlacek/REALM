@@ -27,7 +27,9 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from tooling.common import TWIN_TASKS, add_preset_args, twin_config
 
-TOUCH_DEPTH_M, TOUCH_STEP_M, OFF_M = 0.03, 0.003, 0.05
+TOUCH_DEPTH_M = 0.03
+TOUCH_STEP_M = 0.003
+OFF_M = 0.05
 STEP_M = 0.01              # free-space EE step per control step (0.15 m/s)
 GRIP_STEPS = 15            # control steps the gripper takes to close / open (1 s)
 
@@ -145,7 +147,7 @@ class MainBody:
         return np.isfinite(state["position"]).all(axis=1)
 
 
-def press_down(run, top, read_force, read_position, name) -> dict:
+def press_down(run, top, read_force, read_position, name, step_m=TOUCH_STEP_M) -> dict:
     "Press the closed hand's tips from ``OFF_M`` above ``top`` (N, 3) to ``TOUCH_DEPTH_M`` below it; per-env result."
     up = np.array([0.0, 0.0, 1.0])
     tips = pad_midpoint(run) - np.asarray(run.obs.ee_pos, float)
@@ -153,9 +155,9 @@ def press_down(run, top, read_force, read_position, name) -> dict:
     run.move(top + up * (OFF_M + 0.08) - tips, f"{name}_above", max_steps=90)
     run.move(top + up * OFF_M - tips, f"{name}_off", step=0.006, max_steps=60)
     peak = np.zeros(run.n)
-    for _ in range(int((OFF_M + TOUCH_DEPTH_M) / TOUCH_STEP_M) + 15):
+    for _ in range(int((OFF_M + TOUCH_DEPTH_M) / step_m) + 15):
         deeper = (top[:, 2] - (run.cmd + tips)[:, 2]) < TOUCH_DEPTH_M
-        run.cmd = run.cmd - up * TOUCH_STEP_M * deeper[:, None]
+        run.cmd = run.cmd - up * step_m * deeper[:, None]
         run.step(name)
         peak = np.maximum(peak, read_force())
     pads = pad_midpoint(run)
@@ -506,7 +508,6 @@ def main(argv=None):
             run = Run(env, MainBody(env))
             run.hold(GRIP_STEPS, "close_hand", grip=-1.0)
             snap = lambda: env.reader._snapshot
-            globals()["TOUCH_STEP_M"] = args.step_m
             lo, hi = snap().main.aabb_min.copy(), snap().main.aabb_max.copy()
             main_top = np.c_[(lo[:, :2] + hi[:, :2]) / 2, hi[:, 2]]
             record["main_aabb"] = dict(min=lo.tolist(), max=hi.tolist())
@@ -521,18 +522,12 @@ def main(argv=None):
             if "census" in checks:
                 main_name = scene_plan.env_specs[0].main_object().name
                 record["census"] = dict(main=collider_census(env, main_name))
-                try:
-                    record["census"]["filtered_pairs"] = filtered_pairs_census(env)
-                except Exception as exc:
-                    record["census"]["filtered_pairs"] = f"error: {type(exc).__name__}: {exc}"
-                try:
-                    record["census"]["groups"] = robot_group_census(env)
-                except Exception as exc:
-                    record["census"]["groups"] = f"error: {type(exc).__name__}: {exc}"
-                try:
-                    record["census"]["robot_fingers"] = robot_finger_census(env)
-                except Exception as exc:
-                    record["census"]["robot_fingers"] = f"error: {type(exc).__name__}: {exc}"
+                for key, read in (("filtered_pairs", filtered_pairs_census), ("groups", robot_group_census),
+                                  ("robot_fingers", robot_finger_census)):
+                    try:
+                        record["census"][key] = read(env)
+                    except Exception as exc:
+                        record["census"][key] = f"error: {type(exc).__name__}: {exc}"
             if "table" in checks:
                 support = support_top(scene_plan, lo)
                 if support is None:
@@ -540,7 +535,7 @@ def main(argv=None):
                 else:
                     spot = np.c_[main_top[:, 0] - (hi[:, 0] - lo[:, 0]) / 2 - 0.06, main_top[:, 1], support]
                     record["table"] = press_down(run, spot, lambda: np.asarray(snap().env_contact, float) * 2.0,
-                                                 position, "touch_table")
+                                                 position, "touch_table", args.step_m)
                     record["table"]["verdict"] = verdict(record["table"]["penetration_m"], [0.0] * run.n)
                     record["table"]["note"] = "top = the support's top beside the main; force = env_contact"
             if "push" in checks:
@@ -561,17 +556,18 @@ def main(argv=None):
                 # the press reads the env's own main (snapshot row i), which is now elsewhere: press at env i's spot
                 # and judge by the tips (penetration) only
                 record["swap"]["press"] = press_down(run, main_top, lambda: np.zeros(run.n),
-                                                     lambda: np.zeros((run.n, 3)), "touch_swapped")
+                                                     lambda: np.zeros((run.n, 3)), "touch_swapped", args.step_m)
                 record["swap"]["press"]["verdict"] = verdict(record["swap"]["press"]["penetration_m"], [0.0] * run.n)
             if "press" not in checks:
                 raise StopIteration
-            record["main"] = press_down(run, main_top, force, position, "touch_main")
+            record["main"] = press_down(run, main_top, force, position, "touch_main", args.step_m)
             record["main"]["verdict"] = verdict(record["main"]["penetration_m"], record["main"]["peak_force_n"])
             if snap().target is not None and snap().target_force is not None:
                 t = snap().target
                 top = np.c_[(t.aabb_min[:, :2] + t.aabb_max[:, :2]) / 2, t.aabb_max[:, 2]]
                 record["target"] = press_down(run, top, lambda: np.asarray(snap().target_force, float),
-                                              lambda: np.asarray(snap().target.position, float), "touch_target")
+                                              lambda: np.asarray(snap().target.position, float), "touch_target",
+                                              args.step_m)
                 record["target"]["verdict"] = verdict(record["target"]["penetration_m"],
                                                       record["target"]["peak_force_n"])
         except StopIteration:

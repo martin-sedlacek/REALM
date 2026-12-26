@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import traceback
 from pathlib import Path
@@ -64,33 +63,8 @@ def measure(plan, states, phase):
     return rows
 
 
-def _trace_speed(env, plan, limit: float = 5.0):
-    """Debug (``REALM_TRACE_SPEED=<m/s>``): print every object faster than ``limit`` or non-finite after each substep."""
-    import torch
-
-    h = env.h
-    step, count = h.sim.step, [0]
-
-    def traced(*a, **k):
-        out = step(*a, **k)
-        count[0] += 1
-        for key, asset in h.objects.items():
-            v = asset.data.root_lin_vel_w.torch
-            bad = (~torch.isfinite(v).all(dim=1)) | (v.norm(dim=1) > limit)
-            for inst in torch.nonzero(bad).flatten().tolist():
-                env_id = next((e for e, objs in enumerate(h.env_objects) for o in objs.values()
-                               if o.key == key and o.inst == inst), -1)
-                name = next((o.name for o in h.env_objects[env_id].values() if o.key == key), key) if env_id >= 0 else key
-                asset_id = next((o.asset for o in plan.env_specs[env_id].objects if o.name == name), None) if env_id >= 0 else None
-                print(f"TRACE substep {count[0]} env {env_id} {name} ({asset_id}) |v| {float(v[inst].norm()):.2f} "
-                      f"pos {[round(float(x), 3) for x in (asset.data.root_pose_w.torch[inst, :3] - h.env_origins[env_id])]}",
-                      flush=True)
-        return out
-
-    h.sim.step = traced
-
-
-def run_wave(task, perturbation, num_envs, seed, args, preset, catalog):
+def run_wave(task, perturbation, num_envs, seed, args, preset, catalog, monitor=None):
+    """Plan, build, warm up and hold one wave; ``monitor(env, plan)``, if given, is called on the built env."""
     from realm.environments.env import droid_env
     from realm.environments.planner import build_plan
     from realm.run.rollout import CameraSetup
@@ -99,8 +73,8 @@ def run_wave(task, perturbation, num_envs, seed, args, preset, catalog):
                       np.random.default_rng(seed), catalog=catalog, robot="DROID", seed=seed,
                       run_ids=list(range(seed, seed + num_envs)))
     env = droid_env(plan, preset, CameraSetup(render=False, record=False), args.device)
-    if os.environ.get("REALM_TRACE_SPEED"):
-        _trace_speed(env, plan, limit=float(os.environ["REALM_TRACE_SPEED"]))
+    if monitor is not None:
+        monitor(env, plan)
     try:
         env.reset()
         obs = env.warmup()
