@@ -59,12 +59,12 @@ def droid_spec(payload):
 
 
 def stage_of(env):
-    return env.h.scene.stage
+    return env.handles.scene.stage
 
 
 def object_key(env, name):
     "Scene key the engine spawned plan object ``name`` under."
-    return env.h.env_objects[0][name].key
+    return env.handles.env_objects[0][name].key
 
 
 def label_ids(labels, prefix):
@@ -114,7 +114,7 @@ def planned_objects(payload, env):
 
     spec = ScenePlan.from_dict(payload['plan']).env_specs[0]
     spawned = {obj.name: obj for obj in env.plan.env_specs[0].objects}
-    return [(obj, env.h.env_objects[0][obj.name].key if obj.name in env.h.env_objects[0] else None,
+    return [(obj, env.handles.env_objects[0][obj.name].key if obj.name in env.handles.env_objects[0] else None,
              spawned.get(obj.name, obj)) for obj in spec.objects]
 
 
@@ -180,7 +180,7 @@ def scene_evidence(payload, env, engine):
     from realm.assets.catalog import Catalog
     from realm.sim.frames import prim_origin
     from realm.sim.objects import effective_origin_offset, usd_path_of
-    from realm.sim.scene_plan import planned_aabb
+    from realm.environments.view_setup import planned_aabb
 
     stage = stage_of(env)
     catalog = Catalog.load()
@@ -325,7 +325,7 @@ def visibility_evidence(scene, sensors, cameras, policy, crops, own=()):
             views[name]['near_field_fraction'] = view_rules.near_field_fraction(views[name], depths[name])
             finite = depths[name][np.isfinite(depths[name]) & (depths[name] > 0)]
             views[name]['depth_min_m'] = float(finite.min()) if finite.size else None
-    return dict(twin_checks.task_visibility(boxes, views, depths, own), cameras=views), depths
+    return dict(twin_checks.depth_task_visibility(boxes, views, depths, own), cameras=views), depths
 
 
 def save_depth(out, depths, crops):
@@ -417,7 +417,7 @@ def spawn_overlaps(payload, env, physics):
     return rows
 
 
-def stage_lights(stage):
+def stage_light_prims(stage):
     """Every light prim on the built stage: what can light the image besides the drawn dome."""
     from pxr import UsdGeom, UsdLux
 
@@ -472,9 +472,9 @@ def check_hidden_physics(record, payload, env, sensors, images, engine):
     from realm.sim.arrays import N
 
     main = next(o for o in droid_spec(payload)['objects'] if o['role'] == 'main')
-    handle = env.h.env_objects[0][main['name']]
+    handle = env.handles.env_objects[0][main['name']]
     key = handle.key
-    base = env.h.physics_baseline[handle.key]
+    base = env.handles.physics_baseline[handle.key]
     asset = handle.asset
     selected_joints = [handle.joint_id] if handle.articulated else None
     baseline = N(base['mass'])[0]
@@ -574,7 +574,7 @@ SETTING_CHECKS = {'V-VIEW': check_view, 'B-HOBJ': check_hidden_physics, 'V-LIGHT
 
 def check_effects(record, payload, env, sensors, images, engine):
     record['cameras'] = camera_metadata(sensors)
-    record['stage_lights'] = stage_lights(stage_of(env))
+    record['stage_lights'] = stage_light_prims(stage_of(env))
     record['checks'] = dict(saved_plan=True, finite_images=True)
     check = SETTING_CHECKS.get(payload['kind'])
     if check is not None:
@@ -656,7 +656,7 @@ def reset_reads(env):
     "The cell's reset: (observation, hold action, policy camera sensors)."
     env.reset()
     obs = env.warmup()
-    return obs, np.concatenate([obs.joint_pos, np.ones((1, 1))], axis=1), env.h.cameras
+    return obs, np.concatenate([obs.joint_pos, np.ones((1, 1))], axis=1), env.handles.cameras
 
 
 def hold_reads(env, obs, action, steps, after_step=lambda: None):
@@ -667,10 +667,10 @@ def hold_reads(env, obs, action, steps, after_step=lambda: None):
         after_step()
         if render:
             obs = result[0]
-    return droid_views(obs), env.plan.env_specs[0].instruction
+    return policy_views(obs), env.plan.env_specs[0].instruction
 
 
-def droid_views(obs) -> dict:
+def policy_views(obs) -> dict:
     "Env 0's DROID policy views of ``obs``: external_0, external_1 when the env built it, wrist."
     views = {'external_0': obs.base_im[0]}
     if getattr(obs, 'base_im_second', None) is not None:
@@ -684,7 +684,7 @@ def save_first_frames(out, obs):
     from tooling.gallery.render import save_jpeg
 
     records = []
-    for name, pixels in droid_views(obs).items():
+    for name, pixels in policy_views(obs).items():
         pixels = np.asarray(pixels)
         path = f'images/first_{name}.jpg'
         save_jpeg(out/path, pixels, JPEG_QUALITY)

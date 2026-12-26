@@ -74,7 +74,7 @@ def test_droid_packed_snapshot_preserves_values_and_skips_fixed_root_reads():
                            joint_pos=SimpleNamespace(torch=joints), joint_vel=SimpleNamespace(torch=joints * 0))
     fixed = ObjectSpec(name="desk", role="immutable", kind="primitive", fixed_base=True,
                        position=[0,0,.7], bounding_box=[1,1,.04], primitive=dict(shape="cube"))
-    env.h = SimpleNamespace(
+    env.handles = SimpleNamespace(
         contacts=SimpleNamespace(main_name="main", target_name=None),
         robot=SimpleNamespace(data=data), objects=dict(desk=SimpleNamespace(data=SimpleNamespace())),
         layout=SimpleNamespace(prototype=lambda _: SimpleNamespace(spec=fixed)),
@@ -82,7 +82,7 @@ def test_droid_packed_snapshot_preserves_values_and_skips_fixed_root_reads():
                                              articulated=False, joint_limits=None)) for _ in range(2)],
         finger_link_ids=[1,2], ee_body_id=3, gripper_joint_id=7, arm_joint_ids=list(range(7)))
     env._contact_tensors = lambda: (np.zeros((2,2)), np.zeros(2), None, np.zeros(2,bool), np.zeros(2,bool))
-    env._object_reader = ObjectStateReader(env.h.env_objects)
+    env._object_reader = ObjectStateReader(env.handles.env_objects)
     env._main_names, env._target_names, env._target_rows = ["desk"] * 2, [None] * 2, None
     env._main_sensed, env._main_on_target, env._all_sensed = np.ones(2, bool), np.zeros(2, bool), True
     env._contact_keys = ["main"] * 2
@@ -106,19 +106,19 @@ def test_droid_close_releases_compiled_object_handles_before_context_teardown(mo
     from realm.environments.object_snapshot import ObjectStateReader
 
     env = module.Env.__new__(module.Env)
-    env.h, env.drive = SimpleNamespace(sim="sim"), SimpleNamespace(close=lambda: None)
+    env.handles, env.drive = SimpleNamespace(sim="sim"), SimpleNamespace(close=lambda: None)
     env.reader = module.DroidReader.__new__(module.DroidReader)
     env.reader._object_reader = ObjectStateReader([{}])
     reader = weakref.ref(env.reader._object_reader)
 
     closed = []
 
-    def close_scene(h):
+    def close_scene(handles):
         assert reader() is None
-        closed.append(h)
+        closed.append(handles)
 
     monkeypatch.setattr(module, "close_scene", close_scene)
     env.close()
-    assert env.h is None and len(closed) == 1
+    assert env.handles is None and len(closed) == 1
     env.close()
     assert len(closed) == 1

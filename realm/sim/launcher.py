@@ -127,9 +127,7 @@ def install_newton_patches() -> None:
 
 def engine_settings_line(settings: EngineSettings, env=None) -> str:
     """Run-log line of the engine probe knobs in effect: non-default fields and other set engine variables, or ``defaults``."""
-    from realm.sim import solvers
-
-    record = settings.record(env, solvers.settings(env))
+    record = settings.record(env)
     if not (record["non_default"] or record["other"]):
         return "[realm.sim] engine settings: defaults"
     return f"[realm.sim] engine settings: NON-DEFAULT {record['non_default']} other {record['other']}"

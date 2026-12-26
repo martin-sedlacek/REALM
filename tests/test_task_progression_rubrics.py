@@ -22,11 +22,6 @@ from realm.environments.ladder import STAGE_CHECKS
 from realm.environments.scoring import droid_ladders
 RUBRICS = PROJECT_ROOT / "realm/config/tasks/task_progressions.yaml"
 
-#: What the MOVE_JOINT_* stages are: openness moved from its reset value by more than
-#: MOVE_JOINT_THRESHOLDS, either way (realm/environments/ladder.py). PINNED: a change is a scoring change.
-EXPECTED_MOVE_JOINT = ("MOVE_JOINT_SMALL", "MOVE_JOINT_LARGE", "MOVE_JOINT_FULL")
-
-
 def main():
     rubrics = droid_ladders(yaml.safe_load(RUBRICS.read_text()))
     stages = {}
@@ -42,9 +37,6 @@ def main():
         if len(required) != 4:
             failures.append(f"[2] STAGE_CHECKS[{stage!r}] takes {len(required)} required arguments, not "
                             "(inputs, reference, rules, pending)")
-    for stage in EXPECTED_MOVE_JOINT:
-        if stage not in STAGE_CHECKS:
-            failures.append(f"[3] {stage} has no check")
     print(f"[info] checks named by no DROID rubric: {sorted(set(STAGE_CHECKS) - set(stages))}")
     print("\n" + "=" * 78)
     if failures:

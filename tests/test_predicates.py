@@ -17,6 +17,7 @@ from realm.config.shared import (
     SWITCH_TOGGLE_FRACTION,
 )
 from realm.environments import predicates as P
+from tests.fakes import snapshot_predicates as SP
 from realm.environments.spec import EnvState, ObjectState
 from tests.fakes.droid_progression import TaskProgression
 from tests.test_scoring_equivalence import droid_checks_only
@@ -55,19 +56,19 @@ BOWL = [0.2, 0.2, 0.07]
 # ------------------------------------------------------------------------------------------------
 def test_touching_uses_contact_force_eps():
     s = state([box("m", [0, 0, 0], CUBE)], robot_force={"m": CONTACT_FORCE_EPS * 2})
-    assert P.is_touching(s, "m")
+    assert SP.is_touching(s, "m")
     s = state([box("m", [0, 0, 0], CUBE)], robot_force={"m": CONTACT_FORCE_EPS / 2})
-    assert not P.is_touching(s, "m")
-    assert not P.is_touching(s, "absent")
+    assert not SP.is_touching(s, "m")
+    assert not SP.is_touching(s, "absent")
 
 
 def test_grasping_needs_both_fingers_and_touch_and_closing():
     m = box("m", [0, 0, 0], CUBE)
-    assert P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.0), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.19), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 0.0)}, robot_force={"m": 1.0}), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={}), "m")
+    assert SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.0), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.19), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 0.0)}, robot_force={"m": 1.0}), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={}), "m")
 
 
 @pytest.mark.parametrize("opened,closed", [(0.0, 0.8), (0.0245, -0.02)])
@@ -76,7 +77,7 @@ def test_closure_is_measured_in_the_closing_direction(opened, closed):
     for fraction, expected in [(0.0, False), (0.24, False), (0.26, True), (1.0, True)]:
         q = opened + fraction * (closed - opened)
         s = state([obj], finger_force={"m": (1, 1)}, robot_force={"m": 2}, gripper=q)
-        assert P.is_grasping(s, "m", gripper_open=opened, gripper_closed=closed) is expected
+        assert SP.is_grasping(s, "m", gripper_open=opened, gripper_closed=closed) is expected
 
 
 # ------------------------------------------------------------------------------------------------
@@ -86,12 +87,12 @@ def test_reach_by_finger_distance_or_touch_and_drawer_rule():
     m = box("m", [0.5, 0, 0], CUBE)
     near = state([m], fingers=((0.5 + REACH_DISTANCE * 0.5, 0, 0), (1, 1, 1)))
     far = state([m], fingers=((1, 1, 1), (1, 1, 1)))
-    assert P.reached(near, "m", "pick")
-    assert not P.reached(far, "m", "pick")
-    assert P.reached(state([m], robot_force={"m": 1.0}), "m", "pick")
+    assert SP.reached(near, "m", "pick")
+    assert not SP.reached(far, "m", "pick")
+    assert SP.reached(state([m], robot_force={"m": 1.0}), "m", "pick")
     # drawers: distance never counts, only touch
-    assert not P.reached(near, "m", "open_drawer")
-    assert P.reached(state([m], fingers=((1, 1, 1),) * 2, robot_force={"m": 1.0}), "m", "close_drawer")
+    assert not SP.reached(near, "m", "open_drawer")
+    assert SP.reached(state([m], fingers=((1, 1, 1),) * 2, robot_force={"m": 1.0}), "m", "close_drawer")
 
 
 def test_lift_and_distance_and_rotated():
@@ -142,9 +143,9 @@ def test_heading_of_an_upright_object_and_a_tipped_one():
 
 def test_move_close():
     s = state([box("m", [0, 0, 0], CUBE), box("t", [MOVE_CLOSE_DISTANCE * 0.9, 0, 0], BOWL)])
-    assert P.move_close(s, "m", "t")
+    assert SP.move_close(s, "m", "t")
     s = state([box("m", [0, 0, 0], CUBE), box("t", [MOVE_CLOSE_DISTANCE * 1.1, 0, 0], BOWL)])
-    assert not P.move_close(s, "m", "t")
+    assert not SP.move_close(s, "m", "t")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -169,12 +170,12 @@ def test_inside_shrinks_footprint_and_checks_height():
 
 def test_joint_openness_and_toggled_on():
     sw = box("s", [0, 0, 1], [0.03, 0.06, 0.12], joint_pos=0.2, joint_limits=(-0.3, 0.3))
-    assert P.joint_openness(sw) == pytest.approx(5 / 6)
-    assert P.toggled_on(sw)
+    assert SP.joint_openness(sw) == pytest.approx(5 / 6)
+    assert SP.toggled_on(sw)
     sw.joint_pos = -0.3 + SWITCH_TOGGLE_FRACTION * 0.6 * 0.9
-    assert not P.toggled_on(sw)
+    assert not SP.toggled_on(sw)
     with pytest.raises(ValueError):
-        P.joint_openness(box("x", [0, 0, 0], CUBE))
+        SP.joint_openness(box("x", [0, 0, 0], CUBE))
 
 
 # ------------------------------------------------------------------------------------------------

@@ -25,7 +25,6 @@ from realm.environments.env_logic import wave_main_names
 from realm.environments.spec import CameraSpec, ScenePlan
 from realm.robots.definition import RobotDefinition
 from realm.robots.robot_cfg import build_articulation_cfg, robot_link_path
-from realm.sim import solvers
 from realm.sim.arrays import N, T
 from realm.sim.background_plan import HDRI_PREFIX, PANORAMA_PRIM_PATH, ROOM_PREFIX, STUDIO_LOOK, background_of
 from realm.sim.camera_rules import ROBOT_LABEL
@@ -280,7 +279,7 @@ def _robot_adjacent_pairs(stage, robot_prim_path: str) -> set:
 
 
 def _robot_ids(robot, definition: RobotDefinition) -> tuple:
-    """(arm joint, gripper joint, finger body, end-effector body, root body) ids, checked against ``definition``."""
+    """(arm joint, gripper joint, finger body, end-effector body) ids, checked against ``definition`` (its base link too)."""
     arm_ids, _ = robot.find_joints(list(definition.arm_joints), preserve_order=True)
     grip_ids, _ = robot.find_joints([definition.gripper_joint])
     finger_ids, _ = robot.find_bodies(list(definition.finger_links), preserve_order=True)
@@ -291,7 +290,7 @@ def _robot_ids(robot, definition: RobotDefinition) -> tuple:
         raise RuntimeError(
             f"robot definition {definition.name} does not match the asset: joints={robot.joint_names} "
             f"bodies={robot.body_names}; fix finger_links / ee_link / base_link in {definition.source_path}")
-    return arm_ids, grip_ids, finger_ids, ee_ids, root_ids
+    return arm_ids, grip_ids, finger_ids, ee_ids
 
 
 def _object_handles(scene, plan: ScenePlan, preset: SimPreset, layout: SceneLayout, catalog, env_origins,
@@ -359,9 +358,6 @@ class DroidScene:
         background = background_of(plan.env_specs[0])
         self.room_names = [background[len(ROOM_PREFIX):]] if background.startswith(ROOM_PREFIX) else []
         self.cell = cell_label(self.definition.name, plan.task, plan.perturbation, plan.seed, plan.run_ids)
-        definition = self.definition
-        # The gripper joints the robot config declares, for a solver the registry adds (realm.sim.solvers).
-        solvers.set_gripper_joints(preset.physics, [definition.gripper_joint, *definition.gripper_passive_joints])
         self.pad_links, self.ambient = self.definition.finger_links, (
             partial(apply_ambient_light, scene_light_draw(plan), preset.renderer) if camera_setup.render else None)
 
@@ -418,7 +414,7 @@ class DroidScene:
         """The robot's ids, instance maps and per-object handles over the reset scene, and the B-HOBJ baseline."""
         plan, preset, definition, layout, contacts = self.plan, self.engine, self.definition, self.layout, self.contacts
         robot = scene[ROBOT_KEY]
-        arm_ids, grip_ids, finger_ids, ee_ids, root_ids = _robot_ids(robot, definition)
+        arm_ids, grip_ids, finger_ids, ee_ids = _robot_ids(robot, definition)
         env_origins = scene.env_origins
         instance_env_ids = {ROBOT_KEY: instance_env_map(robot, env_origins, range(plan.num_envs))}
         objects, env_objects = _object_handles(scene, plan, preset, layout, self.catalog, env_origins,
@@ -436,7 +432,6 @@ class DroidScene:
             camera_specs=camera_specs, sensors=sensors, contacts=contacts, env_origins=env_origins,
             arm_joint_ids=[int(i) for i in arm_ids], gripper_joint_id=int(grip_ids[0]),
             finger_link_ids=[int(i) for i in finger_ids], ee_body_id=int(ee_ids[0]),
-            root_body_id=int(root_ids[0]), robot_body_names=list(robot.body_names),
             adjacent_link_pairs=self.adjacent, self_filter_names=[p.rsplit("/", 1)[-1] for p in self.body_paths],
             decimation=preset.decimation, dt=sim.get_physics_dt(), device=sim.device, num_envs=plan.num_envs,
             instance_env_ids=instance_env_ids,
@@ -450,65 +445,65 @@ class DroidScene:
 
 
 
-def robot_root_poses(h: SceneHandles):
+def robot_root_poses(handles: SceneHandles):
     """World root poses (N, 7) of the arm base from the plan (reference floor point + base_height)."""
-    poses = torch.zeros((h.num_envs, 7), device=h.device)
-    for env_id, spec in enumerate(h.plan.env_specs):
+    poses = torch.zeros((handles.num_envs, 7), device=handles.device)
+    for env_id, spec in enumerate(handles.plan.env_specs):
         r = spec.robot
-        bh = r.base_height if r.base_height else h.definition.base_height
-        poses[env_id, :3] = h.env_origins[env_id] + torch.tensor(
-            [r.position[0], r.position[1], r.position[2] + bh], device=h.device)
-        poses[env_id, 3:7] = torch.tensor(r.orientation, device=h.device)
+        bh = r.base_height if r.base_height else handles.definition.base_height
+        poses[env_id, :3] = handles.env_origins[env_id] + torch.tensor(
+            [r.position[0], r.position[1], r.position[2] + bh], device=handles.device)
+        poses[env_id, 3:7] = torch.tensor(r.orientation, device=handles.device)
     return poses
 
 
-def robot_reset_joint_pos(h: SceneHandles):
+def robot_reset_joint_pos(handles: SceneHandles):
     """Full joint-position matrix (N, J): arm at reset_joint_pos, gripper open, followers 0."""
-    q = h.robot.data.default_joint_pos.torch.clone()
-    for env_id, spec in enumerate(h.plan.env_specs):
-        reset = spec.robot.reset_joint_pos or h.definition.reset_joint_pos
-        q[env_id, h.arm_joint_ids] = torch.tensor(reset, dtype=q.dtype, device=h.device)
-    q[:, h.gripper_joint_id] = h.definition.gripper_open
+    q = handles.robot.data.default_joint_pos.torch.clone()
+    for env_id, spec in enumerate(handles.plan.env_specs):
+        reset = spec.robot.reset_joint_pos or handles.definition.reset_joint_pos
+        q[env_id, handles.arm_joint_ids] = torch.tensor(reset, dtype=q.dtype, device=handles.device)
+    q[:, handles.gripper_joint_id] = handles.definition.gripper_open
     return q
 
 
-def hold_robot(h: SceneHandles, joint_pos):
+def hold_robot(handles: SceneHandles, joint_pos):
     """Position targets = ``joint_pos`` for every joint (the warm-up / settle hold)."""
-    h.robot.set_joint_position_target_index(target=joint_pos)
+    handles.robot.set_joint_position_target_index(target=joint_pos)
 
 
-def write_object_poses(h: SceneHandles):
+def write_object_poses(handles: SceneHandles):
     """Root poses of every dynamic object from its env spec, lifted by :func:`spawn_lifts` to fall in the reset settle."""
-    drop = spawn_drop_m(h.preset.physics_family)
-    lifts = [spawn_lifts([hd.spec for hd in objs.values()], drop) for objs in h.env_objects]
-    origins = N(h.env_origins)
-    for key, asset in h.objects.items():
-        proto = h.layout.prototype(key)
+    drop = spawn_drop_m(handles.preset.physics_family)
+    lifts = [spawn_lifts([hd.spec for hd in objs.values()], drop) for objs in handles.env_objects]
+    origins = N(handles.env_origins)
+    for key, asset in handles.objects.items():
+        proto = handles.layout.prototype(key)
         if proto.spec.fixed_base:
             continue
         instances = []
-        for env_id in h.instance_env_ids[key]:
+        for env_id in handles.instance_env_ids[key]:
             # by entity key: a Newton slot holds a differently named object per env
-            handle = next(hd for hd in h.env_objects[env_id].values() if hd.key == key)
+            handle = next(hd for hd in handles.env_objects[env_id].values() if hd.key == key)
             instances.append((env_id, handle.spec, handle.origin_offset, handle.root_link_offset,
                               lifts[env_id].get(handle.name, 0.0)))   # dropped in the settle
         asset.write_root_pose_to_sim_index(root_pose=torch.as_tensor(target_root_poses(instances, origins),
-                                                                     device=h.device))
-        asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros((asset.num_instances, 6), device=h.device))
+                                                                     device=handles.device))
+        asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros((asset.num_instances, 6), device=handles.device))
 
 
-def zero_object_velocities(h: SceneHandles):
+def zero_object_velocities(handles: SceneHandles):
     """Zero the root velocity of every movable object (fixed-base articulations are welded: skipped)."""
-    for key, asset in h.objects.items():
-        if h.layout.prototype(key).spec.fixed_base:
+    for key, asset in handles.objects.items():
+        if handles.layout.prototype(key).spec.fixed_base:
             continue
-        asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros((asset.num_instances, 6), device=h.device))
+        asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros((asset.num_instances, 6), device=handles.device))
 
 
-def write_object_joints(h: SceneHandles):
+def write_object_joints(handles: SceneHandles):
     """Articulated objects: task joint at ``init_pos`` (else from ``init_openness``), others at 0, zero velocity, held."""
-    for _env_id, handles in enumerate(h.env_objects):
-        for handle in handles.values():
+    for objects in handles.env_objects:
+        for handle in objects.values():
             if not handle.articulated or not handle.has_view:
                 continue
             q = init_joint_q(handle.spec.articulation, handle.joint_limits)
@@ -521,55 +516,55 @@ def write_object_joints(h: SceneHandles):
             asset.set_joint_position_target_index(target=full, env_ids=[handle.inst])
 
 
-def apply_link_mass_scale(h: SceneHandles) -> None:
+def apply_link_mass_scale(handles: SceneHandles) -> None:
     """``extras["link_mass_scale"]`` ({link: factor}, ``RobotSettings.link_mass_scale``) on the built robot, once after
     the build: each named link's mass times its factor, its inertia by the same ratio, in every env (Isaac Lab 3.0.0
     base_articulation.py:1494/1593)."""
-    scale_by_link = h.plan.env_specs[0].extras["link_mass_scale"]
-    if any(spec.extras.get("link_mass_scale") != scale_by_link for spec in h.plan.env_specs):
+    scale_by_link = handles.plan.env_specs[0].extras["link_mass_scale"]
+    if any(spec.extras.get("link_mass_scale") != scale_by_link for spec in handles.plan.env_specs):
         raise ValueError("link_mass_scale differs across the wave's envs; it is a robot setting")
-    names = list(h.robot.body_names)
+    names = list(handles.robot.body_names)
     unknown = sorted(set(scale_by_link) - set(names))
     if unknown:
         raise ValueError(f"link_mass_scale names links the robot does not have: {unknown}")
-    mass, inertia = T(h.robot.data.body_mass).clone(), T(h.robot.data.body_inertia).clone()
+    mass, inertia = T(handles.robot.data.body_mass).clone(), T(handles.robot.data.body_inertia).clone()
     scale = torch.ones_like(mass)
     for link, factor in scale_by_link.items():
         scale[:, names.index(link)] = float(factor)
-    ids = list(range(h.num_envs))
-    h.robot.set_masses_index(masses=mass * scale, env_ids=ids)
-    h.robot.set_inertias_index(inertias=inertia * scale[..., None], env_ids=ids)
+    ids = list(range(handles.num_envs))
+    handles.robot.set_masses_index(masses=mass * scale, env_ids=ids)
+    handles.robot.set_inertias_index(inertias=inertia * scale[..., None], env_ids=ids)
 
 
-def capture_physics_baseline(h: SceneHandles) -> dict:
+def capture_physics_baseline(handles: SceneHandles) -> dict:
     """{entity key: built mass / joint properties} of objects with ``ObjectSpec.physics``, read once after the build."""
     baseline = {}
-    for handles in h.env_objects:
-        for handle in handles.values():
+    for objects in handles.env_objects:
+        for handle in objects.values():
             if handle.spec.physics and handle.has_view and handle.key not in baseline:
                 baseline[handle.key] = hidden_physics.capture(handle.asset, handle.articulated)
     return baseline
 
 
-def apply_physics_overrides(h: SceneHandles):
+def apply_physics_overrides(handles: SceneHandles):
     """``ObjectSpec.physics`` (B-HOBJ) from the build baseline, so resets do not compound (:func:`hidden_physics.apply`)."""
     groups = {}
-    for handles in h.env_objects:
-        for handle in handles.values():
+    for objects in handles.env_objects:
+        for handle in objects.values():
             if handle.spec.physics and handle.has_view:
                 groups.setdefault(handle.key, []).append(handle)
     for key, members in groups.items():
         first = members[0]
-        hidden_physics.apply(first.asset, h.physics_baseline[key], [m.inst for m in members], [m.spec.physics for m in members],
-              joint_ids=[first.joint_id] if first.articulated else None)
+        hidden_physics.apply(first.asset, handles.physics_baseline[key], [m.inst for m in members],
+                             [m.spec.physics for m in members], joint_ids=[first.joint_id] if first.articulated else None)
 
 
-def applied_physics(h: SceneHandles) -> dict:
+def applied_physics(handles: SceneHandles) -> dict:
     """{env: {object: {field: engine value}}} of every B-HOBJ field the plan sets, read back from the engine after
     :func:`apply_physics_overrides`, for the scene journal (``mass_kg``: the sum of body masses)."""
     out = {}
-    for env_id, handles in enumerate(h.env_objects):
-        for name, hd in handles.items():
+    for env_id, objects in enumerate(handles.env_objects):
+        for name, hd in objects.items():
             if not (hd.spec.physics and hd.has_view):
                 continue
             data = hd.asset.data
@@ -582,34 +577,35 @@ def applied_physics(h: SceneHandles) -> dict:
     return out
 
 
-def place_external_cameras(h: SceneHandles):
+def place_external_cameras(handles: SceneHandles):
     """External camera world poses per env (camera.py:498 set_world_poses, convention opengl)."""
-    for name, camera in h.cameras.items():
+    for name, camera in handles.cameras.items():
         if name == "wrist":
             continue
-        positions = torch.zeros((h.num_envs, 3), device=h.device)
-        orientations = torch.zeros((h.num_envs, 4), device=h.device)
-        for env_id, spec in enumerate(h.plan.env_specs):
+        positions = torch.zeros((handles.num_envs, 3), device=handles.device)
+        orientations = torch.zeros((handles.num_envs, 4), device=handles.device)
+        for env_id, spec in enumerate(handles.plan.env_specs):
             cam: CameraSpec = spec.camera(name)
-            positions[env_id] = h.env_origins[env_id] + torch.tensor(cam.position, dtype=torch.float32, device=h.device)
-            orientations[env_id] = torch.tensor(cam.orientation, dtype=torch.float32, device=h.device)
+            offset = torch.tensor(cam.position, dtype=torch.float32, device=handles.device)
+            positions[env_id] = handles.env_origins[env_id] + offset
+            orientations[env_id] = torch.tensor(cam.orientation, dtype=torch.float32, device=handles.device)
         camera.set_world_poses(positions, orientations, convention="opengl")
 
 
-def apply_initial_state(h: SceneHandles):
+def apply_initial_state(handles: SceneHandles):
     """Everything the plan says about the initial state, written to the simulation once."""
-    h.robot.write_root_pose_to_sim_index(root_pose=robot_root_poses(h))
-    h.robot.write_root_velocity_to_sim_index(root_velocity=torch.zeros((h.num_envs, 6), device=h.device))
-    q = robot_reset_joint_pos(h)
-    h.robot.write_joint_position_to_sim_index(position=q)
-    h.robot.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(q))
-    hold_robot(h, q)
-    write_object_poses(h)
-    write_object_joints(h)
-    apply_physics_overrides(h)
-    if h.cameras:
-        place_external_cameras(h)
-    h.scene.write_data_to_sim()
+    handles.robot.write_root_pose_to_sim_index(root_pose=robot_root_poses(handles))
+    handles.robot.write_root_velocity_to_sim_index(root_velocity=torch.zeros((handles.num_envs, 6), device=handles.device))
+    q = robot_reset_joint_pos(handles)
+    handles.robot.write_joint_position_to_sim_index(position=q)
+    handles.robot.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(q))
+    hold_robot(handles, q)
+    write_object_poses(handles)
+    write_object_joints(handles)
+    apply_physics_overrides(handles)
+    if handles.cameras:
+        place_external_cameras(handles)
+    handles.scene.write_data_to_sim()
     return q
 
 
@@ -617,12 +613,12 @@ def apply_initial_state(h: SceneHandles):
 NEWTON_STATE_FIELDS = ("joint_q", "joint_qd", "body_q", "body_qd")
 
 
-def authored_body_globs(h: SceneHandles) -> list:
+def authored_body_globs(handles: SceneHandles) -> list:
     """Glob paths (every env) of dynamic rigid bodies authored in place that no runtime view resets (desk, back wall)."""
-    env0 = h.scene.env_prim_paths[0]
-    owned = [env0 + "/Robot"] + [f"{env0}/{key}" for key in h.objects]
+    env0 = handles.scene.env_prim_paths[0]
+    owned = [env0 + "/Robot"] + [f"{env0}/{key}" for key in handles.objects]
     globs = []
-    for prim in Usd.PrimRange(h.scene.stage.GetPrimAtPath(env0)):
+    for prim in Usd.PrimRange(handles.scene.stage.GetPrimAtPath(env0)):
         path = str(prim.GetPath())
         if any(path == o or path.startswith(o + "/") for o in owned) or not prim.HasAPI(UsdPhysics.RigidBodyAPI):
             continue
@@ -633,43 +629,50 @@ def authored_body_globs(h: SceneHandles) -> list:
     return globs
 
 
-def snapshot_built_state(h: SceneHandles):
-    """The state the scene was built in, for ``restore_built_state`` on a rebind: Newton State, PhysX authored bodies."""
-    if h.preset.physics_family == "newton":
+class NewtonBuiltState:
+    "Newton's ``State`` as the scene was built, written back in place on a rebind (captured CUDA graphs stay valid)."
 
+    def __init__(self, handles: SceneHandles):
         state = newton_access.state_0()
-        return {name: wp.clone(getattr(state, name)) for name in NEWTON_STATE_FIELDS
-                if getattr(state, name, None) is not None}
-    globs = authored_body_globs(h)
-    logger.debug(f"[scene] a rebind restores the authored bodies {globs}")
-    if not globs:
-        return None
-    from isaaclab_physx.physics import PhysxManager
+        self.arrays = {name: wp.clone(getattr(state, name)) for name in NEWTON_STATE_FIELDS
+                       if getattr(state, name, None) is not None}
 
-    # isaaclab_physx rigid_object.py:1009 (view), rigid_object_data.py:269/342 (warp tensors).
-    view = PhysxManager.get_physics_sim_view().create_rigid_body_view(globs)
-    return {"view": view, "poses": wp.clone(view.get_transforms()), "velocities": wp.clone(view.get_velocities()),
-            "indices": wp.array(list(range(view.count)), dtype=wp.int32, device=h.device)}
-
-
-def restore_built_state(h: SceneHandles, snapshot) -> None:
-    """Put the bodies back as ``snapshot_built_state`` found them (Newton in place for CUDA graphs; PhysX rigid_object.py:373/567)."""
-    if snapshot is None:
-        return
-    if h.preset.physics_family == "newton":
+    def restore(self) -> None:
         from isaaclab_newton.physics import NewtonManager
 
         state = newton_access.state_0()
-        for name, saved in snapshot.items():
+        for name, saved in self.arrays.items():
             getattr(state, name).assign(saved)
         NewtonManager.invalidate_fk()
-        return
-    from isaaclab_physx.physics import PhysxManager
 
-    view = snapshot["view"]
-    view.set_transforms(snapshot["poses"], indices=snapshot["indices"])
-    view.set_velocities(snapshot["velocities"], indices=snapshot["indices"])
-    PhysxManager.invalidate_transforms()
+
+class PhysxBuiltState:
+    """The PhysX bodies authored in place (:func:`authored_body_globs`) as the scene was built, through one rigid body
+    view (isaaclab_physx rigid_object.py:1009; rigid_object_data.py:269/342; restore: rigid_object.py:373/567)."""
+
+    def __init__(self, handles: SceneHandles, globs):
+        from isaaclab_physx.physics import PhysxManager
+
+        self.view = PhysxManager.get_physics_sim_view().create_rigid_body_view(globs)
+        self.poses, self.velocities = wp.clone(self.view.get_transforms()), wp.clone(self.view.get_velocities())
+        self.indices = wp.array(list(range(self.view.count)), dtype=wp.int32, device=handles.device)
+
+    def restore(self) -> None:
+        from isaaclab_physx.physics import PhysxManager
+
+        self.view.set_transforms(self.poses, indices=self.indices)
+        self.view.set_velocities(self.velocities, indices=self.indices)
+        PhysxManager.invalidate_transforms()
+
+
+def snapshot_built_state(handles: SceneHandles):
+    """The state the scene was built in, whose ``restore()`` a rebind calls; None when a PhysX scene authored no
+    body in place."""
+    if handles.preset.physics_family == "newton":
+        return NewtonBuiltState(handles)
+    globs = authored_body_globs(handles)
+    logger.debug(f"[scene] a rebind restores the authored bodies {globs}")
+    return PhysxBuiltState(handles, globs) if globs else None
 
 
 def close_scene(sim):

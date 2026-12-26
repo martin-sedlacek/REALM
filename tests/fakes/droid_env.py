@@ -660,8 +660,7 @@ def fake_scene(journal, plan, preset, camera_setup, seed=0):
         arm_joint_ids=[robot.joint_names.index(name) for name in definition.arm_joints],
         gripper_joint_id=robot.joint_names.index(definition.gripper_joint),
         finger_link_ids=[body_names.index(name) for name in definition.finger_links],
-        ee_body_id=body_names.index(definition.ee_link), root_body_id=body_names.index(definition.base_link),
-        robot_body_names=body_names, adjacent_link_pairs=adjacent, self_filter_names=list(body_names),
+        ee_body_id=body_names.index(definition.ee_link), adjacent_link_pairs=adjacent, self_filter_names=list(body_names),
         decimation=preset.decimation, dt=preset.physics_dt, device=DEVICE, num_envs=n,
         instance_env_ids=instance_env_ids)
 

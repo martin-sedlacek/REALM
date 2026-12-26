@@ -21,16 +21,12 @@ from scipy.spatial.transform import Rotation
 
 from realm.config.io import load_yaml
 from realm.config.shared import (
-    EITHER_WAY_JOINT_TASK_TYPES,
-    JOINT_MOVE_TASK_TYPES,
-    JOINT_MOVE_THRESHOLD,
+    DRAWER_TASK_TYPES,
     JOINT_STAGE_THRESHOLDS,
     LIFT_LARGE_THRESHOLDS,
     LIFT_SLIGHT_THRESHOLDS,
     MOVE_CLOSE_DISTANCE,
-    MOVE_JOINT_THRESHOLDS,
     ON_TOP_Z_TOL,
-    POUR_MIN_TILT_DEG,
     PUSH_LIFTED_THRESHOLDS,
     PUSH_THRESHOLDS,
     REACH_BY_TOUCH_TASK_TYPES,
@@ -42,8 +38,6 @@ from realm.config.shared import (
 )
 from realm.environments import predicates as P
 
-#: POUR: the main object's centre within this table-plane distance (m) of the target's.
-POUR_MOVE_CLOSE_XY_DIST = 0.125
 #: LIFT_* stage -> (distance moved, height gained) for predicates.lifted_off.
 LIFT_THRESHOLDS = {
     "LIFT_SLIGHT": LIFT_SLIGHT_THRESHOLDS,
@@ -431,12 +425,6 @@ def _placement(stage):
     return check
 
 
-def _pour(x, ref, r, pending):
-    """POUR: the held main object tilted past POUR_MIN_TILT_DEG with its centre over the target's (table plane)."""
-    over = P.within(x.main_position()[..., :2], _target_position(x, r)[..., :2], POUR_MOVE_CLOSE_XY_DIST)
-    return P.tilted(x.main_quat(), POUR_MIN_TILT_DEG) & over & np.asarray(x.grasped())
-
-
 def _joint(stage):
     def check(x, ref, r, pending):
         return P.joint_stage(stage, x.openness())
@@ -444,21 +432,9 @@ def _joint(stage):
 
 
 def _touch_and_moved_joint(x, ref, r, pending):
-    """Touched, and the joint moved from its reset openness: by direction for the drawers, either way for
-    turn_faucet (by more than JOINT_MOVE_THRESHOLD)."""
+    "Touched, and the drawer moved from its reset openness the task's way (``predicates.touched_and_moved_joint``)."
     initial = ref.initial_openness(pending)
-    if r.task_type in EITHER_WAY_JOINT_TASK_TYPES:
-        return np.asarray(x.touching(), bool) & P.joint_moved(x.openness(), initial, JOINT_MOVE_THRESHOLD)
     return P.touched_and_moved_joint(x.touching(), x.openness(), initial, r.task_type)
-
-
-def _moved_joint(stage):
-    fraction = MOVE_JOINT_THRESHOLDS[stage]
-
-    def check(x, ref, r, pending):
-        initial = ref.initial_openness(pending)
-        return P.joint_moved(x.openness(), initial, fraction)
-    return check
 
 
 def _toggled(x, ref, r, pending):
@@ -477,10 +453,8 @@ STAGE_CHECKS: dict[str, Check] = {
     "MOVE_CLOSE": _move_close,
     "PLACE_INTO": _placement("PLACE_INTO"),
     "PLACE_ONTO": _placement("PLACE_ONTO"),
-    "POUR": _pour,
     "TOUCH_AND_MOVE_JOINT": _touch_and_moved_joint,
     **{stage: _joint(stage) for stage in JOINT_STAGE_THRESHOLDS},
-    **{stage: _moved_joint(stage) for stage in MOVE_JOINT_THRESHOLDS},
     "TOGGLED_ON": _toggled,
 }
 #: Stages whose check keeps memory per pending row: evaluated on every ladder call, not once per step.
@@ -497,10 +471,8 @@ STAGE_INPUTS: dict[str, frozenset] = {
     "MOVE_CLOSE": frozenset({"main", "target", "boxes"}),
     "PLACE_INTO": frozenset({"boxes", "contact", "frame"}),
     "PLACE_ONTO": frozenset({"boxes", "contact", "frame"}),
-    "POUR": frozenset({"main", "target", "contact"}),
     "TOUCH_AND_MOVE_JOINT": frozenset({"contact", "openness"}),
     **dict.fromkeys(JOINT_STAGE_THRESHOLDS, _JOINT),
-    **dict.fromkeys(MOVE_JOINT_THRESHOLDS, _JOINT),
     "TOGGLED_ON": frozenset({"switch"}),
 }
 
@@ -510,7 +482,7 @@ def unexecutable(task_type: str, stages: Sequence[str], provides) -> list:
     def executable(stage):
         if stage not in STAGE_CHECKS or not STAGE_INPUTS[stage] <= provides:
             return False
-        return stage != "TOUCH_AND_MOVE_JOINT" or task_type in JOINT_MOVE_TASK_TYPES
+        return stage != "TOUCH_AND_MOVE_JOINT" or task_type in DRAWER_TASK_TYPES
     return [stage for stage in stages if not executable(stage)]
 
 

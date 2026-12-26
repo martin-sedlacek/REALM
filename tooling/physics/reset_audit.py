@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +38,7 @@ def _origin(obj):
     return np.asarray(prim_origin(obj), float)
 
 
-def droid_robot(spec):
+def droid_reset_robot(spec):
     "(finger points (2, 3), robot surface points (M, 3), cell size) of the DROID arm at reset, env frame."
     from scipy.spatial.transform import Rotation
 
@@ -59,15 +60,16 @@ def box_clearance(points, cell, lower, upper):
     return float(np.min(np.linalg.norm(gap, axis=1)) - cell * np.sqrt(3) / 2)
 
 
-def robot_clearance(boxes, lower, upper, only=None):
-    "(clearance, link): the robot link (or one of ``only``) nearest the box."
+def robot_clearance(boxes, clearance, only=None):
+    """(clearance, link): the robot link (or one of ``only``) nearest by ``clearance(points, cell)`` (every link of the
+    occupancy model, welded ones too); the first such link on a tie."""
     from realm.environments.legalize import _robot_points
 
     best = (float("inf"), None)
     for box in boxes:
         if only is not None and box["name"] not in only:
             continue
-        value = box_clearance(_robot_points(box), float(box.get("cell_m", 0.0)), lower, upper)
+        value = clearance(_robot_points(box), float(box.get("cell_m", 0.0)))
         best = min(best, (value, box["name"]), key=lambda pair: pair[0])
     return best
 
@@ -79,15 +81,16 @@ def reset_state(plan: dict) -> dict:
 
     spec = ScenePlan.from_dict(plan).env_specs[0]
     main, target = spec.main_object(), spec.target_object()
-    fingers, boxes, definition = droid_robot(spec)
+    fingers, boxes, definition = droid_reset_robot(spec)
     hands = [list(definition.finger_links)]
     lower, upper, centre = _box(main)
     state = dict(task_type=spec.task_type, fingers=fingers, main=main.name,
                  main_lower=lower, main_upper=upper, main_centre=centre, main_origin=_origin(main),
                  main_quat=np.asarray(main.orientation, float))
-    state["robot_clearance"], state["robot_link"] = robot_clearance(boxes, lower, upper)
+    to_main = partial(box_clearance, lower=lower, upper=upper)
+    state["robot_clearance"], state["robot_link"] = robot_clearance(boxes, to_main)
     # a hand grasps with both fingers: its clearance is its farther finger's
-    state["hand_clearance"] = [max(robot_clearance(boxes, lower, upper, only={link})[0] for link in hand)
+    state["hand_clearance"] = [max(robot_clearance(boxes, to_main, only={link})[0] for link in hand)
                                for hand in hands]
     if target is not None:
         t_lower, t_upper, t_centre = _box(target)
@@ -99,9 +102,10 @@ def reset_state(plan: dict) -> dict:
         state["openness"] = float(planned if planned is not None else (spec.init_joint_openness or 0.0))
     if spec.task_type in DRAWER_TASK_TYPES:
         # a drawer planned open sticks out of the cabinet's (closed) box: touch is to either
-        from tooling.physics.drawer_audit import drawer_boxes, robot_clearance as obb_robot_clearance
+        from tooling.physics.drawer_audit import drawer_boxes, obb_clearance
 
-        drawer = obb_robot_clearance(boxes, drawer_boxes(main, state["openness"])["drawer"])
+        part = drawer_boxes(main, state["openness"])["drawer"]
+        drawer = robot_clearance(boxes, partial(obb_clearance, part=part))
         if drawer[0] < state["robot_clearance"]:
             state["robot_clearance"], state["robot_link"] = drawer
     return state
@@ -142,7 +146,7 @@ def _positions(state):
 
 def stage_rows(stages, state) -> list:
     """One row per stage of the ladder: the predicate evaluated on the reset state, with its margin."""
-    from realm.config.shared import (CONTAINER_WALL_MARGIN, DRAWER_TASK_TYPES, FINGER_CLOSURE_EPS,
+    from realm.config.shared import (DRAWER_TASK_TYPES, FINGER_CLOSURE_EPS,
                                      FINGER_CLOSURE_FACTOR, INSIDE_XY_SHRINK, JOINT_MOVE_THRESHOLD,
                                      JOINT_STAGE_THRESHOLDS, MOVE_CLOSE_DISTANCE, ON_TOP_Z_TOL,
                                      REACH_BY_TOUCH_TASK_TYPES, REACH_DISTANCE, ROTATED_THRESHOLD,
@@ -193,8 +197,7 @@ def stage_rows(stages, state) -> list:
                 on = _conjunction(on_top_terms(mo_lower, centre, t_lower, t_upper, ON_TOP_Z_TOL))
                 inside = _conjunction(inside_terms(mo_lower, centre, t_lower, t_upper, INSIDE_XY_SHRINK))
                 margin, binding = min(on, inside)
-            rows.append(_row(stage, "plan", margin, "on top of or inside the target box, released", binding,
-                             f"wall margin {CONTAINER_WALL_MARGIN} m applies only under place_check: on"))
+            rows.append(_row(stage, "plan", margin, "on top of or inside the target box, released", binding))
         elif stage == "TOUCH_AND_MOVE_JOINT" and state["task_type"] in DRAWER_TASK_TYPES:
             # the reference openness is the planned one (construction): the delta at the episode start is zero
             moved = "opened_by" if state["task_type"] == "open_drawer" else "closed_by"

@@ -480,8 +480,8 @@ class PhysxEngine:
         from isaaclab_physx.physics import PhysxManager
         from scipy.spatial.transform import Rotation
 
-        self.sim = env.h.sim
-        stage = env.h.scene.stage
+        self.sim = env.handles.sim
+        stage = env.handles.scene.stage
         (bodies, authored), self.colliders, self.joints = usd_colliders(stage)
         self.view = PhysxManager.get_physics_sim_view().create_rigid_body_view(bodies) if bodies else None
         paths = [str(path) for path in getattr(self.view, "prim_paths", [])]
@@ -613,50 +613,4 @@ class PhysxEngine:
         self.sim.step = self.original
 
 
-class SolverEngine(NewtonEngine):
-    """Newton with a registry solver (``realm.sim.solvers``): that solver's own read-backs."""
-
-    not_measured = ("native_joint_mapping",)
-    #: The solver's host module (registry ``solver``), imported when a method needs it.
-    solver_module = None
-
-    def _solver(self):
-        import importlib
-
-        return importlib.import_module(self.solver_module)
-
-    def runtime(self):
-        from isaaclab.physics import PhysicsManager
-
-        return dict(solver_timestep_s=float(self.manager._solver_dt),
-                    cuda_graph=getattr(PhysicsManager._cfg, 'use_cuda_graph', None),
-                    overrides={key: os.environ.get(key) for key in NEWTON_OVERRIDES},
-                    **{self.preset: self._solver().capacity_report(self.manager._solver)})
-
-    def capacity(self):
-        contacts = self.manager.get_contacts()
-        count = int(contacts.rigid_contact_count.numpy()[0])
-        report = self._solver().capacity_report(self.manager._solver)
-        if report["overflow"] or count >= contacts.rigid_contact_max:
-            raise CapacityError(f"exhausted {self._solver().SOLVER_NAME} / Newton buffers: {report}, contacts={count}")
-
-    def masses(self, prefix):
-        "Model masses of the bodies under ``prefix`` (read from ``Model.body_mass`` directly)."
-        model = self.manager.get_model()
-        ids = [i for i, label in enumerate(model.body_label) if under(str(label), prefix)]
-        return model.body_mass.numpy()[ids]
-
-    def joint_evidence(self, prefix, asset, baseline, factors, joint_ids=None):
-        return [], f"native joint read-back is MuJoCo-Warp only; not measured on {self._solver().SOLVER_NAME}"
-
-
-def _solver_engines() -> dict:
-    "An engine class per solver preset of the engine registry, named after the preset."
-    from realm.robots import registry
-
-    return {name: type(f"{name.title()}Engine", (SolverEngine,), dict(
-        preset=name, family="newton", physics=entry["physics"], renderer=entry["renderer"],
-        solver_module=entry["solver"])) for name, entry in registry.solver_presets().items()}
-
-
-ENGINES = {"newton": NewtonEngine, "physx": PhysxEngine, **_solver_engines()}
+ENGINES = {"newton": NewtonEngine, "physx": PhysxEngine}

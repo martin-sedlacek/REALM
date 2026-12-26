@@ -13,18 +13,15 @@ from realm.config.shared import (
     INSIDE_XY_SHRINK,
     JOINT_MOVE_THRESHOLD,
     JOINT_STAGE_THRESHOLDS,
-    MOVE_CLOSE_DISTANCE,
     ON_TOP_Z_TOL,
-    REACH_BY_TOUCH_TASK_TYPES,
     REACH_DISTANCE,
     ROTATED_THRESHOLD,
     SUPPORT_TOL_FRACTION,
     SUPPORT_TOL_MAX,
     SUPPORT_TOL_MIN,
-    SWITCH_TOGGLE_FRACTION,
     UPRIGHT_MAX_TILT_DEG,
 )
-from realm.environments.spec import EnvState, ObjectState
+from realm.environments.spec import ObjectState
 from realm.common.geometry import quat_to_matrix_xyzw
 
 
@@ -53,26 +50,12 @@ def grasping(finger_contact, touching=True, closure=None,
     return _out(held)
 
 
-def is_touching(state: EnvState, name: str, eps: float = CONTACT_FORCE_EPS) -> bool:
-    """Any robot link's filtered contact force on ``name`` exceeds ``eps``."""
-    return contact(state.robot_contact_force.get(name, 0.0), eps)
-
-
-def finger_contacts(state: EnvState, name: str, eps: float = CONTACT_FORCE_EPS) -> np.ndarray:
-    """(2,) bool: which fingers are in contact with ``name``."""
-    return contact(state.finger_contact_force.get(name, (0.0, 0.0)), eps)
 
 
 def finger_closure(q, gripper_open: float = GRIPPER_OPEN_QPOS, gripper_closed: float = GRIPPER_CLOSED_QPOS):
     """Fraction of the way from open to closed the drive finger joint is (vectorises over ``q``)."""
     return (np.asarray(q, float) - gripper_open) / (gripper_closed - gripper_open)
 
-
-def is_grasping(state: EnvState, name: str, *, gripper_open: float = GRIPPER_OPEN_QPOS,
-                gripper_closed: float = GRIPPER_CLOSED_QPOS) -> bool:
-    """:func:`grasping` on a DROID snapshot: both fingers, any link, closure from the gripper joint."""
-    return grasping(finger_contacts(state, name), is_touching(state, name),
-                    float(finger_closure(state.gripper_joint_pos, gripper_open, gripper_closed)))
 
 
 def within(p, q, distance: float):
@@ -91,11 +74,6 @@ def reach(finger_points, obj_pos, touching, *, touch_only: bool = False,
     return _out(near | touching)
 
 
-def reached(state: EnvState, name: str, task_type: str) -> bool:
-    """REACH on a DROID snapshot: drawer tasks need touch; otherwise a finger within REACH_DISTANCE, or touch."""
-    return reach(np.asarray(state.finger_positions, float).reshape(-1, 3), state.obj(name).position,
-                 is_touching(state, name), touch_only=task_type in REACH_BY_TOUCH_TASK_TYPES)
-
 
 def lift_and_distance(current_pos, reference_pos, distance_threshold: float,
                       lift_threshold: float):
@@ -104,11 +82,6 @@ def lift_and_distance(current_pos, reference_pos, distance_threshold: float,
     return _out((delta[..., 2] > lift_threshold)
                 & (np.linalg.norm(delta, axis=-1) > distance_threshold))
 
-
-def move_close(state: EnvState, main: str, target: str,
-               threshold: float = MOVE_CLOSE_DISTANCE) -> bool:
-    """MOVE_CLOSE on a DROID snapshot: main and target centres within ``threshold``."""
-    return within(state.obj(main).position, state.obj(target).position, threshold)
 
 
 def heading_delta(initial_quat, final_quat):
@@ -149,12 +122,6 @@ def upright(quat, max_tilt_deg: float = UPRIGHT_MAX_TILT_DEG):
     return _out(up_z > np.cos(np.radians(max_tilt_deg)))
 
 
-def tilted(quat, min_tilt_deg: float):
-    """POUR: the body z axis more than ``min_tilt_deg`` from world up (xyzw, unit quaternions)."""
-    q = _f(quat)
-    up_z = 1 - 2 * (q[..., 0] ** 2 + q[..., 1] ** 2)
-    return _out(up_z < np.cos(np.radians(min_tilt_deg)))
-
 
 def in_footprint(point, t_min, t_max, margin=0.0):
     """``point``'s xy inside the target's xy extent shrunk by ``margin`` (m per side)."""
@@ -186,24 +153,11 @@ def inside(mo: ObjectState, target: ObjectState, xy_shrink: float = INSIDE_XY_SH
     return inside_aabb(mo.aabb_min, mo.position, target.aabb_min, target.aabb_max, xy_shrink)
 
 
-def placed_into(on, inside_, held):
-    """PLACE_INTO: on top of or inside the target, and released."""
-    return _out((np.asarray(on, bool) | np.asarray(inside_, bool)) & ~np.asarray(held, bool))
-
 
 def joint_fraction(q, zero, one):
     """``(q - zero) / (one - zero)``: openness with ``zero`` closed and ``one`` open."""
     return _out((_f(q) - zero) / (one - zero))
 
-
-def joint_openness(obj: ObjectState) -> float:
-    """:func:`joint_fraction` over the joint limits; requires joint_pos and joint_limits."""
-    if obj.joint_pos is None or obj.joint_limits is None:
-        raise ValueError(f"{obj.name}: no joint state recorded")
-    lower, upper = obj.joint_limits
-    if upper - lower == 0:
-        raise ValueError(f"{obj.name}: degenerate joint limits {obj.joint_limits}")
-    return float(joint_fraction(float(obj.joint_pos), lower, upper))
 
 
 def joint_stage(stage: str, openness):
@@ -217,7 +171,7 @@ def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
                             threshold: float = JOINT_MOVE_THRESHOLD):
     """TOUCH_AND_MOVE_JOINT: touching, and the joint moved the task's way by more than ``threshold``: opened
     (``init - openness`` below ``-threshold``) / closed (above ``threshold``). 1.x's open_drawer test passed an unmoved
-    drawer on touch alone. turn_faucet's (either way) is :func:`joint_moved`, in realm/environments/ladder.py."""
+    drawer on touch alone."""
     delta = _f(init_openness) - _f(openness)
     touching = np.asarray(touching, bool)
     if task_type == "open_drawer":
@@ -227,20 +181,12 @@ def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
     raise NotImplementedError(f"TOUCH_AND_MOVE_JOINT is undefined for task_type {task_type!r}")
 
 
-def joint_moved(openness, init_openness, fraction: float):
-    """MOVE_JOINT_*: openness moved from ``init_openness`` by more than ``fraction`` of the range, either way."""
-    return _out(np.abs(_f(openness) - _f(init_openness)) > fraction)
-
 
 def toggled(value, threshold, *, below: bool = False):
     """TOGGLED_ON: the switch state past ``threshold`` (below it with ``below``)."""
     v = _f(value)
     return _out(v < threshold if below else v > threshold)
 
-
-def toggled_on(obj: ObjectState, fraction: float = SWITCH_TOGGLE_FRACTION) -> bool:
-    """:func:`toggled` on a DROID switch: beyond ``fraction`` of its joint range."""
-    return toggled(joint_openness(obj), fraction)
 
 
 # ---------------------------------------------------------------------------------------------------------------

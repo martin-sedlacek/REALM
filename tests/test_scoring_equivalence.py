@@ -28,6 +28,7 @@ from realm.config.shared import (
     PUSH_THRESHOLDS,
 )
 from realm.environments import predicates
+from tests.fakes import snapshot_predicates as SP
 from realm.environments.ladder import (
     StageLadder,
     stage_lists,
@@ -319,7 +320,7 @@ def test_snapshot_stacks_env_states_and_tolerates_a_missing_target():
     articulated = _droid_states("push", 2, rng, [(0., .3), (-1., 1.)])
     body = snapshot_from_states(articulated, "m").main
     np.testing.assert_array_equal(body.openness(),
-                                  [predicates.joint_openness(s.obj("m")) for s in articulated])
+                                  [SP.joint_openness(s.obj("m")) for s in articulated])
     with pytest.raises(ValueError, match="degenerate"):
         snapshot_from_states(_droid_states("push", 1, rng, [(.2, .2)]), "m").main.openness()
 
@@ -401,7 +402,7 @@ class LegacyTaskProgression:
         self.mo_pos_orig = np.array(mo.position, float)
         self.mo_rot_orig = np.array(mo.orientation, float)
         if mo.joint_pos is not None and mo.joint_limits is not None:
-            self.init_openness_fraction = predicates.joint_openness(mo)
+            self.init_openness_fraction = SP.joint_openness(mo)
 
     @property
     def reference_captured(self) -> bool:
@@ -436,19 +437,19 @@ class LegacyTaskProgression:
     # checkers (each takes the EnvState; one per rubric stage name)
     # ------------------------------------------------------------------------------------------
     def check_reach(self, state):
-        return predicates.reached(state, self.main_name, self.task_type)
+        return SP.reached(state, self.main_name, self.task_type)
 
     def check_grasp(self, state):
-        return predicates.is_grasping(state, self.main_name, gripper_open=self.gripper_open,
+        return SP.is_grasping(state, self.main_name, gripper_open=self.gripper_open,
                                       gripper_closed=self.gripper_closed)
 
     def check_touch(self, state):
-        return predicates.is_touching(state, self.main_name)
+        return SP.is_touching(state, self.main_name)
 
     def check_rotated(self, state):
         quat = state.obj(self.main_name).orientation
         return bool(predicates.rotated(quat, self.mo_rot_orig) and predicates.kept_upright(self.mo_rot_orig, quat)
-                    and not predicates.is_touching(state, self.main_name))
+                    and not SP.is_touching(state, self.main_name))
 
     def _lift_and_distance(self, state, thresholds):
         return predicates.lift_and_distance(state.obj(self.main_name).position, self.mo_pos_orig,
@@ -465,7 +466,7 @@ class LegacyTaskProgression:
         push_cond = self._lift_and_distance(state, PUSH_THRESHOLDS)
         is_lifted = self._lift_and_distance(state, PUSH_LIFTED_THRESHOLDS)
         self.was_lifted = is_lifted or self.was_lifted
-        return push_cond and predicates.is_touching(state, self.main_name) and not self.was_lifted
+        return push_cond and SP.is_touching(state, self.main_name) and not self.was_lifted
 
     def check_move_close(self, state):
         if self.target_name is None:
@@ -473,27 +474,27 @@ class LegacyTaskProgression:
         if self.task_type == "put":
             mo, target = state.obj(self.main_name), state.obj(self.target_name)
             nearest = np.clip(mo.position, target.aabb_min, target.aabb_max)
-            return bool(predicates.within(mo.position, nearest, predicates.MOVE_CLOSE_DISTANCE))
-        return predicates.move_close(state, self.main_name, self.target_name)
+            return bool(predicates.within(mo.position, nearest, SP.MOVE_CLOSE_DISTANCE))
+        return SP.move_close(state, self.main_name, self.target_name)
 
     def check_place_into(self, state):
         mo, target = state.obj(self.main_name), state.obj(self.target_name)
-        return predicates.placed_into(predicates.on_top(mo, target), predicates.inside(mo, target),
+        return SP.placed_into(predicates.on_top(mo, target), predicates.inside(mo, target),
                                       self.check_grasp(state))
 
     def check_place_onto(self, state):
         mo, target = state.obj(self.main_name), state.obj(self.target_name)
-        return predicates.placed_into(predicates.on_top(mo, target), False, self.check_grasp(state))
+        return SP.placed_into(predicates.on_top(mo, target), False, self.check_grasp(state))
 
     def check_toggled_on(self, state):
-        return predicates.toggled_on(state.obj(self.main_name))
+        return SP.toggled_on(state.obj(self.main_name))
 
     def check_pour(self, state):
         return False
 
     # ---- articulated main object ----
     def get_mo_joint_openness_fraction(self, state) -> float:
-        return predicates.joint_openness(state.obj(self.main_name))
+        return SP.joint_openness(state.obj(self.main_name))
 
     def check_touching_and_moved_mo_joint(self, state):
         if self.init_openness_fraction is None:

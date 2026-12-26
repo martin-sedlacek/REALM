@@ -148,15 +148,10 @@ def newton_world_error(exc: ValueError, layout: SceneLayout, preset: SimPreset) 
         f"--num_envs 1 on Newton, or on PhysX (--sim_preset physx).")
 
 
-def planned_aabb(spec: ObjectSpec):
-    """(lo, hi) of an object's planned env-frame AABB (the planners' own: ``view_setup.planned_aabb``)."""
-    return view_setup.planned_aabb(spec)
-
-
 def spawn_lifts(objects, drop: float) -> dict:
     """{name: lift (m)} per movable object; one resting on another takes its support's lift so they fall together."""
     movable = [o for o in objects if not o.fixed_base and not o.is_articulated and o.extent is not None]
-    boxes = {o.name: planned_aabb(o) for o in movable}
+    boxes = {o.name: view_setup.planned_aabb(o) for o in movable}
     lifts = {}
     for o in sorted(movable, key=lambda o: boxes[o.name][0][2]):          # bottom first
         lo, hi = boxes[o.name]

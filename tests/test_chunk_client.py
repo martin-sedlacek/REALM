@@ -1,4 +1,4 @@
-"""One chunk client (realm.inference.chunks): the same actions, in the same order, with the same query steps as
+"""DROID's chunk queues (realm.inference.client.PolicyChunks): the same actions, in the same order, with the same query steps as
 DROID's per-rollout SimpleQueue."""
 from __future__ import annotations
 
@@ -7,8 +7,7 @@ from queue import SimpleQueue
 import numpy as np
 import pytest
 
-from realm.inference.chunks import ChunkClient, hold_chunk
-from realm.inference.client import PolicyChunks
+from realm.inference.client import PolicyChunks, hold_chunk
 
 
 def _old_enqueue(buffer, chunk, horizon):
@@ -76,18 +75,3 @@ def test_droid_debug_adapter_holds_through_the_same_chunk():
 
     chunk = _DebugAdapter(None, None).infer("x", None, None, None, np.arange(7), 0.)
     np.testing.assert_array_equal(chunk, hold_chunk(np.r_[np.arange(7), 1.], _DebugAdapter.CHUNK))
-
-
-def test_shared_engine_keeps_whole_two_dimensional_chunks():
-    class Policy(ChunkClient):
-        clients = [type("S", (), {"infer": lambda self, request: np.ones((5, 2))})()]
-
-        def request(self, i, obs, prompt):
-            return i
-
-    policy = Policy()
-    policy.queues = [__import__("collections").deque()]
-    policy.act({"prompt": ["p"]})
-    assert policy.steps_to_query() == 5      # no horizon cut: the adapter's chunk() trims
-    with pytest.raises(ValueError, match="invalid action chunk"):
-        policy.push(0, np.ones(2))            # a 1-D answer is DROID's contract only

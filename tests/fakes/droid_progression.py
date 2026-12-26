@@ -14,7 +14,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from realm.config.shared import GRIPPER_CLOSED_QPOS, GRIPPER_OPEN_QPOS
-from realm.environments import predicates
+from tests.fakes import snapshot_predicates as SP
 from realm.environments.env_logic import task_progressions
 from realm.environments.ladder import STAGE_CHECKS, Reference, StageLadder, WaveScorer
 from realm.environments.scoring import Body, Snapshot, droid_scorer
@@ -239,7 +239,7 @@ class TaskProgression:
         return row_check(self._wave, stage, self._snapshot(state), self._env, own=self._owner)
 
     def get_mo_joint_openness_fraction(self, state) -> float:
-        return predicates.joint_openness(state.obj(self.main_name))
+        return SP.joint_openness(state.obj(self.main_name))
 
 
 def env_rows(env) -> list:

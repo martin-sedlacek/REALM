@@ -231,7 +231,7 @@ def stability(args) -> int:
     with launch(preset, args, cameras=False):
         batch = BatchReplay(episodes, preset, args.device, robot=args.robot)
         print(f"STABILITY {args.robot} built: {json.dumps(batch.params.built_values())}", flush=True)
-        env, arm = batch.env, batch.env.h.arm_joint_ids
+        env, arm = batch.env, batch.env.handles.arm_joint_ids
         try:
             for repeat in range(args.repeats):
                 env.reset()
@@ -239,7 +239,7 @@ def stability(args) -> int:
                 for command in batch.commands:
                     obs = env.step(command).obs
                     sim.append(np.asarray(obs.joint_pos, float).copy())
-                    qd.append(N(env.h.robot.data.joint_vel)[:, arm].astype(float).copy())
+                    qd.append(N(env.handles.robot.data.joint_vel)[:, arm].astype(float).copy())
                 sim, qd = np.stack(sim, 1), np.stack(qd, 1)
                 names = [n for n, _ in cases]
                 summary = stability_summary(names, sim, qd, [c for _, c in cases], reset)

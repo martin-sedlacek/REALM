@@ -50,7 +50,7 @@ def actions(env, control, t):
     gripper = np.full((env.num_envs, 1), 1.0 if t % 2 else -1.0)
     offsets = 0.01 * (t + 1) * np.arange(1, 8) / 7
     if control == "joint":
-        arm = env._hold_q[:, env.h.arm_joint_ids].numpy().astype(np.float64) + offsets
+        arm = env._hold_q[:, env.handles.arm_joint_ids].numpy().astype(np.float64) + offsets
         return np.concatenate([arm, gripper], axis=1)
     pose = np.tile([0.45, 0.02, 0.32, np.pi, 0.05, -0.1], (env.num_envs, 1)) + offsets[:6]
     return np.concatenate([pose, gripper], axis=1)
@@ -58,8 +58,8 @@ def actions(env, control, t):
 
 def _object_pose(env, name):
     "The main object's root pose rows (not through the journalled read)."
-    key = env.h.env_objects[PARKED_ENV][name].key
-    return vars(env.h.objects[key].data)["root_pose_w"].torch, env.h.env_objects[PARKED_ENV][name].inst
+    key = env.handles.env_objects[PARKED_ENV][name].key
+    return vars(env.handles.objects[key].data)["root_pose_w"].torch, env.handles.env_objects[PARKED_ENV][name].inst
 
 
 def run(monkeypatch, case):

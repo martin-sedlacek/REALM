@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open the REALM 2.0 container (Docker) with the standard mounts, or run one command inside it.
+# Open the REALM 1.5 container (Docker) with the standard mounts, or run one command inside it.
 #
 #   export REALM_DATA_PATH=/path/to/realm/data      # holds realm_assets/ and the isaac-sim/ caches
 #   ./scripts/run_docker.sh                                            # interactive shell, headless

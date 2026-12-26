@@ -10,7 +10,7 @@ from typing import Callable
 import numpy as np
 
 from realm.config.engine import NEWTON_EQ_SOLREF, EngineSettings
-from realm.sim import newton_access, solvers
+from realm.sim import newton_access
 from realm.sim.newton_dense_limit import set_cell
 from realm.sim.newton_cfg import (NEWTON_GEOM_SOLIMP, set_mjwarp_model_rows, set_newton_contact_gap,
                                   tune_newton_contacts)
@@ -155,16 +155,7 @@ def before_reset(pad_links, cell: str = "") -> None:
 
 
 def after_reset(tuning: NewtonTuning) -> None:
-    """Write ``tuning`` on the built solver: equality rows, geom contacts, gripper pads, then the detection gap.
-
-    The impedance rows exist only in MuJoCo-Warp; on a registry solver only the detection gap is written."""
-    solver = solvers.active()
-    if solver is not None:
-        if tuning.log:
-            print(f"newton: solver has no MuJoCo-Warp model ({solver.SOLVER_NAME}): impedance / pad tuning not "
-                  "applicable", flush=True)
-        set_newton_contact_gap()
-        return
+    "Write ``tuning`` on the built solver: equality rows, geom contacts, gripper pads, then the detection gap."
     if tuning.eq_timeconst is not None:
         values = set_mjwarp_model_rows(eq_solref=(tuning.eq_timeconst, 1.0)).get("eq_solref")
         if tuning.log and values is not None:

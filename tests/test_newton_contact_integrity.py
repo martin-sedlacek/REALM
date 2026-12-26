@@ -40,7 +40,7 @@ def main():
     def monitor(env, plan):
         import torch
 
-        step = env.h.sim.step
+        step = env.handles.sim.step
         initial = {}
         ticks = [0]
 
@@ -48,11 +48,11 @@ def main():
             result = step(*a, **k)
             torch.cuda.synchronize()  # observe completed Warp and Torch streams
             ticks[0] += 1
-            for e, objects in enumerate(env.h.env_objects):
+            for e, objects in enumerate(env.handles.env_objects):
                 for name, obj in objects.items():
-                    if not getattr(obj, "has_view", True) or obj.key not in env.h.objects:
+                    if not getattr(obj, "has_view", True) or obj.key not in env.handles.objects:
                         continue
-                    asset = env.h.objects[obj.key]
+                    asset = env.handles.objects[obj.key]
                     pos = asset.data.root_pose_w.torch[obj.inst]
                     vel = asset.data.root_lin_vel_w.torch[obj.inst]
                     key = (e, name)
@@ -69,7 +69,7 @@ def main():
                         record["first_bad_physics_step"] = ticks[0]
             return result
 
-        env.h.sim.step = traced
+        env.handles.sim.step = traced
 
     def emit():
         args.out.parent.mkdir(parents=True, exist_ok=True)

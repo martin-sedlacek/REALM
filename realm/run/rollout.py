@@ -10,13 +10,12 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from realm.config.shared import CONTROL_DT, DRAWER_TASK_TYPES, DROID_SUITE, PLACEMENT_TASK_TYPES
+from realm.config.shared import CONTROL_DT, DRAWER_TASK_TYPES, DROID_SUITE, FALLBACK_IMAGE_HW, PLACEMENT_TASK_TYPES
 from realm.common.policy_conventions import policy_convention
 from realm.results.metrics import failing_stage, failure_events, motion_fields, result_row
 from realm.run.run_config import CameraSetup  # noqa: F401  (re-exported: droid_env's callers import it from here)
 
 
-FALLBACK_IMAGE_HW = (128, 128)
 #: Arm joints of the DROID Franka; the gripper is a separate column.
 DROID_ARM_DOF = 7
 

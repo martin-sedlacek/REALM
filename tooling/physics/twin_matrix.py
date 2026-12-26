@@ -322,8 +322,6 @@ def run(out, jobid, selected=None, limit=None, kinds=None, tasks=None, seeds=Non
 
 
 def main():
-    from realm.robots import registry
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("prepare", "run", "report"))
     parser.add_argument("--out", type=Path, required=True)
@@ -333,7 +331,7 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--kinds", nargs="+")
     parser.add_argument("--tasks", nargs="+")
-    parser.add_argument("--preset", choices=("newton", "physx", *registry.solver_presets()), default="newton")
+    parser.add_argument("--preset", choices=("newton", "physx"), default="newton")
     parser.add_argument("--plans", type=Path, help="prepare: take the plans saved under this matrix output")
     parser.add_argument("--shard", help="run: K/N, this worker's share of the ready cells")
     parser.add_argument("--spawn-drop-m", type=float,

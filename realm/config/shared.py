@@ -47,6 +47,8 @@ DEFAULT_RESET_JOINTPOS = np.array([0, -1 / 5 * np.pi, 0, -4 / 5 * np.pi, 0, 3 / 
 DROID_BASE_HEIGHT = 0.863891
 #: Renders before the warm-up steps (1.x value); every DROID wave uses it.
 WARMUP_RENDERS = 30
+#: Default image size when a run builds no cameras (--no_render) and the plan has no camera spec.
+FALLBACK_IMAGE_HW = (128, 128)
 #: Reset settle (s), both engines: the plan's poses and the arm's start pose held this long before the warm-up.
 SETTLE_S = 2.0
 #: Reset drop (m): every movable, non-articulated object spawns this far above its planned rest and falls onto it
@@ -209,28 +211,10 @@ JOINT_STAGE_THRESHOLDS = {
 }
 #: REACH counts touch only: a finger near an articulated body's centre says nothing about its handle.
 REACH_BY_TOUCH_TASK_TYPES = DRAWER_TASK_TYPES
-#: Task types TOUCH_AND_MOVE_JOINT is defined for: the drawers by direction, these either way.
-EITHER_WAY_JOINT_TASK_TYPES = ("turn_faucet",)
-JOINT_MOVE_TASK_TYPES = DRAWER_TASK_TYPES + EITHER_WAY_JOINT_TASK_TYPES
-#: MOVE_JOINT_* (turn_faucet): openness moved either way by more than this fraction of the range.
-MOVE_JOINT_THRESHOLDS = {
-    "MOVE_JOINT_SMALL": OPEN_JOINT_SMALL,
-    "MOVE_JOINT_LARGE": OPEN_JOINT_LARGE,
-    "MOVE_JOINT_FULL": OPEN_JOINT_FULL,
-}
-#: POUR: the held main object's z axis tilted more than this (deg) from world up, its centre over the target's.
-POUR_MIN_TILT_DEG = 90.0
 
 # ------------------------------------------------------------------------------------------------
 # Placement scoring: the thresholds PLACE_INTO / PLACE_ONTO read and the options a spec's `rubric:` block selects.
 # ------------------------------------------------------------------------------------------------
-#: Stricter containment (`rubric.place_check`: `inside`, `seated_strict`) so an object balanced on a rim fails: the
-#: AABB centre at least this far inside the target's xy walls (m) ...
-CONTAINER_WALL_MARGIN = 0.01
-#: ... the object's bottom no more than this below the target's AABB bottom (m) ...
-CONTAINER_FLOOR_TOL = 0.01
-#: ... and its centre (`inside`) or bottom (`seated_strict`) this far below the target's top (m; `rubric.rim_margin`).
-CONTAINER_RIM_MARGIN = 0.02
 #: Upright: the body z axis within this many degrees of world up (a placement target's rest frame).
 UPRIGHT_MAX_TILT_DEG = 20.0
 #: Support: the main object's lowest point within this fraction of its height of the target's surface ...

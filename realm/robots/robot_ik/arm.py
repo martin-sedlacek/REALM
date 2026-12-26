@@ -15,7 +15,7 @@ MODEL_PATH = Path(__file__).resolve().parent / "franka" / "panda.xml"
 #: The effector prefixes derive from it (``franka_arm_joint``, ``franka_twist``).
 ARM_NAME = "franka"
 #: The site the Cartesian commands act on (the Franka Hand's origin, on the flange) and the arm's base.
-WRIST_SITE, BASE_SITE = "wrist_site", "base_site"
+WRIST_SITE = "wrist_site"
 
 
 class FrankaArm(robot_arm.RobotArm):
@@ -27,7 +27,6 @@ class FrankaArm(robot_arm.RobotArm):
         self._joints = self._mjcf_root.find_all("joint")
         self._actuators = self._mjcf_root.find_all("actuator")
         self._wrist_site = self._mjcf_root.find("site", WRIST_SITE)
-        self._base_site = self._mjcf_root.find("site", BASE_SITE)
         if len(self._joints) != 7 or len(self._actuators) != 7 or self._wrist_site is None:
             raise ValueError(f"{model_path}: expected 7 joints, 7 actuators and a {WRIST_SITE!r} site")
 
@@ -50,10 +49,6 @@ class FrankaArm(robot_arm.RobotArm):
     @property
     def wrist_site(self):
         return self._wrist_site
-
-    @property
-    def base_site(self):
-        return self._base_site
 
     def set_joint_angles(self, physics: mjcf.Physics, joint_angles: np.ndarray) -> None:
         physics.bind(self._joints).qpos[:] = joint_angles
