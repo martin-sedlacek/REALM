@@ -14,10 +14,10 @@ import torch
 
 from realm.assets.shipped import engine_plan
 from realm.assets.twin_assets import require_current_twin_assets
-from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, SETTLE_S, WARMUP_RENDERS,
+from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, FALLBACK_IMAGE_HW, SETTLE_S, WARMUP_RENDERS,
                                  settle_steps)
 from realm.environments.availability import require_droid_plan_execution
-from realm.environments.env_logic import FALLBACK_IMAGE_HW, DroidWaveLogic, contact_columns, own_columns
+from realm.environments.env_logic import DroidWaveLogic, contact_columns, own_columns
 from realm.environments.spec import Observation, ScenePlan
 from realm.common.performance import Timings
 from realm.robots.droid_franka import DroidFranka

@@ -142,7 +142,7 @@ def _positions(state):
 
 def stage_rows(stages, state) -> list:
     """One row per stage of the ladder: the predicate evaluated on the reset state, with its margin."""
-    from realm.config.shared import (CONTAINER_WALL_MARGIN, DRAWER_TASK_TYPES, FINGER_CLOSURE_EPS,
+    from realm.config.shared import (DRAWER_TASK_TYPES, FINGER_CLOSURE_EPS,
                                      FINGER_CLOSURE_FACTOR, INSIDE_XY_SHRINK, JOINT_MOVE_THRESHOLD,
                                      JOINT_STAGE_THRESHOLDS, MOVE_CLOSE_DISTANCE, ON_TOP_Z_TOL,
                                      REACH_BY_TOUCH_TASK_TYPES, REACH_DISTANCE, ROTATED_THRESHOLD,
@@ -193,8 +193,7 @@ def stage_rows(stages, state) -> list:
                 on = _conjunction(on_top_terms(mo_lower, centre, t_lower, t_upper, ON_TOP_Z_TOL))
                 inside = _conjunction(inside_terms(mo_lower, centre, t_lower, t_upper, INSIDE_XY_SHRINK))
                 margin, binding = min(on, inside)
-            rows.append(_row(stage, "plan", margin, "on top of or inside the target box, released", binding,
-                             f"wall margin {CONTAINER_WALL_MARGIN} m applies only under place_check: on"))
+            rows.append(_row(stage, "plan", margin, "on top of or inside the target box, released", binding))
         elif stage == "TOUCH_AND_MOVE_JOINT" and state["task_type"] in DRAWER_TASK_TYPES:
             # the reference openness is the planned one (construction): the delta at the episode start is zero
             moved = "opened_by" if state["task_type"] == "open_drawer" else "closed_by"

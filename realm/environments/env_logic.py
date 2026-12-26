@@ -18,8 +18,6 @@ from realm.environments.ladder import load_task_progressions
 from realm.common.geometry import POSE_QUAT_MIN_NORM, usable_poses, world_to_robot  # noqa: F401  (re-exported)
 from realm.sim.divergence import Watch
 
-#: Default image size when a run builds no cameras (--no_render) and the plan has no camera spec.
-FALLBACK_IMAGE_HW = (128, 128)
 #: EE command re-solve rate (Hz); 1.x value (OmniGibson's physics rate).
 EE_RESOLVE_HZ = 120
 #: The pose (position, xyzw) a faulted env's poses are replaced with for the conversion; that env ends on this step.
