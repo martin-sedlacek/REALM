@@ -81,6 +81,10 @@ class Env:
         return self.reader.built_plan
 
     @property
+    def preset(self):
+        return self.reader.preset
+
+    @property
     def definition(self):
         return self.reader.definition
 
