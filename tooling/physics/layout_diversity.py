@@ -146,6 +146,8 @@ def flags(results, min_translation=0.01, min_rotation=5.0) -> list:
 
 
 def main():
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--robots", nargs="+")
@@ -155,14 +157,12 @@ def main():
     args = parser.parse_args()
     results = run(args.robots, args.repeats, args.seed, args.jobs)
     flagged = flags(results)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(dict(results=results, flags=flagged), indent=1) + "\n")
     text = markdown(results)
     counts = defaultdict(int)
     for r in results:
         counts[r["status"]] += 1
     text += f"\n{dict(counts)}; flagged (repeated layout or main pose, or a pair < 1 cm and < 5 deg): {len(flagged)}\n"
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, dict(results=results, flags=flagged), text)
     print(text)
 
 

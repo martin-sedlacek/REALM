@@ -44,6 +44,13 @@ def write_json(path, value, indent=2, newline=True, **dump_options) -> None:
     temporary.replace(path)
 
 
+def write_report(out, payload, text: str, **dump_options) -> None:
+    """A host audit's ``<out>.json`` (``payload``) and ``<out>.md`` (``text``)."""
+    out = Path(out)
+    write_json(out.with_suffix(".json"), payload, indent=1, **dump_options)
+    out.with_suffix(".md").write_text(text)
+
+
 def checkout_dirty() -> bool:
     """Whether tracked files differ from HEAD: GPU evidence needs an immutable source identity."""
     status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True)

@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from functools import lru_cache
-import json
 from pathlib import Path
 
 import numpy as np
@@ -305,6 +304,8 @@ def markdown(results) -> str:
 
 
 def main(argv=None):
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="output stem: <out>.json, <out>.md")
     parser.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
@@ -312,11 +313,8 @@ def main(argv=None):
     parser.add_argument("--jobs", type=int, default=8)
     args = parser.parse_args(argv)
     results = run([(*c, args.repeats) for c in cells(args.seeds)], args.jobs)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(dict(cells=results, merged=_merge(results)), indent=1,
-                                                         default=float) + "\n")
     text = markdown(results)
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, dict(cells=results, merged=_merge(results)), text, default=float)
     print(text)
     ok = [r for r in results if r["status"] == "ok"]
     bad = sum(r["violations"] + len(r["layout_moves"]) for r in ok) + sum(r["credited"] > 0 for r in ok)

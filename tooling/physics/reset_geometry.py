@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-import json
 from pathlib import Path
 
 import numpy as np
@@ -408,6 +407,8 @@ def markdown(results) -> str:
 
 
 def main(argv=None):
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--suites", nargs="+", default=["twin"], choices=["twin"])
@@ -421,12 +422,10 @@ def main(argv=None):
     from realm.results.realm_logging import registry_sha256
 
     results = run(cells(args.suites, args.robots, args.tasks, args.kinds, args.seeds, args.repeats), args.jobs)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     payload = dict(registry_sha256=registry_sha256(), tolerance_m=TOLERANCE_M, exceptions=EXCEPTIONS,
                    summary=summary(results), cells=results)
-    args.out.with_suffix(".json").write_text(json.dumps(payload, indent=1, default=float) + "\n")
     text = markdown(results)
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, payload, text, default=float)
     print(text.split("\n## ")[0])
     violating = sum(r.get("violations", 0) + r.get("delivered_violations", 0) for r in results)
     errors = sum(r["status"] == "error" for r in results)

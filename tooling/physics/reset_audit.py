@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-import json
 from pathlib import Path
 
 import numpy as np
@@ -299,6 +298,8 @@ def markdown(summary, results) -> str:
 
 
 def main():
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="output stem: <out>.json, <out>.md")
     parser.add_argument("--robots", nargs="+")
@@ -307,11 +308,8 @@ def main():
     args = parser.parse_args()
     results = run(universe(args.robots, args.seeds), args.jobs)
     summary = summarise(results)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.with_suffix(".json").write_text(json.dumps(dict(results=results, summary=summary), indent=1,
-                                                         default=float) + "\n")
     text = markdown(summary, results)
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, dict(results=results, summary=summary), text, default=float)
     print(text)
 
 
