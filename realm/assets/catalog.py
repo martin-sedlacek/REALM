@@ -19,7 +19,7 @@ import yaml
 
 from realm.config.io import load_yaml
 from realm.config.shared import DISTRACTOR_MAX_DIM, RECEIVER_MAX_DIM
-from realm.common.paths import SIMREADY_SUBDIR, Paths, asset_root_of
+from realm.common.paths import REPO_ROOT, SIMREADY_SUBDIR, Paths, asset_root_of
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ REPO_ID = "nvidia/simready-assets"
 LICENSE = "CC-BY-4.0"
 SCHEMA_VERSION = 1
 
-_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+_REPO_ROOT = str(REPO_ROOT)
 DEFAULT_CATALOG_PATH = os.path.join(_REPO_ROOT, "realm", "config", "objects", "simready_catalog.yaml")
 
 # `distractor` / `receiver` tags only where the planner's rescale to DISTRACTOR_MAX_DIM / RECEIVER_MAX_DIM
