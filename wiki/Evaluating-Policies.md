@@ -86,6 +86,33 @@ Pass `--resume` with the same `--run_id`, `--seed`, `--repeats`, and `--num_envs
 regenerates the deterministic plan stream, skips committed episodes, and restarts any interrupted
 wave cleanly from its rollout start.
 
+### Full-benchmark runs
+
+The paper's budget is 25 rollouts of 800 steps per cell. A full DROID sweep is the 10 tasks x 17 settings minus the
+refused cells ([refused cells](Tasks-and-Perturbations.md#refused-cells)). Run it as one job per cell, each with its
+own run directory:
+
+```sh
+for task in $(seq 0 9); do for setting in $(seq 0 16); do
+  python -u examples/04_vector_evaluate.py --viz none --task_id $task --perturbation_id $setting \
+    --num_envs 8 --repeats 25 --max_steps 800 --model_type openpi --model_name pi05 --port 8000 \
+    --experiment_name sweep --run_id t${task}_s${setting} --log_dir /logs
+done; done
+```
+
+A refused cell exits at once with its reason. The success rate does not depend on `--num_envs`; per-rollout
+trajectories can ([Reproducibility](Reproducibility.md#wave-composition-on-physx)).
+
+### Cluster jobs
+
+Run one cell per job through `scripts/run_apptainer.sh`, with a policy server the job can reach:
+
+- Give every job its own real-disk `REALM_TMP_DIR` and, when two jobs share a node, its own server port.
+- Keep the V-BG cells of a sweep together: a cold room compiles its materials for about 15 minutes before its first
+  frame ([render caches](Containers.md#render-caches)).
+- Do not trust the exit code: Isaac Sim can exit 0 after an exception and crash at teardown after a clean run.
+  Check the run with `python -m realm check-run <run dir>`.
+
 ### Python API (`examples/01_pi0_eval.py`)
 
 To call the evaluator from Python without the CLI wrapper, resolve a preset, open the simulator

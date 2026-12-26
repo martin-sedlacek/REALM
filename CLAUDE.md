@@ -17,7 +17,7 @@ asset fetching, Streamlit viewer) run via `uv`.
 ## Benchmark Reproducibility Rule
 
 **Do not silently move benchmark numbers.**
-- Deterministic planning consumes a single seeded RNG stream (`realm/environments/seeding.py`) using
+- Deterministic planning consumes a single seeded RNG stream (`realm/environments/planner.py`) using
   CPU-independent math (`realm/common/plan_math.py`). Reordering or removing random draws shifts
   downstream scenes; `tests/test_plan_golden.py` and `tests/test_host_arithmetic.py` guard this.
 - Changes that intentionally alter plans, physics, or scoring require explicit review and a
