@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 
-from realm.config.engine import RenderSettings, full_res_or_env
+from realm.config.engine import RES_2X, RenderSettings, full_res_or_env
 from realm.common.performance import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
 from realm.results.realm_logging import ffmpeg_executable
@@ -66,6 +66,9 @@ FLAGS = [
     (("--full-res",), dict(action=argparse.BooleanOptionalAction, default=None, help="render cameras at their "
                            "calibrated native resolution instead of the fixed small observation presets (default: on "
                            "when REALM_FULL_RES=1 is exported)")),
+    (("--res-2x",), dict(dest="full_res", action="store_const", const=RES_2X, help="render cameras at twice the "
+                         "default width and height, 640x360 (or export REALM_FULL_RES=2x); the last of --res-2x, "
+                         "--full-res and --no-full-res counts")),
     (("--no_record",), dict(action="store_true", help="Do not record rollout videos")),
     (("--no_render",), dict(action="store_true", help="Build no cameras; observation images are zeros")),
     (("--depth",), dict(action="store_true", help="Also render ground-truth depth (Observation.depth, metres)")),

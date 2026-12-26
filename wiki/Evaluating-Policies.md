@@ -31,7 +31,8 @@ At every policy query step, the environment produces a batched `Observation`
 | `masks` / `mask_labels` | dict or `None` | Ground-truth segmentation masks; enabled with `--segmentation` |
 
 - **Camera resolution:** By default, DROID's 1280×720 calibrated cameras render at **320×180** for speed.
-  Pass `--full-res` (or export `REALM_FULL_RES=1`) to render at native 1280×720.
+  Pass `--full-res` (or export `REALM_FULL_RES=1`) to render at native 1280×720, or
+  `--res-2x` (`REALM_FULL_RES=2x`) for 640×360.
 - **Coordinate frame:** Env frame is metres, Z-up; quaternions are `xyzw`.
 - **Action space:** Determined by `--control` (`joint`, `ee_absolute`, or `ee_delta`); see
   [Control modes](Control-Modes.md).

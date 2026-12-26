@@ -207,7 +207,7 @@ def _resolve_extrinsic(key_or_pose, extrinsics: dict) -> tuple[list, list, str]:
     return list(extrinsics[key_or_pose]["pos"]), list(extrinsics[key_or_pose]["rot"]), str(key_or_pose)
 
 
-def _camera_size(cfg: dict, full_res: bool) -> dict:
+def _camera_size(cfg: dict, full_res: bool | str) -> dict:
     """``{width, height}`` a camera renders at: the observation size (FOV kept)."""
     from realm.sim.camera_rules import observation_size
 
@@ -220,7 +220,7 @@ def _clipping_range(cfg: dict) -> list:
 
 
 def build_cameras(task_cfg: dict, cameras_cfg: dict, extrinsics: dict, robot: RobotSpec,
-                  robot_settings: dict, multi_view: bool, full_res: bool) -> list[CameraSpec]:
+                  robot_settings: dict, multi_view: bool, full_res: bool | str) -> list[CameraSpec]:
     """external_0 (+ external_1 with multi_view) and the wrist camera, at the observation sizes."""
     ext = cameras_cfg["external"]
     task_cams = task_cfg.get("camera_extrinsics") or {}
@@ -378,7 +378,7 @@ class PlanRequest:
     pose_workspace: Optional[dict] = None
     view_rig: Optional[dict] = None
     robot_occupancy: Optional[list] = None
-    full_res: bool = False
+    full_res: bool | str = False
 
 
 def build_plan(task_cfg_path, perturbation=None, num_envs=None, rng=None, **options) -> ScenePlan:

@@ -50,6 +50,7 @@ query steps (once per action chunk) and recorded video frames, rather than every
 | --- | --- | --- |
 | `--rendering_mode` | `rt` | Render quality: `rt` (ray-traced), `pt` (path-traced), `r` (fast raster), `quality` (GI/reflections/AO), `fast` (`quality` with GI/reflections/AO/translucency off on Kit RTX) |
 | `--full-res` / `--no-full-res` | off (`REALM_FULL_RES`) | Render cameras at native 1280×720 instead of 320×180 |
+| `--res-2x` | off (`REALM_FULL_RES=2x`) | Render cameras at 640×360, twice the default in each direction |
 | `--multi-view` | off | Enable the second external camera (`external_1`) |
 | `--depth` / `--segmentation` | off | Also render ground-truth depth [m] or object masks (not written to disk) |
 | `--render_on_demand` / `--no-render_on_demand` | on | Toggle render-on-demand; `--no-render_on_demand` renders every control step |
@@ -81,7 +82,7 @@ in [Docker and Apptainer](Containers.md#variables). Runtime variables read by RE
 | --- | --- |
 | `REALM_ASSET_ROOT` | Path to downloaded assets (inside containers: `/data/realm_assets`) |
 | `REALM_NUCLEUS_DIR` | Local Nucleus mirror for offline nodes (set automatically by container entrypoints when present) |
-| `REALM_FULL_RES` | Set to `1` to enable `--full-res` by default |
+| `REALM_FULL_RES` | Set to `1` to enable `--full-res` by default, or to `2x` for `--res-2x` |
 | `REALM_COLLIDER_CACHE` | Override Newton's CoACD collider cache directory (default `~/.cache/realm/colliders`) |
 | `REALM_COLLIDER_COACD_WORKERS` | Worker count for cold CoACD decomposition |
 | `REALM_LOGS` | Default log root for the Streamlit dashboard (`tooling/realm_viewer/dashboard.py`) |

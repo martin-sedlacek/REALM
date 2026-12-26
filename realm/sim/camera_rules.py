@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from realm.config.engine import RES_2X
 from realm.environments.ladder import BLANK_FRAMES_S
 from realm.environments.perturbations.v_aug import augment_frames
 from realm.environments.spec import CameraSpec
@@ -20,10 +21,14 @@ OBSERVATION_SIZES = {
 }
 
 
-def observation_size(width: int, height: int, full_res: bool) -> tuple[int, int]:
-    """Fixed sensor resolution, or the native one with ``full_res``; unknown sizes kept (pixel sampling only)."""
+def observation_size(width: int, height: int, full_res: bool | str) -> tuple[int, int]:
+    """Fixed sensor resolution, twice it with ``full_res`` ``"2x"``, or the native one with True; unknown sizes kept
+    (pixel sampling only)."""
     native = (int(width), int(height))
-    return native if full_res else OBSERVATION_SIZES.get(native, native)
+    if native not in OBSERVATION_SIZES or (full_res and full_res != RES_2X):
+        return native
+    small = OBSERVATION_SIZES[native]
+    return (2 * small[0], 2 * small[1]) if full_res else small
 
 
 def to_uint8(images: np.ndarray) -> np.ndarray:

@@ -136,19 +136,25 @@ class RenderSettings:
     def from_env(cls, env: Optional[Mapping[str, str]] = None) -> RenderSettings:
         "The settings of ``env`` (default ``os.environ``); ``REALM_RENDER_SCALE`` is refused."
         if REMOVED_RENDER_SCALE in (os.environ if env is None else env):
-            raise ValueError("REALM_RENDER_SCALE was removed; use the fixed defaults or --full-res")
+            raise ValueError("REALM_RENDER_SCALE was removed; use the fixed defaults, --res-2x or --full-res")
         return _from_env(cls, env)
 
 
-#: ``--full-res`` for a caller of ``evaluate()`` that passes no ``full_res`` (exported as ``1``).
+#: ``--full-res`` / ``--res-2x`` for a caller of ``evaluate()`` that passes no ``full_res`` (exported as ``1`` / ``2x``).
 FULL_RES_VARIABLE = "REALM_FULL_RES"
+#: ``full_res`` value of ``--res-2x``: cameras at twice the default width and height.
+RES_2X = "2x"
 
 
-def full_res_or_env(full_res: Optional[bool], env: Optional[Mapping[str, str]] = None) -> bool:
-    "``full_res`` when given, else whether ``REALM_FULL_RES`` is ``1`` in ``env`` (default ``os.environ``)."
-    if full_res is not None:
-        return bool(full_res)
-    return (os.environ if env is None else env).get(FULL_RES_VARIABLE) == "1"
+def full_res_or_env(full_res: bool | str | None, env: Optional[Mapping[str, str]] = None) -> bool | str:
+    """The camera size setting: False (small default), ``"2x"`` or True (native). ``full_res`` when given, else
+    ``REALM_FULL_RES`` in ``env`` (default ``os.environ``): ``1`` is True, ``2x`` is ``"2x"``, the rest False."""
+    if full_res is None:
+        exported = (os.environ if env is None else env).get(FULL_RES_VARIABLE)
+        return RES_2X if exported == RES_2X else exported == "1"
+    if isinstance(full_res, str) and full_res != RES_2X:
+        raise ValueError(f"full_res must be True, False or {RES_2X!r}, got {full_res!r}")
+    return full_res if full_res == RES_2X else bool(full_res)
 
 
 def _collider_rules(raw: str) -> str:

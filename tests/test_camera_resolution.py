@@ -13,6 +13,16 @@ from realm.sim.camera_rules import observation_size
 def test_fixed_sizes_and_native_override(native, small):
     assert observation_size(*native, False) == small
     assert observation_size(*native, True) == native
+    assert observation_size(*native, "2x") == (2 * small[0], 2 * small[1])
+    assert observation_size(640, 480, "2x") == (640, 480)  # unknown sizes are kept
+
+
+def test_the_camera_size_setting_takes_three_values():
+    for given in (True, False, "2x"):
+        assert full_res_or_env(given, {"REALM_FULL_RES": "1"}) is given
+    assert full_res_or_env(None, {"REALM_FULL_RES": "2x"}) == "2x"
+    with pytest.raises(ValueError, match="full_res must be"):
+        full_res_or_env("4x")
 
 
 def test_relative_scaling_is_refused(monkeypatch):
@@ -65,9 +75,18 @@ def test_droid_full_resolution_preserves_other_plan_fields(monkeypatch):
     assert small == native
 
 
+def test_droid_2x_cameras_are_twice_the_default(monkeypatch):
+    from tests.test_planner import plan
+
+    monkeypatch.delenv("REALM_RENDER_SCALE", raising=False)
+    cameras = plan("rotate_mug", multi_view=True, full_res="2x").env_specs[0].cameras
+    assert len(cameras) == 3 and {(c.width, c.height) for c in cameras} == {(640, 360)}
+
+
 @pytest.mark.parametrize("exported, given, expected", [
     ("1", None, True), ("0", None, False), (None, None, False), ("yes", None, False),
-    ("1", False, False), ("0", True, True), (None, True, True)])
+    ("1", False, False), ("0", True, True), (None, True, True),
+    ("2x", None, "2x"), ("1", "2x", "2x"), ("2x", True, True)])
 def test_evaluate_takes_full_resolution_from_the_argument_or_an_exported_variable(monkeypatch, exported, given,
                                                                                 expected):
     """evaluate(): an exported REALM_FULL_RES=1 counts when no full_res is given; a given one wins."""
@@ -85,7 +104,8 @@ def test_evaluate_takes_full_resolution_from_the_argument_or_an_exported_variabl
 
 
 @pytest.mark.parametrize("exported, flag, expected", [
-    ("1", [], True), ("0", [], False), ("1", ["--no-full-res"], False), ("0", ["--full-res"], True)])
+    ("1", [], True), ("0", [], False), ("1", ["--no-full-res"], False), ("0", ["--full-res"], True),
+    ("0", ["--res-2x"], "2x"), ("2x", [], "2x"), ("2x", ["--no-full-res"], False)])
 def test_the_cli_flag_wins_and_an_exported_variable_counts_without_one(monkeypatch, exported, flag, expected):
     """--full-res / --no-full-res travel as an argument and win; without either an exported REALM_FULL_RES=1 counts,
     as for evaluate(). The CLI writes no variable."""
@@ -112,5 +132,5 @@ def test_the_cli_flag_wins_and_an_exported_variable_counts_without_one(monkeypat
     monkeypatch.setattr(cli, "ffmpeg_executable", lambda: "ffmpeg")  # a recording run; this host may have none
     cli.run_evaluation_cli()
     assert calls[0] == ("launch", expected) and calls[1][0] == "evaluate"
-    assert full_res_or_env(calls[1][1]) is expected
+    assert full_res_or_env(calls[1][1]) == expected
     assert os.environ["REALM_FULL_RES"] == exported

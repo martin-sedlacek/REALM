@@ -33,7 +33,7 @@ is 1234, `--max_steps` 500 and `--horizon` (actions executed per policy query) 8
 | `smoke` | Newton, Warp rasterizer | Plumbing tests only; its images are not representative |
 
 `--physics` and `--renderer` override one half of a preset. Keep results from different presets, control modes,
-backgrounds or camera sizes (`--full-res`) apart: they are different conditions.
+backgrounds or camera sizes (`--res-2x`, `--full-res`) apart: they are different conditions.
 
 ## Policy adapters
 

@@ -65,14 +65,14 @@ class PolicyConfig:
 
 @dataclass(frozen=True)
 class RenderConfig:
-    """When and how the cameras render (realm/sim/render_schedule.py); ``full_res`` None: ``REALM_FULL_RES == "1"``.
+    """When and how the cameras render (realm/sim/render_schedule.py); ``full_res`` None: ``REALM_FULL_RES``.
 ``video_every`` None: film every observation the policy is shown (``max_render_interval`` bounds the blind steps);
 N: film every N-th control step at a fixed cadence, the video at control rate / N."""
 
     render_on_demand: bool = True
     n_pre_obs_renders: int = 2
     max_render_interval: int = 8
-    full_res: Optional[bool] = None
+    full_res: bool | str | None = None
     video_every: Optional[int] = None
 
     def __post_init__(self):

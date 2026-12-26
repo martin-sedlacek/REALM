@@ -34,7 +34,7 @@ for common runtime failures. Container and cache issues are in
 | Policy connection timeout or `Errno 98: address already in use` | Verify server host/port and ensure concurrent jobs on one node use distinct ports |
 | `Number of Newton contacts (N) exceeded MJWarp limit (M)` or `nefc overflow` | Contacts were dropped on that step; inspect `ncon_overflow_substeps` in the CSV ([Result columns](Result-Columns.md)) |
 | Rollout stage is `PHYSICS_NAN`, `PHYSICS_DIVERGED`, or `BLANK_FRAMES` | A simulator fault ended the rollout; it is excluded from `binary_SR`/`task_progression` and counted under `sim_faults` in `summary.json` ([Result columns](Result-Columns.md#summary-and-simulator-faults)) |
-| `--perf NAME was removed` or `REALM_RENDER_SCALE was removed` | Drop the retired flag; use `--full-res` for native camera sizes ([CLI, engines, and presets](CLI-and-Engines.md)) |
+| `--perf NAME was removed` or `REALM_RENDER_SCALE was removed` | Drop the retired flag; use `--res-2x` or `--full-res` for larger cameras ([CLI, engines, and presets](CLI-and-Engines.md)) |
 | Asset download HTTP 429 | Export a Hugging Face token as `HF_TOKEN` and rerun the fetch |
 | Old image or data paths | Rebuild the 1.5 image from `.docker/realm.def` / `.docker/realm.Dockerfile` and ensure `$REALM_DATA_PATH` contains `realm_assets/`; 1.x assets do not work |
 | Short-run throughput looks poor | Scene build dominates short runs; benchmark across multiple waves per process |
