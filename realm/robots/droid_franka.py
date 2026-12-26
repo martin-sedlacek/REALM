@@ -134,16 +134,9 @@ class DroidFranka:
     def warmup_actions(self, hold_q) -> list:
         """The warm-up's commands: per step the hold command (EE: the pose after the settle; joint: ``hold_q``'s arm),
         gripper closed, then open (the definition's ``warmup_gripper``, REALM: +1 open, -1 closed)."""
-        ee_cmd = self._warmup_ee_cmd()
-        actions = []
-        for t in range(self.warmup_steps):
-            gripper = self.definition.warmup_gripper(t)
-            if self.ee_control:
-                base = ee_cmd
-            else:
-                base = hold_q[:, self.h.arm_joint_ids].cpu().numpy()
-            actions.append(np.concatenate([base, np.full((self.num_envs, 1), gripper)], axis=1))
-        return actions
+        base = self._warmup_ee_cmd() if self.ee_control else hold_q[:, self.h.arm_joint_ids].cpu().numpy()
+        return [np.concatenate([base, np.full((self.num_envs, 1), self.definition.warmup_gripper(t))], axis=1)
+                for t in range(self.warmup_steps)]
 
     def close(self):
         if self._ee is not None:
@@ -155,8 +148,6 @@ class DroidFranka:
         self._ee_command = None
 
     def _warmup_ee_cmd(self):
-        if not self.ee_control:
-            return None
         if self.control == "ee_delta":
             return np.zeros((self.num_envs, 6))
         pos, quat = self._ee_pose()
