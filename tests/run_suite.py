@@ -218,6 +218,21 @@ SUITE = {
         "rollout units: second-camera selection, gripper binarisation, RenderSchedule."),
     "test_perturbation_task_types": _pytest("tests/test_perturbation_task_types.py",
                                             "SB-VRB matrix / verb tables agree with the configs."),
+    "test_task_type_literals": _script_local(
+        "tests/test_task_type_literals.py",
+        "every task_type the code compares against (literal or named constant) is declared by a task config."),
+    "test_env_private_reads": _pytest("tests/test_env_private_reads.py",
+                                      "every env._name read in tooling/, tests/, packages/, scripts/ and examples/ names "
+                                      "something the env classes define."),
+    "test_droid_replay": _pytest("tests/test_droid_replay.py",
+                                 "arm replay / sys-id host logic: export, commands, lag, loss, split, settings YAML."),
+    "test_ovrtx_caches": _pytest("tests/test_ovrtx_caches.py",
+                                 "OVRTX shader / datastore caches land on the Kit cache bind before renderer init."),
+    "test_newton_slots": _pytest("tests/test_newton_slots.py",
+                                 "Newton waves with per-env object variants: slot entities give every world the same bodies."),
+    "test_container_launchers": _pytest("tests/test_container_launchers.py",
+                                        "run_docker.sh / run_apptainer.sh with stubbed runtimes: collider and Kit/OVRTX "
+                                        "caches are bound where the code expects them."),
     "test_task_progression_rubrics": _script_local(
         "tests/test_task_progression_rubrics.py",
         "rubric stages vs success_conditions."),
