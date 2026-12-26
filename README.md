@@ -78,30 +78,24 @@ the host tools.
 ```sh
 uv sync --locked
 ./setup.sh --docker                                  # or: ./setup.sh --apptainer --sif-path /path/to/realm.sif
-./setup.sh --assets --data-path /path/to/realm/data  # SimReady catalogue
+./setup.sh --assets --data-path /path/to/realm/data  # objects, rooms, HDRIs, the ten twins
 export REALM_DATA_PATH=/path/to/realm/data
 ./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
   --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
-The DROID robot file is Isaac Sim's Nucleus `franka.usd` (variant `Gripper=Robotiq_2F_85`), used under NVIDIA's
-Isaac Sim asset terms and not redistributed by REALM; `setup.sh --assets` does not download it. On a node with network
-access Isaac Lab opens it from NVIDIA's asset server (`ISAAC_NUCLEUS_DIR`). For offline nodes, fetch it once from a
-node with network access: `scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus`
-mirrors `franka.usd` and every USD, MDL and texture file it references, with a SHA-256 manifest, into
-`$REALM_DATA_PATH/realm_assets/nucleus`. When that manifest is present, the container entrypoint sets
-`REALM_NUCLEUS_DIR` to the mirror and the robot loads from it. Add `--verify-only` to check the mirror: it exits with
-`DROID asset mirror missing or changed: [...]` when it is absent or a file differs. REALM keeps no other copy and runs no
-check before launch, so on an offline node without the mirror the simulator fails to open the remote `franka.usd`
-when it spawns the robot.
+`setup.sh --assets` downloads the object catalogue, rooms and HDRIs and builds the ten twins. The robot model is
+NVIDIA's `franka.usd`, opened from NVIDIA's asset server; offline nodes need a one-time mirror
+([Installation](wiki/Installation.md#the-robot-model-on-offline-nodes)).
 
 [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md).
 `uv run make check` runs the host checks.
 
 ## Documentation
 
-- [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md)
+- [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md),
+  [Running evaluations](wiki/Running-Evaluations.md)
 - [Task catalogue](wiki/Tasks.md), [Scenes and perturbations](wiki/Tasks-and-Perturbations.md),
   [Control modes](wiki/Control-Modes.md), [Result columns](wiki/Result-Columns.md)
 - [Known issues](wiki/Known-Issues.md), [Reproducibility](wiki/Reproducibility.md),

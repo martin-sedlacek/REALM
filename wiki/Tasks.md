@@ -1,7 +1,7 @@
 # Task catalogue
 
 A task succeeds (`binary_SR` = 1) when the last stage of its ladder holds; `task_progression` is the fraction
-of stages reached (How an episode runs).
+of stages reached.
 
 ## Stage ladders
 

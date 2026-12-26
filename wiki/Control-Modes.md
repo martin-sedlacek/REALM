@@ -1,7 +1,7 @@
 # Control modes
 
-This page lists the action each robot takes, DROID's three control modes and the gripper conventions. Rates are in
-Engines and presets; each robot's details are in Robots.
+This page lists DROID's action layouts, its three control modes and the gripper convention. Control runs at 15 Hz
+over 120 Hz physics.
 
 ```sh
 python -u examples/02_evaluate.py ... --control joint          # DROID default
@@ -39,5 +39,5 @@ DreamZero) use the DROID gripper position, 1 = closed, in both state and action,
 
 ## Checks
 
-Controller math is tested on the host without a simulator (`tests/test_droid_controller.py`). Measured alignment against recorded real trajectories is listed per robot in
-Robots; controllers are not retuned for alignment.
+Controller math is tested on the host without a simulator (`tests/test_droid_controller.py`). The arm model and its fit
+to recorded real DROID trajectories are described in the [release notes](Release-Notes.md#robot-model).

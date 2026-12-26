@@ -42,7 +42,7 @@ export REALM_SIF=/path/to/realm.sif
 | `REALM_ASSET_DIR` | both | REALM's own asset directory (object-list sources, rooms, HDRIs); default `$REALM_ASSET_ROOT/realm` when it holds `assets/`, else the checkout's `custom_assets/realm` |
 | `REALM_AUTO_DOWNLOAD` | both | `0` stops a missing V-BG room or HDRI from being fetched on first use (default: fetched) |
 
-All variables, including the simulator knobs, are listed in Environment variables.
+`REALM_FULL_RES=1` renders the cameras at their native resolution (the same as `--full-res`).
 
 ## Rules
 
@@ -56,11 +56,8 @@ All variables, including the simulator knobs, are listed in Environment variable
   job ends:
 
 ```sh
-source scripts/slurm_job_cleanup.sh  # runs in the full repository
-trap realm_job_cleanup EXIT
+trap 'rm -rf "/tmp/$USER-kitcache-$SLURM_JOB_ID" "/tmp/$USER-overlay-$SLURM_JOB_ID"' EXIT
 ```
-
-`scripts/cluster_evals/run_single_eval.sh` (runs in the full repository) does this already. It removes only the current job's directories.
 
 ## Render caches
 

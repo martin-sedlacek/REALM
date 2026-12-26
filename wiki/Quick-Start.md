@@ -75,10 +75,9 @@ On the host:
 REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
 ```
 
-Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts (Results and artifacts).
+Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts.
 
 ## Next
 
-- Evaluating policies: adapters, full-benchmark runs, resume.
-- How an episode runs: what the rollout did, step by step.
-- Cluster runs: one Slurm job per cell.
+[Running evaluations](Running-Evaluations.md): presets, policy adapters, full-benchmark runs, resume, cluster jobs
+and what a run writes.

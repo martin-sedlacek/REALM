@@ -43,16 +43,13 @@ not the public base model.
 DROID planning consumes one seeded `numpy.random.Generator` across ordered waves. All scene randomization occurs before
 execution: objects, placement, scale, physics overrides, cameras, lights and language are journaled.
 
-Reproduce plans with the same source, configuration, candidate ordering and arguments.
-Reordering/removing draws or adding catalogue entries changes later choices and requires
-benchmark review; the G0 plan goldens (`tests/test_plan_golden.py`) catch it on the host. Supported wave modes preserve rollout draw order; structural/global
-settings may require serial waves. Journal execution metadata includes wave topology, so journals
-need not be byte-identical across different wave sizes or devices.
+Reproduce plans with the same source, configuration, candidate ordering and arguments. Reordering or removing
+draws, or adding catalogue entries, changes later choices and needs benchmark review; the plan goldens
+(`tests/test_plan_golden.py`) catch it on the host. A plan does not depend on the wave size; the journal records the
+wave layout, so journals of different wave sizes or devices are not byte-identical.
 
-Resume keeps the seed, repeat count, wave size and local identity unchanged. The engines regenerate
-planning and skip committed episodes, trimming interrupted journal/artifact tails.
-Interrupted simulator and policy state restart. See Logging for manifests and the
-commit boundary; old runs without manifests require fresh cells.
+Resume keeps the seed, repeat count, wave size and source unchanged. It replans, skips committed rollouts and
+trims interrupted tails; interrupted simulator and policy state restart ([Resume](Running-Evaluations.md#resume)).
 
 ### Plans do not depend on the host CPU
 
@@ -78,34 +75,19 @@ Compilation does not establish physical success or instruction grounding.
 
 ### Wave composition on PhysX
 
-- Repeats of one wave are bit-identical over 360 steps.
-- A change confined to one env (env 5 held instead of pressing) left the other envs bit-identical through step 42
-  and changed most of them from step 43, as the press ran away; the difference then grew to radians within a few
-  steps and 5-6 verdicts per wave changed (round one; its raw outputs are lost).
-- The changed env needs no contact: holding env 5 at two poses 5 cm apart (no robot contact in it in either run;
-  tree `acd06d5`, `couple_dz_acd06d5.txt`) changed 13 of the other 15 envs, first at steps 44-55. Their own
-  support contact began at step 32 (the report's env-contact flag) and their gripper passed its stop at step 33,
-  so they stayed bit-identical for 11-22 steps of contact first. The two that never changed (envs 6 and 14)
-  touched their main object from steps 77-78 and were never flagged `PHYSICS_DIVERGED`. 5 of the 15 report rows
-  changed (stage, success, progression or fault).
-- `--deterministic` (PhysX enhanced determinism) does not change this: those runs were bit-identical to the default
-  (`89c1e36`).
+The envs of a wave share one simulator, so a change in one env can reach the others:
 
-- Repeats are bit-identical (control: 0 of 15 other envs changed).
-- Ordinary contact does not couple: in the fingertip-push cell (support contact from step 37, main object from 61,
-  no runaway) holding env 5 5 cm higher, or 0.1 mm higher, changed 0 of the other 15 envs and 0 report rows.
-- The press cell no longer runs away on this tree (no gripper passes its stop), and the same 5 cm change now
-  changes 1 of 15 envs (env 0, 7.7e-6 at step 237) and 0 report rows, against 13 of 15 and 5 rows on `acd06d5`.
-  The coupling measured above came with the press runaway.
-- Newton: not measured. `--deterministic` refused the `rotate_mug` cell (nv 55) at 16 and at 6 envs with the
-  index-range overflow (the requested array was larger at 6 envs than at 16), so equality cannot be tested there.
+- Repeats of one wave are bit-identical, with or without `--deterministic`.
+- Ordinary contact does not couple envs: holding one env 5 cm (or 0.1 mm) higher in a fingertip-push cell changed
+  none of the other 15 envs and no report row.
+- A runaway contact can: when a press drove a gripper past its stop, the same change altered 13 of 15 other envs
+  within a few dozen steps and 5 report rows. On the release tree that press no longer runs away (1 env moved by
+  7.7e-6, no report row changed).
+- Newton: not measured (`--deterministic` is not available for DROID there).
 
-Consequence (kept as the rule; on the current tree only a runaway contact was seen to couple): per-env equality across different wave compositions (`--num_envs`, shards, resume cuts, a built versus a
-rebound scene, a parked env held one way or another) is expected for contact-poor rollouts and is not to be
-demanded of contact-rich ones; compare those by rates with their counting noise. P2's 1-vs-4-env contact probe
-differences (rollouts P2 does not touch: half_apple 918 vs 885, jar 5227 vs 5228) are consistent with this
-(Status, SB-NOUN contact forces); that probe places each main into the fingers, which is not a
-contact-poor state.
+Rule: per-env equality across wave compositions (`--num_envs`, shards, resume cuts, a built versus a reused scene)
+is expected for contact-poor rollouts and not to be demanded of contact-rich ones; compare those by rates with
+their counting noise.
 
 GPU physics/rendering and trained servers can vary across devices, drivers and runs.
 Report statistical performance with the declared repeat budget; separately inspect policy images,

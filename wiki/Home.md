@@ -5,6 +5,7 @@
 - [Docker and Apptainer](Containers.md)
 - [Task catalogue](Tasks.md)
 - [Scenes and perturbations](Tasks-and-Perturbations.md)
+- [Running evaluations](Running-Evaluations.md)
 - [Control modes](Control-Modes.md)
 - [Result columns](Result-Columns.md)
 - [Known issues](Known-Issues.md)
