@@ -161,25 +161,6 @@ def test_sync_profile_synchronizes_around_every_phase_and_records_it(tmp_path):
     assert "sync_profile" in PERF_FLAGS
 
 
-@pytest.mark.parametrize("stop", [None, [.2,.1]])
-def test_vectorized_conveyor_mask_preserves_scalar_contact_and_stop_tests(stop):
-    from realm.common.geometry import conveyor_mask
-
-    rng = np.random.default_rng(14)
-    origins = np.c_[rng.uniform(-10,10,(1024,2)), np.zeros(1024)]
-    centre = rng.uniform(-.4,.4,(1024,3)) + origins
-    centre[:, 2] = .71 + rng.uniform(-.02,.02,1024)
-    boxes = np.stack((centre-.01, centre+.01), axis=1)
-    belt = dict(top=.7, cx=.1, cy=.05, hw=.3, hl=.3, stop=stop, v=np.array([.01,.05]))
-    expected = []
-    for box, origin in zip(boxes, origins):
-        lo, hi = box
-        point = (lo+hi)/2-origin
-        expected.append(abs(lo[2]-.7) < .015 and abs(point[0]-.1) < .3 and abs(point[1]-.05) < .3
-                        and (stop is None or float(np.dot(point[:2]-stop, belt["v"])) < 0))
-    np.testing.assert_array_equal(conveyor_mask(boxes, origins, belt), expected)
-
-
 def test_parallel_chunk_queries_reuse_workers_and_preserve_slot_order():
     from collections import deque
     from threading import Barrier, get_ident

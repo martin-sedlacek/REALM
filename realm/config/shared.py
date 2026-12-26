@@ -4,11 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm.common.policy_conventions import (  # noqa: F401
-    GRIPPER_OPEN_ABOVE_HALF,
-    GRIPPER_OPEN_BELOW_HALF,
-)
-
 COMPATIBILITY_MATRIX = {
     "put": ["pick", "rotate", "stack"],
     "push": [],
@@ -107,7 +102,6 @@ DRAWER_YAW_OFFSET_MIN = [DRAWER_YAW_CLIP_MIN[0], DRAWER_YAW_CLIP_MIN[1], DRAWER_
 DRAWER_YAW_OFFSET_MAX = [DRAWER_YAW_CLIP_MAX[0], DRAWER_YAW_CLIP_MAX[1], DRAWER_YAW_CLIP_MAX[2] - DRAWER_YAW_1X_AUTHORED_RAD]
 TABLETOP_YAW_NOISE_STD = (0, 0, 3.14)
 DEFAULT_BBOX_EXTENT = (0.08, 0.08, 0.08)
-DROP_HEIGHT = 0.1
 VIDEO_TARGET_HEIGHT = 480
 #: The evaluation seed both engines and their CLIs default to (planner stream and simulator RNGs).
 DEFAULT_SEED = 1234
@@ -141,9 +135,6 @@ PLACEMENT_MIN_SEPARATION = 0.05
 PLACEMENT_FALLBACK_SEPARATION = 0.01
 #: Margin kept free along the edges of a support's top when an object overflows the spawn rectangle.
 SUPPORT_EDGE_MARGIN = 0.05
-#: A support turned more than this from the env axes is planned as its own rectangle, not its env-frame bounding box;
-#: at 1 deg a 2 m table's box overshoots by 1.7 cm, inside SUPPORT_EDGE_MARGIN.
-SUPPORT_AXIS_TOLERANCE_DEG = 1.0
 #: Largest bbox dimension of a graspable VSB-NOBJ replacement.
 GRASPABLE_MAX_DIM = 0.15
 #: Fewest out-of-domain candidates for a VSB-NOBJ replacement; a smaller pool is a plan-time error, never widened.

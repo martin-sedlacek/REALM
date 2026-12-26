@@ -12,8 +12,6 @@ OBJECTS = Path(__file__).resolve().parents[1] / "config" / "objects"
 SEMANTICS_PATH = OBJECTS / "simready_semantics.yaml"
 SPLIT_PATH = OBJECTS / "simready_droid_split.yaml"
 IN_DOMAIN, OUT_OF_DOMAIN, UNLISTED = "in_domain", "out_of_domain", "unlisted"
-#: Non-NVIDIA category labels spelled differently from the shipped Wikidata label of the same thing.
-EXTERNAL_LABEL_ALIASES = {"water glass": "drinking glass", "cellulose tape": "adhesive tape"}
 
 
 @lru_cache(maxsize=1)

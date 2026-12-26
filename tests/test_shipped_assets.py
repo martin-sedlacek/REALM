@@ -27,7 +27,7 @@ ROT = Rotation.from_euler("zx", [90, 90], degrees=True).as_matrix().round()
 @pytest.fixture
 def packages(monkeypatch):
     "Every registry stand-in wraps a package: wrapper axes = ROT @ package axes; a non-stand-in stays unknown."
-    monkeypatch.delenv(shipped.SHIPPED_ENV, raising=False)
+    monkeypatch.delenv("REALM_SHIPPED_ASSETS", raising=False)
     extents = {}
 
     def facts(wrapper, root, size=None):
@@ -86,7 +86,7 @@ def test_newton_and_the_off_switch_keep_the_registry_wrappers(packages, monkeypa
     plan = packages(_plan())
     assert shipped.engine_plan(plan, "newton") is plan
     assert (shipped.object_assets("physx"), shipped.object_assets("newton")) == ("shipped", "registry")
-    monkeypatch.setenv(shipped.SHIPPED_ENV, "off")
+    monkeypatch.setenv("REALM_SHIPPED_ASSETS", "off")
     assert shipped.engine_plan(plan, "physx") is plan and shipped.object_assets("physx") == "registry"
 
 
@@ -97,7 +97,7 @@ def test_one_object_follows_engine_plan_on_both_engines_and_the_off_switch(packa
     spawned = shipped.engine_plan(plan, "physx").env_specs[0].objects
     assert [shipped.engine_object(o, "physx") for o in objects] == spawned
     assert all(shipped.engine_object(o, "newton") is o for o in objects)
-    monkeypatch.setenv(shipped.SHIPPED_ENV, "off")
+    monkeypatch.setenv("REALM_SHIPPED_ASSETS", "off")
     assert all(shipped.engine_object(o, "physx") is o for o in objects)
 
 
@@ -109,15 +109,3 @@ def test_a_stand_in_without_a_package_or_with_another_size_is_kept(packages, mon
         dict(token="x.usd", rot=ROT, extent=np.array([9.0, 9.0, 9.0]), origin_offset=[0, 0, 0], key="k", pkg="p",
              variants={}), "k -> p"))
     assert shipped.engine_plan(plan, "physx") is plan                # extents disagree: not the same asset
-
-
-def test_yaml_entry_and_object_spec_map_alike(packages):
-    plan = packages(_plan(perturbation="Default", num_envs=1))
-    obj = plan.env_specs[0].main_object()
-    entry = dict(name=obj.name, role=obj.role, kind=obj.kind, usd_path=obj.usd_path, native_extent=obj.native_extent,
-                 bounding_box=obj.bounding_box, position=obj.position, orientation=obj.orientation)
-    new, _ = shipped.shipped_entry(entry)
-    built = shipped.shipped_object(obj)
-    for key in ("kind", "usd_path", "native_extent", "native_origin_offset", "bounding_box", "orientation"):
-        assert new[key] == getattr(built, key)
-    assert shipped.shipped_entry(dict(entry, kind="primitive"))[0] is None

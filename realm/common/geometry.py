@@ -137,21 +137,6 @@ def transformed_bounds(points, positions, quaternions):
     return np.stack((world.min(axis=1), world.max(axis=1)), axis=1)
 
 
-#: How far (m) an object's underside may sit from the belt top and still ride the belt.
-BELT_CONTACT_TOLERANCE = 0.015
-
-
-def conveyor_mask(boxes, origins, belt):
-    """Contact-footprint mask for a belt on the planar environment grid."""
-    centre = (boxes[:, 0]+boxes[:, 1])/2 - origins
-    on = ((np.abs(boxes[:, 0, 2]-belt["top"]) < BELT_CONTACT_TOLERANCE)
-          & (np.abs(centre[:, 0]-belt["cx"]) < belt["hw"])
-          & (np.abs(centre[:, 1]-belt["cy"]) < belt["hl"]))
-    if belt["stop"] is not None:
-        on &= ((centre[:, :2]-belt["stop"]) * belt["v"]).sum(axis=1) < 0
-    return on
-
-
 def matrix_to_quat_wxyz(R):
     "Rotation matrix -> unit quaternion (w, x, y, z)."
     R = np.asarray(R, dtype=float)

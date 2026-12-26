@@ -14,7 +14,6 @@ from pathlib import Path
 from realm.assets.registry import registry
 from realm.assets.wrappers import key_of
 
-SHIPPED_ENV = "REALM_SHIPPED_ASSETS"
 #: A registry stand-in's path, whatever asset root it sits under.
 WRAPPER = re.compile(r"realm/(assets/objects/[^/]+/model\.usda)$")
 THIRD_PARTY = "realm/assets/third_party/hf/nvidia__simready-assets"
@@ -120,13 +119,6 @@ def shipped_fields(kind, usd_path, orientation, bounding_box, native_extent):
     if bounding_box is not None:
         fields["bounding_box"] = [round(float(v), 5) for v in perm.T @ np.asarray(bounding_box, float)]
     return fields, why
-
-
-def shipped_entry(obj: dict):
-    "``(task-YAML object entry of the shipped package or None, why)`` for one task-YAML object entry."
-    fields, why = shipped_fields(obj.get("kind"), obj.get("usd_path"), obj.get("orientation"),
-                                 obj.get("bounding_box"), obj.get("native_extent"))
-    return (None if fields is None else {**obj, **fields}), why
 
 
 def shipped_object(spec):

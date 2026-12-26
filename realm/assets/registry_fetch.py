@@ -21,7 +21,7 @@ except ImportError:
 from realm.common.paths import DATA_ROOT as ROOT
 from realm.assets.registry import registry
 from realm.assets.wrappers import is_built, source_usd
-from realm.assets.isaac import BASE, DEFAULT_ASSETS, DEST, KLT_BIN
+from realm.assets.isaac import BASE, DEST, KLT_BIN
 from realm.assets.isaac import fetch as fetch_isaac
 
 if str(ROOT) not in sys.path:
@@ -136,14 +136,12 @@ def fetch_url_or_path(u):
                 prepare_pen_textures()
             return ok, None if ok else u
         if u.startswith("https://omniverse-content-production.s3"):
-
             fetch_isaac(u[len(BASE):] if u.startswith(BASE) else u.split("/Assets/Isaac/5.1/", 1)[-1])
             return True, None
         src = Path(u) if Path(u).is_absolute() else (ROOT / u)
         if "pen_plastic_capped_loose" in str(src):
             prepare_pen_textures()
         if KLT_BIN in str(src) and not src.exists():
-
             fetch_isaac(KLT_BIN)
         if src.exists():
             if ROOT not in src.resolve().parents:
@@ -243,22 +241,6 @@ def isaac_in_scope(rooms=True) -> tuple:
 def pen_textures_apply(root=None) -> bool:
     "Whether the tree stages the pen package whose textures :func:`prepare_pen_textures` fills (fetch and check alike)."
     return (Path(root or ROOT) / PEN_DIR).exists()
-
-
-def fetch_sources(rows: dict, pen: bool, isaac=DEFAULT_ASSETS, hdri=True, nucleus=None) -> list:
-    """Every download of the documented install as ``{kind, name, url}``: object sources, the pen package (``pen``),
-    the Isaac assets ``isaac``, the default HDRIs and the Nucleus files ``nucleus``. The release licence gate reads
-    this list, so every download has a provenance row."""
-    out = [dict(kind="object", name=key, url=row["source"]) for key, row in sorted(rows.items())
-           if _fetchable(row) and str(row.get("source", "")).startswith("https://")]
-    if pen:
-        out.append(dict(kind="pen", name="stationery_pen_plastic_a01",
-                        url="https://huggingface.co/datasets/nvidia/simready-assets/tree/main/stationery_pen_plastic_a01"))
-    out += [dict(kind="isaac", name=rel, url=BASE + rel) for rel in isaac]
-    if hdri:
-        out += [dict(kind="hdri", name=name, url=POLYHAVEN_HDRIS.get(name) or _polyhaven_url(name)) for name in DEFAULT_HDRIS]
-    out += [dict(kind="nucleus", name=rel, url=f"ISAAC_NUCLEUS_DIR/{rel}") for rel in sorted(nucleus or ())]
-    return out
 
 
 def verify_offline_assets(check_rooms=True, check_hdri=True):

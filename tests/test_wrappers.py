@@ -75,7 +75,6 @@ def test_the_axes_follow_the_size_by_one_rule():
                                                      row["native_extent"][2]]
     switch = registry()["forgecad_light_switch_plate"]                  # articulated: its `turn`, never permuted
     assert w.axes(switch, [0.025, 0.06, 0.12]) == w.IDENTITY_AXES and switch["turn"]
-    assert w.pool_extent(row, 0.12) == pytest.approx([v * 0.12 / max(row["native_extent"]) for v in row["native_extent"]])
 
 
 def test_the_cache_follows_the_inputs_and_the_size():

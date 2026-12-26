@@ -106,13 +106,6 @@ def axes_matrix(perm) -> list:
     return m
 
 
-def pool_extent(row: dict, max_dim: float) -> list:
-    "Size a pool draws ``row`` at (V-SC, VSB-NOBJ): its native extent, shrunk uniformly to at most ``max_dim``."
-    native = [float(v) for v in row["native_extent"]]
-    factor = min(1.0, max_dim / max(native))
-    return native if factor >= 1.0 else [v * factor for v in native]
-
-
 def build_inputs(row: dict, size=None, asset=None) -> dict:
     "What the wrapper of ``row`` at ``size`` (with the task object's ``asset`` colour) is built from."
     asset = asset or {}
