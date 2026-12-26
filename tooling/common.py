@@ -35,15 +35,6 @@ def executes(robot: str, task: str) -> bool:
     return twin_task_type(task) in accepted_task_types(robot)
 
 
-def twin_tasks(robot: str, tasks=TWIN_TASKS) -> list:
-    """The twins of ``tasks``, in order, that ``robot``'s audits plan (DROID: all, parked ones included)."""
-    return list(tasks)
-
-
-def twin_background(task: str) -> str:
-    return f"hdri:twin__{task}"
-
-
 def write_json(path, value, indent=2, newline=True, **dump_options) -> None:
     """Write ``value`` atomically (several workers may share one output), creating parent directories."""
     path = Path(path)
@@ -57,10 +48,6 @@ def checkout_dirty() -> bool:
     """Whether tracked files differ from HEAD: GPU evidence needs an immutable source identity."""
     status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True)
     return bool(status.strip())
-
-
-def head_commit() -> str:
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
 
 def container_command(module: str, *args, jobid=None, cpus: int = 8) -> list:
@@ -89,6 +76,17 @@ def run_logged(command, log_path, env, timeout: float, grace: float):
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
             return process.returncode, True
+
+
+def spawn_map(function, items, jobs: int = 1, chunksize: int = 1) -> list:
+    """``[function(item) for item in items]``, over ``jobs`` spawned processes when ``jobs > 1``."""
+    if jobs <= 1:
+        return [function(item) for item in items]
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
+        return list(pool.map(function, items, chunksize=chunksize))
 
 
 def add_preset_args(parser, default=None) -> None:

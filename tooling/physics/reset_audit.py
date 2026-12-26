@@ -259,20 +259,14 @@ def universe(robots=None, seeds=None):
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS, SEEDS
 
-    from tooling.common import twin_tasks
-
-    return [(r, t, k, s) for r in (robots or ROBOTS) for t in twin_tasks(r, tasks(parked=())[0]) for k in kinds()
+    return [(r, t, k, s) for r in (robots or ROBOTS) for t in tasks(parked=())[0] for k in kinds()
             for s in (seeds or SEEDS)]
 
 
 def run(cells, jobs=1) -> list:
-    if jobs <= 1:
-        return [audit_cell(c) for c in cells]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+    from tooling.common import spawn_map
 
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_cell, cells, chunksize=4))
+    return spawn_map(audit_cell, cells, jobs, chunksize=4)
 
 
 def summarise(results) -> list:

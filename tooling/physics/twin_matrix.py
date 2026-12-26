@@ -19,7 +19,7 @@ import math
 import os
 from pathlib import Path
 
-from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_config, twin_tasks)
+from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_config)
 from tooling.common import write_json as write
 from tooling.physics import twin_checks
 
@@ -149,7 +149,7 @@ def prepare(out, robots, seeds, selected_tasks=None, selected_kinds=None, preset
         return defaults[robot, task, seed]
 
     for robot in robots:
-        for task in twin_tasks(robot, active):
+        for task in active:
             for kind in selected_settings:
                 for seed in seeds:
                     row = plan_cell(robot, task, kind, seed, multi_view=multi_view)

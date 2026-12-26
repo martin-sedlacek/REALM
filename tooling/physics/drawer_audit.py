@@ -216,13 +216,9 @@ def summarise_runs(runs) -> dict:
 
 
 def run(groups, jobs=1) -> list:
-    if jobs <= 1:
-        return [audit_cell(g) for g in groups]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+    from tooling.common import spawn_map
 
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_cell, groups))
+    return spawn_map(audit_cell, groups, jobs)
 
 
 # ------------------------------------------------------------------------------------------------

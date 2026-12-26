@@ -108,18 +108,11 @@ def run(robots=None, repeats=25, seed=None, jobs=1) -> list:
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS
 
+    from tooling.common import spawn_map
+
     seed = DEFAULT_SEED if seed is None else seed
-    from tooling.common import twin_tasks
-
-    groups = [(r, t, k, repeats, seed) for r in (robots or ROBOTS) for t in twin_tasks(r, tasks(parked=())[0])
-              for k in kinds()]
-    if jobs <= 1:
-        return [audit_group(g) for g in groups]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
-
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_group, groups, chunksize=2))
+    groups = [(r, t, k, repeats, seed) for r in (robots or ROBOTS) for t in tasks(parked=())[0] for k in kinds()]
+    return spawn_map(audit_group, groups, jobs, chunksize=2)
 
 
 def markdown(results) -> str:

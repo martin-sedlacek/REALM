@@ -3,7 +3,7 @@
     uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry [--jobs 16] [--suites twin]
         [--robots DROID] [--kinds V-SC] [--seeds 0 1234 2026] [--repeats 25]
 
-Plans the stream census's cells and places every spawned body as oriented boxes (planned and delivered colliders, the
+Plans every robot x twin task x kind and places every spawned body as oriented boxes (planned and delivered colliders, the
 robot's occupancy links). Boxes bound the colliders, so depths are upper bounds. Every pair with a dynamic body deeper
 than ``TOLERANCE_M`` is a violation unless :data:`EXCEPTIONS` names its reason; delivered colliders whose bottom is off
 the planned bottom are flagged ``sink`` or ``float``. Writes ``<out>.json`` and ``<out>.md``.
@@ -344,22 +344,21 @@ def audit_cell(args) -> dict:
 
 
 def cells(suites=("twin",), robots=None, tasks=None, kinds=None, seeds=None, repeats=25) -> list:
-    "The stream census's cells at each seed: ``(suite, robot, task, kind, seed, repeats)``."
+    "Every robot x twin task x kind at each seed: ``(suite, robot, task, kind, seed, repeats)``."
     from realm.config.shared import DEFAULT_SEED
-    from tooling.physics.stream_census import cells as census_cells
+    from tooling.gallery import cells as gallery
+    from tooling.physics.twin_matrix import ROBOTS
 
-    return [(*c, seed, repeats) for c in census_cells(tuple(suites), robots, tasks, kinds)
-            for seed in (seeds or (DEFAULT_SEED,))]
+    if "twin" not in suites:
+        return []
+    return [("twin", r, t, k, seed, repeats) for r in robots or ROBOTS for t in tasks or gallery.tasks(parked=())[0]
+            for k in kinds or gallery.kinds() for seed in (seeds or (DEFAULT_SEED,))]
 
 
 def run(groups, jobs=1) -> list:
-    if jobs <= 1:
-        return [audit_cell(g) for g in groups]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+    from tooling.common import spawn_map
 
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_cell, groups, chunksize=2))
+    return spawn_map(audit_cell, groups, jobs, chunksize=2)
 
 
 def summary(results) -> dict:
