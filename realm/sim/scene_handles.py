@@ -75,8 +75,6 @@ class SceneHandles:
     gripper_joint_id: int | None = None
     finger_link_ids: list = field(default_factory=list)
     ee_body_id: int | None = None
-    root_body_id: int | None = None
-    robot_body_names: list = field(default_factory=list)
     adjacent_link_pairs: set = field(default_factory=set)   # {frozenset((name_a, name_b))} from the robot's joints
     self_filter_names: list = field(default_factory=list)
     instance_env_ids: dict = field(default_factory=dict)   # key -> list[env id] per instance

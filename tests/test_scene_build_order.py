@@ -316,7 +316,7 @@ def _droid_stand_ins(monkeypatch, journal):
         Usd=NS(PrimRange=journal.recorder("Usd.PrimRange", lambda root: [])),
         apply_ambient_light=journal.recorder("apply_ambient_light"),
         _robot_ids=journal.recorder("_robot_ids", lambda robot, definition: ([0] * definition.num_arm_joints, [7],
-                                                                             [8, 9], [10], [0])),
+                                                                             [8, 9], [10])),
         instance_env_map=journal.recorder("instance_env_map", lambda asset, origins, env_ids: list(env_ids)),
         _object_handles=journal.recorder("_object_handles", lambda scene, plan, *a: ({}, [{} for _ in
                                                                                          plan.env_specs])),

@@ -279,7 +279,7 @@ def _robot_adjacent_pairs(stage, robot_prim_path: str) -> set:
 
 
 def _robot_ids(robot, definition: RobotDefinition) -> tuple:
-    """(arm joint, gripper joint, finger body, end-effector body, root body) ids, checked against ``definition``."""
+    """(arm joint, gripper joint, finger body, end-effector body) ids, checked against ``definition`` (its base link too)."""
     arm_ids, _ = robot.find_joints(list(definition.arm_joints), preserve_order=True)
     grip_ids, _ = robot.find_joints([definition.gripper_joint])
     finger_ids, _ = robot.find_bodies(list(definition.finger_links), preserve_order=True)
@@ -290,7 +290,7 @@ def _robot_ids(robot, definition: RobotDefinition) -> tuple:
         raise RuntimeError(
             f"robot definition {definition.name} does not match the asset: joints={robot.joint_names} "
             f"bodies={robot.body_names}; fix finger_links / ee_link / base_link in {definition.source_path}")
-    return arm_ids, grip_ids, finger_ids, ee_ids, root_ids
+    return arm_ids, grip_ids, finger_ids, ee_ids
 
 
 def _object_handles(scene, plan: ScenePlan, preset: SimPreset, layout: SceneLayout, catalog, env_origins,
@@ -414,7 +414,7 @@ class DroidScene:
         """The robot's ids, instance maps and per-object handles over the reset scene, and the B-HOBJ baseline."""
         plan, preset, definition, layout, contacts = self.plan, self.engine, self.definition, self.layout, self.contacts
         robot = scene[ROBOT_KEY]
-        arm_ids, grip_ids, finger_ids, ee_ids, root_ids = _robot_ids(robot, definition)
+        arm_ids, grip_ids, finger_ids, ee_ids = _robot_ids(robot, definition)
         env_origins = scene.env_origins
         instance_env_ids = {ROBOT_KEY: instance_env_map(robot, env_origins, range(plan.num_envs))}
         objects, env_objects = _object_handles(scene, plan, preset, layout, self.catalog, env_origins,
@@ -432,7 +432,6 @@ class DroidScene:
             camera_specs=camera_specs, sensors=sensors, contacts=contacts, env_origins=env_origins,
             arm_joint_ids=[int(i) for i in arm_ids], gripper_joint_id=int(grip_ids[0]),
             finger_link_ids=[int(i) for i in finger_ids], ee_body_id=int(ee_ids[0]),
-            root_body_id=int(root_ids[0]), robot_body_names=list(robot.body_names),
             adjacent_link_pairs=self.adjacent, self_filter_names=[p.rsplit("/", 1)[-1] for p in self.body_paths],
             decimation=preset.decimation, dt=sim.get_physics_dt(), device=sim.device, num_envs=plan.num_envs,
             instance_env_ids=instance_env_ids,
