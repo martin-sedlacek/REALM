@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from realm.environments import ladder
 from realm.environments import predicates as P
+from tests.fakes import snapshot_predicates as SP
 
 
 def _lift(stage):
@@ -27,8 +28,8 @@ def _placement(stage):
         lo, hi, olo = tbox[..., 0, :], tbox[..., 1, :], mbox[..., 0, :]
         centre = x.main_centre()
         if stage == "PLACE_ONTO":
-            return P.placed_into(P.on_top_aabb(olo, centre, lo, hi, margin=0.0), False, x.grasped())
-        return P.placed_into(P.on_top_aabb(olo, centre, lo, hi), P.inside_aabb(olo, centre, lo, hi), x.grasped())
+            return SP.placed_into(P.on_top_aabb(olo, centre, lo, hi, margin=0.0), False, x.grasped())
+        return SP.placed_into(P.on_top_aabb(olo, centre, lo, hi), P.inside_aabb(olo, centre, lo, hi), x.grasped())
     return check
 
 
