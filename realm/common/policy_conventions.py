@@ -31,6 +31,3 @@ def policy_convention(model_type):
     except KeyError:
         raise NotImplementedError(f"no policy convention for {model_type}") from None
 
-
-GRIPPER_OPEN_ABOVE_HALF = tuple(name for name, p in DROID_CONVENTIONS.items() if p.action_gripper == "opening")
-GRIPPER_OPEN_BELOW_HALF = tuple(name for name, p in DROID_CONVENTIONS.items() if p.action_gripper == "closure")

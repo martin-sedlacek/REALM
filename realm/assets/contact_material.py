@@ -19,7 +19,8 @@ from realm.assets.mass_rule import (CLASSES, PRIMITIVE_DEFAULT_CLASS, PhraseTabl
 from realm.config.io import load_yaml
 from realm.environments.masses import load_masses, mass_key
 
-ETB = "Engineering ToolBox, Friction and Friction Coefficients (https://www.engineeringtoolbox.com/friction-coefficients-d_778.html)"
+ETB = ("Engineering ToolBox, Friction and Friction Coefficients "
+       "(https://www.engineeringtoolbox.com/friction-coefficients-d_778.html)")
 MYRTLE = "Ghasemi et al., myrtle fruit on plywood, Table 6 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3550880/table/Tab6)"
 NOUNS_PATH = Path(__file__).resolve().parents[1] / "config" / "objects" / "contact_classes.yaml"
 

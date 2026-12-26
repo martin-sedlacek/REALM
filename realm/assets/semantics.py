@@ -5,15 +5,13 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from realm.assets.registry import registry
+from realm.assets.wrappers import registry
 from realm.config.io import load_yaml
 
 OBJECTS = Path(__file__).resolve().parents[1] / "config" / "objects"
 SEMANTICS_PATH = OBJECTS / "simready_semantics.yaml"
 SPLIT_PATH = OBJECTS / "simready_droid_split.yaml"
 IN_DOMAIN, OUT_OF_DOMAIN, UNLISTED = "in_domain", "out_of_domain", "unlisted"
-#: Non-NVIDIA category labels spelled differently from the shipped Wikidata label of the same thing.
-EXTERNAL_LABEL_ALIASES = {"water glass": "drinking glass", "cellulose tape": "adhesive tape"}
 
 
 @lru_cache(maxsize=1)

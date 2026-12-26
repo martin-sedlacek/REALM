@@ -629,8 +629,6 @@ def test_the_banana_twin_plans_every_object_on_the_round_table():
 # ------------------------------------------------------------------------------------------------
 # A rectangular top turned off the env axes is the table's own rectangle, not its env-frame bounding box
 # ------------------------------------------------------------------------------------------------
-from realm.common.placement import off_axes
-
 BOTTLE_TABLE = ((1.1593, -0.3118, 0.3787), (1.8639, 1.115, 0.7147))   # pick_water_bottle's table: centre, OWN extent
 BOTTLE_YAW_DEG = 133.68
 BOTTLE_YAW = float(np.radians(BOTTLE_YAW_DEG))
@@ -677,8 +675,6 @@ def test_a_top_along_the_env_axes_keeps_its_arithmetic_exactly():
     top = support_top(c, e, margin=m)
     assert not top.turned and not top.shaped
     assert tuple(top) == (c[0] - e[0] / 2 + m, c[0] + e[0] / 2 - m, c[1] - e[1] / 2 + m, c[1] + e[1] / 2 - m)   # ==, not approx
-    assert [off_axes(d) for d in (0.0, 90.0, 180.0, -90.0, 270.0, 0.9, 89.2, -179.5)] == [False] * 8
-    assert [off_axes(d) for d in (BOTTLE_YAW_DEG, 31.83, 1.1, 45.0, -46.0)] == [True] * 5
 
 
 def test_support_region_on_a_turned_top_samples_only_on_the_table():

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
-from realm.assets.registry import registry
+from realm.assets.wrappers import registry
 from realm.assets.usd_inspect import inspect_stage
 from realm.assets.wrappers import (IDENTITY_AXES, axes, axes_matrix, build_inputs, cache_path, is_built, key_of,
                                    missing_source, source_usd)

@@ -65,7 +65,7 @@ def test_every_registry_asset_keeps_its_colliders_on_newton():
     """REALM's wrappers reference SimReady below their own root (``spawn_normalize.select_simready_variants``)."""
     from realm.assets.wrappers import is_built, source_usd
     from realm.common.paths import DATA_ROOT
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.sim.wrapper_usd import wrapper_file
 
     entries = registry()

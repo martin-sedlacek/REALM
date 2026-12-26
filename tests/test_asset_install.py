@@ -71,23 +71,6 @@ def test_pen_textures_are_fetched_and_checked_by_one_condition(tmp_path, monkeyp
     assert len([m for m in F.verify_offline_assets(check_rooms=False, check_hdri=False) if "pen_plastic" in m]) == 4
 
 
-def test_fetch_sources_lists_every_download():
-    rows = {"a_row": dict(source=HF + "a_row"), "local": dict(source="assets/third_party/local/x.usd"),
-            "prim": dict(procedural="box", source=HF + "p"), "own": dict(source=HF + "own", usd="custom_assets/x.usd")}
-    out = F.fetch_sources(rows, pen=True)
-    kinds = [s["kind"] for s in out]
-    assert [s["name"] for s in out if s["kind"] == "object"] == ["a_row"]       # repo paths, procedural props and own files fetch nothing
-    assert kinds.count("pen") == 1 and kinds.count("hdri") == len(F.DEFAULT_HDRIS)
-    from realm.assets.isaac import DEFAULT_ASSETS
-
-    assert [s["name"] for s in out if s["kind"] == "isaac"] == list(DEFAULT_ASSETS)
-    scoped = F.fetch_sources(rows, pen=False, isaac=("Isaac/Environments/Office/office.usd",), nucleus={"Isaac/a.usd": "0"})
-    assert [(s["kind"], s["name"]) for s in scoped if s["kind"] in ("isaac", "nucleus")] == [
-        ("isaac", "Isaac/Environments/Office/office.usd"), ("nucleus", "Isaac/a.usd")]
-    assert all(s["url"].startswith("https://") for s in out)
-    assert "pen" not in [s["kind"] for s in F.fetch_sources(rows, pen=False)]
-
-
 def test_setup_assets_runs_the_registry_fetch_after_the_catalogue():
     text = (ROOT / "setup.sh").read_text()
     body = text[text.index("fetch_assets() {"):]

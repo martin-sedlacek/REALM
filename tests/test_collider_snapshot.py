@@ -118,7 +118,7 @@ def test_twin_plan_masses_match_snapshot():
 # ------------------------------------------------------------------------------------------------
 def _registry(root: Path) -> dict:
     "``{logical path: (row key, row)}`` of the object list's built rows."
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built, logical_path
 
     return {logical_path(k): (k, v) for k, v in registry().items() if is_built(v)}

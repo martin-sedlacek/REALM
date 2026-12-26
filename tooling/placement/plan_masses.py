@@ -56,7 +56,7 @@ def measure(usd_path: Path) -> list:
 def default_hints() -> dict:
     """{asset key: hint} for the review record: the catalogue noun and category, or the registry category."""
     from realm.assets.catalog import Catalog
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built, logical_path
     from tooling.placement.top_profiles import ASSET_ROOT, key_of_path
 

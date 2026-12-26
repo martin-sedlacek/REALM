@@ -51,7 +51,7 @@ def _sources(args):
         entry = catalog.get(package)
         out.append(("catalogue", package, catalog.resolve_usd(package), (1.0, 1.0, 1.0),
                     dict(catalogue_density=entry.density, catalogue_mass=entry.mass_kg, tags=entry.tags)))
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built
     from realm.sim.wrapper_usd import wrapper_file
 

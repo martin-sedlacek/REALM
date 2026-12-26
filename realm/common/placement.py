@@ -16,7 +16,6 @@ from realm.config.shared import (
     DISTRACTOR_MAX_DIM,
     PLACEMENT_FALLBACK_SEPARATION,
     PLACEMENT_MIN_SEPARATION,
-    SUPPORT_AXIS_TOLERANCE_DEG,
     SUPPORT_EDGE_MARGIN,
 )
 
@@ -122,11 +121,6 @@ A round top (``radius``) or one turned off the env axes (``half``, ``yaw`` rad) 
             shape = (f"rectangle {2 * self.half[0]:.3f} x {2 * self.half[1]:.3f} at ({self.centre[0]:.3f}, "
                      f"{self.centre[1]:.3f}) turned {np.degrees(self.yaw):.1f} deg, ")
         return "Top(" + shape + "x {:.3f}..{:.3f}, y {:.3f}..{:.3f})".format(*self.bounds)
-
-
-def off_axes(yaw_deg, tolerance_deg=SUPPORT_AXIS_TOLERANCE_DEG) -> bool:
-    """Whether ``yaw_deg`` is more than ``tolerance_deg`` from 0 / 90 / 180 / 270 deg (a turned top)."""
-    return abs((float(yaw_deg) + 45.0) % 90.0 - 45.0) > tolerance_deg
 
 
 def support_top(surface_centre, top_extent, margin=0.0, disc=False, yaw=None) -> Top:

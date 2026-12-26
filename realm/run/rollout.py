@@ -15,8 +15,6 @@ from realm.config.shared import (  # noqa: F401  (re-exported: callers import th
     CONTROL_DT,
     CONTROL_HZ,
     DRAWER_TASK_TYPES,
-    GRIPPER_OPEN_ABOVE_HALF,
-    GRIPPER_OPEN_BELOW_HALF,
     PLACEMENT_TASK_TYPES,
     TERMINAL_STEPS,
 )

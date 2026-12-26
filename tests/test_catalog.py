@@ -37,6 +37,7 @@ from realm.assets.catalog import (
     TAGS,
     Catalog,
     CatalogEntry,
+    expand_path,
 )
 
 CATALOG_YAML = PROJECT_ROOT / "realm" / "config" / "objects" / "simready_catalog.yaml"
@@ -263,7 +264,7 @@ def test_sample_returns_fewer_with_warning_never_raises(catalog):
 def test_sample_skips_unknown_extent_when_max_dim_given():
     entries = [CatalogEntry("a_pkg", "bowl", root_usd="simready_usd/x.usd", extent=[0.1, 0.1, 0.1]),
                CatalogEntry("b_pkg", "bowl", root_usd="simready_usd/x.usd", extent=None)]
-    c = Catalog.from_entries(entries)
+    c = Catalog(entries)
     assert [e.package for e in c.candidates(max_dim=0.5)] == ["a_pkg"]
     assert [e.package for e in c.candidates()] == ["a_pkg", "b_pkg"]
 
@@ -283,20 +284,20 @@ def test_resolve_usd_path_shape(catalog, monkeypatch):
         catalog.resolve_usd("not_a_package")
 
 
-def test_from_entries_rejects_duplicates():
+def test_duplicate_packages_are_rejected():
     e = CatalogEntry("p", "bowl", root_usd="simready_usd/x.usd")
     with pytest.raises(ValueError):
-        Catalog.from_entries([e, e])
+        Catalog([e, e])
 
 
 def test_custom_section(catalog, monkeypatch):
     assert set(catalog.custom) >= {"realm_switch", "impact_drawer"}
     monkeypatch.setenv("REALM_REPO", "/app")
-    assert catalog.resolve_custom_path("realm_switch") == "/app/custom_assets/realm_switch/switch.usda"
-    assert catalog.resolve_custom_path("impact_drawer") == "/app/custom_assets/impact_drawer/usd/cabinet.usd"
+    assert expand_path(catalog.custom["realm_switch"]["path"]) == "/app/custom_assets/realm_switch/switch.usda"
+    assert expand_path(catalog.custom["impact_drawer"]["path"]) == "/app/custom_assets/impact_drawer/usd/cabinet.usd"
     monkeypatch.delenv("REALM_REPO")
-    assert os.path.exists(catalog.resolve_custom_path("realm_switch"))
-    assert os.path.exists(catalog.resolve_custom_path("impact_drawer"))
+    assert os.path.exists(expand_path(catalog.custom["realm_switch"]["path"]))
+    assert os.path.exists(expand_path(catalog.custom["impact_drawer"]["path"]))
 
 
 def test_no_omnigibson_in_asset_layer():

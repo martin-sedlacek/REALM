@@ -280,7 +280,7 @@ def test_every_registry_stand_in_has_stored_facts():
     """Every built object-list row has a plan_masses.yaml entry under its profile key (``registry/<key>``)."""
     from types import SimpleNamespace
 
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built, logical_path
     from realm.environments.resting import profile_key
 
@@ -293,7 +293,7 @@ def test_every_registry_stand_in_has_stored_facts():
 def test_registry_stand_ins_weigh_what_their_shipped_packages_weigh():
     """PhysX spawns the SimReady package behind a registry stand-in (realm.assets.shipped), Newton the stand-in:
     under one hint both weigh the same (same mesh, same material names, same authored mass)."""
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.environments.masses import entry_mass
 
     masses = _masses()
