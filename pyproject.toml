@@ -31,11 +31,22 @@ package = false
 realm-policy-clients = { path = "packages/realm-policy-clients", editable = true }
 
 [tool.coverage.run]
-# `make coverage` scope: assets and robots are left out of the number; their tests still run in `make check`.
-omit = [
-    "realm/assets/*",
-    "realm/robots/*",
+# Measure the full `realm/` package.
+source = ["realm"]
+
+[tool.pyright]
+# Basic static type checking for host-importable packages (no Isaac Lab / omni stubs required).
+typeCheckingMode = "basic"
+include = [
+    "realm/common",
+    "realm/config",
+    "realm/environments",
+    "realm/gym_env.py",
+    "realm/inference",
+    "realm/results",
+    "realm/run",
 ]
+exclude = ["realm/environments/env.py"]
 
 [tool.ruff]
 exclude = [".claude"]
