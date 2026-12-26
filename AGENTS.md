@@ -25,7 +25,7 @@ Avoid committing generated artifacts under `logs/` or `tmp/`.
 ## Core Benchmark Invariant
 
 REALM is a reproducibility-sensitive benchmark. Refactors must preserve behavior and deterministic
-RNG draw order (`realm/environments/seeding.py`, `realm/common/plan_math.py`). Any change that
+RNG draw order (`realm/environments/planner.py`, `realm/common/plan_math.py`). Any change that
 intentionally alters scene plans, physics, or scoring requires explicit review and a `VERSION` bump.
 
 ## Build, Lint, and Test Commands
