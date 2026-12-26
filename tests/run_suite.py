@@ -210,9 +210,6 @@ SUITE = {
                                           "opt-in link_mass_scale (DROID_sysid28): absent leaves the settings and plans unchanged; the default arm values."),
     "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
                                    "the CLI contract: flags, defaults, evaluate() kwargs."),
-    "test_solver_imports": _pytest("tests/test_solver_imports.py",
-                                   "a registry solver preset is reached by name only: the env and scene builders "
-                                   "import none, its knobs are recorded, the CLIs offer the registry's presets."),
     "test_rollout_camera_selection": _pytest(
         "tests/test_rollout_camera_selection.py",
         "rollout units: second-camera selection, gripper binarisation, RenderSchedule."),

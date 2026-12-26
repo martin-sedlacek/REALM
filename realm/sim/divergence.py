@@ -18,10 +18,9 @@ DIVERGENCE_BOUND_M = 25.0
 #: envs peaked at 2.46x and blown-up ones started at 9.26x; 5 sits between them.
 JOINT_SPEED_CLEAN_MAX, JOINT_SPEED_BLOWUP_MIN = 2.46, 9.26
 JOINT_SPEED_FACTOR = 5.0
-#: Reason codes of :func:`divergence` (0: none) and their ``sim_fault_reason`` names. ROWS_DROPPED: the solver
-#: dropped constraint rows of that world for capacity, so the step is not the scene's physics.
-DISTANCE, JOINT_SPEED, ROWS_DROPPED = 1, 2, 3
-REASONS = {DISTANCE: "distance", JOINT_SPEED: "joint_speed", ROWS_DROPPED: "rows_dropped"}
+#: Reason codes of :func:`divergence` (0: none) and their ``sim_fault_reason`` names.
+DISTANCE, JOINT_SPEED = 1, 2
+REASONS = {DISTANCE: "distance", JOINT_SPEED: "joint_speed"}
 
 
 def far(positions, origins, bound=DIVERGENCE_BOUND_M) -> np.ndarray:
@@ -59,8 +58,6 @@ def divergence(links, origins, objects=(), joint_vel=None, limits=None) -> np.nd
 
 def describe(reason, links, origins, joint_vel, limits, env) -> str:
     "Env ``env``'s divergence for the log: the farthest body's distance, or the fastest joint against its limit."
-    if reason == ROWS_DROPPED:
-        return "rows_dropped: the solver dropped constraint rows of this world for capacity"
     if reason == DISTANCE:
         with np.errstate(invalid="ignore", over="ignore"):
             distance = np.linalg.norm(np.asarray(links[env], np.float64) - origins[env], axis=-1)

@@ -25,7 +25,6 @@ from realm.environments.env_logic import wave_main_names
 from realm.environments.spec import CameraSpec, ScenePlan
 from realm.robots.definition import RobotDefinition
 from realm.robots.robot_cfg import build_articulation_cfg, robot_link_path
-from realm.sim import solvers
 from realm.sim.arrays import N, T
 from realm.sim.background_plan import HDRI_PREFIX, PANORAMA_PRIM_PATH, ROOM_PREFIX, STUDIO_LOOK, background_of
 from realm.sim.camera_rules import ROBOT_LABEL
@@ -359,9 +358,6 @@ class DroidScene:
         background = background_of(plan.env_specs[0])
         self.room_names = [background[len(ROOM_PREFIX):]] if background.startswith(ROOM_PREFIX) else []
         self.cell = cell_label(self.definition.name, plan.task, plan.perturbation, plan.seed, plan.run_ids)
-        definition = self.definition
-        # The gripper joints the robot config declares, for a solver the registry adds (realm.sim.solvers).
-        solvers.set_gripper_joints(preset.physics, [definition.gripper_joint, *definition.gripper_passive_joints])
         self.pad_links, self.ambient = self.definition.finger_links, (
             partial(apply_ambient_light, scene_light_draw(plan), preset.renderer) if camera_setup.render else None)
 

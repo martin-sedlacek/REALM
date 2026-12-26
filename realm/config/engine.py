@@ -104,13 +104,9 @@ class EngineSettings:
         return {k: env[k] for k in sorted(env) if k not in owned
                 and (k.startswith(ENGINE_PREFIXES) or k in ENGINE_NAMES)}
 
-    def record(self, env: Optional[Mapping[str, str]] = None, extra=()) -> dict:
-        """What a run's log / manifest records: the non-default fields (then those of the knob settings ``extra``: a
-        solver's, ``realm.sim.solvers.settings``) and the other set engine variables."""
-        changed = self.non_defaults()
-        for settings in extra:
-            changed.update(non_defaults(settings))
-        return dict(non_default=changed, other=self.unowned(env))
+    def record(self, env: Optional[Mapping[str, str]] = None) -> dict:
+        "What a run's log / manifest records: the non-default fields and the other set engine variables."
+        return dict(non_default=self.non_defaults(), other=self.unowned(env))
 
 def non_defaults(settings) -> dict:
     "``{variable: value}`` of every field of a knob dataclass (``_knob`` metadata) that differs from its default."

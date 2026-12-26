@@ -20,7 +20,7 @@ def test_the_bounds_are_the_justified_data():
 
     assert (DIVERGENCE_BOUND_M, JOINT_SPEED_FACTOR) == (25.0, 5.0)
     assert JOINT_SPEED_CLEAN_MAX < JOINT_SPEED_FACTOR < JOINT_SPEED_BLOWUP_MIN
-    assert REASONS == {DISTANCE: "distance", JOINT_SPEED: "joint_speed", 3: "rows_dropped"}
+    assert REASONS == {DISTANCE: "distance", JOINT_SPEED: "joint_speed"}
 
 
 def test_distance_counts_every_link_and_object_against_its_own_env_origin():

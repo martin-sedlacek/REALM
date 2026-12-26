@@ -21,12 +21,11 @@ from realm.environments.env_logic import FALLBACK_IMAGE_HW, DroidWaveLogic, cont
 from realm.environments.spec import Observation, ScenePlan
 from realm.common.performance import Timings
 from realm.robots.droid_franka import DroidFranka
-from realm.sim import solvers
 from realm.sim.arrays import N, snapshot_tensors
 from realm.sim.camera_rules import (DEPTH, SEGMENTATION, blank_envs, check_blank, mask_labels,
                                     object_masks, post_process, to_uint8)
 from realm.sim.contact_topology import partner_order, self_mask
-from realm.sim.divergence import ROWS_DROPPED, Parking, Watch, describe, divergence
+from realm.sim.divergence import Parking, Watch, describe, divergence
 from realm.sim.object_usd import content_sha256
 from realm.sim.layout import reusable, scene_light_draw
 from realm.sim.object_poses import geometry_points
@@ -250,9 +249,6 @@ class Env:
         arm = self.h.arm_joint_ids
         joint_vel, limits = watch.joint_vel[:, arm], self._joint_vel_limits[:, arm]
         reason = divergence(watch.links, self._origins, watch.objects, joint_vel, limits)
-        dropped = solvers.world_overflow(len(reason))
-        if dropped is not None:
-            reason[(reason == 0) & dropped] = ROWS_DROPPED
         nonfinite = self.pose_faults | ~np.isfinite(watch.joints).all(axis=1)
         self._parked_now = self._parking.observe(watch.arrays, nonfinite | (reason > 0), watch.owners)
         for i in np.flatnonzero(self._parked_now & ~nonfinite):
