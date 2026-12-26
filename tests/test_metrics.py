@@ -142,7 +142,7 @@ def test_droid_rows_and_saved_trajectories_are_the_stacked_steps(tmp_path):
     metrics = EpisodeMetrics(2, CONTROL_DT)
     metrics.initial_poses[0] = metrics.final_poses[0] = {"main": ([0, 0, 0.8], [0, 0, 0, 1])}
     run = WaveRun(metrics, StageProgress(("grasp",), 2), trajectories, done=np.zeros(2, bool),
-                  blown=np.zeros(2, bool), lengths=np.array([80, 5]), placed_at_end=np.zeros(2))
+                  blown=np.zeros(2, bool), lengths=np.array([80, 5]))
     env = SimpleNamespace(spec=SimpleNamespace(objects=[SimpleNamespace(name="main", role="main")],
                                               spawn_bbox={"z": 0.76}),
                           instruction="Pick up the object", robot_name="DROID", ee_control=False,

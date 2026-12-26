@@ -1,4 +1,4 @@
-"""Per-env action-chunk queues and the policy fan-out, for both engines (host-importable).
+"""Per-env action-chunk queues and the policy fan-out (host-importable).
 
 DROID keeps the first ``keep_rows`` (``--horizon``) rows of a chunk and takes a 1-D answer as one action
 (``single_action``).
@@ -9,7 +9,6 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-
 
 
 def hold_chunk(action, rows):
@@ -106,17 +105,3 @@ class ChunkClient:
         for client in self.clients:
             close_connection(client)
 
-
-class HoldPolicy(ChunkClient):
-    "Debug policy: each query answers ``horizon`` copies of env i's hold action, so it renders once per chunk."
-
-    def __init__(self, hold, horizon=1):
-        self.hold = np.asarray(hold, float)
-        self.horizon = max(1, int(horizon))
-        self.queues = [deque() for _ in range(len(self.hold))]
-
-    def request(self, i, obs, prompt):
-        return i
-
-    def infer_one(self, i, request):
-        return hold_chunk(self.hold[i], self.horizon)

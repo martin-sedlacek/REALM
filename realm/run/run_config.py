@@ -12,47 +12,36 @@ from collections.abc import Sequence
 
 from realm.config.engine import RenderSettings, full_res_or_env
 from realm.config.shared import DEFAULT_SEED
-from realm.environments.availability import is_twin
 from realm.robots.droid_franka import DroidFranka
 from realm.sim.render_schedule import RENDER_SCHEDULE
 
-#: The robot of each entry point when none is given: "api" realm.run.eval.evaluate, "cli" examples/02,
-#: "cli_vector" examples/04.
-DEFAULT_ROBOT = dict(api="DROID", cli="DROID", cli_vector="DROID")
+#: The robot of every entry point when none is given.
+DEFAULT_ROBOT = "DROID"
 _DROID = dict(task=None, background=None, rendering_mode=None)
 _API = dict(repeats=1, num_envs=1, log_dir="/app/logs", host="127.0.0.1", resume=False, model_type="openpi", port=8000)
 _CLI = dict(repeats=5, num_envs=1, host="127.0.0.1", resume=False, run_id=None,
             required=("model_type", "model_name", "port", "experiment_name"))
 _VECTOR = dict(_CLI, repeats=25, num_envs=4, log_dir="/logs")
-#: Per entry: what an argument left out resolves to; ``required``: the entry's mandatory flags (``entry_defaults``
-#: adds the seed and the robot's episode). ``task`` None: the twin of ``SUPPORTED_TASKS[task_id]``; ``background`` None: the
-#: stage's own; ``rendering_mode`` None: the preset's. ``log_dir`` is the root of
-#: ``<log_dir>/<experiment_name>[/<model_name>][/<run_id>]``.
+#: Per entry ("api" realm.run.eval.evaluate, "cli" examples/02, "cli_vector" examples/04): what an argument left out
+#: resolves to; ``required``: the entry's mandatory flags (``entry_defaults`` adds the seed and the robot's episode).
+#: ``task`` None: ``SUPPORTED_TASKS[task_id]``; ``background`` None: the stage's own; ``rendering_mode`` None: the
+#: preset's. ``log_dir`` is the root of ``<log_dir>/<experiment_name>[/<model_name>][/<run_id>]``.
 ENTRY_DEFAULTS = {
     "api": dict(_DROID, **_API),
     "cli": dict(_DROID, **_CLI, log_dir="/app/logs"),
     "cli_vector": dict(_DROID, **dict(_VECTOR, run_id="vec")),
 }
-#: What a twin task (``REALM_DROID10_TWIN/<task>/...``) takes instead of its row: its stage's own background.
-TWIN_DEFAULTS = dict(background=None)
 
 
-def robot_episode(robot: str) -> dict:
-    "``max_steps`` / ``horizon`` of ``robot`` when none is given: its robot definition's."
-    return dict(max_steps=DroidFranka.max_steps, horizon=DroidFranka.horizon)
-
-
-def entry_defaults(entry: str, robot: Optional[str], task: Optional[str] = None) -> dict:
-    """``ENTRY_DEFAULTS`` of ``entry`` for ``robot`` (None: the entry's robot), with the robot, the seed and the
-    robot's episode; the twin defaults over it when the task (``task``, else the row's) is a twin."""
-    robot = robot or DEFAULT_ROBOT[entry]
-    row = ENTRY_DEFAULTS[entry]
-    task = task or row["task"]
-    twin = TWIN_DEFAULTS if task is not None and is_twin(task) else {}
-    return dict(row, robot=robot, seed=DEFAULT_SEED, **robot_episode(robot), **twin)
+def entry_defaults(entry: str, robot: Optional[str]) -> dict:
+    """``ENTRY_DEFAULTS`` of ``entry`` with the robot (None: ``DEFAULT_ROBOT``), the seed and the robot's episode."""
+    return dict(ENTRY_DEFAULTS[entry], robot=robot or DEFAULT_ROBOT, seed=DEFAULT_SEED,
+                max_steps=DroidFranka.max_steps, horizon=DroidFranka.horizon)
 
 
 _API = entry_defaults("api", None)
+
+
 class CameraSetup(NamedTuple):
     """Which cameras a run needs: `render` False builds none (zero images), `record` False skips the video;
 `depth` / `segmentation` are never persisted."""
@@ -147,7 +136,7 @@ class RunConfig:
         unknown = set(kwargs) - set(flat)
         if unknown:
             raise TypeError(f"evaluate() got unexpected keyword arguments {sorted(unknown)}")
-        defaults = entry_defaults(entry, kwargs.get("robot"), kwargs.get("task_cfg_path"))
+        defaults = entry_defaults(entry, kwargs.get("robot"))
         flat.update({key: None for key in defaults if key in flat}, **kwargs)
         flat.update({key: value for key, value in defaults.items() if flat.get(key) is None})
         perturbation = flat["perturbation"] or perturbations[flat["perturbation_id"]]

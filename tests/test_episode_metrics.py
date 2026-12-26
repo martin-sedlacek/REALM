@@ -208,7 +208,7 @@ def test_droid_row_keeps_its_terminal_steps_and_release_correction():
         for channel, width in (("qpos", 8), ("actions", 8), ("hands", 3)):
             trajectories.append(channel, np.zeros((1, width)))
     run = WaveRun(metrics, progress, trajectories, done=np.ones(1, bool), blown=np.zeros(1, bool),
-                  lengths=np.full(1, 3), placed_at_end=np.zeros(1))
+                  lengths=np.full(1, 3))
     env = SimpleNamespace(spec=SimpleNamespace(objects=[SimpleNamespace(name="main", role="main")],
                                               spawn_bbox={"z": 0.76}),
                           instruction="put", robot_name="DROID", ee_control=False, task_type="put",
@@ -230,7 +230,7 @@ def test_droid_row_names_an_env_ended_by_blank_frames(blown, blanked, stage):
         for channel, width in (("qpos", 8), ("actions", 8), ("hands", 3)):
             trajectories.append(channel, np.zeros((1, width)))
     run = WaveRun(metrics, progress, trajectories, done=np.zeros(1, bool), blown=np.array([blown]),
-                  blanked=np.array([blanked]), lengths=np.full(1, 2), placed_at_end=np.zeros(1))
+                  blanked=np.array([blanked]), lengths=np.full(1, 2))
     env = SimpleNamespace(spec=SimpleNamespace(objects=[SimpleNamespace(name="main", role="main")],
                                               spawn_bbox={"z": 0.76}),
                           instruction="pick", robot_name="DROID", ee_control=False, task_type="pick",

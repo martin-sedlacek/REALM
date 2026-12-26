@@ -83,7 +83,7 @@ class _DreamZeroAdapter:
         })
 
 
-# Keep these keys aligned with the gripper conventions in realm.run.rollout.
+# Keep these keys aligned with the gripper conventions in realm.common.policy_conventions.
 ADAPTERS = {
     "debug": _DebugAdapter,
     "openpi": _OpenPIAdapter,

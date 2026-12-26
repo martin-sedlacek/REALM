@@ -29,17 +29,12 @@ def impedance_effort(q, qd, target, jacobian, kq, kqd, kx, kxd, limits, compensa
     return (kq * error - kqd * qd + task + compensation).clip(-limits, limits)
 
 
-def pose_delta(command, position, quat_xyzw, mode):
-    """DROID's Euler command semantics and per-step normalization, for one env.
+def pose_deltas(commands, positions, quats_xyzw, mode):
+    """DROID's Euler command semantics and per-step normalization, per env row.
 
     The rotation error is DROID's ``angle_diff``: ``target * current⁻¹`` as extrinsic xyz Euler (a base-frame
-    angular velocity); component-wise Euler subtraction diverges at large yaw."""
-    return pose_deltas(np.asarray(command, float)[None], np.asarray(position)[None],
-                       np.asarray(quat_xyzw)[None], mode)[0]
-
-
-def pose_deltas(commands, positions, quats_xyzw, mode):
-    """:func:`pose_delta` per row; row-wise SciPy, 1-D norms and Python ``max(1.0, ·)`` keep it bit-identical."""
+    angular velocity); component-wise Euler subtraction diverges at large yaw. Row-wise norms keep each row
+    bit-identical to a one-row call."""
     command = np.array(commands, float)
     if mode == "ee_absolute":
         rotation = Rotation.from_euler("xyz", command[:, 3:6]) * Rotation.from_quat(quats_xyzw).inv()

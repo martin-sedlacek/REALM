@@ -95,12 +95,12 @@ def test_one_default_seed_everywhere():
     import inspect
 
     from realm.environments.planner import PlanRequest
-    from realm.run.run_config import DEFAULT_ROBOT, ENTRY_DEFAULTS, RunConfig, entry_defaults
+    from realm.run.run_config import ENTRY_DEFAULTS, RunConfig, entry_defaults
     from realm.sim import launcher
 
     assert DEFAULT_SEED == 1234 and RunConfig().seed == DEFAULT_SEED
     assert not any("seed" in row for row in ENTRY_DEFAULTS.values())
-    assert {entry_defaults(entry, "DROID")["seed"] for entry in DEFAULT_ROBOT} == {DEFAULT_SEED}
+    assert {entry_defaults(entry, "DROID")["seed"] for entry in ENTRY_DEFAULTS} == {DEFAULT_SEED}
     assert PlanRequest.__dataclass_fields__["seed"].default == DEFAULT_SEED
     assert inspect.signature(launcher.seed_from_args).parameters["default"].default == DEFAULT_SEED
     assert not hasattr(launcher, "LAUNCH_SEED")

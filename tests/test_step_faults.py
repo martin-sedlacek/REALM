@@ -353,7 +353,7 @@ def test_an_env_that_never_stepped_has_empty_trajectories_of_the_channel_s_width
     buffer = TrajectoryBuffer(4, 2)
     buffer.append("qpos", np.ones((2, 8), np.float32))
     run = WaveRun(None, None, buffer, done=np.zeros(2, bool), blown=np.array([False, True]),
-                  lengths=np.array([1, 0]), placed_at_end=np.zeros(2))
+                  lengths=np.array([1, 0]))
     empty = run.trajectory("qpos", 1)
     assert empty.shape == (0, 8) and empty.dtype == np.float32
     assert run.trajectory("qpos", 0).shape == (1, 8)

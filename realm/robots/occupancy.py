@@ -100,8 +100,4 @@ def rigid_group(model: dict, link: str) -> frozenset:
     return frozenset(group)
 
 
-def transformed(box_list, transform) -> list:
-    transform = np.asarray(transform, float)
-    return [dict(box, pose=pm.matmul(transform, box["pose"])) for box in box_list]
-
 
