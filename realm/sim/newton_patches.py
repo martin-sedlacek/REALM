@@ -1,4 +1,9 @@
-"""Enforce joint velocity limits on Newton as PhysX's ``maxJointVelocity`` does; bit-identical when no DOF is over its cap."""
+"""REALM's Newton runtime patches, installed once per process by ``realm.sim.launcher.install_newton_patches``.
+
+The depth cap bounds penetration recovery (PhysX: maxDepenetrationVelocity); the velocity limit enforces joint velocity
+limits as PhysX's ``maxJointVelocity`` does (bit-identical when no DOF is over its cap) and counts constraint overflow;
+the pad friction makes the finger pads contact patches (``realm.sim.newton_setup`` names them).
+"""
 from __future__ import annotations
 
 import functools
@@ -10,10 +15,84 @@ from mujoco_warp._src import types as mjw_types
 from mujoco_warp._src.types import EqType
 from newton.solvers import SolverMuJoCo
 
-from realm.sim import solver_overflow
+from realm.config.engine import DEPTH_CAP
+from realm.sim import newton_access, newton_setup, solver_overflow
 from realm.sim.newton_dense_limit import index_range_refusal, require_dense_nv
 from realm.sim.newton_math import MJ_HINGE, MJ_SLIDE, velocity_limit_covered
 
+# ------------------------------------------------------------------------------------------------
+# depth cap
+# ------------------------------------------------------------------------------------------------
+@wp.kernel(enable_backward=False)
+def cap_contact_depth(  # a port of realm.sim.newton_math.cap_contact_depth
+    count: wp.array(dtype=int),
+    shape0: wp.array(dtype=int),
+    shape1: wp.array(dtype=int),
+    point0: wp.array(dtype=wp.vec3),
+    point1: wp.array(dtype=wp.vec3),
+    normal: wp.array(dtype=wp.vec3),
+    margin0: wp.array(dtype=float),
+    margin1: wp.array(dtype=float),
+    shape_margin: wp.array(dtype=float),
+    shape_body: wp.array(dtype=int),
+    body_q: wp.array(dtype=wp.transform),
+    cap: float,
+):
+    tid = wp.tid()
+    if tid >= count[0]:
+        return
+    s0 = shape0[tid]
+    s1 = shape1[tid]
+    if s0 < 0 or s1 < 0:
+        return
+    x0 = wp.transform_identity()
+    x1 = wp.transform_identity()
+    b0 = shape_body[s0]
+    b1 = shape_body[s1]
+    if b0 >= 0:
+        x0 = body_q[b0]
+    if b1 >= 0:
+        x1 = body_q[b1]
+    n = normal[tid]
+    w0 = wp.transform_point(x0, point0[tid])
+    w1 = wp.transform_point(x1, point1[tid])
+    # Newton -> MuJoCo separation (solver_mujoco kernels.py contact_surface_separation): along n, less radii.
+    radii = (margin0[tid] - shape_margin[s0]) + (margin1[tid] - shape_margin[s1])
+    separation = wp.dot(n, w1 - w0) - radii
+    if separation < -cap:
+        moved = w1 + n * (-cap - separation)
+        point1[tid] = wp.transform_point(wp.transform_inverse(x1), moved)
+
+
+def _make_callback(cap: float):
+    def callback(state):
+        contacts = newton_access.contacts()
+        model = newton_access.model()
+        if contacts is None or model is None or contacts.rigid_contact_max == 0:
+            return
+        wp.launch(cap_contact_depth, dim=contacts.rigid_contact_max, device=model.device, inputs=[
+            contacts.rigid_contact_count, contacts.rigid_contact_shape0, contacts.rigid_contact_shape1,
+            contacts.rigid_contact_point0, contacts.rigid_contact_point1, contacts.rigid_contact_normal,
+            contacts.rigid_contact_margin0, contacts.rigid_contact_margin1, model.shape_margin,
+            model.shape_body, state.body_q, float(cap)])
+
+    callback._realm_depth_cap = True
+    return callback
+
+
+def install_newton_depth_cap() -> None:
+    """Register :data:`DEPTH_CAP` before every solver initialisation (before CUDA graph capture), once per process."""
+
+    def register() -> None:
+        if not any(getattr(c, "_realm_depth_cap", False) for c in newton_access.state_force_callbacks()):
+            newton_access.add_state_force_callback(_make_callback(DEPTH_CAP))
+
+    newton_access.run_before_solver_init("depth_cap", register)
+
+
+# ------------------------------------------------------------------------------------------------
+# joint velocity limit and constraint overflow
+# ------------------------------------------------------------------------------------------------
 _EQ_JOINT = wp.constant(int(EqType.JOINT))
 _MJ_SLIDE = wp.constant(MJ_SLIDE)
 _MJ_HINGE = wp.constant(MJ_HINGE)
@@ -283,3 +362,22 @@ def covered(solver, joint: int) -> bool:
     kind, first, second = mjw.eq_type.numpy(), mjw.eq_obj1id.numpy(), mjw.eq_obj2id.numpy()
     rows = [(a, b) for k, a, b in zip(kind, first, second) if k == int(EqType.JOINT)]
     return velocity_limit_covered(True, dofs, rows, mjw.jnt_dofadr.numpy())
+
+
+# ------------------------------------------------------------------------------------------------
+# finger pads
+# ------------------------------------------------------------------------------------------------
+def install_newton_pad_friction() -> None:
+    """Wrap ``SolverMuJoCo.__init__`` once per process: condim must be set before put_model sizes rows (io.py:471-481)."""
+    if getattr(SolverMuJoCo, "_realm_pad_friction", False):
+        return
+    original = SolverMuJoCo.__init__
+
+    @functools.wraps(original)
+    def init(self, model, *args, **kwargs):
+        newton_setup.author_pads(model)
+        return original(self, model, *args, **kwargs)
+
+    SolverMuJoCo.__init__ = init
+    SolverMuJoCo._realm_pad_friction = True
+

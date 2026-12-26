@@ -12,10 +12,10 @@ import pytest
 
 #: (module, function) of install_newton_patches, in call order.
 NEWTON_PATCHES = [
-    ("realm.sim.newton_compat", "install_newton_compat"),
-    ("realm.sim.newton_depth_cap", "install_newton_depth_cap"),
-    ("realm.sim.newton_velocity_limit", "install_newton_velocity_limits"),
-    ("realm.sim.newton_pad_friction", "install_newton_pad_friction"),
+    ("realm.sim.newton_access", "install_newton_compat"),
+    ("realm.sim.newton_patches", "install_newton_depth_cap"),
+    ("realm.sim.newton_patches", "install_newton_velocity_limits"),
+    ("realm.sim.newton_patches", "install_newton_pad_friction"),
 ]
 
 
@@ -38,8 +38,9 @@ def launcher(monkeypatch):
 
 def test_newton_patches_install_in_order_on_every_call(launcher, monkeypatch):
     calls = []
-    for module, name in NEWTON_PATCHES:
-        _stub_module(monkeypatch, module, **{name: (lambda n=name: calls.append(n))})
+    for module in dict.fromkeys(module for module, _ in NEWTON_PATCHES):
+        _stub_module(monkeypatch, module, **{name: (lambda n=name: calls.append(n))
+                                             for owner, name in NEWTON_PATCHES if owner == module})
     launcher.install_newton_patches()
     assert calls == [name for _, name in NEWTON_PATCHES]
     # Both launchers call it; a second call goes through every installer again in the same order (each

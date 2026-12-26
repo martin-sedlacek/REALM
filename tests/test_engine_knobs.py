@@ -93,7 +93,7 @@ def test_engine_modules_read_no_environment_themselves():
     """Every engine knob of these modules goes through EngineSettings (the grippers' module:
     tests/test_engine_knobs_grippers.py)."""
     files = ["realm/sim/presets.py", "realm/sim/newton_cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
-             "realm/sim/articulation_usd.py", "realm/sim/physx_worlds.py", "realm/robots/manipulator.py",
+             "realm/sim/articulation_usd.py", "realm/sim/scene_plan.py", "realm/robots/manipulator.py",
              *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "realm/sim").glob("newton_*.py"))]
     for path in files:
         tree = ast.parse((ROOT / path).read_text())
@@ -201,7 +201,7 @@ def test_physx_single_env_sources_are_split(simulator):
     calls = []
     original = lambda stage, copies, env_ids, usd_only, exclude: calls.append((copies, usd_only))
     replicate = simulator("isaaclab_physx.cloner.replicate", _replicate_instances=original)
-    from realm.sim.physx_worlds import physx_single_env_sources
+    from realm.sim.scene_plan import physx_single_env_sources
 
     physx_single_env_sources()
     copies = [(("/World/envs/env_3/a", "/World/envs/env_{}/a"), [3]), (("/World/envs/env_0/r", "/World/envs/env_{}/r"), [0, 1, 2, 3])]
@@ -226,7 +226,7 @@ def test_launcher_records_the_engine_settings(monkeypatch, capsys):
 # Newton pads and worlds: the decisions on plain arrays
 # ------------------------------------------------------------------------------------------------
 def test_pad_rows_raise_only_the_pads():
-    from realm.sim import newton_pad_friction as pads
+    from realm.sim import newton_setup as pads
 
     condim, torsion, rolling = np.array([3, 4, 3, 6]), np.full(4, 0.001, np.float32), np.array([0, 0, 0.01, 0], np.float32)
     c, t, r = pads.pad_rows(condim, torsion, rolling, [1, 2, 3])

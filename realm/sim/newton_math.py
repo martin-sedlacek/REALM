@@ -60,7 +60,7 @@ def equality_gear(c, dif):
 
 def velocity_targets(jnt_type, jnt_qposadr, jnt_dofadr, eq_rows, qpos0, invweight0, dof_to_newton, limit, qpos,
                      qvel) -> tuple:
-    """One world of ``newton_velocity_limit._targets``: (target, marked, impulse, clamped newton DOFs)."""
+    """One world of ``newton_patches._targets``: (target, marked, impulse, clamped newton DOFs)."""
     nv = len(qvel)
     target, marked, impulse = np.zeros(nv), np.zeros(nv, int), np.zeros(nv)
     clamped = []

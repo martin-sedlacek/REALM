@@ -103,7 +103,7 @@ def test_world_strategy_per_engine(monkeypatch):
     assert built["hetero"] is False                       # Newton merges variants into slots, no per-env split
     merged.slots = {}
     assert sb.world_strategy("hetero", "newton") == (merged, None)
-    assert sb.world_strategy("hetero", "physx") == (hetero, ("realm.sim.physx_worlds", "physx_single_env_sources"))
+    assert sb.world_strategy("hetero", "physx") == (hetero, ("realm.sim.scene_plan", "physx_single_env_sources"))
     assert built["hetero"] is True                        # PhysX: one prototype per env for a varying object
     assert sb.world_strategy("uniform", "physx") == (uniform, None)
     monkeypatch.setattr(sb, "multi_env_variants", lambda layout: ["bowl__v0"])

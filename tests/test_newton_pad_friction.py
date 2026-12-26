@@ -1,11 +1,11 @@
-"""Finger pads on Newton (realm.sim.newton_pad_friction): which shapes are pads, and what is written on them.
+"""Finger pads on Newton (realm.sim.newton_setup): which shapes are pads, and what is written on them.
 
 Host only: a stand-in model with numpy-backed arrays, no Warp or Newton import."""
 from __future__ import annotations
 
 import numpy as np
 
-from realm.sim import newton_pad_friction as pads
+from realm.sim import newton_setup as pads
 
 
 class _Array:

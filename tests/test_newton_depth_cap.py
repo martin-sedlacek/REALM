@@ -1,4 +1,4 @@
-"""realm.sim.newton_depth_cap: the cap constant, the kernel's geometry and the once-per-process solver hook.
+"""realm.sim.newton_patches: the cap constant, the kernel's geometry and the once-per-process solver hook.
 
 Host without Warp (``make check``): the constant (warp-free in realm.config.engine) and the NumPy
 reference of the rule (realm.sim.newton_math.cap_contact_depth). With CPU Warp
@@ -108,7 +108,7 @@ def test_kernel_matches_the_reference_on_cpu(manager):
 # ------------------------------------------------------------------------------------------------
 @pytest.fixture
 def manager(monkeypatch):
-    """(realm.sim.newton_depth_cap imported against a stand-in NewtonManager, the manager, its calls)."""
+    """(realm.sim.newton_patches imported against a stand-in NewtonManager, the manager, its calls)."""
     pytest.importorskip("warp")
     calls = []
 
@@ -134,8 +134,8 @@ def manager(monkeypatch):
     package.physics = physics
     monkeypatch.setitem(sys.modules, "isaaclab_newton", package)
     monkeypatch.setitem(sys.modules, "isaaclab_newton.physics", physics)
-    monkeypatch.delitem(sys.modules, "realm.sim.newton_depth_cap", raising=False)
-    return importlib.import_module("realm.sim.newton_depth_cap"), NewtonManager, calls
+    monkeypatch.delitem(sys.modules, "realm.sim.newton_patches", raising=False)
+    return importlib.import_module("realm.sim.newton_patches"), NewtonManager, calls
 
 
 def test_hook_installs_once_and_registers_one_callback_per_scene(manager):

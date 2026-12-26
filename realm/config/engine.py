@@ -17,7 +17,7 @@ NEWTON_SUBSTEPS = 4
 #: swappable gripper's jaws (one value; at MuJoCo's 0.02 s the Robotiq linkage lags > 0.1 rad).
 NEWTON_EQ_SOLREF = 0.004
 
-#: Deepest penetration the MuJoCo solver is given [m] (realm/sim/newton_depth_cap.py).
+#: Deepest penetration the MuJoCo solver is given [m] (realm/sim/newton_patches.py).
 DEPTH_CAP = 0.002
 
 #: Prefixes / names of the engine knobs; a set variable among them that no field owns is still recorded.

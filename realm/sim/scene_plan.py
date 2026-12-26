@@ -1,6 +1,7 @@
 """The DROID scene builder's decisions on plain values (:mod:`realm.sim.scene_builder` applies them)."""
 from __future__ import annotations
 
+import importlib
 import re
 
 import numpy as np
@@ -50,7 +51,7 @@ def instance_env_map(asset, env_origins, expected_env_ids) -> list:
 
 #: Runtime patch that gives a heterogeneous wave's worlds what each engine's views need (``world_strategy``).
 WORLD_PATCHES = {"newton": ("realm.sim.newton_worlds", "newton_uniform_worlds"),
-                 "physx": ("realm.sim.physx_worlds", "physx_single_env_sources")}
+                 "physx": ("realm.sim.scene_plan", "physx_single_env_sources")}
 
 
 def world_strategy(plan, family: str) -> tuple:
@@ -93,6 +94,42 @@ def split_self_copies(copies, env_ids) -> tuple:
         else:
             copied.append(((src, destination), world_ids))
     return copied, own
+
+
+def physx_replicate_module():
+    "Isaac Lab's PhysX cloner module: isaaclab_physx's (3.0.0), else isaaclab_isaacsim's (Isaac Lab main, no alias)."
+    for name in ("isaaclab_physx.cloner.replicate", "isaaclab_isaacsim.cloner.replicate"):
+        try:
+            return importlib.import_module(name)
+        except ImportError:
+            continue
+    raise ImportError("no Isaac Lab PhysX cloner (isaaclab_isaacsim / isaaclab_physx)")
+
+
+def physx_single_env_sources():
+    """Wrap Isaac Lab's PhysX ``_replicate_instances`` once per process: a source whose only target is its own env is
+    parsed from USD, not replicated onto itself (which would make a twin body); a mixed wave is refused."""
+    replicate = physx_replicate_module()
+    original = replicate._replicate_instances
+    if getattr(original, "_realm_single_env", False):
+        return
+
+    def replicate_instances(stage, copies, env_ids, has_usd_only_sources, exclude_self_replication):
+        copies = list(copies)
+        partial = partial_variant_copies(copies, env_ids)
+        if partial:
+            raise ValueError(f"mixed PhysX wave: Isaac Lab's PhysX replication copies {partial} to several but not all "
+                             f"envs; refusing the wave (the robot's contact would be lost in some envs)")
+        copied, own = split_self_copies(copies, env_ids)
+        if not own:
+            return original(stage, copies, env_ids, has_usd_only_sources, exclude_self_replication)
+        print(f"[realm.sim.scene_plan] {len(own)} single-env source(s) parsed from USD, not replicated "
+              f"onto themselves; {len(copied)} replicated", flush=True)
+        # has_usd_only_sources: exclude exactly the replicated sources and destinations from the USD parse
+        return original(stage, copied, env_ids, True, exclude_self_replication)
+
+    replicate_instances._realm_single_env = True
+    replicate._replicate_instances = replicate_instances
 
 
 #: Newton selection errors (newton/_src/utils/selection.py) for structurally different worlds.

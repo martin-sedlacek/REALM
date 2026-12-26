@@ -55,7 +55,7 @@ def test_velocity_kernel_is_the_reference():
     try:
         from mujoco_warp._src.types import EqType
 
-        from realm.sim import newton_velocity_limit as vl
+        from realm.sim import newton_patches as vl
     except ImportError:
         pytest.skip("mujoco_warp not importable")
     vec11 = wp.types.vector(length=11, dtype=wp.float32)

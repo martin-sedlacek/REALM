@@ -1,4 +1,4 @@
-"""The Newton joint velocity clamp (realm.sim.newton_velocity_limit): the kernel on CPU, then SolverMuJoCo
+"""The Newton joint velocity clamp (realm.sim.newton_patches): the kernel on CPU, then SolverMuJoCo
 on CPU with and without it. PhysX holds a DOF at its maxJointVelocity; within the limit nothing changes."""
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def test_cap_is_a_joint_space_impulse_the_parent_reacts_to(monkeypatch):
     pytest.importorskip("mujoco")
     from newton.solvers import SolverMuJoCo
 
-    from realm.sim.newton_velocity_limit import install_newton_velocity_limits
+    from realm.sim.newton_patches import install_newton_velocity_limits
 
     free = _chain(newton, wp)
     assert np.abs(free[:, 1]).max() > 2.0 and np.abs(free[:, 2]).max() < 0.02      # A's momentum ~conserved
@@ -91,7 +91,7 @@ def test_solver_holds_a_capped_joint_at_its_limit_and_leaves_the_others_bit_iden
     newton = pytest.importorskip("newton")
     from newton.solvers import SolverMuJoCo
 
-    from realm.sim.newton_velocity_limit import enforced, install_newton_velocity_limits
+    from realm.sim.newton_patches import enforced, install_newton_velocity_limits
 
     model, q0, qd0 = _run(newton, wp)
     assert qd0[-1, 0] > 4.0                                  # SolverMuJoCo alone runs through the cap
@@ -164,7 +164,7 @@ def test_mimic_group_is_capped_as_one_through_its_leader(monkeypatch):
     newton = pytest.importorskip("newton")
     from newton.solvers import SolverMuJoCo
 
-    from realm.sim.newton_velocity_limit import covered, install_newton_velocity_limits
+    from realm.sim.newton_patches import covered, install_newton_velocity_limits
 
     solver0, free = _run_mimic(newton, wp)
     assert _mimic_rows(solver0) == [("follower", "leader", -0.5)]   # one group: the follower on the leader

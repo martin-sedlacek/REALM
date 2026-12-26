@@ -1,6 +1,6 @@
 """Slot variants get one Newton shape layout: same count and the same (type, collides, site) at every
 position in every world, real shapes first in each category. Host-side layout math only; the padding
-of Newton builders is exercised on a GPU (realm.sim.newton_worlds, realm.sim.newton_world_shapes)."""
+of Newton builders is exercised on a GPU (realm.sim.newton_worlds)."""
 
 from __future__ import annotations
 

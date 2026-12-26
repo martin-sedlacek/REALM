@@ -104,7 +104,6 @@ select = [
 "realm/sim/lights.py" = ["PLC0415"]
 "realm/sim/newton_access.py" = ["PLC0415"]
 "realm/sim/newton_cfg.py" = ["PLC0415"]
-"realm/sim/newton_pad_friction.py" = ["PLC0415"]
 "realm/sim/newton_setup.py" = ["PLC0415"]
 "realm/sim/presets.py" = ["PLC0415"]
 "realm/sim/render_cfg.py" = ["PLC0415"]
