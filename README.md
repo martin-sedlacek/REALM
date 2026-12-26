@@ -36,8 +36,8 @@ setting (1.x: 4 envs, 1.5: 32 envs, PhysX). Scenes differ (1.x HDRI, 1.5 twin st
 ## The tasks
 
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the policy's
-exterior camera under `Default`: pi0.5 rollouts mid-task, and step 0 for `stack_cubes` and `push_switch`.
+`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the first frame of the
+policy's exterior camera under `Default` (seed 1234, PhysX).
 
 | ID | Task | Skill | ID | Task | Skill |
 |---:|---|---|---:|---|---|
