@@ -17,11 +17,11 @@ Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady ob
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
-  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.1 23.3 at 4 envs, v1.5 180.4 at 32 envs and 391.3 at its maximum; v1.1 maximum pending" width="100%">
+  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.1 23.3 at 4 envs and 27.7 at its maximum (16 envs), v1.5 180.4 at 32 envs and 391.3 at its maximum (384 envs)" width="100%">
 </picture>
 
 <sub>**I. REALM versions, stock settings** on a single L40S GPU. Two cameras: 1280x720 in v0.1 and v1.1, 320x180 in v1.5. Scenes
-differ between versions, so read it as indicative. Hollow bar: larger env count still running, best result so far.</sub>
+differ between versions, so read it as indicative. Maximum: 16 envs in v1.1, 384 in v1.5.</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
