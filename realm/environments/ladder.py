@@ -584,7 +584,8 @@ class WaveScorer:
         self.inputs_of = inputs_of
         self.part = part
         self.planned = np.array([np.nan if o is None else o for o in planned], float)
-        self.groups, self.where = [], [None] * self.num_envs
+        self.groups = []
+        self.where = [None] * self.num_envs
         for key in dict.fromkeys(keys):
             rows = np.array([i for i, k in enumerate(keys) if k == key], dtype=int)
             for local, env in enumerate(rows):
