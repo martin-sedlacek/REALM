@@ -35,7 +35,7 @@ IDs 0-15 follow the paper's order; `V-BG` was added as 16.
 | 16 | `V-BG` | Visual | One of four Isaac Sim rooms; a room that leaves the table dim gets a work light over it |
 
 **Random streams.** One generator is seeded from `--seed`. Every rollout draws from its own stream, derived from
-that generator and the task's `task_uuid` (`<suite>/<task>`; `realm/environments/seeding.py`), so the same seed
+that generator and the task's `task_uuid` (`<suite>/<task>`; `realm/environments/planner.py`), so the same seed
 gives different scenes for different tasks, and rollout *k* is the same whatever the wave size. A drawn layout that
 cannot be placed is drawn again from the same stream (`PLACEMENT_TRIES`, noted in the plan) before the cell fails.
 

@@ -57,13 +57,20 @@ class Env:
     the reader (``rebind``, ``object_poses``, ``scorer``, ...)."""
 
     def __init__(self, h: SceneHandles, drive, reader, timings, control_hz, origins, limits):
-        self.h, self.drive, self.reader, self.timings = h, drive, reader, timings
-        self.num_envs, self.control_hz, self.dt = h.num_envs, control_hz, h.control_dt
+        self.h = h
+        self.drive = drive
+        self.reader = reader
+        self.timings = timings
+        self.num_envs = h.num_envs
+        self.control_hz = control_hz
+        self.dt = h.control_dt
         #: Env origins (N, 3) and the joint speed divergence bound (N, J), read once (realm.sim.divergence).
-        self._origins, self._joint_vel_limits = origins, limits
+        self._origins = origins
+        self._joint_vel_limits = limits
         self._parking = Parking(self.num_envs)
         self._blank_streaks: dict = {}
-        self._ended = self._hold_q = None
+        self._ended = None
+        self._hold_q = None
         self.t = 0
         self._clear_faults()
         reader.env = self
@@ -91,7 +98,8 @@ class Env:
     def reset(self):
         "Start a new episode (initial state, settle, first frame); returns the first observation."
         h = self.h
-        self._ended, self.t = None, 0
+        self._ended = None
+        self.t = 0
         self._clear_faults()
         q = self._hold_q = self.reader.initial_state()
         self.drive.reset(q)
@@ -99,10 +107,9 @@ class Env:
         self.reader.after_settle(q)
         self.drive.after_settle()
         self._read()   # the settled state, judged (an env non-finite after the settle is parked at reset)
-        self.reader.start_streams()
         if h.cameras:
             self._capture(RESET_PASSES)   # the scene jumped: converged passes (realm.sim.render_schedule)
-        self.reader.scorer.reset(self.reader.reference())
+        self.reader.scorer.reset()
         return self.reader.observe(True)
 
     def warmup(self, renders: int = WARMUP_RENDERS, obs=None):
@@ -163,8 +170,7 @@ class Env:
         "One control step's physics substeps with the drive's control at each; none renders."
         h = self.h
         run_substeps(h.scene, h.sim, substep_plan(h.decimation, h.dt, False), self.drive.substep_control,
-                     before=self.reader.before_substep, timings=self.timings)
-        self.reader.after_physics()
+                     timings=self.timings)
 
     def _capture(self, passes):
         "Render ``passes`` deep, advance the cameras by one control step and take the reader's frames."
@@ -222,32 +228,19 @@ def joint_speed_limits(h: SceneHandles) -> np.ndarray:
     return N(h.robot.data.joint_vel_limits).astype(np.float64)
 
 
-class Reader:
-    "The reader hooks the env calls besides its reads; the defaults are no-ops."
-
-    env: Env = None
-    #: The provider's work before each substep's control (None: none).
-    before_substep = None
-
-    def after_physics(self):
-        "After a control step's physics substeps (settle steps included)."
-
-    def reference(self):
-        "What the scorer keeps at reset; None: captured at the episode's start (the warm-up's end)."
-        return
-
-    def start_streams(self):
-        "At the first observation, after the reset settle: start the camera streams' clocks (none by default)."
-
-
-class DroidReader(DroidWaveLogic, Reader):
+class DroidReader(DroidWaveLogic):
     """DROID's reads of a wave over the scene handles ``h``: initial state, one packed read of robot links, movable
     objects and four contact sensors, the frames, the batched ``Observation``, and rebinding to the next wave's plan."""
 
     settle_s = SETTLE_S
+    env: Env = None
 
     def __init__(self, h: SceneHandles, plan: ScenePlan, preset, timings):
-        self.h, self.plan, self.built_plan, self.preset, self.timings = h, plan, plan, preset, timings
+        self.h = h
+        self.plan = plan
+        self.built_plan = plan
+        self.preset = preset
+        self.timings = timings
         self.device = h.device
         self._built_state = snapshot_built_state(h)
         self.num_envs = plan.num_envs

@@ -1,20 +1,60 @@
 """SB-VRB: draw a compatible task type, then a receiver, then rebuild the instruction (draws in that order)."""
 from __future__ import annotations
 
+from functools import lru_cache
+from math import sqrt
+
 from realm.assets import semantics
 from realm.assets.catalog import RECEIVER_NATIVE_CEILING
 from realm.assets.nouns import entry_noun, is_ambiguous, normalise, object_noun, scene_nouns
+from realm.config.io import load_yaml
 from realm.config.shared import PLACEMENT_TASK_TYPES, RECEIVER_MAX_DIM
 from realm.environments.footprints import placement_region, spawn_centre
 from realm.environments.legalize import replace_on_support
+from realm.environments.resting import CONTAINER_SCALE_MARGIN, PROFILES_PATH
 from realm.environments.object_specs import apply_cfg_positions, object_cfgs, spec_from_entry
 from realm.environments.perturbations._context import refuse_if_unsupported
 from realm.environments.perturbations.object_sampling import candidates, draw
-from realm.environments.perturbations.receivers import allowed, support_orientation
 from realm.common.geometry import compose_pose
 from realm.common.placement import place_within
 
 RECEIVER_NAME = "receiver"
+#: Receivers by category, for packages the semantics inventory does not list (``allowed``).
+INSIDE_CATEGORIES = frozenset(("bowl", "box", "basket", "cup", "mug", "glass", "wineglass", "goblet",
+                               "paper_cup", "coffee_cup", "teacup", "tray", "frying_pan", "saucepot"))
+ON_CATEGORIES = frozenset(("plate", "tray", "cutting_board", "box", "cube", "toy_cube", "block"))
+
+
+@lru_cache(maxsize=1)
+def measured_containers():
+    return load_yaml(PROFILES_PATH.read_text())["containers"]
+
+
+def support_orientation(entry, relation):
+    """xyzw quaternion laying an ``on`` support on its broad face; extents stay in the asset frame."""
+    if relation == "on":
+        thin = min(range(3), key=lambda axis: entry.extent[axis])
+        half = sqrt(.5)
+        if thin == 0:
+            return [0.0, half, 0.0, half]
+        if thin == 1:
+            return [half, 0.0, 0.0, half]
+    return [0.0, 0.0, 0.0, 1.0]
+
+
+def allowed(package, category, relation, *, max_dim=None):
+    """NVIDIA by Q-codes (``inside`` also needs a basin open at the scale cap), others by category; no fallback."""
+    if package in semantics.inventory()["packages"]:
+        if not semantics.receiver_category(package, relation):
+            return False
+        if relation == "inside" and max_dim is not None:
+            profile = measured_containers().get(package)
+            if not profile:
+                return False
+            scale = min(1.0, RECEIVER_MAX_DIM / max_dim)
+            return scale >= profile["open_above_scale"] * CONTAINER_SCALE_MARGIN
+        return True
+    return category in (INSIDE_CATEGORIES if relation == "inside" else ON_CATEGORIES)
 
 
 def sb_vrb(spec, rng, ctx) -> None:

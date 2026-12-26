@@ -14,7 +14,7 @@ from realm.environments.interior import interior_of
 from realm.environments.object_snapshot import ObjectStateReader
 from realm.environments.scoring import Snapshot, droid_ladders, droid_scorer
 from realm.environments.spec import EnvState, ScenePlan
-from realm.environments.utils import load_task_progressions
+from realm.environments.ladder import load_task_progressions
 from realm.common.geometry import POSE_QUAT_MIN_NORM, usable_poses, world_to_robot  # noqa: F401  (re-exported)
 from realm.sim.divergence import Watch
 

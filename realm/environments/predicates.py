@@ -6,9 +6,6 @@ from scipy.spatial.transform import Rotation
 
 from realm.config.shared import (
     CONTACT_FORCE_EPS,
-    CONTAINER_FLOOR_TOL,
-    CONTAINER_RIM_MARGIN,
-    CONTAINER_WALL_MARGIN,
     FINGER_CLOSURE_EPS,
     FINGER_CLOSURE_FACTOR,
     GRIPPER_CLOSED_QPOS,
@@ -114,12 +111,6 @@ def move_close(state: EnvState, main: str, target: str,
     return within(state.obj(main).position, state.obj(target).position, threshold)
 
 
-def yaw_delta(initial_quat, final_quat) -> float:
-    """Signed z component of the rotation vector taking ``initial_quat`` to ``final_quat`` (xyzw)."""
-    r_diff = Rotation.from_quat(final_quat) * Rotation.from_quat(initial_quat).inv()
-    return float(r_diff.as_rotvec()[2])
-
-
 def heading_delta(initial_quat, final_quat):
     """Signed heading change (rad) of the flattest body axis that stays horizontal; 0 on end; xyzw (..., 4)."""
     q0, q1 = _f(initial_quat), _f(final_quat)
@@ -183,55 +174,6 @@ def inside_aabb(mo_min, mo_centre, t_min, t_max, xy_shrink: float = INSIDE_XY_SH
     size_xy = (t_max - t_min)[..., :2]
     in_xy = in_footprint(mo_centre, t_min, t_max, 0.5 * xy_shrink * size_xy)
     return _out(in_xy & (_f(mo_min)[..., 2] < t_max[..., 2]) & (mo_centre[..., 2] > t_min[..., 2]))
-
-
-def sunk_into(mo_min, mo_centre, t_min, t_max, *, wall: float = CONTAINER_WALL_MARGIN,
-              floor_tol: float = CONTAINER_FLOOR_TOL, rim: float = CONTAINER_RIM_MARGIN):
-    """``place_check: inside``: centre ``wall`` inside the walls, bottom on the floor, centre ``rim`` below the top."""
-    mo_min, mo_centre, t_min, t_max = _f(mo_min), _f(mo_centre), _f(t_min), _f(t_max)
-    return _out(in_footprint(mo_centre, t_min, t_max, wall)
-                & (mo_min[..., 2] >= t_min[..., 2] - floor_tol)
-                & (mo_centre[..., 2] < t_max[..., 2] - rim))
-
-
-def seated_in(mo_min, mo_centre, t_min, t_max, *, wall: float = CONTAINER_WALL_MARGIN,
-              floor_tol: float = CONTAINER_FLOOR_TOL, rim: float = CONTAINER_RIM_MARGIN):
-    """``place_check: seated_strict``: centre ``wall`` inside the walls, bottom between floor and ``rim`` below top."""
-    mo_min, t_min, t_max = _f(mo_min), _f(t_min), _f(t_max)
-    bottom = mo_min[..., 2]
-    return _out(in_footprint(mo_centre, t_min, t_max, wall)
-                & (t_min[..., 2] - floor_tol <= bottom) & (bottom < t_max[..., 2] - rim))
-
-
-def in_frustum(q, axis: int, bottom: float, top: float, radius_bottom: float, radius_top: float,
-               above_top: float = 0.0):
-    """Points ``q`` (..., 3) inside a frustum along coordinate ``axis``: height in [bottom, top + above_top], distance
-    from the axis within the radius interpolated from bottom to top (clamped to the ends). abc_sim's put-bottles bin."""
-    q = _f(q)
-    height = q[..., axis]
-    a, b = (k for k in range(3) if k != axis)
-    span = max(top - bottom, 1.0e-9)
-    allowed = radius_bottom + np.clip((height - bottom) / span, 0.0, 1.0) * (radius_top - radius_bottom)
-    return _out((allowed - np.hypot(q[..., a], q[..., b]) >= 0.0) & (height - bottom >= 0.0)
-                & (top + above_top - height >= 0.0))
-
-
-def in_box(q, lo, hi):
-    "Points ``q`` (..., 3) inside the box [lo, hi], boundaries included."
-    q = _f(q)
-    return _out(np.all((q >= _f(lo)) & (q <= _f(hi)), axis=-1))
-
-
-def in_vertical_cylinder(p, axis_xy, radius: float, z_lo, z_hi):
-    "Points ``p`` (..., 3) within ``radius`` (table plane) of the vertical line through ``axis_xy``, z in [z_lo, z_hi]."
-    p = _f(p)
-    radial = np.linalg.norm(p[..., :2] - _f(axis_xy)[..., :2], axis=-1)
-    return _out((radial <= radius) & (p[..., 2] >= z_lo) & (p[..., 2] <= z_hi))
-
-
-def up_component(rotation, axis):
-    "World-up component of the body axis ``axis`` (body frame) under rotations (..., 3, 3)."
-    return _out((_f(rotation) @ _f(axis))[..., 2])
 
 
 def on_top(mo: ObjectState, target: ObjectState, z_tol: float = ON_TOP_Z_TOL) -> bool:
