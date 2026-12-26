@@ -259,9 +259,3 @@ def view_problems(report, require=("main",)) -> list:
                         f"(limit {MAX_ROBOT_FRACTION:.0%})")
     return problems
 
-
-def visible_in_any(reports, role="main") -> bool:
-    """The task rule: some policy camera shows the ``role`` object(s) unobstructed."""
-    names = {name for report in reports.values() for name, row in report["objects"].items() if row["role"] == role}
-    return bool(names) and all(any(object_visible(report["objects"][name]) for report in reports.values())
-                               for name in names)
