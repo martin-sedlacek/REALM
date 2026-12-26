@@ -16,28 +16,46 @@ report gives its success rate per (task, setting) cell. REALM 1.5.0 is the DROID
 Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady objects.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/readme_throughput_dark.png">
-  <img src="images/readme_throughput.png" alt="Throughput: v1.0 11.5 environment steps per second, v1.5 71.5, 6.2 times faster" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
+  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.1 23.3 at 4 envs, v1.5 180.4 at 32 envs and 391.3 at its maximum; v1.1 maximum pending" width="100%">
 </picture>
 
-<sub>One L40S, debug policy, 32 rollouts x 300 steps, wall clock from launch to exit; each version at its fastest
-setting (1.x: 4 envs, 1.5: 32 envs, PhysX). Scenes differ (1.x HDRI, 1.5 twin stage), so read it as indicative.</sub>
+<sub>**I. REALM versions, stock settings** on a single L40S GPU. Two cameras: 1280x720 in v0.1 and v1.1, 320x180 in v1.5. Scenes
+differ between versions, so read it as indicative. Hollow bar: larger env count still running, best result so far.</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
+  <img src="images/readme_table2.png" alt="Four simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM v1.5 159.7, YAMLab 300.6, RoboLab 151.9, RoboDojo 22.5" width="100%">
+</picture>
+
+<sub>**II. Equalized cameras and step length**, 32 parallel envs on a single L40S GPU. Three cameras each, 320 px wide (320x180 in REALM and
+RoboLab, 320x240 in YAMLab and RoboDojo). Each step is 8 physics ticks of 1/120 s (YAMLab's default is 4), except in RoboDojo,
+which keeps its own 10 ticks of 1/250 s. Robots and scenes are each simulator's own.</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_table3_dark.png">
+  <img src="images/readme_table3.png" alt="Best throughput of each simulator at stock settings, environment steps per second: REALM v1.5 391.3, YAMLab 413.9, RoboLab 121.6, RoboDojo 37.8" width="100%">
+</picture>
+
+<sub>**III. Maximum throughput, stock settings** on a single L40S GPU, each simulator with its own cameras and its fastest env
+count (RoboDojo: 4 processes of 6 envs; the others: one process).</sub>
+
+<sub>I to III: random noise on the current arm joints (no policy), every camera rendered every step, one run each, loading time
+excluded.</sub>
 
 > [!TIP]
-> **Friendly licensing.** Code is MIT; every asset REALM ships is CC-BY-4.0, CC0, MIT or Apache-2.0, so research and
-> commercial use are both fine with attribution.\*
+> **New licensing.** Codebase is MIT licensed; every asset in REALM v1.5 is CC-BY-4.0, CC0, MIT or Apache-2.0, so both research and commercial usage is fine with proper attribution; see [Licensing](wiki/Licensing.md).
 >
-> <sub>\* NVIDIA's assets (robot model, `V-BG` rooms) are fetched under NVIDIA's terms, and third-party terms can
-> change: see [Licensing](wiki/Licensing.md) and comply with each provider's licence.</sub>
+> > ⚠️ <sub>NVIDIA's assets are fetched under their terms as a third-party and can change. Please check and comply with each provider's licence.</sub>
 
 > [!WARNING]
-> Results are not comparable with the paper; see [Reproducibility](wiki/Reproducibility.md) to reproduce them.
+> Results are not 1:1 comparable with the paper, which uses an older version of the codebase; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
 ## The tasks
 
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the first frame of the
-policy's exterior camera under `Default` (seed 1234, PhysX).
+`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the policy's
+exterior camera under `Default`: pi0.5 rollouts mid-task, and step 0 for `stack_cubes` and `push_switch`.
 
 | ID | Task | Skill | ID | Task | Skill |
 |---:|---|---|---:|---|---|
@@ -78,35 +96,45 @@ the host tools.
 ```sh
 uv sync --locked
 ./setup.sh --docker                                  # or: ./setup.sh --apptainer --sif-path /path/to/realm.sif
-./setup.sh --assets --data-path /path/to/realm/data  # objects, rooms, HDRIs, the ten twins
+./setup.sh --assets --data-path /path/to/realm/data  # SimReady catalogue
 export REALM_DATA_PATH=/path/to/realm/data
 ./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
   --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
-`setup.sh --assets` downloads the object catalogue, rooms and HDRIs and builds the ten twins. The robot model is
-NVIDIA's `franka.usd`, opened from NVIDIA's asset server; offline nodes need a one-time mirror
-([Installation](wiki/Installation.md#the-robot-model-on-offline-nodes)).
+The DROID robot file is Isaac Sim's Nucleus `franka.usd` (variant `Gripper=Robotiq_2F_85`), used under NVIDIA's
+Isaac Sim asset terms and not redistributed by REALM; `setup.sh --assets` does not download it. On a node with network
+access Isaac Lab opens it from NVIDIA's asset server (`ISAAC_NUCLEUS_DIR`). For offline nodes, fetch it once from a
+node with network access: `scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus`
+mirrors `franka.usd` and every USD, MDL and texture file it references, with a SHA-256 manifest, into
+`$REALM_DATA_PATH/realm_assets/nucleus`. When that manifest is present, the container entrypoint sets
+`REALM_NUCLEUS_DIR` to the mirror and the robot loads from it. Add `--verify-only` to check the mirror: it exits with
+`DROID asset mirror missing or changed: [...]` when it is absent or a file differs. REALM keeps no other copy and runs no
+check before launch, so on an offline node without the mirror the simulator fails to open the remote `franka.usd`
+when it spawns the robot.
 
 [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md).
 `uv run make check` runs the host checks.
 
 ## Documentation
 
-- [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md),
-  [Running evaluations](wiki/Running-Evaluations.md)
+- [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Docker and Apptainer](wiki/Containers.md)
+- [Evaluating policies](wiki/Evaluating-Policies.md), [CLI, engines, and presets](wiki/CLI-and-Engines.md),
+  [Control modes](wiki/Control-Modes.md)
 - [Task catalogue](wiki/Tasks.md), [Scenes and perturbations](wiki/Tasks-and-Perturbations.md),
-  [Control modes](wiki/Control-Modes.md), [Result columns](wiki/Result-Columns.md)
+  [Result columns](wiki/Result-Columns.md)
 - [Known issues](wiki/Known-Issues.md), [Reproducibility](wiki/Reproducibility.md),
   [Release notes](wiki/Release-Notes.md), [Licensing](wiki/Licensing.md)
 
 ## Licensing and acknowledgments
 
 REALM's code is [MIT](LICENSE) and the assets the release ships are CC-BY-4.0, CC0, MIT or Apache-2.0, so commercial
-use is allowed with attribution. The NVIDIA Isaac Sim assets (the robot USD, the KLT bin and the `V-BG` rooms) are not
-shipped: they are fetched from NVIDIA under NVIDIA's terms. Every component, its licence and the credit it needs:
-[Licensing](wiki/Licensing.md).
+use is allowed with attribution. 
+
+However, please note that NVIDIA Isaac Sim assets are fetched from NVIDIA under their third-party terms, which can change. Please check and comply with each
+provider's licence before use. Every component, its licence and the credit it needs is listed in
+[Licensing](wiki/Licensing.md). This is for informative purposes and convenience only - the authors cannot be held accountable for licensing-related issues.
 
 This work was supported by the European Union's Horizon Europe projects AGIMUS (No. 101070165), euROBIN (No. 101070596),
 ERC FRONTIER (No. 101097822), and ELLIOT (No. 101214398). Pavlo Yefanov (PY) and Georgy Ponimatkin (GP) were also partly
@@ -124,7 +152,7 @@ If you use REALM, please cite:
 @article{sedlacek2025realm,
          title={REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation},
          author={Martin Sedlacek and Pavlo Yefanov and Georgy Ponimatkin and Jai Bardhan and Simon Pilc and Mederic Fourmy and Evangelos Kazakos and Cees G. M. Snoek and Josef Sivic and Vladimir Petrik},
-         journal = {arXiv preprint arXiv:2512.19562},
-         year={2025}
+         journal={IEEE Robotics and Automation Letters (RA-L)},
+         year={2026}
 }
 ```

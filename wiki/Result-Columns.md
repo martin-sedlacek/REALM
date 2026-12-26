@@ -1,8 +1,7 @@
 # Result columns
 
 This page lists the columns of `reports/<task>_<setting>.csv`, one row per rollout, in file order. Both engines
-write them through `realm.results.metrics.result_row` (`RESULT_COLUMNS`); unmeasurable values are blank. Simulator
-faults and the cell summary are described in [Running evaluations](Running-Evaluations.md#simulator-faults).
+write them through `realm.results.metrics.result_row` (`RESULT_COLUMNS`); unmeasurable values are blank.
 
 <!-- BEGIN GENERATED: report-columns -->
 | Column | Meaning |
@@ -43,10 +42,17 @@ faults and the cell summary are described in [Running evaluations](Running-Evalu
 | `distractors_moved` | distractors displaced more than 2 cm in the table plane |
 | `ncon_peak` | largest MuJoCo-Warp contact count, all worlds of the wave |
 | `ncon_overflow_substeps` | substeps of the wave with more contacts than nconmax |
-| <!-- END GENERATED: report-columns --> |  |
+<!-- END GENERATED: report-columns -->
 
-The cell summary (`reports/<task>_<setting>.summary.json`) is described in
-[Running evaluations](Running-Evaluations.md#cell-summary).
+## Summary and simulator faults
+
+Each cell also writes `reports/<task>_<setting>.summary.json` with the cell's success rate, credible
+interval, `rollouts` (count of scored rollouts), and `sim_faults`.
+
+If the simulator terminates a rollout due to `PHYSICS_NAN`, `PHYSICS_DIVERGED` (runaway joint speeds),
+or `BLANK_FRAMES` (renderer produced black/empty frames), `stage` records that fault, `binary_SR` and
+`task_progression` are left blank, and the rollout is excluded from the cell's score statistics (unless
+the task had already succeeded before the fault).
 
 **`not_applicable` cells.** Besides `ready` and `refused`, a (task, setting) cell of the DROID matrix
 and of the release table can be `not_applicable`: a declared cell whose plan reproduces

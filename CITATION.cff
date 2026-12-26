@@ -33,8 +33,8 @@ url: "https://martin-sedlacek.com/realm"
 preferred-citation:
   type: article
   title: "REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation"
-  year: 2025
-  journal: "arXiv preprint arXiv:2512.19562"
+  year: 2026
+  journal: "IEEE Robotics and Automation Letters (RA-L)"
   authors:
     - family-names: Sedlacek
       given-names: Martin

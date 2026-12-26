@@ -1,7 +1,7 @@
 # Task catalogue
 
 A task succeeds (`binary_SR` = 1) when the last stage of its ladder holds; `task_progression` is the fraction
-of stages reached.
+of stages reached (exact thresholds in [Scenes and perturbations](Tasks-and-Perturbations.md#scoring)).
 
 ## Stage ladders
 
@@ -14,8 +14,6 @@ of stages reached.
 | `stack` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO |
 | `open_drawer` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
 | `close_drawer` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
-| `pour` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → POUR |
-| `turn_faucet` | REACH → TOUCH_AND_MOVE_JOINT → MOVE_JOINT_SMALL → MOVE_JOINT_LARGE → MOVE_JOINT_FULL |
 
 | Stage | Reached when |
 | --- | --- |
@@ -36,17 +34,14 @@ of stages reached.
 | `CLOSE_JOINT_SMALL` | closed a little |
 | `CLOSE_JOINT_LARGE` | closed most of the way |
 | `CLOSE_JOINT_FULL` | fully closed |
-| `POUR` | held tilted more than 90 deg over the target |
-| `MOVE_JOINT_SMALL` | turned a little |
-| `MOVE_JOINT_LARGE` | turned most of the way |
-| `MOVE_JOINT_FULL` | turned all the way |
 
 ## DROID tasks
 
-The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own rebuilt 1.x stage
-(REALM10 twins); robot `DROID`, 15 Hz control. IDs are the `--task_id` values. Tasks 8 and
-9 are the drawers. Refusals come from
+The ten REALM10 twin tasks (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own
+rebuilt 1.x stage; robot `DROID`, 15 Hz control. IDs are the `--task_id` values. Refusals come from
 `UNSUPPORTED_BY_PERTURBATION` (keyed by task type).
+
+![The ten DROID tasks under Default (in ID order 0–9)](../images/readme_tasks.jpg)
 
 | ID | Task | Skill | Success when | Refused settings |
 | ---: | --- | --- | --- | --- |
@@ -131,7 +126,7 @@ The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`),
 - **Ladder:** `open_drawer`: REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL
 - **Objects:** drawer
 - **Refused settings:** `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ`
-- **No-skill credit:** touching the cabinet earns REACH; a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
+- **Notes:** Slow pulls (< 0.03 m/s) approach the 500-step horizon, and full pull brings joint 4 near the EE controller's keep-out; see [Known issues](Known-Issues.md).
 - **Config:** `realm/config/tasks/REALM_DROID10_TWIN/open_drawer/default.yaml`
 
 ### 9. `close_drawer`

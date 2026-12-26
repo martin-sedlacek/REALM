@@ -46,50 +46,67 @@ DM Robotics control environment (`/opt/realm-control-venv`) to Isaac Lab's.
 
 ## Assets
 
-Run on a networked host or CPU node (compute nodes often have no outbound network):
+Run on a networked host or CPU node. `setup.sh --assets` uses `uv` on the host; the Nucleus mirror command needs
+the image (inside it `/data/realm_assets` is the host asset root, `$REALM_DATA_PATH/realm_assets` by default).
 
 ```sh
-./setup.sh --assets --data-path /path/to/realm/data     # exports REALM_DATA_PATH
+export REALM_DATA_PATH=/path/to/realm/data
+export REALM_SIF=/path/to/realm.sif
+./setup.sh --assets --data-path "$REALM_DATA_PATH"        # SimReady catalogue + registry_fetch -> $REALM_DATA_PATH/realm_assets
+scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus   # DROID robot USD closure
 ```
 
-It fills `$REALM_DATA_PATH/realm_assets` in three steps, each checked against pinned digests and skipping what
-already verifies:
-
-| Step | Contents |
+| Source | Contents |
 | --- | --- |
-| `realm.assets.fetch --catalog` | The SimReady catalogue: the twin objects and every perturbation candidate, checked against each package's BOM |
-| `realm.assets.registry_fetch` | The object list's other sources (Hugging Face meshes: Palatial, ForgeCAD), the V-BG rooms with the files they reference, and the default HDRIs |
-| `tooling.twins.prepare` | The ten DROID twins: Poly Haven panoramas (CC0), room proxies and furniture dressed in SimReady tile textures, built from sources pinned by SHA-256 in `tooling/twins/sources.yaml` |
+| SimReady catalogue (`setup.sh --assets`) | DROID twin objects and every perturbation candidate, verified against each package's BOM |
+| Object-list sources, rooms and HDRIs (`setup.sh --assets`, its second step `realm.assets.registry_fetch`) | The Hugging Face meshes the plans draw outside the catalogue (Palatial, ForgeCAD), the V-BG rooms with the files they reference, and the default HDRIs, under `$REALM_DATA_PATH/realm_assets` |
+| Twin prepare step (`tooling.twins.prepare`) | The ten DROID twins' panoramas (Poly Haven, CC0), room proxies and furniture (dressed in SimReady tile textures, CC-BY-4.0), built from public sources pinned by SHA-256 |
+| Nucleus mirror (`realm.assets.nucleus`) | The DROID robot USD and its referenced USD, MDL and texture files, for offline nodes |
 
-Export `HF_TOKEN` if anonymous Hugging Face downloads are rate-limited (HTTP 429). Each step reruns on its own, for
-example after a checkout update:
+`setup.sh --assets` fetches the full pinned catalogue; a task-only download does not cover the settings that
+draw new objects. It then copies the checkout's committed object sources and the rooms' dependency list next to the catalogue
+and runs the registry fetch, which downloads the object list's other sources, the V-BG rooms (with the files they
+reference) and the default HDRIs under `$REALM_DATA_PATH/realm_assets`. Host tools and the container find them there
+from `REALM_ASSET_ROOT` alone. After a first `setup.sh --assets`, the fetch reruns on its own as
 
 ```sh
-export REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets"
-uv run python -m realm.assets.registry_fetch
-uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare     # --check-only: verify, write nothing
+REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.registry_fetch
 ```
 
-The twin step prints one line per file (`equal`, `same content`, `differs` or `missing` against
-`realm/config/twins/derived_assets.json`) and exits non-zero unless all pass. Use `usd-core` 26.11 and the locked
-Pillow as above: another USD version can write other bytes. A DROID run refuses to start when a twin file its plan
-loads is missing or differs, and names the file.
+Export `HF_TOKEN` if anonymous Hugging Face downloads are rate-limited (HTTP 429). Repeated
+fetches skip verified packages. The container entrypoint finds the Nucleus mirror and sets `REALM_NUCLEUS_DIR`.
 
-### The robot model on offline nodes
+The DROID twins' panoramas, room proxies, and furniture are built once from public sources on the host
+(requires network and `uv`):
 
-The DROID robot is Isaac Sim's Nucleus `franka.usd` (variant `Gripper=Robotiq_2F_85`), used under NVIDIA's Isaac Sim
-asset terms and not redistributed. With network access Isaac Lab opens it from NVIDIA's asset server. For offline
-nodes, mirror it once from a networked node with the image:
+```sh
+REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare
+```
+
+This writes `twins/<task>/` and `twin__<task>.jpg` under `$REALM_ASSET_ROOT` and verifies every file
+against `realm/config/twins/derived_assets.json` (use `usd-core==26.11` so USD output matches). A DROID
+run refuses to start if a required twin file is missing or modified; rerun the command above to rebuild.
+Useful flags: `--tasks T ...` (subset), `--check-only` (verify without writing).
+
+### Offline / HPC nodes (Nucleus mirror)
+
+On networked nodes, Isaac Lab fetches the DROID robot USD (`franka.usd`, variant `Gripper=Robotiq_2F_85`)
+from NVIDIA's asset server (`ISAAC_NUCLEUS_DIR`). For offline compute nodes, mirror it once from a
+networked node:
 
 ```sh
 scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus
 ```
 
-This copies `franka.usd` and every USD, MDL and texture file it references, with a SHA-256 manifest; the container
-entrypoint then points `REALM_NUCLEUS_DIR` at the mirror. `--verify-only` checks it. Without network or mirror the
-simulator fails when it spawns the robot.
+When the mirror's SHA-256 manifest is present, the container entrypoint sets `REALM_NUCLEUS_DIR`
+automatically. Pass `--verify-only` to check an existing mirror.
 
-### Partial downloads
+Partial downloads for development:
+
+```sh
+REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.fetch --tasks
+REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.fetch --catalog --verify-only
+```
 
 | `realm.assets.fetch` flag | Effect |
 | --- | --- |
@@ -99,8 +116,6 @@ simulator fails when it spawns the robot.
 | `--force` | Download again even when the BOM verifies |
 | `--no-textures` | USD layers only; not usable for rendered evaluations |
 | `--revision REV` | Dataset revision (default `main`) |
-
-A task-only download (`--tasks`) does not cover the settings that draw new objects.
 
 ## Check the installation
 

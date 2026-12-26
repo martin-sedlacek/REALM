@@ -42,7 +42,8 @@ export REALM_SIF=/path/to/realm.sif
 | `REALM_ASSET_DIR` | both | REALM's own asset directory (object-list sources, rooms, HDRIs); default `$REALM_ASSET_ROOT/realm` when it holds `assets/`, else the checkout's `custom_assets/realm` |
 | `REALM_AUTO_DOWNLOAD` | both | `0` stops a missing V-BG room or HDRI from being fetched on first use (default: fetched) |
 
-`REALM_FULL_RES=1` renders the cameras at their native resolution (the same as `--full-res`).
+Runtime variables read by REALM itself are listed in
+[CLI, engines, and presets](CLI-and-Engines.md#environment-variables).
 
 ## Rules
 
@@ -56,8 +57,11 @@ export REALM_SIF=/path/to/realm.sif
   job ends:
 
 ```sh
-trap 'rm -rf "/tmp/$USER-kitcache-$SLURM_JOB_ID" "/tmp/$USER-overlay-$SLURM_JOB_ID"' EXIT
+source scripts/slurm_job_cleanup.sh  # runs in the full repository
+trap realm_job_cleanup EXIT
 ```
+
+`scripts/cluster_evals/run_single_eval.sh` (runs in the full repository) does this already. It removes only the current job's directories.
 
 ## Render caches
 
@@ -71,49 +75,16 @@ A cold V-BG room compiles for 13-15 minutes on the CPU before its first frame (a
 
 ## Collider cache
 
-The importer writes collider metrics and Newton's convex pieces to `~/.cache/realm/colliders`
-(`REALM_COLLIDER_CACHE` overrides it; Environment variables). A cold cache makes a
-Newton build decompose every object that is not shipped pre-fitted again (about 60 s cold against
-28 s cached for one Newton build).
+The importer writes collider metrics and Newton's CoACD convex decompositions to `~/.cache/realm/colliders`
+([`REALM_COLLIDER_CACHE`](CLI-and-Engines.md#environment-variables) overrides it). A cold cache makes a
+Newton build decompose every non-pre-fitted object once (about 4–7 min cold across all task objects on
+8–16 CPUs via `REALM_COLLIDER_COACD_WORKERS`, vs ~28 s cached for one build).
 
-- Apptainer binds the host `$HOME`, so the cache is the host's `~/.cache/realm/colliders`, shared by every run of
-  that user.
-
-To start from a cold cache (for example to time a cold build), point `REALM_COLLIDER_CACHE` at an empty directory
-for that run rather than deleting the shared one. Apptainer passes the host's value through; `run_docker.sh` does
-not, so there it goes inside the command (`env REALM_COLLIDER_CACHE=/tmp/cold python ...`).
-
-### CoACD pins
-
-Newton decomposes the task objects whose hull is not close enough with CoACD (69 components over every plan and the
-object list, as `tooling.physics.coacd_pins --census` counts them), in one-thread child processes, and stores the pieces in this cache as
-`coacd_<key>.npz` (the key: the component's bytes, the CoACD settings and `CACHE_VERSION` in
-`realm/sim/colliders/newton_coacd.py`). They are **generated once per install and reused**,
-never committed. The first Newton build that meets a component builds it (all of them cold: about 7 min on 8 CPUs,
-about 4 min on 16; `REALM_COLLIDER_COACD_WORKERS` sets the pool); later builds read the cache. To regenerate, run
-with `REALM_COLLIDER_CACHE` on an empty directory, or delete the `coacd_*.npz` files from the cache. Two cold
-builds give bit-identical pieces, also across machines (login node and L40S node, 3 days apart).
-
-What would differ is another CoACD build, library version or REALM parameter. `tests/golden/coacd_pins.json`
-pins one digest per component (its pieces' vertices and triangles, in order), the CoACD version and the parameters
-that shape the pieces:
-
-- `make check` (`tests/test_coacd_pins.py`) fails when a pinned parameter changes, or when a pinned component in
-  this machine's cache has other pieces; it skips that part when none is cached (CI) and checks the installed CoACD
-  version inside the image.
-- Full check, simulator image, CPU only (about 7 min on 8 CPUs plus the census): finds every component the plans
-  decompose with Newton's own importer, builds them all in a fresh temporary cache and compares:
-
-```sh
-scripts/run_apptainer.sh python -m tooling.physics.coacd_pins --census --rebuild
-```
-
-- `python -m tooling.physics.coacd_pins` alone compares the cache (`--cache DIR`) with the pins; `--census` adds
-  the components that are not pinned or no longer used (a new object, a changed rule).
-- After a reviewed change (a CoACD upgrade, a new object, a changed parameter), re-pin with the same command plus
-  `--write` and commit the table. `--write --partial` pins what an existing cache holds and lists the rest under
-  `unbuilt` (reported, not failed). A change in pieces changes Newton's contacts: say which objects moved in the
-  review.
+- Under Apptainer, the host `$HOME` is bound, so `~/.cache/realm/colliders` is shared across runs.
+- To time a cold build without deleting the shared cache, point `REALM_COLLIDER_CACHE` at an empty
+  directory (under Docker, pass it inside the command: `env REALM_COLLIDER_CACHE=/tmp/cold python ...`).
+- Maintainers verifying or re-pinning CoACD digests against `tests/golden/coacd_pins.json` can run
+  `scripts/run_apptainer.sh python -m tooling.physics.coacd_pins --census --rebuild`.
 
 ## Troubleshooting
 

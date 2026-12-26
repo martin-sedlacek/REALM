@@ -56,15 +56,17 @@ XLA_PYTHON_CLIENT_MEM_FRACTION=0.5 uv run scripts/serve_policy.py policy:checkpo
   --policy.config=pi05_full_droid_finetune --policy.dir=gs://openpi-assets/checkpoints/pi05_droid_jointpos
 ```
 
-Then, inside the container:
+Then, inside the container (use `examples/04_vector_evaluate.py --num_envs 16` for parallel rollouts):
 
 ```sh
-python -u examples/02_evaluate.py --viz none \
-  --task_id 0 --perturbation_id 0 --repeats 25 --max_steps 800 \
+python -u examples/04_vector_evaluate.py --viz none \
+  --num_envs 16 --repeats 25 --max_steps 800 \
+  --task_id 0 --perturbation_id 0 \
   --model_type openpi --model_name pi05 --host 127.0.0.1 --port 8000 \
-  --experiment_name evaluation --run_id single --log_dir /logs
+  --experiment_name evaluation --run_id vec --log_dir /logs
 ```
 
+For single-environment debugging, use `examples/02_evaluate.py` with the same flags.
 `--model_name` labels the output directory; the checkpoint is whatever the server loaded.
 
 ## View the results
@@ -75,9 +77,11 @@ On the host:
 REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
 ```
 
-Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts.
+Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts
+([dashboard guide](../tooling/realm_viewer/README.md)).
 
 ## Next
 
-[Running evaluations](Running-Evaluations.md): presets, policy adapters, full-benchmark runs, resume, cluster jobs
-and what a run writes.
+- [Evaluating policies](Evaluating-Policies.md): observation space, built-in and custom adapters, Python API, and resuming.
+- [CLI, engines, and presets](CLI-and-Engines.md): simulation presets (`physx`, `newton`, `smoke`), rendering flags, and env vars.
+- [Task catalogue](Tasks.md) and [Scenes and perturbations](Tasks-and-Perturbations.md): all 10 tasks and 17 settings.

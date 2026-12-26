@@ -14,10 +14,12 @@ the IDs. One setting applies per cell.
 
 IDs 0-15 follow the paper's order; `V-BG` was added as 16.
 
+![The 16 perturbations at step 0, one task each](../images/readme_perturbations.jpg)
+
 | ID | Name | Category | Change |
 | ---: | --- | --- | --- |
 | 0 | `Default` | - | Unperturbed scene and instruction; no perturbation draws |
-| 1 | `V-AUG` | Visual | Rendered views blurred or sharpened (\ |
+| 1 | `V-AUG` | Visual | Rendered views blurred or sharpened (`|\sigma|` in 1.0–2.5 px) and scaled by a log-uniform gain (1.2–1.6x); scene untouched |
 | 2 | `V-VIEW` | Visual | The external cameras take the calibrated camera pair of one real DROID episode (episodes in `config/env/camera_extrinsics.yaml` whose two cameras are level to within 21 deg of roll). Under `--multi-view` both views must show the task, so the cell may draw a different episode than its single-view plan (1 of 10 twins at seed 1234) |
 | 3 | `V-SC` | Visual | Add 3 distractors, swap every distractor's model across categories (0.12 m cap), place them collision-free on the support; main and target stay fixed |
 | 4 | `V-LIGHT` | Visual | One log-uniform scale (0.25-2x) and one colour temperature (3500-12000 K) on every light of the scene, including the background dome and Kit RTX's ambient term |
@@ -35,23 +37,18 @@ IDs 0-15 follow the paper's order; `V-BG` was added as 16.
 | 16 | `V-BG` | Visual | One of four Isaac Sim rooms; a room that leaves the table dim gets a work light over it |
 
 **Random streams.** One generator is seeded from `--seed`. Every rollout draws from its own stream, derived from
-that generator and the task's `task_uuid` (`<suite>/<task>`; `realm/environments/planner.py`), so the same seed
+that generator and the task's `task_uuid` (`<suite>/<task>`; `realm/environments/seeding.py`), so the same seed
 gives different scenes for different tasks, and rollout *k* is the same whatever the wave size. A drawn layout that
 cannot be placed is drawn again from the same stream (`PLACEMENT_TRIES`, noted in the plan) before the cell fails.
 
-**B-HOBJ.** The plan records one draw of six factors. After the build, the main object's mass, inertia and joint
-properties are read once as the baseline; every reset writes `mass = min(baseline x mass_scale, 2 kg)` per link,
-`inertia = baseline inertia x (mass / baseline mass)`, and joint stiffness, damping, friction, effort and velocity
-limits as baseline x factor (`realm/sim/hidden_physics.py`, both backends). The centre of mass, collider and
-surface friction are not changed. REALM 1.x drew the joint factors but never applied them (change list).
-On the drawers (PhysX, release reference): the end points stay openable but not always: `close_drawer`
-8/8 at min, max and hard; `open_drawer` 8/8 at hard, 6/8 at max (the two misses slip on the bar and run into the
-EE controller's joint-limit keep-out at 86-90 % open) and 6/8 at min (the first close does not hold: on a drawer
-with little resistance the first pad pushes it away before the second closes; a reference grasp limit).
+**B-HOBJ.** The plan records one draw of six factors (`exp(U(-1, 1))`). After the build, the main object's mass,
+inertia, and joint properties are read once as the baseline; every reset writes `mass = min(baseline * mass_scale, 2 kg)`
+per link, `inertia = baseline inertia * (mass / baseline mass)`, and joint stiffness, damping, friction, effort, and
+velocity limits as `baseline * factor` (`realm/sim/hidden_physics.py`, both backends). The centre of mass, collider,
+and surface friction are not changed.
 
-**VB-POSE on the drawers.** The yaw is clipped to REALM 1.x's window. `open_drawer` VB-POSE needs a wrist
-reorientation: with the per-env wrist choice the reference opens 31/32 and 30/32 (seeds 1234, 2026), with a
-fixed wrist only 2/32 and 1/32; `close_drawer` VB-POSE 8/8.
+**VB-POSE on the drawers.** The yaw is clipped to REALM 1.x's window; `open_drawer` under VB-POSE requires
+reorienting the wrist to match the rotated cabinet.
 
 **Nouns.** The noun SB-NOUN, SB-VRB and VSB-NOBJ write into an instruction describes the rendered asset
 (`realm/assets/nouns.py`): a primitive's colour and shape ("white block"), a stand-in's catalogue noun, or a noun
@@ -101,7 +98,7 @@ dome only. A background changes the policy's images: record it and do not compar
 ## DROID stages
 
 Each twin has its own stage, `realm/config/stages/twin_<task>.yaml`: the 1.x support, the furniture around the
-robot and a photographed room (REALM10 twins).
+robot, and a photographed room.
 
 | ID | Task | Support (top height) | Main object / target |
 | ---: | --- | --- | --- |
@@ -133,8 +130,7 @@ stages reached. Thresholds live in `realm/config/shared.py` and `realm/environme
 | MOVE_CLOSE | Within 0.125 m of the target centre; for `put`, of the target's box |
 | PLACE_INTO / PLACE_ONTO | Released, inside / on top of the target's box; PLACE_ONTO onto a target the plan lays on its side or a measured target (a `containers` row in `top_profiles.yaml`, planned at 1.1x its `open_above_scale` or more) reads its surface in the target's rest frame |
 | Joint stages, TOUCH_AND_MOVE_JOINT, TOGGLED_ON | Openness from the asset's declared closed and open positions; switches use a per-asset threshold |
-| MOVE_JOINT_SMALL / _LARGE / _FULL | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |
-| POUR | The held object's z axis more than 90 deg from up, its centre within 0.125 m of the target's in the table plane |
+| `OPEN_JOINT_*` / `CLOSE_JOINT_*` (`SMALL` / `LARGE` / `FULL`) | Openness moved from its reset value by more than 0.125 / 0.65 / 0.95 of the range |
 
 ## Parallel waves (`--num_envs > 1`)
 
@@ -166,15 +162,10 @@ Layout legality is one ordered pipeline without random draws (`realm/environment
 - **Resting on another object.** An object rests on the highest surface under its footprint; on an open container
   that is the container's measured floor plus 2 mm (`realm/config/objects/top_profiles.yaml`).
 - **Spawn height (the delivered collider).** What rests is the delivered collider, not the extent box:
-  a planned box's bottom and top are the bound, under the planned rotation, of the measured hull of the colliders
-  both engines spawn (`realm/config/objects/rest_poses.yaml`, generated by the rest-pose generator (maintainer tool, not shipped),
-  scaled to the planned size), wherever that differs from the turned extent box by more than 1 mm
-  (`COLLIDER_BOUND_TOL_M`, `realm/environments/collider_hull.py`); the twin's authored layout is rested on it
-  first (layout rule `collider_rest`). An unmeasured object keeps its extent box, with a counted warning.
-  Change list: spawn heights now rest the delivered collider; 1.x dropped rest-turned objects
-  by up to 51 mm (99 of the 340 DROID twin cells move, z only; REALM 1.5).
-
-History of each rule: archive.
+  a planned box's bottom and top use the measured hull of the colliders both engines spawn
+  (`realm/config/objects/rest_poses.yaml`, scaled to the planned size) wherever that differs from the
+  rotated extent box by more than 1 mm (`realm/environments/collider_hull.py`). An unmeasured object keeps
+  its extent box with a counted warning.
 
 ## Object sampling
 
