@@ -29,13 +29,13 @@ BENCHMARKS = [("REALM v1.5", 180.0, "new"), ("RoboLab", 102.0, "other"), ("RoboD
 # every step, simulation loop only (no loading). A 4th field marks a bar whose runs are not finished: it is drawn
 # hollow at the best result so far. Drop the field and set the value once the runs are in.
 TABLE1 = [("REALM v0.1 (1 env)", 4.98, "oldest"), ("REALM v1.1 (4 envs)", 23.3, "old"),
-          ("REALM v1.1 (max)", 27.7, "old"), ("REALM v1.5 (32 envs)", 180.4, "new"),
-          ("REALM v1.5 (max)", 391.3, "new")]
+          ("REALM v1.1 (max)", 27.7, "old"), ("REALM v1.5 (32 envs)", 160.7, "new"),
+          ("REALM v1.5 (max)", 401.9, "new")]
 # YAMLab at 8 physics ticks per step (15 Hz control), as REALM and RoboLab; at its own 4 ticks it reaches 454.
-TABLE2 = [("REALM v1.5", 159.7, "new"), ("YAMLab", 300.6, "other"), ("RoboLab", 151.9, "other"),
+TABLE2 = [("REALM v1.5", 153.8, "new"), ("YAMLab", 300.6, "other"), ("RoboLab", 151.9, "other"),
           ("RoboDojo", 22.5, "other")]
 # RoboDojo: 4 processes x 6 envs on the one GPU (one process peaks at 17.1 with 24 envs).
-TABLE3 = [("REALM v1.5", 391.3, "new"), ("YAMLab", 413.9, "other"),
+TABLE3 = [("REALM v1.5", 401.9, "new"), ("YAMLab", 413.9, "other"),
           ("RoboLab", 121.6, "other"), ("RoboDojo", 37.8, "other")]
 
 THEMES = {

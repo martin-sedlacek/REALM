@@ -17,7 +17,7 @@ Robotiq 2F-85 gripper on Isaac Lab 3.0.0 (Isaac Sim 6.2) with NVIDIA SimReady ob
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
-  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.1 23.3 at 4 envs and 27.7 at its maximum (16 envs), v1.5 180.4 at 32 envs and 391.3 at its maximum (384 envs)" width="100%">
+  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.1 23.3 at 4 envs and 27.7 at its maximum (16 envs), v1.5 160.7 at 32 envs and 401.9 at its maximum (384 envs)" width="100%">
 </picture>
 
 <sub>**I. REALM versions, stock settings** on a single L40S GPU. Two cameras: 1280x720 in v0.1 and v1.1, 320x180 in v1.5. Scenes
@@ -25,7 +25,7 @@ differ between versions, so read it as indicative. Maximum: 16 envs in v1.1, 384
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
-  <img src="images/readme_table2.png" alt="Four simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM v1.5 159.7, YAMLab 300.6, RoboLab 151.9, RoboDojo 22.5" width="100%">
+  <img src="images/readme_table2.png" alt="Four simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM v1.5 153.8, YAMLab 300.6, RoboLab 151.9, RoboDojo 22.5" width="100%">
 </picture>
 
 <sub>**II. Equalized cameras and step length**, 32 parallel envs on a single L40S GPU. Three cameras each, 320 px wide (320x180 in REALM and
@@ -34,7 +34,7 @@ which keeps its own 10 ticks of 1/250 s. Robots and scenes are each simulator's 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table3_dark.png">
-  <img src="images/readme_table3.png" alt="Best throughput of each simulator at stock settings, environment steps per second: REALM v1.5 391.3, YAMLab 413.9, RoboLab 121.6, RoboDojo 37.8" width="100%">
+  <img src="images/readme_table3.png" alt="Best throughput of each simulator at stock settings, environment steps per second: REALM v1.5 401.9, YAMLab 413.9, RoboLab 121.6, RoboDojo 37.8" width="100%">
 </picture>
 
 <sub>**III. Maximum throughput, stock settings** on a single L40S GPU, each simulator with its own cameras and its fastest env
