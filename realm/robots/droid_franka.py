@@ -1,8 +1,5 @@
-"""DROID's Franka as the env drives it (a :class:`Manipulator`): the action map, the impedance law every substep,
-the EE modes' IK, the Newton gripper slew and the warm-up.
-
-Not a shared-suite robot (``manipulators.ROBOTS``): the shared planner's members are not the Franka's.
-"""
+"""DROID's Franka as the env drives it: the action map, the impedance law every substep, the EE modes' IK, the
+Newton gripper slew and the warm-up."""
 from __future__ import annotations
 
 import numpy as np
@@ -11,14 +8,26 @@ from scipy.spatial.transform import Rotation
 from realm.environments.env_logic import checked_read, ee_resolve_substeps, set_gripper_target
 from realm.robots.droid_control import DroidController
 from realm.robots.ee_control import EEControl
-from realm.robots.joints import finite_actions
-from realm.robots.manipulator import Manipulator
 from realm.sim.arrays import slew_step
 
 
-class DroidFranka(Manipulator):
+def finite_actions(actions) -> np.ndarray:
+    """``actions`` as a float64 array; a NaN or infinite entry is refused (ValueError)."""
+    actions = np.asarray(actions, dtype=np.float64)
+    if not np.isfinite(actions).all():
+        rows = sorted({int(r) for r in np.argwhere(~np.isfinite(actions))[:, 0]}) if actions.ndim > 1 else [0]
+        raise ValueError(f"non-finite action (NaN or inf) in row(s) {rows}")
+    return actions
+
+
+class DroidFranka:
     """The Franka of a DROID wave over its scene handles ``h``: joint (8 values) or EE (7) commands, gripper
-    {1 open, -1 closed}. ``torch`` is the env's (this module stays host-importable)."""
+    {1 open, -1 closed}. ``torch`` is the env's (this module stays host-importable).
+
+    What the env drives: ``action_targets(actions)`` (this step's targets from the driver's (N, A) actions),
+    ``park(targets, ids, q)``, ``command(targets)``, ``hold(q)`` (the reset's settle), ``reset(q)`` (a new episode
+    at the joints the reset wrote), ``after_settle()``, ``warmup_actions(hold_q)``, ``substep_control(i)``,
+    ``take_faults()`` and ``close()``."""
 
     #: Default episode at every entry point (realm.run.run_config.entry_defaults): control steps, actions per query.
     max_steps = 500

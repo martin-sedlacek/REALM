@@ -1,6 +1,6 @@
 """The Isaac Lab 3.0 environment (container only): :class:`Env` on PhysX or Newton, driven by episode plans.
 
-The env drives a ``Manipulator`` (``DroidFranka``) and reads through :class:`DroidReader`; :func:`droid_env` builds it."""
+The env drives a ``DroidFranka`` and reads through :class:`DroidReader`; :func:`droid_env` builds it."""
 # Per step: joint targets, write_data_to_sim(), decimation x sim.step(render=False), scene.update(dt).
 # Contact sensors: net_normal_forces_w (E, S, 3), normal_force_matrix_w (E, S, F, 3); camera rgb (N, H, W, 3|4) uint8.
 
