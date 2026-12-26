@@ -14,7 +14,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from realm.robots.definition import load_definition
-from realm.robots.droid_control import EFFORT_LIMIT, pose_delta, pose_deltas
+from realm.robots.droid_control import EFFORT_LIMIT, pose_deltas
 from realm.robots.robot_cfg import physics_actuators
 from realm.robots.robot_ik.robot_ik_solver import MAX_LIN_DELTA, MAX_ROT_DELTA
 from tests.fakes.franka import (FRANKA_DQ_MAX, FRANKA_Q_MAX, FRANKA_Q_MIN, FRANKA_TAU_MAX, HAND_IN_FLANGE, PANDA_XML,
@@ -118,7 +118,7 @@ def test_ee_delta_clamp_keeps_direction_and_passes_small_commands_unchanged():
         cosine = np.sum(delta[:, axes] * commands[:, axes], axis=1) / (size * asked)
         np.testing.assert_allclose(cosine, 1, atol=1e-12)
     # The translation and rotation limits act independently.
-    one = pose_delta([1, 0, 0, 0, 0, 1e-3], np.zeros(3), [0, 0, 0, 1], "ee_delta")
+    one = pose_deltas([[1, 0, 0, 0, 0, 1e-3]], np.zeros((1, 3)), [[0, 0, 0, 1]], "ee_delta")[0]
     np.testing.assert_allclose(one, [MAX_LIN_DELTA, 0, 0, 0, 0, 1e-3], atol=1e-15)
 
 

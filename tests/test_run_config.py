@@ -15,12 +15,18 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import realm.run.eval as droid_driver
 from realm.run.eval import SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS
-from realm.run.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args, run_config
+from realm.run.evaluation_cli import build_evaluation_parser, evaluate_kwargs, resolve_args
 from realm.config.engine import full_res_or_env
 from realm.run.run_config import CameraSetup, PolicyConfig, RenderConfig, RunConfig
 from tests.test_driver_replay import DROID_TASK, droid_runner
 
 REQUIRED_ARGS = ["--model_type", "openpi", "--model_name", "pi05", "--port", "8000", "--experiment_name", "test"]
+
+
+def run_config(args, log_dir, preset):
+    "The `RunConfig` one resolved CLI namespace selects."
+    return RunConfig.from_evaluate_kwargs(evaluate_kwargs(args, log_dir, preset), SUPPORTED_PERTURBATIONS,
+                                          SUPPORTED_TASKS)
 
 
 def _defaults(function):
@@ -134,15 +140,12 @@ def test_full_resolution_is_a_render_setting(flag):
 
 def test_the_episode_is_the_robots():
     "max_steps / horizon left out are the robot definition's at every entry: DROID 500 / 8."
-    from realm.run.run_config import robot_episode
-
-    assert robot_episode("DROID") == dict(max_steps=500, horizon=8)
     config = RunConfig.from_evaluate_kwargs(dict(robot="DROID"), SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS)
-    assert (config.max_steps, config.policy.horizon) == tuple(robot_episode("DROID").values())
+    assert (config.max_steps, config.policy.horizon) == (500, 8)
     for entry in ("cli", "cli_vector"):
         args = build_evaluation_parser(entry=entry).parse_args(REQUIRED_ARGS + ["--robot", "DROID"])
         resolve_args(args, entry)
-        assert (args.max_steps, args.horizon) == tuple(robot_episode("DROID").values()), entry
+        assert (args.max_steps, args.horizon) == (500, 8), entry
 
 
 def test_render_passes_is_shorthand_for_the_droid_knobs():

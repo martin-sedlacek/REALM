@@ -90,7 +90,7 @@ def test_observation_extraction_keeps_legacy_tuple_pixels_and_units(kind, closur
                   strided=rgba[::2, ::2], cpu=CPUImage())
     obs = SimpleNamespace(base_im=images[kind], base_im_second=None, wrist_im=None,
                           joint_pos=np.arange(10, dtype=np.float32), gripper=np.array([[closure]]))
-    result = extract_from_obs(obs, robot_name="DROID", enable_depth=True)
+    result = extract_from_obs(obs)
     assert len(result) == 7 and result[1:4] == (None, None, None)
     expected = np.zeros((128, 128, 3), np.uint8) if kind == "missing" else (
         rgba[::2, ::2, :3] if kind == "strided" else rgba[..., :3])

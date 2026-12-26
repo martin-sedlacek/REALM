@@ -106,17 +106,3 @@ class ChunkClient:
         for client in self.clients:
             close_connection(client)
 
-
-class HoldPolicy(ChunkClient):
-    "Debug policy: each query answers ``horizon`` copies of env i's hold action, so it renders once per chunk."
-
-    def __init__(self, hold, horizon=1):
-        self.hold = np.asarray(hold, float)
-        self.horizon = max(1, int(horizon))
-        self.queues = [deque() for _ in range(len(self.hold))]
-
-    def request(self, i, obs, prompt):
-        return i
-
-    def infer_one(self, i, request):
-        return hold_chunk(self.hold[i], self.horizon)

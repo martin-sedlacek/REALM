@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from realm.robots.droid_control import (EFFORT_LIMIT, KQ, KQD, KX, KXD, impedance_effort, pose_delta,
-                                        pose_deltas)
+from realm.robots.droid_control import EFFORT_LIMIT, KQ, KQD, KX, KXD, impedance_effort, pose_deltas
+
+
+def pose_delta(command, position, quat_xyzw, mode):
+    "``pose_deltas`` of one env."
+    return pose_deltas(np.asarray(command, float)[None], np.asarray(position)[None], np.asarray(quat_xyzw)[None],
+                       mode)[0]
 
 
 def test_impedance_matches_original_matrix_law_and_clips_compensation_last():
@@ -75,7 +80,6 @@ def test_batched_pose_deltas_equal_the_per_env_original_bitwise():
         for mode in ("ee_absolute", "ee_delta"):
             expected = [_scalar_pose_delta(c, p, q, mode) for c, p, q in zip(commands, positions, quats)]
             np.testing.assert_array_equal(pose_deltas(commands, positions, quats, mode), expected)
-            np.testing.assert_array_equal(pose_delta(commands[0], positions[0], quats[0], mode), expected[0])
     nan = np.full((1, 6), np.nan)
     np.testing.assert_array_equal(pose_deltas(nan, np.zeros((1, 3)), [[0, 0, 0, 1]], "ee_delta"),
                                   [_scalar_pose_delta(nan[0], np.zeros(3), [0, 0, 0, 1], "ee_delta")])

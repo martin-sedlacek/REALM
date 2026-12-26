@@ -19,7 +19,7 @@ def _image(value, fallback_like=None):
     return np.ascontiguousarray(arr.astype(np.uint8, copy=False))
 
 
-def extract_from_obs(obs, robot_name: str = "DROID", enable_depth: bool = False):
+def extract_from_obs(obs):
     "``(base_im, None, base_im_second, None, wrist_im, robot_state, gripper_state)``; closure in [0, 1]."
     base_im = _image(obs.base_im)
     wrist_im = _image(obs.wrist_im, fallback_like=base_im)

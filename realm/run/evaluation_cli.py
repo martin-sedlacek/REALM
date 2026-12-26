@@ -14,7 +14,7 @@ from realm.config.perf import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
 from realm.run.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
 from realm.common.paths import run_log_dir
-from realm.run.run_config import RenderConfig, RunConfig, entry_defaults
+from realm.run.run_config import RenderConfig, entry_defaults
 from realm.sim import launcher
 from realm.sim.presets import NEWTON_PHYSICS, RENDER_MODES
 from realm.results.video import ffmpeg_executable
@@ -138,7 +138,7 @@ def resolve_preset_from_args(args):
 
 def resolve_args(args, entry):
     "Fill every per-entry default of ``args`` for its robot (``entry_defaults``); the run directory."
-    for name, value in entry_defaults(entry, args.robot, args.task).items():
+    for name, value in entry_defaults(entry, args.robot).items():
         if name not in ("required", "task") and getattr(args, name, None) is None:
             setattr(args, name, value)
     args.perturbation = args.perturbation or SUPPORTED_PERTURBATIONS[args.perturbation_id]
@@ -158,12 +158,6 @@ def evaluate_kwargs(args, log_dir, preset):
         video_every=args.video_every, sim_preset=preset, seed=args.seed, device=args.device,
         depth=args.depth, segmentation=args.segmentation, perf=args.perf, background=args.background,
         full_res=args.full_res, fresh_scenes=args.fresh_scenes)
-
-
-def run_config(args, log_dir, preset):
-    """The `RunConfig` one resolved namespace selects."""
-    return RunConfig.from_evaluate_kwargs(evaluate_kwargs(args, log_dir, preset), SUPPORTED_PERTURBATIONS,
-                                          SUPPORTED_TASKS)
 
 
 def run_evaluation_cli(*, vectorized=False, entry=None):

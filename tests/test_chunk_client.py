@@ -1,5 +1,5 @@
-"""One chunk client for both engines (realm.inference.chunks): the same actions, in the same order, with
-the same query steps as DROID's per-rollout SimpleQueue and the shared engine's old HoldPolicy."""
+"""One chunk client (realm.inference.chunks): the same actions, in the same order, with the same query steps as
+DROID's per-rollout SimpleQueue."""
 from __future__ import annotations
 
 from queue import SimpleQueue
@@ -7,7 +7,7 @@ from queue import SimpleQueue
 import numpy as np
 import pytest
 
-from realm.inference.chunks import ChunkClient, HoldPolicy, hold_chunk
+from realm.inference.chunks import ChunkClient, hold_chunk
 from realm.inference.client import PolicyChunks
 
 
@@ -20,24 +20,6 @@ def _old_enqueue(buffer, chunk, horizon):
             buffer.put(np.squeeze(action))
     elif len(chunk.shape) < 2:
         buffer.put(chunk.copy())
-
-
-class _OldHold:
-    "realm.shared_eval.HoldPolicy before the unification."
-
-    def __init__(self, start, num_envs, horizon=1):
-        self.action = np.tile(start, (num_envs, 1))
-        self.horizon = max(1, int(horizon))
-        self._left = 0
-
-    def act(self, obs):
-        if self._left == 0:
-            self._left = self.horizon
-        self._left -= 1
-        return self.action.copy()
-
-    def steps_to_query(self):
-        return self._left + 1
 
 
 def _answers(rng, n):
@@ -87,18 +69,6 @@ def test_droid_queue_replays_the_old_per_rollout_buffers(horizon, parallel):
         chunks.shutdown()
     assert new_queries == old_queries
     np.testing.assert_array_equal(np.stack(new_out), np.stack(old_out))
-
-
-@pytest.mark.parametrize("horizon", [1, 4, 15])
-def test_hold_policy_replays_the_old_debug_policy(horizon):
-    start = np.linspace(-1, 1, 16)
-    old, new = _OldHold(start, 3, horizon), HoldPolicy(np.tile(start, (3, 1)), horizon)
-    obs = {"prompt": ["hold"] * 3}
-    for _ in range(5 * horizon):
-        np.testing.assert_array_equal(new.act(obs), old.act(obs))
-        assert new.steps_to_query() == old.steps_to_query()
-    new.reset()
-    assert new.steps_to_query() == 1
 
 
 def test_droid_debug_adapter_holds_through_the_same_chunk():
