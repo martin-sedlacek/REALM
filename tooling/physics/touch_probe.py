@@ -380,7 +380,7 @@ def gripper_cycle(run, cycles: int = 2) -> dict:
 RESTS_ON_SUPPORT_M = 0.05
 
 
-def support_top(plan, main_low) -> np.ndarray | None:
+def support_top_z(plan, main_low) -> np.ndarray | None:
     """(N,) the support's top z under the main object per env, or None when the main rests on no support (a wall switch)."""
     tops = []
     for spec, low in zip(plan.env_specs, np.asarray(main_low, float)):
@@ -529,7 +529,7 @@ def main(argv=None):
                     except Exception as exc:
                         record["census"][key] = f"error: {type(exc).__name__}: {exc}"
             if "table" in checks:
-                support = support_top(scene_plan, lo)
+                support = support_top_z(scene_plan, lo)
                 if support is None:
                     record["table"] = dict(skipped="the main does not rest on a support (e.g. a wall switch)")
                 else:

@@ -62,7 +62,7 @@ def _dome():
 
 
 def test_every_side_of_a_cube_is_a_stable_rest_with_a_sixth_of_the_orientations():
-    faces = rp.rests(BOX * 0.1, [np.zeros(3)])
+    faces = rp.hull_rests(BOX * 0.1, [np.zeros(3)])
     assert len(faces) == 6
     for face in faces:
         assert face.stable and face.tip_deg == pytest.approx(45.0) and face.basin == pytest.approx(1 / 6)
@@ -70,13 +70,13 @@ def test_every_side_of_a_cube_is_a_stable_rest_with_a_sixth_of_the_orientations(
 
 
 def test_a_slab_on_its_narrow_end_is_not_a_stable_rest_and_lying_flat_is():
-    faces = {tuple(np.round(f.down, 3)): f for f in rp.rests(BOX * [0.008, 0.04, 0.06], [np.zeros(3)])}
+    faces = {tuple(np.round(f.down, 3)): f for f in rp.hull_rests(BOX * [0.008, 0.04, 0.06], [np.zeros(3)])}
     end = faces[(0.0, 0.0, -1.0)]
     assert end.rest and end.tip_deg < rp.MIN_TIP_DEG and not end.stable      # balances, barely
     assert faces[(1.0, 0.0, 0.0)].stable and faces[(-1.0, 0.0, 0.0)].stable
     # outside the height window the reset drop does not knock a body over: a lying card, a tall bottle
-    assert all(f.stable for f in rp.rests(BOX * [0.002, 0.04, 0.06], [np.zeros(3)]) if f.rest and abs(f.down[0]) > 0.99)
-    tall = {tuple(np.round(f.down, 3)): f for f in rp.rests(BOX * [0.03, 0.06, 0.2], [np.zeros(3)])}
+    assert all(f.stable for f in rp.hull_rests(BOX * [0.002, 0.04, 0.06], [np.zeros(3)]) if f.rest and abs(f.down[0]) > 0.99)
+    tall = {tuple(np.round(f.down, 3)): f for f in rp.hull_rests(BOX * [0.03, 0.06, 0.2], [np.zeros(3)])}
     assert tall[(0.0, 0.0, -1.0)].stable
 
 
@@ -127,12 +127,12 @@ def test_unknown_assets_and_balls_are_left_as_planned():
 def test_every_centre_of_mass_must_rest_on_the_face_union_rule():
     points = BOX * [0.1, 0.1, 0.02]
     inside = [0.0, 0.0, 0.0]
-    assert next(f for f in rp.rests(points, [inside, [0.049, 0.0, 0.0]]) if f.down[2] < -0.99).rest
+    assert next(f for f in rp.hull_rests(points, [inside, [0.049, 0.0, 0.0]]) if f.down[2] < -0.99).rest
     tall = BOX * [0.02, 0.02, 0.2]
-    stands = next(f for f in rp.rests(tall, [inside]) if f.down[2] < -0.99)
-    leans = next(f for f in rp.rests(tall, [inside, [0.0099, 0.0, -0.05]]) if f.down[2] < -0.99)
+    stands = next(f for f in rp.hull_rests(tall, [inside]) if f.down[2] < -0.99)
+    leans = next(f for f in rp.hull_rests(tall, [inside, [0.0099, 0.0, -0.05]]) if f.down[2] < -0.99)
     assert stands.rest and leans.rest and leans.tip_deg < stands.tip_deg
-    assert not next(f for f in rp.rests(tall, [inside, [0.011, 0.0, -0.05]]) if f.down[2] < -0.99).rest
+    assert not next(f for f in rp.hull_rests(tall, [inside, [0.011, 0.0, -0.05]]) if f.down[2] < -0.99).rest
 
 
 def test_the_rescale_decides_a_block_squeezed_into_a_slab_lies_down():

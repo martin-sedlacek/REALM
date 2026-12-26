@@ -381,7 +381,7 @@ def _motion(revolute: bool, axis, value):
     return motion
 
 
-def link_poses(path, positions):
+def usd_link_poses(path, positions):
     from pxr import Usd, UsdPhysics
 
     stage = Usd.Stage.Open(str(path))

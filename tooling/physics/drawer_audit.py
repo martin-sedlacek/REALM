@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +37,7 @@ def drawer_geometry(usd_path: str, joint: str) -> dict:
     """The prismatic ``joint``'s drawer in the opened cabinet file's frame: closed box, travel axis per metre, limits (m)."""
     from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-    from realm.assets.usd_inspect import link_poses
+    from realm.assets.usd_inspect import usd_link_poses
 
     path = _usd(usd_path)
     stage = Usd.Stage.Open(path)
@@ -49,7 +49,7 @@ def drawer_geometry(usd_path: str, joint: str) -> dict:
     lower, upper = float(spec.GetLowerLimitAttr().Get()), float(spec.GetUpperLimitAttr().Get())
     # the child's origin in the parent's frame at the two limits, then into the file's frame
     name = child.GetName()
-    at = [link_poses(path, {joint: q})[name][:3, 3] for q in (lower, upper)]
+    at = [usd_link_poses(path, {joint: q})[name][:3, 3] for q in (lower, upper)]
     world = UsdGeom.XformCache().GetLocalToWorldTransform(parent)
     a, b = (np.array(world.Transform(Gf.Vec3d(*map(float, p)))) for p in at)
     return dict(lower_m=lower, upper_m=upper, axis=(b - a) / (upper - lower), body=name,
@@ -96,18 +96,6 @@ def obb_clearance(points, cell, part) -> float:
     return float(np.min(np.linalg.norm(gap, axis=1)) - cell * np.sqrt(3) / 2)
 
 
-def robot_clearance(boxes, part) -> tuple:
-    "(clearance, link) of the robot link nearest ``part`` (every link of the occupancy model, welded ones too)."
-    from realm.environments.legalize import _robot_points
-
-    best = (float("inf"), None)
-    for box in boxes:
-        value = obb_clearance(_robot_points(box), float(box.get("cell_m", 0.0)), part)
-        if value < best[0]:
-            best = (value, box["name"])
-    return best
-
-
 def _part(obj):
     from scipy.spatial.transform import Rotation
 
@@ -134,10 +122,11 @@ def audit_plan(plan: dict) -> dict:
     rows = reset_geometry.pair_rows(bodies)
     rows += [r for r in reset_geometry.pair_rows([travel] + [b for b in bodies if b["kind"] == "dynamic"])
              if r["a"] == "drawer:travel" or r["b"] == "drawer:travel"]
-    _, boxes, _ = reset_audit.droid_robot(spec)
+    _, boxes, _ = reset_audit.droid_reset_robot(spec)
     support = next(o for o in spec.objects if o.role == "surface")
     parts = dict(cabinet=_part(main), drawer=drawer["drawer"], travel=drawer["travel"], table=_part(support))
-    clear = {name: robot_clearance(boxes, part) for name, part in parts.items()}
+    clear = {name: reset_audit.robot_clearance(boxes, partial(obb_clearance, part=part))
+             for name, part in parts.items()}
     distractors = [b for b in bodies if b["kind"] == "dynamic"]
     travel_gap = min((-reset_geometry.sat_depth(drawer["travel"], p) for b in distractors for p in b["parts"]),
                      default=None)

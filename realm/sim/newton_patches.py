@@ -24,7 +24,7 @@ from realm.sim.newton_math import MJ_HINGE, MJ_SLIDE, velocity_limit_covered
 # depth cap
 # ------------------------------------------------------------------------------------------------
 @wp.kernel(enable_backward=False)
-def cap_contact_depth(  # a port of realm.sim.newton_math.cap_contact_depth
+def cap_contact_depth_kernel(  # a port of realm.sim.newton_math.cap_contact_depth
     count: wp.array(dtype=int),
     shape0: wp.array(dtype=int),
     shape1: wp.array(dtype=int),
@@ -70,7 +70,7 @@ def _make_callback(cap: float):
         model = newton_access.model()
         if contacts is None or model is None or contacts.rigid_contact_max == 0:
             return
-        wp.launch(cap_contact_depth, dim=contacts.rigid_contact_max, device=model.device, inputs=[
+        wp.launch(cap_contact_depth_kernel, dim=contacts.rigid_contact_max, device=model.device, inputs=[
             contacts.rigid_contact_count, contacts.rigid_contact_shape0, contacts.rigid_contact_shape1,
             contacts.rigid_contact_point0, contacts.rigid_contact_point1, contacts.rigid_contact_normal,
             contacts.rigid_contact_margin0, contacts.rigid_contact_margin1, model.shape_margin,

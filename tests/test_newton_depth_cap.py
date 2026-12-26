@@ -80,7 +80,7 @@ def test_reference_moves_only_deep_valid_contacts_to_the_cap():
 def test_kernel_matches_the_reference_on_cpu(manager):
     import warp as wp
 
-    cap_contact_depth = manager[0].cap_contact_depth
+    cap_contact_depth = manager[0].cap_contact_depth_kernel
 
     c = _case()
     expected = reference(cap=DEPTH_CAP, **c)

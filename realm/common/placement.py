@@ -158,7 +158,7 @@ region; an empty usable top gives ``(None, None)``."""
     return region, support
 
 
-def _half_footprint(cfg):
+def _half_box(cfg):
     return cfg["bounding_box"][0] / 2.0, cfg["bounding_box"][1] / 2.0
 
 
@@ -172,7 +172,7 @@ def _partition_configs(obj_cfg, main_object_names, objects_to_skip, maximum_dim)
             if cfg.get("bounding_box") is None or cfg.get("position") is None:
                 raise KeyError(
                     f"main object '{cfg['name']}' needs 'position' and 'bounding_box' before placement")
-            placed_objects_info.append((cfg["position"][0], cfg["position"][1], *_half_footprint(cfg)))
+            placed_objects_info.append((cfg["position"][0], cfg["position"][1], *_half_box(cfg)))
         elif cfg["name"] in objects_to_skip:
             extent = np.array(cfg["bounding_box"] if cfg.get("bounding_box") is not None
                               else DEFAULT_BBOX_EXTENT, dtype=float)
@@ -271,7 +271,7 @@ draws are spent). Marks ``"overflow"`` / ``"tight"``; raises ``PlacementError`` 
     for cfg, original_idx in objects_to_randomly_place:
         if cfg.get("bounding_box") is None:
             cfg["bounding_box"] = list(DEFAULT_BBOX_EXTENT)
-        half_width, half_depth = _half_footprint(cfg)
+        half_width, half_depth = _half_box(cfg)
         z_center = z + cfg["bounding_box"][2] / 2.0
 
         position = None

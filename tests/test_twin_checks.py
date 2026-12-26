@@ -104,12 +104,12 @@ def test_object_behind_beside_or_cropped_out_of_the_camera_is_not_visible():
 
 def test_main_object_must_be_inside_at_least_one_policy_camera():
     cameras = dict(head=camera(), wrist=camera(forward=(-1., 0., 0.)))
-    seen = twin_checks.task_visibility(dict(spoon=box([1., 0., 1.]), bowl=box([1., 5., 1.], role="target")), cameras)
+    seen = twin_checks.depth_task_visibility(dict(spoon=box([1., 0., 1.]), bowl=box([1., 5., 1.], role="target")), cameras)
     assert seen["main_visible"] and seen["cameras_seeing"] == dict(main=["head"], target=[])
     assert len(seen["rows"]) == 4
-    missed = twin_checks.task_visibility(dict(switch=box([0., 0., 3.]), bowl=box([1., 0., 1.], role="target")), cameras)
+    missed = twin_checks.depth_task_visibility(dict(switch=box([0., 0., 3.]), bowl=box([1., 0., 1.], role="target")), cameras)
     assert not missed["main_visible"] and missed["cameras_seeing"]["target"] == ["head"]
-    assert not twin_checks.task_visibility({}, cameras)["main_visible"]     # no measured main: never visible
+    assert not twin_checks.depth_task_visibility({}, cameras)["main_visible"]     # no measured main: never visible
 
 
 def built(**changes):
@@ -173,11 +173,11 @@ def test_plan_effect_does_not_mutate_plans():
 def test_rendered_depth_tightens_the_visibility_rule():
     view = camera()
     boxes = dict(spoon=box([1., 0., 1.]))
-    clear = twin_checks.task_visibility(boxes, dict(head=view), dict(head=np.full((240, 320), 4.0)))
+    clear = twin_checks.depth_task_visibility(boxes, dict(head=view), dict(head=np.full((240, 320), 4.0)))
     assert clear["rule"] == "frustum+depth" and clear["main_visible"] and clear["rows"][0]["unoccluded_fraction"] == 1.0
-    blocked = twin_checks.task_visibility(boxes, dict(head=view), dict(head=np.full((240, 320), 0.2)))
+    blocked = twin_checks.depth_task_visibility(boxes, dict(head=view), dict(head=np.full((240, 320), 0.2)))
     assert blocked["rows"][0]["centre_in_view"] and not blocked["main_visible"]
-    assert twin_checks.task_visibility(boxes, dict(head=view))["rule"] == "frustum"
+    assert twin_checks.depth_task_visibility(boxes, dict(head=view))["rule"] == "frustum"
 
 
 def test_a_fixed_body_integrated_as_free_is_reported():
@@ -193,14 +193,14 @@ def test_what_the_robot_hides_counts_as_shown_and_scenery_does_not():
     view = camera()
     boxes = dict(spoon=box([1., 0., 1.]))
     depth = dict(head=np.full((240, 320), 0.2))
-    surface = twin_checks.task_visibility(boxes, dict(head=view), depth)["rows"][0]
+    surface = twin_checks.depth_task_visibility(boxes, dict(head=view), depth)["rows"][0]
     assert not surface["shown"] and not surface["behind_robot"]
     # the rendered surface 0.2 m in front of the camera lies in a robot body's box
     position = np.asarray(view["position"], float)
     target = np.array([1., 0., 1.])
     hit = position + (target - position) / np.linalg.norm(target - position) * 0.2
     arm = [((hit - 0.15).tolist(), (hit + 0.15).tolist())]
-    hidden = twin_checks.task_visibility(boxes, dict(head=view), depth, arm)
+    hidden = twin_checks.depth_task_visibility(boxes, dict(head=view), depth, arm)
     assert hidden["main_visible"] and hidden["behind_robot"]["main"] == ["head"]
     assert not hidden["rows"][0]["centre_unoccluded"]
 
