@@ -18,10 +18,15 @@ COMMON_CHECKS = ("saved_plan", "finite_images", "plan_effect", "instruction", "t
 KIND_CHECKS = {"V-VIEW": "view_pose", "B-HOBJ": "native_mass", "V-LIGHT": "light_draw",
                "V-BG": "room", "V-AUG": "image_aug"}
 #: Settle tolerance of a task object against its planned AABB centre (5 cm reset drop included).
-DISPLACED_XY_M, DISPLACED_Z_M = 0.05, 0.03
+DISPLACED_XY_M = 0.05
+DISPLACED_Z_M = 0.03
 #: Base width over height below which a standing shape tips within 15 degrees of upright (tan 15).
-SLENDER_RATIO, SLENDER_TIP_DEG = 0.268, 15.0
-AUTHORED_POSE_M, AUTHORED_ORIENTATION, SCALE_RTOL, PRIMITIVE_EXTENT_M = 1e-4, 1e-5, 1e-4, 1e-3
+SLENDER_RATIO = 0.268
+#: Tolerances of a delivered object against its authored pose, its planned scale and a primitive's extent.
+AUTHORED_POSE_M = 1e-4
+AUTHORED_ORIENTATION = 1e-5
+SCALE_RTOL = 1e-4
+PRIMITIVE_EXTENT_M = 1e-3
 #: A tipped slender object rests below this share of its planned height.
 TIPPED_HEIGHT_FRACTION = 0.75
 #: Plans round poses: two planned poses within this differ only by serialisation.
