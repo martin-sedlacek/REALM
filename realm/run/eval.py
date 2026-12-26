@@ -26,6 +26,7 @@ from realm.common.performance import Timings
 from realm.results.realm_logging import (
     DROID_VIDEO_FPS,
     VideoRecorder,
+    ffmpeg_executable,
     append_plan_line,
     append_trajectory,
     append_video,
@@ -44,7 +45,6 @@ from realm.sim.layout import reusable
 from realm.sim.render_products import RebindRefused
 from realm.sim.render_schedule import RenderSchedule
 from realm.common.version import file_sha256, git_revision, realm_version, source_sha256
-from realm.results.video import ffmpeg_executable
 from realm.run.wave import EnvWave, StageProgress, WaveConfig, WaveSinks, run_wave
 
 log = logging.getLogger("realm")

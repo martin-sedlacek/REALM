@@ -12,12 +12,12 @@ import dataclasses
 from realm.config.engine import RenderSettings, full_res_or_env
 from realm.config.perf import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
+from realm.results.realm_logging import ffmpeg_executable
 from realm.run.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
 from realm.common.paths import run_log_dir
 from realm.run.run_config import RenderConfig, entry_defaults
 from realm.sim import launcher
 from realm.sim.presets import NEWTON_PHYSICS, RENDER_MODES
-from realm.results.video import ffmpeg_executable
 
 RENDERING_MODES = RENDER_MODES
 CONTROL_MODES = ("joint", "ee_absolute", "ee_delta")
@@ -169,7 +169,7 @@ def run_evaluation_cli(*, vectorized=False, entry=None):
     full_res = full_res_or_env(args.full_res)
     require_droid_task_execution(args.task or SUPPORTED_TASKS[args.task_id], robot=droid_robot(args.robot))
     if not args.no_record:
-        ffmpeg_executable()     # before the runtime starts (realm.results.video.ffmpeg_executable)
+        ffmpeg_executable()     # before the runtime starts (realm.results.realm_logging.ffmpeg_executable)
     preset = resolve_preset_from_args(args)
     with launcher.launch(preset, args, full_res=full_res):
         evaluate(**evaluate_kwargs(args, log_dir, preset))
