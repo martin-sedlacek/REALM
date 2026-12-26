@@ -574,7 +574,7 @@ SETTING_CHECKS = {'V-VIEW': check_view, 'B-HOBJ': check_hidden_physics, 'V-LIGHT
 
 def check_effects(record, payload, env, sensors, images, engine):
     record['cameras'] = camera_metadata(sensors)
-    record['stage_light_prims'] = stage_light_prims(stage_of(env))
+    record['stage_lights'] = stage_light_prims(stage_of(env))
     record['checks'] = dict(saved_plan=True, finite_images=True)
     check = SETTING_CHECKS.get(payload['kind'])
     if check is not None:
