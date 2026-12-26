@@ -20,9 +20,9 @@ robot:
   base_height: 0.863891
 robot_column: false
 surface:
-  name: breakfast_table_idnnmz_0
+  name: breakfast_table_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/breakfast_table_idnnmz_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/breakfast_table_twin_0.usda
   native_extent: &id001
   - 1.1369
   - 0.7032
@@ -47,9 +47,9 @@ spawn_bbox:
   y_max: 0.3
   z: 0.7558
 backdrop:
-- name: straight_chair_pmpwwi_0
+- name: straight_chair_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_pmpwwi_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_twin_0.usda
   native_extent: &id002
   - 0.3291
   - 0.3593
@@ -66,9 +66,9 @@ backdrop:
   - 0.716058
   fixed_base: true
   semantic_class: straight chair
-- name: straight_chair_pmpwwi_1
+- name: straight_chair_twin_1
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_pmpwwi_1.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_twin_1.usda
   native_extent: &id003
   - 0.3291
   - 0.3593
@@ -85,9 +85,9 @@ backdrop:
   - 0.709694
   fixed_base: true
   semantic_class: straight chair
-- name: straight_chair_pmpwwi_2
+- name: straight_chair_twin_2
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_pmpwwi_2.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/stack_cubes/straight_chair_twin_2.usda
   native_extent: &id004
   - 0.3291
   - 0.3593

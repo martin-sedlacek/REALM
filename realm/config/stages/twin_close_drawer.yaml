@@ -47,9 +47,9 @@ spawn_bbox:
   y_max: -0.6032
   z: 0.6156
 backdrop:
-- name: breakfast_table_uhrsex_0
+- name: breakfast_table_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/close_drawer/breakfast_table_uhrsex_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/close_drawer/breakfast_table_twin_0.usda
   native_extent: &id002
   - 0.8397
   - 0.7893
@@ -66,9 +66,9 @@ backdrop:
   - 0.0
   fixed_base: true
   semantic_class: breakfast table
-- name: straight_chair_pmpwwi_1
+- name: straight_chair_twin_1
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/close_drawer/straight_chair_pmpwwi_1.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/close_drawer/straight_chair_twin_1.usda
   native_extent: &id003
   - 0.4089
   - 0.4591

@@ -20,9 +20,9 @@ robot:
   base_height: 0.863891
 robot_column: false
 surface:
-  name: breakfast_table_uhrsex_0
+  name: breakfast_table_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/put_green_block_into_bowl/breakfast_table_uhrsex_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/put_green_block_into_bowl/breakfast_table_twin_0.usda
   native_extent: &id001
   - 0.8397
   - 0.7893
@@ -47,9 +47,9 @@ spawn_bbox:
   y_max: 0.3968
   z: 0.7973
 backdrop:
-- name: straight_chair_pmpwwi_1
+- name: straight_chair_twin_1
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/put_green_block_into_bowl/straight_chair_pmpwwi_1.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/put_green_block_into_bowl/straight_chair_twin_1.usda
   native_extent: &id002
   - 0.4089
   - 0.4591

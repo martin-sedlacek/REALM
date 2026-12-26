@@ -20,9 +20,9 @@ robot:
   base_height: 0.863891
 robot_column: false
 surface:
-  name: bottom_cabinet_no_top_vdedzt_0
+  name: bottom_cabinet_no_top_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/push_switch/bottom_cabinet_no_top_vdedzt_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/push_switch/bottom_cabinet_no_top_twin_0.usda
   native_extent: &id001
   - 0.7694
   - 0.4086

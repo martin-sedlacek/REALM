@@ -19392,7 +19392,7 @@
    "scenery_rules": [],
    "verdict": "ok"
   },
-  "twins/pick_spoon/armchair_qplklw_1/newton": {
+  "twins/pick_spoon/armchair_twin_1/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19411,7 +19411,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/armchair_qplklw_1/physx": {
+  "twins/pick_spoon/armchair_twin_1/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19430,7 +19430,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/armchair_qplklw_2/newton": {
+  "twins/pick_spoon/armchair_twin_2/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19449,7 +19449,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/armchair_qplklw_2/physx": {
+  "twins/pick_spoon/armchair_twin_2/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19468,7 +19468,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/armchair_qplklw_3/newton": {
+  "twins/pick_spoon/armchair_twin_3/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19487,7 +19487,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/armchair_qplklw_3/physx": {
+  "twins/pick_spoon/armchair_twin_3/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19506,7 +19506,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/breakfast_table_skczfi_0/newton": {
+  "twins/pick_spoon/breakfast_table_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19525,7 +19525,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_spoon/breakfast_table_skczfi_0/physx": {
+  "twins/pick_spoon/breakfast_table_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19544,7 +19544,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/breakfast_table_zypvuv_0/newton": {
+  "twins/pick_water_bottle/breakfast_table_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19563,7 +19563,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/breakfast_table_zypvuv_0/physx": {
+  "twins/pick_water_bottle/breakfast_table_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19582,7 +19582,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_0/newton": {
+  "twins/pick_water_bottle/straight_chair_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19601,7 +19601,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_0/physx": {
+  "twins/pick_water_bottle/straight_chair_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19620,7 +19620,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_1/newton": {
+  "twins/pick_water_bottle/straight_chair_twin_1/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19639,7 +19639,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_1/physx": {
+  "twins/pick_water_bottle/straight_chair_twin_1/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19658,7 +19658,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_2/newton": {
+  "twins/pick_water_bottle/straight_chair_twin_2/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19677,7 +19677,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_2/physx": {
+  "twins/pick_water_bottle/straight_chair_twin_2/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19696,7 +19696,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_3/newton": {
+  "twins/pick_water_bottle/straight_chair_twin_3/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19715,7 +19715,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/pick_water_bottle/straight_chair_eospnr_3/physx": {
+  "twins/pick_water_bottle/straight_chair_twin_3/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19734,7 +19734,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/push_switch/bottom_cabinet_no_top_vdedzt_0/newton": {
+  "twins/push_switch/bottom_cabinet_no_top_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19753,7 +19753,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/push_switch/bottom_cabinet_no_top_vdedzt_0/physx": {
+  "twins/push_switch/bottom_cabinet_no_top_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -19810,7 +19810,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_banana_into_box/coffee_table_mtchfd_0/newton": {
+  "twins/put_banana_into_box/coffee_table_twin_0/newton": {
    "approximations": [
     "convexHull"
    ],
@@ -19888,7 +19888,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_banana_into_box/coffee_table_mtchfd_0/physx": {
+  "twins/put_banana_into_box/coffee_table_twin_0/physx": {
    "approximations": [
     "convexHull"
    ],
@@ -19966,7 +19966,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_green_block_into_bowl/breakfast_table_uhrsex_0/newton": {
+  "twins/put_green_block_into_bowl/breakfast_table_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -19985,7 +19985,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_green_block_into_bowl/breakfast_table_uhrsex_0/physx": {
+  "twins/put_green_block_into_bowl/breakfast_table_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20004,7 +20004,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_green_block_into_bowl/straight_chair_pmpwwi_1/newton": {
+  "twins/put_green_block_into_bowl/straight_chair_twin_1/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20023,7 +20023,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/put_green_block_into_bowl/straight_chair_pmpwwi_1/physx": {
+  "twins/put_green_block_into_bowl/straight_chair_twin_1/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20080,7 +20080,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/rotate_mug/bottom_cabinet_slgzfc_0/newton": {
+  "twins/rotate_mug/bottom_cabinet_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20099,7 +20099,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/rotate_mug/bottom_cabinet_slgzfc_0/physx": {
+  "twins/rotate_mug/bottom_cabinet_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20118,7 +20118,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/rotate_mug/countertop_qfhqhy_0/newton": {
+  "twins/rotate_mug/countertop_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20137,7 +20137,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/rotate_mug/countertop_qfhqhy_0/physx": {
+  "twins/rotate_mug/countertop_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20156,7 +20156,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/breakfast_table_idnnmz_0/newton": {
+  "twins/stack_cubes/breakfast_table_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20175,7 +20175,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/breakfast_table_idnnmz_0/physx": {
+  "twins/stack_cubes/breakfast_table_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20194,7 +20194,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_0/newton": {
+  "twins/stack_cubes/straight_chair_twin_0/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20213,7 +20213,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_0/physx": {
+  "twins/stack_cubes/straight_chair_twin_0/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20232,7 +20232,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_1/newton": {
+  "twins/stack_cubes/straight_chair_twin_1/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20251,7 +20251,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_1/physx": {
+  "twins/stack_cubes/straight_chair_twin_1/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20270,7 +20270,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_2/newton": {
+  "twins/stack_cubes/straight_chair_twin_2/newton": {
    "approximations": [
     "gprim"
    ],
@@ -20289,7 +20289,7 @@
    "scenery_rules": [],
    "verdict": "review"
   },
-  "twins/stack_cubes/straight_chair_pmpwwi_2/physx": {
+  "twins/stack_cubes/straight_chair_twin_2/physx": {
    "approximations": [
     "gprim"
    ],
@@ -20355,44 +20355,44 @@
   "registry/rotate_mug/chocolate_bar",
   "registry/rotate_mug/mug",
   "repo/push_switch/light_switch",
-  "twins/pick_spoon/armchair_qplklw_1",
-  "twins/pick_spoon/armchair_qplklw_2",
-  "twins/pick_spoon/armchair_qplklw_3",
-  "twins/pick_spoon/breakfast_table_skczfi_0",
-  "twins/pick_water_bottle/breakfast_table_zypvuv_0",
-  "twins/pick_water_bottle/straight_chair_eospnr_0",
-  "twins/pick_water_bottle/straight_chair_eospnr_1",
-  "twins/pick_water_bottle/straight_chair_eospnr_2",
-  "twins/pick_water_bottle/straight_chair_eospnr_3",
-  "twins/push_switch/bottom_cabinet_no_top_vdedzt_0",
+  "twins/pick_spoon/armchair_twin_1",
+  "twins/pick_spoon/armchair_twin_2",
+  "twins/pick_spoon/armchair_twin_3",
+  "twins/pick_spoon/breakfast_table_twin_0",
+  "twins/pick_water_bottle/breakfast_table_twin_0",
+  "twins/pick_water_bottle/straight_chair_twin_0",
+  "twins/pick_water_bottle/straight_chair_twin_1",
+  "twins/pick_water_bottle/straight_chair_twin_2",
+  "twins/pick_water_bottle/straight_chair_twin_3",
+  "twins/push_switch/bottom_cabinet_no_top_twin_0",
   "twins/push_switch/wall_ahead",
-  "twins/put_banana_into_box/coffee_table_mtchfd_0",
-  "twins/put_green_block_into_bowl/breakfast_table_uhrsex_0",
-  "twins/put_green_block_into_bowl/straight_chair_pmpwwi_1",
+  "twins/put_banana_into_box/coffee_table_twin_0",
+  "twins/put_green_block_into_bowl/breakfast_table_twin_0",
+  "twins/put_green_block_into_bowl/straight_chair_twin_1",
   "twins/rotate_marker/kitchen_counter",
-  "twins/rotate_mug/bottom_cabinet_slgzfc_0",
-  "twins/rotate_mug/countertop_qfhqhy_0",
-  "twins/stack_cubes/breakfast_table_idnnmz_0",
-  "twins/stack_cubes/straight_chair_pmpwwi_0",
-  "twins/stack_cubes/straight_chair_pmpwwi_1",
-  "twins/stack_cubes/straight_chair_pmpwwi_2"
+  "twins/rotate_mug/bottom_cabinet_twin_0",
+  "twins/rotate_mug/countertop_twin_0",
+  "twins/stack_cubes/breakfast_table_twin_0",
+  "twins/stack_cubes/straight_chair_twin_0",
+  "twins/stack_cubes/straight_chair_twin_1",
+  "twins/stack_cubes/straight_chair_twin_2"
  ],
  "not_in_plan_masses": [],
  "note": "Generated by tests/test_collider_snapshot.py --update (collider_audit.audit_asset per twin asset and engine; realm.environments.masses for every twin config object). Review the printed diff.",
  "plan_masses": {
   "close_drawer/breakfast_table_support": null,
-  "close_drawer/breakfast_table_uhrsex_0": null,
+  "close_drawer/breakfast_table_twin_0": null,
   "close_drawer/drawer": 1.60825,
-  "close_drawer/straight_chair_pmpwwi_1": null,
+  "close_drawer/straight_chair_twin_1": null,
   "open_drawer/breakfast_table_support": null,
-  "open_drawer/breakfast_table_uhrsex_0": null,
+  "open_drawer/breakfast_table_twin_0": null,
   "open_drawer/drawer": 1.60825,
-  "open_drawer/straight_chair_pmpwwi_1": null,
-  "pick_spoon/armchair_qplklw_1": null,
-  "pick_spoon/armchair_qplklw_2": null,
-  "pick_spoon/armchair_qplklw_3": null,
+  "open_drawer/straight_chair_twin_1": null,
+  "pick_spoon/armchair_twin_1": null,
+  "pick_spoon/armchair_twin_2": null,
+  "pick_spoon/armchair_twin_3": null,
   "pick_spoon/beaker": 0.0116106,
-  "pick_spoon/breakfast_table_skczfi_0": null,
+  "pick_spoon/breakfast_table_twin_0": null,
   "pick_spoon/can_of_soda": 0.901852,
   "pick_spoon/half_apple": 0.071,
   "pick_spoon/plate": 0.65,
@@ -20400,31 +20400,31 @@
   "pick_spoon/tray": 0.825909,
   "pick_water_bottle/bottle_of_water": 0.404023,
   "pick_water_bottle/bowl": 0.779066,
-  "pick_water_bottle/breakfast_table_zypvuv_0": null,
+  "pick_water_bottle/breakfast_table_twin_0": null,
   "pick_water_bottle/frying_pan": 0.95,
   "pick_water_bottle/lid": 0.4,
   "pick_water_bottle/orange": 0.280746,
   "pick_water_bottle/pot_plant": 134.229,
-  "pick_water_bottle/straight_chair_eospnr_0": null,
-  "pick_water_bottle/straight_chair_eospnr_1": null,
-  "pick_water_bottle/straight_chair_eospnr_2": null,
-  "pick_water_bottle/straight_chair_eospnr_3": null,
-  "push_switch/bottom_cabinet_no_top_vdedzt_0": null,
+  "pick_water_bottle/straight_chair_twin_0": null,
+  "pick_water_bottle/straight_chair_twin_1": null,
+  "pick_water_bottle/straight_chair_twin_2": null,
+  "pick_water_bottle/straight_chair_twin_3": null,
+  "push_switch/bottom_cabinet_no_top_twin_0": null,
   "push_switch/light_switch": 0.27,
   "push_switch/wall_ahead": null,
   "put_banana_into_box/banana": 0.101061,
   "put_banana_into_box/box": 0.144374,
-  "put_banana_into_box/coffee_table_mtchfd_0": null,
+  "put_banana_into_box/coffee_table_twin_0": null,
   "put_banana_into_box/lemon": 0.127925,
   "put_banana_into_box/orange": 0.280746,
   "put_banana_into_box/toy_dice1": 0.0875,
   "put_banana_into_box/toy_dice2": 0.0875,
   "put_green_block_into_bowl/bottle_of_wine": 0.51,
   "put_green_block_into_bowl/bowl": 0.589528,
-  "put_green_block_into_bowl/breakfast_table_uhrsex_0": null,
+  "put_green_block_into_bowl/breakfast_table_twin_0": null,
   "put_green_block_into_bowl/corkscrew": 0.259,
   "put_green_block_into_bowl/cube": 0.0189,
-  "put_green_block_into_bowl/straight_chair_pmpwwi_1": null,
+  "put_green_block_into_bowl/straight_chair_twin_1": null,
   "put_green_block_into_bowl/table_knife": 0.404015,
   "put_green_block_into_bowl/water_glass": 0.302987,
   "put_green_block_into_bowl/wineglass": 0.0612929,
@@ -20436,19 +20436,19 @@
   "rotate_marker/teaspoon": 0.053,
   "rotate_marker/ticket": 0.0049,
   "rotate_mug/bag_of_cookies": 0.0931629,
-  "rotate_mug/bottom_cabinet_slgzfc_0": null,
+  "rotate_mug/bottom_cabinet_twin_0": null,
   "rotate_mug/chocolate_bar": 0.1,
-  "rotate_mug/countertop_qfhqhy_0": null,
+  "rotate_mug/countertop_twin_0": null,
   "rotate_mug/mug": 0.323251,
   "rotate_mug/tea_bag": 0.042,
-  "stack_cubes/breakfast_table_idnnmz_0": null,
+  "stack_cubes/breakfast_table_twin_0": null,
   "stack_cubes/cube": 0.0189,
   "stack_cubes/cube2": 0.0189,
   "stack_cubes/cube3": 0.0189,
   "stack_cubes/cube4": 0.0189,
-  "stack_cubes/straight_chair_pmpwwi_0": null,
-  "stack_cubes/straight_chair_pmpwwi_1": null,
-  "stack_cubes/straight_chair_pmpwwi_2": null,
+  "stack_cubes/straight_chair_twin_0": null,
+  "stack_cubes/straight_chair_twin_1": null,
+  "stack_cubes/straight_chair_twin_2": null,
   "stack_cubes/toy_dice1": 0.0875,
   "stack_cubes/toy_dice2": 0.0875
  }

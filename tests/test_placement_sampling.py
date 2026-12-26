@@ -300,7 +300,7 @@ def test_twin_push_switch_v_sc_puts_the_distractors_on_the_cabinet_top():
     plan = build_plan("REALM_DROID10_TWIN/push_switch/default.yaml", "V-SC", 8, np.random.default_rng(1234),
                       catalog=Catalog.load())
     for spec in plan.env_specs:
-        assert any("not on the top of bottom_cabinet_no_top_vdedzt_0" in n for n in spec.notes)
+        assert any("not on the top of bottom_cabinet_no_top_twin_0" in n for n in spec.notes)
         assert len(spec.distractors()) == 3
         for o in spec.distractors():
             amin, amax = _aabb(o)

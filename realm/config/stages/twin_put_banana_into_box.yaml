@@ -20,9 +20,9 @@ robot:
   base_height: 0.863891
 robot_column: false
 surface:
-  name: coffee_table_mtchfd_0
+  name: coffee_table_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/put_banana_into_box/coffee_table_mtchfd_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/put_banana_into_box/coffee_table_twin_0.usda
   native_extent: &id001
   - 0.7461
   - 0.7461

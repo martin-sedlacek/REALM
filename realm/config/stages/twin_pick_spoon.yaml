@@ -20,9 +20,9 @@ robot:
   base_height: 0.863891
 robot_column: false
 surface:
-  name: breakfast_table_skczfi_0
+  name: breakfast_table_twin_0
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/breakfast_table_skczfi_0.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/breakfast_table_twin_0.usda
   native_extent: &id001
   - 1.5163
   - 0.9173
@@ -47,9 +47,9 @@ spawn_bbox:
   y_max: 0.25
   z: 0.7987
 backdrop:
-- name: armchair_qplklw_1
+- name: armchair_twin_1
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_qplklw_1.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_twin_1.usda
   native_extent: &id002
   - 0.4583
   - 0.459
@@ -66,9 +66,9 @@ backdrop:
   - 0.707107
   fixed_base: true
   semantic_class: armchair
-- name: armchair_qplklw_2
+- name: armchair_twin_2
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_qplklw_2.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_twin_2.usda
   native_extent: &id003
   - 0.4583
   - 0.459
@@ -85,9 +85,9 @@ backdrop:
   - 0.698228
   fixed_base: true
   semantic_class: armchair
-- name: armchair_qplklw_3
+- name: armchair_twin_3
   kind: usd
-  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_qplklw_3.usda
+  usd_path: ${REALM_ASSET_ROOT}/twins/pick_spoon/armchair_twin_3.usda
   native_extent: &id004
   - 0.4583
   - 0.459
