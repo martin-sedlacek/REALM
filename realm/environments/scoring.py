@@ -170,7 +170,7 @@ class DroidInputs(Inputs):
 #: The task types the DROID ladder scores. Listed, not derived: open_lid, close_lid, put_into_open, pick_from_open
 #: name only stages DroidInputs can feed.
 DROID_TASK_TYPES = frozenset(
-    {"put", "pick", "rotate", "push", "stack", "open_drawer", "close_drawer", "pour", "turn_faucet"})
+    {"put", "pick", "rotate", "push", "stack", "open_drawer", "close_drawer"})
 
 
 def droid_ladders(table: Mapping) -> dict:

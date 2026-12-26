@@ -211,17 +211,6 @@ JOINT_STAGE_THRESHOLDS = {
 }
 #: REACH counts touch only: a finger near an articulated body's centre says nothing about its handle.
 REACH_BY_TOUCH_TASK_TYPES = DRAWER_TASK_TYPES
-#: Task types TOUCH_AND_MOVE_JOINT is defined for: the drawers by direction, these either way.
-EITHER_WAY_JOINT_TASK_TYPES = ("turn_faucet",)
-JOINT_MOVE_TASK_TYPES = DRAWER_TASK_TYPES + EITHER_WAY_JOINT_TASK_TYPES
-#: MOVE_JOINT_* (turn_faucet): openness moved either way by more than this fraction of the range.
-MOVE_JOINT_THRESHOLDS = {
-    "MOVE_JOINT_SMALL": OPEN_JOINT_SMALL,
-    "MOVE_JOINT_LARGE": OPEN_JOINT_LARGE,
-    "MOVE_JOINT_FULL": OPEN_JOINT_FULL,
-}
-#: POUR: the held main object's z axis tilted more than this (deg) from world up, its centre over the target's.
-POUR_MIN_TILT_DEG = 90.0
 
 # ------------------------------------------------------------------------------------------------
 # Placement scoring: the thresholds PLACE_INTO / PLACE_ONTO read and the options a spec's `rubric:` block selects.

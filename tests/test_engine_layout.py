@@ -52,7 +52,8 @@ def test_droid_render_post_equals_the_retired_inline_chain(monkeypatch):
             assert _same(delivered, want) and _same(raw, want_raw)
 
 
-#: config/tasks/task_progressions.yaml at 533764e (the DROID file), in its order: the DROID ladders.
+#: config/tasks/task_progressions.yaml at 533764e (the DROID file), in its order: the DROID ladders. Its pour and
+#: turn_faucet rows are gone since 1.5: no shipped task declared either type.
 DROID_LADDERS_533764E = {
     "put": ["REACH", "GRASP", "LIFT_SLIGHT", "MOVE_CLOSE", "PLACE_INTO"],
     "pick": ["REACH", "GRASP", "LIFT_LARGE"],
@@ -61,8 +62,6 @@ DROID_LADDERS_533764E = {
     "stack": ["REACH", "GRASP", "LIFT_SLIGHT", "MOVE_CLOSE", "PLACE_ONTO"],
     "open_drawer": ["REACH", "TOUCH_AND_MOVE_JOINT", "OPEN_JOINT_SMALL", "OPEN_JOINT_LARGE", "OPEN_JOINT_FULL"],
     "close_drawer": ["REACH", "TOUCH_AND_MOVE_JOINT", "CLOSE_JOINT_SMALL", "CLOSE_JOINT_LARGE", "CLOSE_JOINT_FULL"],
-    "pour": ["REACH", "GRASP", "LIFT_SLIGHT", "MOVE_CLOSE", "POUR"],
-    "turn_faucet": ["REACH", "TOUCH_AND_MOVE_JOINT", "MOVE_JOINT_SMALL", "MOVE_JOINT_LARGE", "MOVE_JOINT_FULL"],
 }
 
 

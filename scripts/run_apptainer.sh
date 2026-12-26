@@ -1,5 +1,5 @@
 #!/bin/bash
-# Open the REALM 2.0 container (Apptainer) with the standard binds, or run one command inside it.
+# Open the REALM 1.5 container (Apptainer) with the standard binds, or run one command inside it.
 #
 #   export REALM_SIF=/path/to/realm.sif            # built from .docker/realm.def
 #   export REALM_DATA_PATH=/path/to/realm/data     # holds realm_assets/ and the isaac-sim/ caches

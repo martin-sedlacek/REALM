@@ -363,7 +363,8 @@ def merge_view_variants(layout: SceneLayout) -> SceneLayout:
 
 
 def world_compositions(layout: SceneLayout) -> tuple:
-    """(claimed entity keys, per-env {entity key: variant}, env -> composition, compositions) of an explicit clone plan."""
+    """(claimed entity keys, compositions: the distinct {entity key: variant} maps, env -> composition index) of an
+    explicit clone plan."""
     claimed = {layout.entity_key(p.key) for p in layout.objects + layout.lights if len(p.env_ids) < layout.num_envs}
     comps, env_layout = [], []
     for e in range(layout.num_envs):

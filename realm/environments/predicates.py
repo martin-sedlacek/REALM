@@ -122,12 +122,6 @@ def upright(quat, max_tilt_deg: float = UPRIGHT_MAX_TILT_DEG):
     return _out(up_z > np.cos(np.radians(max_tilt_deg)))
 
 
-def tilted(quat, min_tilt_deg: float):
-    """POUR: the body z axis more than ``min_tilt_deg`` from world up (xyzw, unit quaternions)."""
-    q = _f(quat)
-    up_z = 1 - 2 * (q[..., 0] ** 2 + q[..., 1] ** 2)
-    return _out(up_z < np.cos(np.radians(min_tilt_deg)))
-
 
 def in_footprint(point, t_min, t_max, margin=0.0):
     """``point``'s xy inside the target's xy extent shrunk by ``margin`` (m per side)."""
@@ -177,7 +171,7 @@ def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
                             threshold: float = JOINT_MOVE_THRESHOLD):
     """TOUCH_AND_MOVE_JOINT: touching, and the joint moved the task's way by more than ``threshold``: opened
     (``init - openness`` below ``-threshold``) / closed (above ``threshold``). 1.x's open_drawer test passed an unmoved
-    drawer on touch alone. turn_faucet's (either way) is :func:`joint_moved`, in realm/environments/ladder.py."""
+    drawer on touch alone."""
     delta = _f(init_openness) - _f(openness)
     touching = np.asarray(touching, bool)
     if task_type == "open_drawer":
@@ -186,10 +180,6 @@ def touched_and_moved_joint(touching, openness, init_openness, task_type: str,
         return _out(touching & (delta > threshold))
     raise NotImplementedError(f"TOUCH_AND_MOVE_JOINT is undefined for task_type {task_type!r}")
 
-
-def joint_moved(openness, init_openness, fraction: float):
-    """MOVE_JOINT_*: openness moved from ``init_openness`` by more than ``fraction`` of the range, either way."""
-    return _out(np.abs(_f(openness) - _f(init_openness)) > fraction)
 
 
 def toggled(value, threshold, *, below: bool = False):
