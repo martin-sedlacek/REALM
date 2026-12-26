@@ -83,7 +83,7 @@ def _hf_download_stdlib(repo, folder, dest):
 
 
 def fetch_hf_folder(url):
-    "Download a https://huggingface.co/datasets/<repo>/tree/main/<folder> URL into assets/third_party/hf/. Returns True on success."
+    "Download a ``https://huggingface.co/datasets/<repo>/tree/main/<folder>`` URL into assets/third_party/hf/; True on success."
     rest = url[len("https://huggingface.co/datasets/"):]
     if "/tree/main/" not in rest:
         return False
@@ -195,7 +195,7 @@ def find_hdri(name):
 
 
 def ensure_hdri_asset(name):
-    "Ensure an HDRI named `name` (Poly Haven, with or without _2k/_4k suffix, or an installed panorama) exists under assets/third_party/."
+    "The HDRI ``name`` (Poly Haven, with or without a _2k/_4k suffix, or an installed panorama), fetched if missing."
     hit = find_hdri(name)
     if hit is not None:
         return hit
@@ -281,8 +281,8 @@ def verify_offline_assets(check_rooms=True, check_hdri=True):
                     missing.append(f"assets/third_party/isaac/{rel}")
     if check_hdri:
         for name in DEFAULT_HDRIS:
-            hits = [p for d in ("polyhaven", "robolab_hdri") for p in (ROOT / "assets/third_party" / d).glob(f"{name}*")
-                    if p.suffix in (".hdr", ".exr")]
+            hits = [p for d in ("polyhaven", "robolab_hdri")
+                    for p in (ROOT / "assets/third_party" / d).glob(f"{name}*") if p.suffix in (".hdr", ".exr")]
             if not hits:
                 missing.append(f"assets/third_party/polyhaven/{name}_2k.hdr")
     return missing

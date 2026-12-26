@@ -16,9 +16,11 @@ _NO_TIMING = nullcontext()
 
 PERF_FLAGS = {
     "nvtx": "low: label existing wall-clock phases for Nsight Systems; requires CUDA-enabled torch",
-    "skip_finished_inference": "high (shared websocket): skip finished slots and their render-query pressure; server RNG consumption changes",
+    "skip_finished_inference": "high (shared websocket): skip finished slots and their render-query pressure; "
+                               "server RNG consumption changes",
     "profile": "low: record wall-clock phase timings without extra GPU synchronization",
-    "sync_profile": "medium: phase timings with a device synchronization before and after every phase, so each bucket holds its own GPU work; attribution only, slower",
+    "sync_profile": "medium: phase timings with a device synchronization before and after every phase, so each "
+                    "bucket holds its own GPU work; attribution only, slower",
     "parallel_inference": "medium: persistent thread pools fan out independent DROID/shared websocket clients",
 }
 
