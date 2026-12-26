@@ -629,43 +629,50 @@ def authored_body_globs(h: SceneHandles) -> list:
     return globs
 
 
-def snapshot_built_state(h: SceneHandles):
-    """The state the scene was built in, for ``restore_built_state`` on a rebind: Newton State, PhysX authored bodies."""
-    if h.preset.physics_family == "newton":
+class NewtonBuiltState:
+    "Newton's ``State`` as the scene was built, written back in place on a rebind (captured CUDA graphs stay valid)."
 
+    def __init__(self, h: SceneHandles):
         state = newton_access.state_0()
-        return {name: wp.clone(getattr(state, name)) for name in NEWTON_STATE_FIELDS
-                if getattr(state, name, None) is not None}
-    globs = authored_body_globs(h)
-    logger.debug(f"[scene] a rebind restores the authored bodies {globs}")
-    if not globs:
-        return None
-    from isaaclab_physx.physics import PhysxManager
+        self.arrays = {name: wp.clone(getattr(state, name)) for name in NEWTON_STATE_FIELDS
+                       if getattr(state, name, None) is not None}
 
-    # isaaclab_physx rigid_object.py:1009 (view), rigid_object_data.py:269/342 (warp tensors).
-    view = PhysxManager.get_physics_sim_view().create_rigid_body_view(globs)
-    return {"view": view, "poses": wp.clone(view.get_transforms()), "velocities": wp.clone(view.get_velocities()),
-            "indices": wp.array(list(range(view.count)), dtype=wp.int32, device=h.device)}
-
-
-def restore_built_state(h: SceneHandles, snapshot) -> None:
-    """Put the bodies back as ``snapshot_built_state`` found them (Newton in place for CUDA graphs; PhysX rigid_object.py:373/567)."""
-    if snapshot is None:
-        return
-    if h.preset.physics_family == "newton":
+    def restore(self) -> None:
         from isaaclab_newton.physics import NewtonManager
 
         state = newton_access.state_0()
-        for name, saved in snapshot.items():
+        for name, saved in self.arrays.items():
             getattr(state, name).assign(saved)
         NewtonManager.invalidate_fk()
-        return
-    from isaaclab_physx.physics import PhysxManager
 
-    view = snapshot["view"]
-    view.set_transforms(snapshot["poses"], indices=snapshot["indices"])
-    view.set_velocities(snapshot["velocities"], indices=snapshot["indices"])
-    PhysxManager.invalidate_transforms()
+
+class PhysxBuiltState:
+    """The PhysX bodies authored in place (:func:`authored_body_globs`) as the scene was built, through one rigid body
+    view (isaaclab_physx rigid_object.py:1009; rigid_object_data.py:269/342; restore: rigid_object.py:373/567)."""
+
+    def __init__(self, h: SceneHandles, globs):
+        from isaaclab_physx.physics import PhysxManager
+
+        self.view = PhysxManager.get_physics_sim_view().create_rigid_body_view(globs)
+        self.poses, self.velocities = wp.clone(self.view.get_transforms()), wp.clone(self.view.get_velocities())
+        self.indices = wp.array(list(range(self.view.count)), dtype=wp.int32, device=h.device)
+
+    def restore(self) -> None:
+        from isaaclab_physx.physics import PhysxManager
+
+        self.view.set_transforms(self.poses, indices=self.indices)
+        self.view.set_velocities(self.velocities, indices=self.indices)
+        PhysxManager.invalidate_transforms()
+
+
+def snapshot_built_state(h: SceneHandles):
+    """The state the scene was built in, whose ``restore()`` a rebind calls; None when a PhysX scene authored no
+    body in place."""
+    if h.preset.physics_family == "newton":
+        return NewtonBuiltState(h)
+    globs = authored_body_globs(h)
+    logger.debug(f"[scene] a rebind restores the authored bodies {globs}")
+    return PhysxBuiltState(h, globs) if globs else None
 
 
 def close_scene(sim):

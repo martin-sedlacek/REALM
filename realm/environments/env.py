@@ -42,7 +42,6 @@ from realm.sim.scene_builder import (
     build_scene,
     close_scene,
     lit_entities,
-    restore_built_state,
     snapshot_built_state,
     zero_object_velocities,
 )
@@ -358,7 +357,8 @@ class DroidReader(DroidWaveLogic):
             self.relight(plan)
         reset_render_history(self.h.sim, self.h.cameras, self.preset.renderer, installed_versions())
         self.h.plan = plan
-        restore_built_state(self.h, self._built_state)
+        if self._built_state is not None:
+            self._built_state.restore()
         for env_id, handles in enumerate(self.h.env_objects):
             for handle in handles.values():
                 handle.spec = plan.env_specs[env_id].object(handle.name)
