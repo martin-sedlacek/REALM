@@ -19,8 +19,7 @@ except ImportError:
     snapshot_download = None
 
 from realm.common.paths import DATA_ROOT as ROOT
-from realm.assets.registry import registry
-from realm.assets.wrappers import is_built, source_usd
+from realm.assets.wrappers import is_built, registry, source_usd
 from realm.assets.isaac import BASE, DEST, KLT_BIN
 from realm.assets.isaac import fetch as fetch_isaac
 

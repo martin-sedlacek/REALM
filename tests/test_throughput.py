@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from realm.config.perf import parse_perf
+from realm.common.performance import parse_perf
 from realm.results.realm_logging import read_plan_lines
 from realm.sim.presets import DEFAULT_PRESET
 from realm.results.stats import compare_runs

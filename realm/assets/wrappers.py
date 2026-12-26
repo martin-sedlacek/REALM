@@ -25,8 +25,10 @@ import math
 from pathlib import Path
 import re
 import urllib.parse
+from functools import lru_cache
 
 from realm.common.paths import DATA_ROOT, REPO_ROOT, simready_dirs
+from realm.config.io import load_yaml
 
 #: The one object list.
 REGISTRY_FILE = REPO_ROOT / "realm/config/objects/objects.yaml"
@@ -46,6 +48,12 @@ IDENTITY_AXES = (0, 1, 2)
 #: :func:`best_axes` margins: a horizontal swap must beat the source's own axes by AXES_MARGIN_XY in summed
 #: log scale, a change of the up axis by AXES_MARGIN_UP.
 AXES_MARGIN_XY, AXES_MARGIN_UP = 0.1, 0.8
+
+
+@lru_cache(maxsize=1)
+def registry():
+    "The object list, ``{row key: row}`` (:data:`REGISTRY_FILE`)."
+    return load_yaml(REGISTRY_FILE.read_text())
 
 
 def logical_path(key: str) -> str:

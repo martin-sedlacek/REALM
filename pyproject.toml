@@ -68,7 +68,6 @@ select = [
 "realm/assets/nucleus.py" = ["PLC0415"]
 "realm/assets/shipped.py" = ["PLC0415"]
 "realm/assets/usd_inspect.py" = ["PLC0415"]
-"realm/assets/usd_kinematics.py" = ["PLC0415"]
 "realm/assets/wrappers.py" = ["PLC0415"]
 "realm/environments/availability.py" = ["PLC0415"]
 "realm/environments/capabilities.py" = ["PLC0415"]

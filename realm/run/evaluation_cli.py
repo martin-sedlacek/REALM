@@ -10,7 +10,7 @@ import argparse
 import dataclasses
 
 from realm.config.engine import RenderSettings, full_res_or_env
-from realm.config.perf import PERF_FLAGS, parse_perf
+from realm.common.performance import PERF_FLAGS, parse_perf
 from realm.environments.availability import droid_robot, require_droid_task_execution
 from realm.run.eval import SIM_PRESET_NAMES, SUPPORTED_PERTURBATIONS, SUPPORTED_TASKS, evaluate
 from realm.common.paths import run_log_dir

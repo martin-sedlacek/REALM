@@ -26,7 +26,7 @@ from realm.sim.colliders import apply_mass_rule
 def test_plan_mass_equals_spawn_mass(key, hints, scale):
     """The spawn step on the asset referenced into a stage at a spawn scale (as Isaac Lab spawns it) authors the
     mass the planner computes for the same object (realm.environments.masses.plan_mass)."""
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.sim.wrapper_usd import wrapper_file
 
     root = Path(asset_root()) / "realm"

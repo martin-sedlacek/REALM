@@ -11,8 +11,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from realm.assets.registry import registry
-from realm.assets.wrappers import key_of
+from realm.assets.wrappers import key_of, registry
 
 #: A registry stand-in's path, whatever asset root it sits under.
 WRAPPER = re.compile(r"realm/(assets/objects/[^/]+/model\.usda)$")

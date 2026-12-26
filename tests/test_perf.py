@@ -20,7 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 from tests.fakes.catalog import FakeCatalog
 from realm.results import realm_logging
 from realm.sim.render_schedule import RenderSchedule
-from realm.config.perf import PERF_FLAGS, parse_perf
+from realm.common.performance import PERF_FLAGS, parse_perf
 from realm.environments.planner import build_plan
 from realm.environments.planner import PlanRequest
 from realm.run.eval import _replay_completed_waves

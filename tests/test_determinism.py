@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 
-from realm.config.perf import parse_perf
+from realm.common.performance import parse_perf
 from realm.results.realm_logging import read_plan_lines
 from realm.sim.presets import PRESETS
 from realm.results.stats import compare_runs, continuous_report_columns

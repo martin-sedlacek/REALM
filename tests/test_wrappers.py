@@ -13,7 +13,7 @@ import re
 import pytest
 
 from realm.assets import wrappers as w
-from realm.assets.registry import registry
+from realm.assets.wrappers import registry
 from realm.common.paths import host_asset_root
 
 ROOT = Path(__file__).resolve().parents[1]

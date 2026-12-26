@@ -38,7 +38,7 @@ def drawer_geometry(usd_path: str, joint: str) -> dict:
     """The prismatic ``joint``'s drawer in the opened cabinet file's frame: closed box, travel axis per metre, limits (m)."""
     from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-    from realm.assets.usd_kinematics import link_poses
+    from realm.assets.usd_inspect import link_poses
 
     path = _usd(usd_path)
     stage = Usd.Stage.Open(path)

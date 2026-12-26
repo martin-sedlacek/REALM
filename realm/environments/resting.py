@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from realm.common import plan_math as pm
-from realm.assets.registry import registry
+from realm.assets.wrappers import registry
 from realm.assets.wrappers import IDENTITY_AXES, axes, axes_matrix
 from realm.config.io import load_yaml
 from realm.config.shared import CONTAINER_REST_CLEARANCE

@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from realm.assets.registry import registry
+from realm.assets.wrappers import registry
 from realm.config.io import load_yaml
 
 OBJECTS = Path(__file__).resolve().parents[1] / "config" / "objects"
