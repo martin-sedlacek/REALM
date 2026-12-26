@@ -7,13 +7,10 @@ import dataclasses
 import pytest
 
 from realm.config.engine import ColliderSettings, EngineSettings, RenderSettings
-from realm.sim.camera_rules import OBSERVATION_SIZES, fisheye_photometry, observation_size
+from realm.sim.camera_rules import OBSERVATION_SIZES, observation_size
 from realm.sim.colliders.ladder import (DEFAULT_CACHE_DIR, NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M,
                                         collider_cache_dir, collider_rules_mode, newton_hull_vertex_limit,
                                         precise_min_depth)
-
-LENS = dict(cx=320.0, cy=240.0, ftheta=(0.0, 0.004, 0.0, 0.0, 0.0, 0.0))
-
 
 @pytest.mark.parametrize("cls", [RenderSettings, ColliderSettings])
 def test_unset_environment_is_the_defaults(cls):
@@ -28,17 +25,6 @@ def test_engine_settings_own_none_of_their_variables():
         assert not owned & {f.metadata["env"] for f in dataclasses.fields(cls)}
 
 
-@pytest.mark.parametrize("variable, raw, field, value", [
-    ("REALM_CAMERA_PHOTOMETRY", "0", "camera_photometry", False),
-    ("REALM_CAMERA_PHOTOMETRY", "", "camera_photometry", True),
-    ("REALM_CAMERA_JPEG", "40", "camera_jpeg", 40),
-    ("REALM_CAMERA_JPEG", "0", "camera_jpeg", 0),
-    ("REALM_CAMERA_JPEG", "", "camera_jpeg", None),
-])
-def test_render_variables(variable, raw, field, value):
-    assert getattr(RenderSettings.from_env({variable: raw}), field) == value
-
-
 def test_removed_render_scale_is_refused():
     with pytest.raises(ValueError, match="REALM_RENDER_SCALE was removed"):
         RenderSettings.from_env({"REALM_RENDER_SCALE": "0.5"})
@@ -49,8 +35,6 @@ def test_removed_render_scale_is_refused():
     ("REALM_COLLIDER_RULES", "0", "collider_rules", "off"),
     ("REALM_COLLIDER_RULES", "NONE", "collider_rules", "off"),
     ("REALM_COLLIDER_RULES", "anything", "collider_rules", "auto"),
-    ("REALM_NEWTON_PRECISE_MIN_DEPTH_M", " 0.004 ", "newton_precise_min_depth", 0.004),
-    ("REALM_NEWTON_PRECISE_MIN_DEPTH_M", "  ", "newton_precise_min_depth", None),
     ("REALM_NEWTON_HULL_VERTICES", "32", "newton_hull_vertices", 32),
     ("REALM_NEWTON_HULL_VERTICES", "", "newton_hull_vertices", None),
     ("REALM_COLLIDER_CACHE", "/tmp/c", "collider_cache", "/tmp/c"),
@@ -60,22 +44,15 @@ def test_collider_variables(variable, raw, field, value):
 
 
 def test_readers_take_the_settings_without_the_environment(monkeypatch, tmp_path):
-    for variable in ("REALM_FULL_RES", "REALM_CAMERA_PHOTOMETRY", "REALM_CAMERA_JPEG", "REALM_RENDER_SCALE",
-                     "REALM_COLLIDER_RULES", "REALM_NEWTON_PRECISE_MIN_DEPTH_M",
-                     "REALM_NEWTON_HULL_VERTICES", "REALM_COLLIDER_CACHE"):
+    for variable in ("REALM_FULL_RES", "REALM_RENDER_SCALE", "REALM_COLLIDER_RULES", "REALM_NEWTON_HULL_VERTICES",
+                     "REALM_COLLIDER_CACHE"):
         monkeypatch.delenv(variable, raising=False)
     native, small = next(iter(OBSERVATION_SIZES.items()))
     assert observation_size(*native, full_res=False) == small
     assert observation_size(*native, full_res=True) == native
-    spec = {"exposure": {"target_srgb_mean": 110.0}}
-    assert fisheye_photometry(640, 480, *LENS.values(), None, spec, RenderSettings(camera_photometry=False)) is None
-    jpeg = fisheye_photometry(640, 480, *LENS.values(), None, None, RenderSettings(camera_jpeg=40))
-    assert jpeg.jpeg == 40 and not jpeg.shading
-    assert fisheye_photometry(640, 480, *LENS.values(), None, None) is None
 
     assert precise_min_depth("newton") == NEWTON_PRECISE_MIN_DEPTH_M
-    assert precise_min_depth("newton", ColliderSettings(newton_precise_min_depth=0.004)) == 0.004
-    assert precise_min_depth("physx", ColliderSettings(newton_precise_min_depth=0.004)) == PRECISE_MIN_DEPTH_M
+    assert precise_min_depth("physx") == PRECISE_MIN_DEPTH_M
     assert collider_rules_mode() == "auto" and collider_rules_mode(ColliderSettings(collider_rules="off")) == "off"
     assert newton_hull_vertex_limit() is None and newton_hull_vertex_limit(ColliderSettings(newton_hull_vertices=16)) == 16
     assert ColliderSettings().collider_cache == DEFAULT_CACHE_DIR

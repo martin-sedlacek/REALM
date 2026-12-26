@@ -1,4 +1,9 @@
-"""Enforce joint velocity limits on Newton as PhysX's ``maxJointVelocity`` does; bit-identical when no DOF is over its cap."""
+"""REALM's Newton runtime patches, installed once per process by ``realm.sim.launcher.install_newton_patches``.
+
+The depth cap bounds penetration recovery (PhysX: maxDepenetrationVelocity); the velocity limit enforces joint velocity
+limits as PhysX's ``maxJointVelocity`` does (bit-identical when no DOF is over its cap) and counts constraint overflow;
+the pad friction makes the finger pads contact patches (``realm.sim.newton_setup`` names them).
+"""
 from __future__ import annotations
 
 import functools
@@ -10,16 +15,87 @@ from mujoco_warp._src import types as mjw_types
 from mujoco_warp._src.types import EqType
 from newton.solvers import SolverMuJoCo
 
-from realm.config.engine import MIMIC_MODE, MIMIC_MODES, EngineSettings, settings_or_env  # noqa: F401
-from realm.sim import solver_overflow
+from realm.config.engine import DEPTH_CAP
+from realm.sim import newton_access, newton_setup, solver_overflow
 from realm.sim.newton_dense_limit import index_range_refusal, require_dense_nv
-from realm.sim.newton_math import MIMIC_EXEMPT, MIMIC_GROUP, MJ_HINGE, MJ_SLIDE, velocity_limit_covered
+from realm.sim.newton_math import MJ_HINGE, MJ_SLIDE, velocity_limit_covered
 
+# ------------------------------------------------------------------------------------------------
+# depth cap
+# ------------------------------------------------------------------------------------------------
+@wp.kernel(enable_backward=False)
+def cap_contact_depth(  # a port of realm.sim.newton_math.cap_contact_depth
+    count: wp.array(dtype=int),
+    shape0: wp.array(dtype=int),
+    shape1: wp.array(dtype=int),
+    point0: wp.array(dtype=wp.vec3),
+    point1: wp.array(dtype=wp.vec3),
+    normal: wp.array(dtype=wp.vec3),
+    margin0: wp.array(dtype=float),
+    margin1: wp.array(dtype=float),
+    shape_margin: wp.array(dtype=float),
+    shape_body: wp.array(dtype=int),
+    body_q: wp.array(dtype=wp.transform),
+    cap: float,
+):
+    tid = wp.tid()
+    if tid >= count[0]:
+        return
+    s0 = shape0[tid]
+    s1 = shape1[tid]
+    if s0 < 0 or s1 < 0:
+        return
+    x0 = wp.transform_identity()
+    x1 = wp.transform_identity()
+    b0 = shape_body[s0]
+    b1 = shape_body[s1]
+    if b0 >= 0:
+        x0 = body_q[b0]
+    if b1 >= 0:
+        x1 = body_q[b1]
+    n = normal[tid]
+    w0 = wp.transform_point(x0, point0[tid])
+    w1 = wp.transform_point(x1, point1[tid])
+    # Newton -> MuJoCo separation (solver_mujoco kernels.py contact_surface_separation): along n, less radii.
+    radii = (margin0[tid] - shape_margin[s0]) + (margin1[tid] - shape_margin[s1])
+    separation = wp.dot(n, w1 - w0) - radii
+    if separation < -cap:
+        moved = w1 + n * (-cap - separation)
+        point1[tid] = wp.transform_point(wp.transform_inverse(x1), moved)
+
+
+def _make_callback(cap: float):
+    def callback(state):
+        contacts = newton_access.contacts()
+        model = newton_access.model()
+        if contacts is None or model is None or contacts.rigid_contact_max == 0:
+            return
+        wp.launch(cap_contact_depth, dim=contacts.rigid_contact_max, device=model.device, inputs=[
+            contacts.rigid_contact_count, contacts.rigid_contact_shape0, contacts.rigid_contact_shape1,
+            contacts.rigid_contact_point0, contacts.rigid_contact_point1, contacts.rigid_contact_normal,
+            contacts.rigid_contact_margin0, contacts.rigid_contact_margin1, model.shape_margin,
+            model.shape_body, state.body_q, float(cap)])
+
+    callback._realm_depth_cap = True
+    return callback
+
+
+def install_newton_depth_cap() -> None:
+    """Register :data:`DEPTH_CAP` before every solver initialisation (before CUDA graph capture), once per process."""
+
+    def register() -> None:
+        if not any(getattr(c, "_realm_depth_cap", False) for c in newton_access.state_force_callbacks()):
+            newton_access.add_state_force_callback(_make_callback(DEPTH_CAP))
+
+    newton_access.run_before_solver_init("depth_cap", register)
+
+
+# ------------------------------------------------------------------------------------------------
+# joint velocity limit and constraint overflow
+# ------------------------------------------------------------------------------------------------
 _EQ_JOINT = wp.constant(int(EqType.JOINT))
 _MJ_SLIDE = wp.constant(MJ_SLIDE)
 _MJ_HINGE = wp.constant(MJ_HINGE)
-_MIMIC_EXEMPT = wp.constant(MIMIC_EXEMPT)
-_MIMIC_GROUP = wp.constant(MIMIC_GROUP)
 #: mujoco_warp's eq_data row type (mjNEQDATA): vec12 in MuJoCo-Warp 3.17, vec11 in 3.12; the gear reads its first five.
 _EqRow = getattr(mjw_types, "vec12", None) or mjw_types.vec11
 #: Jacobi passes after the first M^-1 solve; the residual on targeted DOFs is then set without reaction.
@@ -43,9 +119,10 @@ def _targets(
     invweight0: wp.array2d[wp.float32], dof_to_newton: wp.array2d[wp.int32], limit: wp.array[wp.float32],
     qpos: wp.array2d[wp.float32], qvel: wp.array2d[wp.float32],
     target: wp.array2d[wp.float32], marked: wp.array2d[wp.int32], impulse: wp.array2d[wp.float32],
-    any_marked: wp.array[wp.int32], clamps: wp.array[wp.int32], mode: int,
+    any_marked: wp.array[wp.int32], clamps: wp.array[wp.int32],
 ):
-    """One thread per (world, MuJoCo joint): target a lone joint over its cap or a group's leader; port of velocity_targets."""
+    """One thread per (world, MuJoCo joint): target a lone joint over its cap or a mimic group's leader (the followers
+    keep their equality rows); port of velocity_targets."""
     world, jnt = wp.tid()
     kind = jnt_type[jnt]
     if kind != _MJ_SLIDE and kind != _MJ_HINGE:
@@ -57,8 +134,6 @@ def _targets(
                 return
             if eq_obj2id[e] == jnt:
                 leader = True
-    if leader and mode == _MIMIC_EXEMPT:
-        return
     d_l = jnt_dofadr[jnt]
     n_l = dof_to_newton[world, d_l]
     if n_l < 0:
@@ -91,15 +166,6 @@ def _targets(
     marked[world, d_l] = 1
     impulse[world, d_l] = (v_new - v) / invweight0[w0, d_l]
     any_marked[0] = 1
-    if leader and mode == _MIMIC_GROUP:
-        # every follower to its coupled speed at the leader's new speed, in the same impulse solve
-        for e in range(eq_type.shape[0]):
-            if eq_type[e] == _EQ_JOINT and eq_active[world, e] and eq_obj2id[e] == jnt:
-                gear = _gear(eq_data[world % eq_data.shape[0], e], dif)
-                d_f = jnt_dofadr[eq_obj1id[e]]
-                target[world, d_f] = gear * v_new
-                marked[world, d_f] = 1
-                impulse[world, d_f] = (gear * v_new - qvel[world, d_f]) / invweight0[w0, d_f]
     if clamps:
         wp.atomic_add(clamps, n_l, 1)
 
@@ -207,15 +273,6 @@ def _scratch(solver):
     _register_overflow(solver)
 
 
-#: How a mimic group is capped (``REALM_NEWTON_VLIMIT_MIMIC``): ``leader`` (default; a Robotiq closes slightly lopsided),
-#: ``exempt`` (not capped here; mirrored close) or ``group`` (followers targeted too; pushes the arm off its pose).
-
-
-def mimic_mode(settings: EngineSettings | None = None) -> str:
-    "The mimic-group mode in effect (``REALM_NEWTON_VLIMIT_MIMIC``, validated by :class:`EngineSettings`)."
-    return settings_or_env(settings).newton_vlimit_mimic
-
-
 def limit_joint_velocities(solver) -> None:
     """Targets, M^-1 impulse and apply over MuJoCo-Warp's post-integration state, all worlds."""
     if getattr(solver, "realm_vl_dv", None) is None:
@@ -229,8 +286,7 @@ def limit_joint_velocities(solver) -> None:
         inputs=[mjw.jnt_type, mjw.jnt_qposadr, mjw.jnt_dofadr, mjw.eq_type, mjw.eq_obj1id, mjw.eq_obj2id,
                 mjw.eq_data, data.eq_active, mjw.qpos0, mjw.dof_invweight0, solver.mjc_dof_to_newton_dof,
                 model.joint_velocity_limit, data.qpos, data.qvel, solver.realm_vl_target, solver.realm_vl_marked,
-                solver.realm_vl_impulse, solver.realm_vl_any, getattr(solver, "realm_velocity_clamps", None),
-                MIMIC_MODES.index(mimic_mode())],
+                solver.realm_vl_impulse, solver.realm_vl_any, getattr(solver, "realm_velocity_clamps", None)],
         device=model.device,
     )
 
@@ -305,4 +361,23 @@ def covered(solver, joint: int) -> bool:
     dofs = int(solver.mj_qd_start.numpy()[local]) + np.arange(int(model.joint_dof_dim.numpy()[joint].sum()))
     kind, first, second = mjw.eq_type.numpy(), mjw.eq_obj1id.numpy(), mjw.eq_obj2id.numpy()
     rows = [(a, b) for k, a, b in zip(kind, first, second) if k == int(EqType.JOINT)]
-    return velocity_limit_covered(True, dofs, rows, mjw.jnt_dofadr.numpy(), mimic_mode() == "exempt")
+    return velocity_limit_covered(True, dofs, rows, mjw.jnt_dofadr.numpy())
+
+
+# ------------------------------------------------------------------------------------------------
+# finger pads
+# ------------------------------------------------------------------------------------------------
+def install_newton_pad_friction() -> None:
+    """Wrap ``SolverMuJoCo.__init__`` once per process: condim must be set before put_model sizes rows (io.py:471-481)."""
+    if getattr(SolverMuJoCo, "_realm_pad_friction", False):
+        return
+    original = SolverMuJoCo.__init__
+
+    @functools.wraps(original)
+    def init(self, model, *args, **kwargs):
+        newton_setup.author_pads(model)
+        return original(self, model, *args, **kwargs)
+
+    SolverMuJoCo.__init__ = init
+    SolverMuJoCo._realm_pad_friction = True
+

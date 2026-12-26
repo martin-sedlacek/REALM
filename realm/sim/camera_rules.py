@@ -1,13 +1,10 @@
 """Camera decisions and frame processing on plain values (:mod:`realm.sim.cameras` builds the cfgs)."""
 from __future__ import annotations
 
-import io
-
 import numpy as np
-from PIL import Image
 
-from realm.config.engine import RenderSettings, render_settings_or_env
 from realm.environments.ladder import BLANK_FRAMES_S
+from realm.environments.perturbations.v_aug import augment_frames
 from realm.environments.spec import CameraSpec
 
 EXTERNAL_PRIM = "{{ENV_REGEX_NS}}/ExternalCam{index}"
@@ -15,14 +12,6 @@ WRIST_PRIM = "{{ENV_REGEX_NS}}/Robot/{mount_link}/WristCam"
 DEPTH = "distance_to_image_plane"
 SEGMENTATION = "semantic_segmentation"
 ROBOT_LABEL = "robot"
-#: Rec. 709 luminance weights of linear RGB.
-LUMA_709 = (0.2126, 0.7152, 0.0722)
-ENCODE_LUT_SIZE = 4096
-#: Fixed-point iterations of the auto-exposure and the range its gain is clipped to.
-EXPOSURE_ITERATIONS = 4
-EXPOSURE_GAIN_RANGE = (1.0 / 16.0, 16.0)
-#: Every n-th pixel (each axis) of the image circle meters the exposure.
-METER_STRIDE = 4
 
 
 # Fixed observation presets. Native dimensions and calibration remain in the robot configs.
@@ -37,112 +26,18 @@ def observation_size(width: int, height: int, full_res: bool) -> tuple[int, int]
     return native if full_res else OBSERVATION_SIZES.get(native, native)
 
 
-def _pixel_radius(width, height, cx, cy):
-    "(height, width): each pixel centre's distance from the optical centre [px]."
-    return np.hypot(np.arange(int(width)) + 0.5 - float(cx), (np.arange(int(height)) + 0.5 - float(cy))[:, None])
+def to_uint8(images: np.ndarray) -> np.ndarray:
+    "A renderer's RGB batch as uint8: float frames in [0, 1] are scaled to [0, 255], others clipped."
+    if images.dtype == np.uint8:
+        return images
+    return np.clip(images * (255.0 if images.max() <= 1.0 else 1.0), 0, 255).astype(np.uint8)
 
 
-def fisheye_outside(width, height, cx, cy, ftheta, max_fov_rad):
-    """(height, width) bool of an f-theta fisheye's pixels outside its image circle (Kit RTX fills them, OVRTX black)."""
-    radius = _pixel_radius(width, height, cx, cy)
-    grid = np.linspace(0.0, float(radius.max()) + 1.0, 4096)
-    theta = np.polyval(list(ftheta)[::-1], grid)
-    # the first radius where the polynomial reaches the field's edge (it may turn over beyond it)
-    edge = np.flatnonzero((theta >= 0.5 * float(max_fov_rad)) | (np.diff(theta, append=np.inf) <= 0))
-    return radius > (grid[edge[0]] if edge.size else grid[-1])
-
-
-def srgb_to_linear(c):
-    "sRGB values in [0, 1] -> linear light (IEC 61966-2-1)."
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-
-
-def linear_to_srgb(c):
-    "Linear light in [0, 1] -> sRGB values."
-    return np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.power(c, 1.0 / 2.4) - 0.055)
-
-
-class FisheyePhotometry:
-    """A fisheye module's lens falloff and auto-exposure on rendered frames (spec: vignetting, exposure); stateless."""
-
-    def __init__(self, width, height, cx, cy, ftheta, outside, spec):
-        theta = np.degrees(np.polyval(list(ftheta)[::-1], _pixel_radius(width, height, cx, cy)))
-        vignetting = spec.get("vignetting")
-        gain = (np.interp(theta, vignetting["theta_deg"], vignetting["gain"]) if vignetting else np.ones_like(theta))
-        self.inside = ~np.asarray(outside, bool) if outside is not None else np.ones(theta.shape, bool)
-        self.gain = np.where(self.inside, gain, 0.0).astype(np.float32)
-        exposure = spec.get("exposure", {})
-        self.target = float(exposure.get("target_srgb_mean", 0.0))
-        self.contrast = float(exposure.get("contrast", 1.0))
-        self.flare = float(exposure.get("flare", 0.0))
-        self.to_linear = srgb_to_linear(np.arange(256, dtype=np.float64) / 255.0).astype(np.float32)
-        self.to_srgb = np.round(255.0 * linear_to_srgb(np.linspace(0.0, 1.0, ENCODE_LUT_SIZE))).astype(np.uint8)
-        self.meter = np.zeros_like(self.inside)
-        self.meter[::METER_STRIDE, ::METER_STRIDE] = self.inside[::METER_STRIDE, ::METER_STRIDE]
-        self.shading = bool(vignetting) or self.target > 0  # anything to do in linear light
-        self.jpeg = int(spec.get("compression", {}).get("jpeg_quality", 0))
-
-    def _encode(self, linear):
-        top = ENCODE_LUT_SIZE - 1
-        return self.to_srgb[np.minimum((np.clip(linear, 0.0, 1.0) * float(top) + 0.5).astype(np.int32), top)]
-
-    def exposure(self, linear):
-        "The auto-exposure gain bringing one frame's (linear, vignetted) mean sRGB level to the target."
-        if self.target <= 0:
-            return 1.0
-        sample = linear[self.meter]
-        target = float(srgb_to_linear(self.target / 255.0))
-        gain = target / max(float(sample.mean()), 1e-6)  # linear mean first, then the sRGB level
-        for _ in range(EXPOSURE_ITERATIONS):
-            level = float(self._encode(gain * sample).mean())
-            gain *= target / max(float(srgb_to_linear(level / 255.0)), 1e-6)
-            gain = float(np.clip(gain, *EXPOSURE_GAIN_RANGE))
-        return gain
-
-    def __call__(self, images):
-        "uint8 RGB frames (..., H, W, 3) -> the same as the module would record them."
-        images = np.asarray(images)
-        flat = images.reshape((-1,) + images.shape[-3:])
-        out = np.empty_like(flat)
-        for i, frame in enumerate(flat):
-            if not self.shading:
-                out[i] = jpeg_roundtrip(frame, self.jpeg) if self.jpeg else frame
-                continue
-            linear = self.to_linear[frame] * self.gain[..., None]
-            if self.contrast != 1.0:  # the module's tone curve on luminance, about the frame's mean (hue kept)
-                luminance = linear @ np.float32(LUMA_709)
-                relative = luminance / max(float(luminance[self.meter].mean()), 1e-6)
-                linear = linear * np.power(np.maximum(relative, 1e-6), self.contrast - 1.0)[..., None]
-            if self.flare:  # veiling glare: a share of the frame's mean light over the whole circle
-                linear = linear + self.flare * float(linear[self.meter].mean()) * self.inside[..., None]
-            out[i] = self._encode(self.exposure(linear) * linear)
-            if self.jpeg:
-                out[i] = jpeg_roundtrip(out[i], self.jpeg)
-        return out.reshape(images.shape)
-
-
-def jpeg_roundtrip(frame, quality):
-    """One uint8 RGB frame through JPEG at ``quality`` (1-95): a compressed stream's block and ringing artefacts."""
-    buffer = io.BytesIO()
-    Image.fromarray(np.ascontiguousarray(frame)).save(buffer, format="JPEG", quality=int(quality))
-    return np.asarray(Image.open(io.BytesIO(buffer.getvalue())).convert("RGB"))
-
-
-def fisheye_photometry(width, height, cx, cy, ftheta, outside, spec, settings: RenderSettings | None = None):
-    """A :class:`FisheyePhotometry` for a gripper camera, or None (``REALM_CAMERA_PHOTOMETRY``, ``REALM_CAMERA_JPEG``)."""
-    render = render_settings_or_env(settings)
-    spec = dict(spec or {}) if render.camera_photometry else {}
-    if render.camera_jpeg is not None:
-        spec["compression"] = {"jpeg_quality": render.camera_jpeg}
-    if not spec:
-        return None
-    return FisheyePhotometry(width, height, cx, cy, ftheta, outside, spec)
-
-
-def fisheye_post(width, height, cx, cy, ftheta, circle_fov_rad, photometry, settings: RenderSettings | None = None):
-    """``(outside, photometry)`` of an f-theta fisheye frame: its image-circle mask and :func:`fisheye_photometry`."""
-    outside = fisheye_outside(width, height, cx, cy, ftheta, circle_fov_rad)
-    return outside, fisheye_photometry(width, height, cx, cy, ftheta, outside, photometry, settings)
+def post_process(frames: np.ndarray, augs=()) -> tuple:
+    """One camera's (N, H, W, 3) frames -> (delivered uint8 with the V-AUG ``augs``, raw); ``frames`` never written."""
+    raw = frames
+    frames = augment_frames(frames, list(augs))
+    return frames.astype(np.uint8, copy=False), raw
 
 
 def data_types(depth=False, segmentation=False):

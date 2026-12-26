@@ -6,8 +6,7 @@ import math
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
-from realm.config.engine import EngineSettings, settings_or_env
-from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, newton_limit_solref_values
+from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, NEWTON_LIMIT_SOLREF
 
 #: PreviewSurface finish of the flange coupler (colour and opacity come from the robot definition).
 COUPLER_ROUGHNESS = COUPLER_METALLIC = 0.5
@@ -26,11 +25,8 @@ def author_joint_limits(prim, limits: dict, source: str = "") -> None:
         joint.CreateUpperLimitAttr(math.degrees(upper))
 
 
-def newton_limit_solref(prim, settings: EngineSettings | None = None) -> list:
+def newton_limit_solref(prim) -> list:
     """Author MuJoCo limit solref / solimp on a Newton task object's limited joints (Newton's own mapping is too soft)."""
-    solref = newton_limit_solref_values(settings_or_env(settings))
-    if solref is None:
-        return []
     names = []
     for part in Usd.PrimRange(prim):
         if not (part.IsA(UsdPhysics.RevoluteJoint) or part.IsA(UsdPhysics.PrismaticJoint)):
@@ -40,7 +36,7 @@ def newton_limit_solref(prim, settings: EngineSettings | None = None) -> list:
             continue
         # MjcJointAPI declares both as uniform double[] (mujoco experimental/usd/mjcPhysics/jointAPI.h)
         part.CreateAttribute("mjc:solreflimit", Sdf.ValueTypeNames.DoubleArray, custom=False,
-                             variability=Sdf.VariabilityUniform).Set(list(solref))
+                             variability=Sdf.VariabilityUniform).Set(list(NEWTON_LIMIT_SOLREF))
         part.CreateAttribute("mjc:solimplimit", Sdf.ValueTypeNames.DoubleArray, custom=False,
                              variability=Sdf.VariabilityUniform).Set(list(NEWTON_LIMIT_SOLIMP))
         names.append(part.GetName())

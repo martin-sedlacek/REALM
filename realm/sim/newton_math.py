@@ -49,9 +49,8 @@ def cap_contact_depth(count, shape0, shape1, point0, point1, normal, margin0, ma
 
 
 #: ``mujoco_warp`` joint types (mjJNT_SLIDE, mjJNT_HINGE) the cap applies to.
-MJ_SLIDE, MJ_HINGE = 2, 3
-#: Indices of ``realm.config.engine.MIMIC_MODES`` ("leader", "exempt", "group") the kernels branch on.
-MIMIC_EXEMPT, MIMIC_GROUP = 1, 2
+MJ_SLIDE = 2
+MJ_HINGE = 3
 
 
 def equality_gear(c, dif):
@@ -60,8 +59,8 @@ def equality_gear(c, dif):
 
 
 def velocity_targets(jnt_type, jnt_qposadr, jnt_dofadr, eq_rows, qpos0, invweight0, dof_to_newton, limit, qpos,
-                     qvel, mode: int) -> tuple:
-    """One world of ``newton_velocity_limit._targets``: (target, marked, impulse, clamped newton DOFs)."""
+                     qvel) -> tuple:
+    """One world of ``newton_patches._targets``: (target, marked, impulse, clamped newton DOFs)."""
     nv = len(qvel)
     target, marked, impulse = np.zeros(nv), np.zeros(nv, int), np.zeros(nv)
     clamped = []
@@ -71,8 +70,6 @@ def velocity_targets(jnt_type, jnt_qposadr, jnt_dofadr, eq_rows, qpos0, invweigh
         if any(f == jnt for f, _, _ in eq_rows):
             continue
         group = [(f, c) for f, leader, c in eq_rows if leader == jnt]
-        if group and mode == MIMIC_EXEMPT:
-            continue
         d_l = jnt_dofadr[jnt]
         n_l = dof_to_newton[d_l]
         if n_l < 0:
@@ -82,10 +79,8 @@ def velocity_targets(jnt_type, jnt_qposadr, jnt_dofadr, eq_rows, qpos0, invweigh
         if abs(v) > cap:
             over, scale = True, cap / abs(v)
         dif = qpos[jnt_qposadr[jnt]] - qpos0[jnt_qposadr[jnt]]
-        gears = []
         for f, c in group:
             gear = equality_gear(c, dif)
-            gears.append((f, gear))
             n_f = dof_to_newton[jnt_dofadr[f]]
             if n_f >= 0:
                 cap_f, coupled = limit[n_f], abs(gear * v)
@@ -96,25 +91,20 @@ def velocity_targets(jnt_type, jnt_qposadr, jnt_dofadr, eq_rows, qpos0, invweigh
         if not over:
             continue
         v_new = scale * v
-        target[d_l], marked[d_l], impulse[d_l] = v_new, 1, (v_new - v) / invweight0[d_l]
-        if group and mode == MIMIC_GROUP:
-            for f, gear in gears:
-                d_f = jnt_dofadr[f]
-                target[d_f], marked[d_f] = gear * v_new, 1
-                impulse[d_f] = (gear * v_new - qvel[d_f]) / invweight0[d_f]
+        target[d_l] = v_new
+        marked[d_l] = 1
+        impulse[d_l] = (v_new - v) / invweight0[d_l]
         clamped.append(int(n_l))
     return target, marked, impulse, clamped
 
 
-def velocity_limit_covered(capped_joint: bool, dofs, eq_rows, dof_address, exempt: bool) -> bool:
+def velocity_limit_covered(capped_joint: bool, dofs, eq_rows, dof_address) -> bool:
     """Whether the velocity-limit kernels cap a Newton joint with MuJoCo DOFs ``dofs``."""
     if not capped_joint:
         return False
     dofs = {int(d) for d in dofs}
     rows = [(int(a), int(b)) for a, b in eq_rows]
     followers = {a for a, _ in rows}
-    if exempt and any(int(dof_address[x]) in dofs for row in rows for x in row if x >= 0):
-        return False                                    # a mimic-group member (exempt)
     for a, b in rows:
         if b < 0 and int(dof_address[a]) in dofs:
             return False                                # tied to a constant

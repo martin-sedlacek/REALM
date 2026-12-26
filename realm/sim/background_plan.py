@@ -80,8 +80,14 @@ DOME_PATH, KEY_LIGHT_PATH = "/World/light", "/World/key_light"
 
 #: DROID's studio-look floor: a large thin visual slab whose top sits 1 mm above the collision ground plane.
 STUDIO_FLOOR_SIZE = (200.0, 200.0, 0.02)
-
 STUDIO_FLOOR_Z = -0.009
+
+# The studio look: light intensities before a room's light_scale; the key light's rotation is wxyz.
+STUDIO_DOME = dict(intensity=700.0, color=(0.97, 0.97, 1.0))
+STUDIO_KEY = dict(intensity=1500.0, angle=12.0, color=(1.0, 0.97, 0.92))
+STUDIO_KEY_QUAT_WXYZ = (0.9763, 0.1531, 0.1531, 0.0)
+STUDIO_FLOOR = dict(diffuse_color=(0.42, 0.41, 0.40), roughness=0.85)
+STUDIO_TABLE = dict(diffuse_color=(0.62, 0.47, 0.33), roughness=0.6)
 
 #: The plain ``room`` backdrop per engine: front wall x, side walls' centre x (m ahead of the base), surface.
 DROID_WALLS = dict(front_x=1.8, side_x=0.6, color=(0.8, 0.8, 0.76), roughness=None)

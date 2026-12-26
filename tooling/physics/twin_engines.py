@@ -294,11 +294,11 @@ class NewtonEngine:
         """Check the scalar task joints against solver arrays; returns (records, limitation or None).
 
         SolverMuJoCo ignores joint_velocity_limit (Newton 1.6.1 solver_mujoco.py:396); REALM's per-tick clamp
-        (realm.sim.newton_velocity_limit) enforces it, so a joint is enforced when the clamp covers its MuJoCo DOF.
+        (realm.sim.newton_patches) enforces it, so a joint is enforced when the clamp covers its MuJoCo DOF.
         """
         from realm.sim.arrays import N
         from realm.sim.hidden_physics import JOINT_FACTORS
-        from realm.sim.newton_velocity_limit import covered, enforced
+        from realm.sim.newton_patches import covered, enforced
 
         model, solver = newton_access.model(), newton_access.solver()
         mjw_model = solver.mjw_model

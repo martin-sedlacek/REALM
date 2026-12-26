@@ -25,14 +25,7 @@ PRECISE_MIN_DEPTH_M = 0.015
 #: The same switch on Newton (m): at 15 mm a teaspoon's hull widened the pinch and grasps slipped.
 NEWTON_PRECISE_MIN_DEPTH_M = 0.010
 
-#: Environment override of :data:`NEWTON_PRECISE_MIN_DEPTH_M` (metres; A/B probes). PhysX never reads it.
-NEWTON_DEPTH_ENV = "REALM_NEWTON_PRECISE_MIN_DEPTH_M"
-
-#: Environment switch: ``auto`` (default) or ``legacy`` (main / target hull upgrade and Newton full hulls only).
-RULES_ENV = "REALM_COLLIDER_RULES"
-#: Probe knob capping Newton's hull vertex count; unset keeps the full hull.
-HULL_VERTICES_ENV = "REALM_NEWTON_HULL_VERTICES"
-CACHE_ENV, DEFAULT_CACHE_DIR = "REALM_COLLIDER_CACHE", ColliderSettings.collider_cache
+DEFAULT_CACHE_DIR = ColliderSettings.collider_cache
 
 #: Pieces per connected component: V-HACD's default maxConvexHulls; 32 x 4 contacts fit DROID's nconmax 800.
 MAX_DECOMPOSITION_PIECES = 32
@@ -44,12 +37,9 @@ PRIMITIVE_TOLERANCE_M = 0.002
 COLLIDER_RULES_VERSION = "2026-11-11"
 
 
-def precise_min_depth(engine: str, settings: ColliderSettings | None = None) -> float:
+def precise_min_depth(engine: str) -> float:
     """Hull / decomposition switch of :func:`choose_collider` on ``engine`` (m)."""
-    if engine != "newton":
-        return PRECISE_MIN_DEPTH_M
-    depth = collider_settings_or_env(settings).newton_precise_min_depth
-    return NEWTON_PRECISE_MIN_DEPTH_M if depth is None else depth
+    return NEWTON_PRECISE_MIN_DEPTH_M if engine == "newton" else PRECISE_MIN_DEPTH_M
 
 
 def needs_precise_collider(role, approximation, depth: float = float("inf")) -> bool:

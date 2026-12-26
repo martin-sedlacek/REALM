@@ -10,10 +10,9 @@ from typing import NamedTuple
 import numpy as np
 
 from realm.sim.colliders.geometry import concavity_depth, hull_mesh, mesh_metrics, surface_gap
-from realm.sim.colliders.ladder import (COARSE_APPROXIMATIONS, COLLIDER_RULES_VERSION, PRECISE_APPROXIMATION,
-                                        PRECISE_MIN_DEPTH_M, choose_collider, collider_cache_dir,
-                                        collider_rules_mode, effective_depth, needs_precise_collider,
-                                        newton_hull_vertex_limit, precise_min_depth)
+from realm.sim.colliders.ladder import (COARSE_APPROXIMATIONS, PRECISE_APPROXIMATION, choose_collider,
+                                        collider_cache_dir, collider_rules_mode, effective_depth,
+                                        needs_precise_collider, newton_hull_vertex_limit, precise_min_depth)
 from realm.sim.colliders.report import auto_log, legacy_log, off_log
 
 #: Newton's default hull vertex limit (``newton:maxHullVertices``), which clips a hull to a subset.
@@ -232,32 +231,6 @@ def newton_full_hulls(prim, limit=None) -> int:
             min(vertices, limit) if limit else vertices)
         count += 1
     return count
-
-
-def asset_geometry_hash(usd_path: str) -> str:
-    """Collider-gate identity of the composed stage: geometry, transforms, physics properties and rules."""
-    from pxr import Usd, UsdGeom, UsdPhysics
-
-    digest = hashlib.sha1(COLLIDER_RULES_VERSION.encode())
-    if precise_min_depth("newton") != PRECISE_MIN_DEPTH_M:     # Newton's own hull / decomposition switch
-        digest.update(f"newton_depth {precise_min_depth('newton')!r}".encode())
-    stage = Usd.Stage.Open(usd_path)
-    digest.update(str((UsdGeom.GetStageMetersPerUnit(stage), UsdPhysics.GetStageKilogramsPerUnit(stage))).encode())
-    for prim in Usd.PrimRange(stage.GetPseudoRoot(), Usd.TraverseInstanceProxies()):
-        digest.update(str((prim.GetPath(), prim.GetTypeName(), prim.GetAppliedSchemas())).encode())
-        for attr in sorted(prim.GetAttributes(), key=lambda a: a.GetName()):
-            name = attr.GetName()
-            if name.startswith(('physics:', 'physx', 'newton:', 'mjc:', 'xformOp')) or name in (
-                'size', 'radius', 'height', 'axis', 'faceVertexCounts', 'subdivisionScheme'):
-                digest.update(str((name, attr.Get())).encode())
-        for rel in sorted(prim.GetRelationships(), key=lambda r: r.GetName()):
-            if rel.GetName().startswith(('physics:', 'material:binding')):
-                digest.update(str((rel.GetName(), rel.GetTargets())).encode())
-        if prim.IsA(UsdGeom.Mesh):
-            mesh = UsdGeom.Mesh(prim)
-            digest.update(np.asarray(mesh.GetPointsAttr().Get() or [], np.float32).tobytes())
-            digest.update(np.asarray(mesh.GetFaceVertexIndicesAttr().Get() or [], np.int32).tobytes())
-    return digest.hexdigest()
 
 
 def auto_colliders(prim, *, engine: str, movable=None, grasped: bool = False, hints=(), notes=None) -> dict:

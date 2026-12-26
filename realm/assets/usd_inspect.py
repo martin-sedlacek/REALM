@@ -284,7 +284,7 @@ def inspect_stage(usd_path: str) -> dict:
                     info["lower"], info["upper"] = (_float_or_none(a.Get()) for a in
                                                     (typed.GetLowerLimitAttr(), typed.GetUpperLimitAttr()))
             # The authored PhysX joint speed cap (deg/s revolute, m/s prismatic), None when the asset has
-            # none: PhysX then runs the joint without a cap. Newton enforces it by realm.sim.newton_velocity_limit.
+            # none: PhysX then runs the joint without a cap. Newton enforces it by realm.sim.newton_patches.
             cap = prim.GetAttribute("physxJoint:maxJointVelocity")
             info["max_velocity"] = float(cap.Get()) if cap and cap.HasAuthoredValue() and cap.Get() is not None else None
             joints.append(info)
