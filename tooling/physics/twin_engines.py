@@ -480,8 +480,8 @@ class PhysxEngine:
         from isaaclab_physx.physics import PhysxManager
         from scipy.spatial.transform import Rotation
 
-        self.sim = env.h.sim
-        stage = env.h.scene.stage
+        self.sim = env.handles.sim
+        stage = env.handles.scene.stage
         (bodies, authored), self.colliders, self.joints = usd_colliders(stage)
         self.view = PhysxManager.get_physics_sim_view().create_rigid_body_view(bodies) if bodies else None
         paths = [str(path) for path in getattr(self.view, "prim_paths", [])]

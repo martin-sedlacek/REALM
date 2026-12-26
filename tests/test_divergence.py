@@ -136,7 +136,7 @@ def _droid(monkeypatch, simulator):
     from tests.test_step_faults import _droid_env, _env_of
 
     reader = _droid_env(monkeypatch, simulator)
-    reader.h.device = "cpu"
+    reader.handles.device = "cpu"
     monkeypatch.setattr(sys.modules["realm.environments.env"], "torch", SimpleNamespace(
         as_tensor=lambda x, **_: np.asarray(x), float32=np.float32, zeros_like=np.zeros_like,
         zeros=lambda *shape, **_: np.zeros(shape)))
@@ -148,7 +148,7 @@ def _franka(env):
     from realm.robots.droid_franka import DroidFranka
 
     robot = DroidFranka.__new__(DroidFranka)
-    robot.h, robot.parked_arm = env.h, None
+    robot.handles, robot.parked_arm = env.handles, None
     return robot
 
 
@@ -162,7 +162,7 @@ def _refresh(env):
 def test_droid_env_judges_the_snapshot_and_parks_objects_at_the_last_good_state_and_the_robot_at_its_start(monkeypatch, simulator):
     env = _droid(monkeypatch, simulator)
     env._clear_faults()
-    data, cube = env.h.robot.data, env.h.objects["cube"].data
+    data, cube = env.handles.robot.data, env.handles.objects["cube"].data
     _refresh(env)
     good_pose = cube.root_pose_w.torch.copy()
     env._hold_q = start = data.joint_pos.torch.copy() - 0.1           # reset's start joints (Env.reset)
@@ -173,13 +173,13 @@ def test_droid_env_judges_the_snapshot_and_parks_objects_at_the_last_good_state_
     _refresh(env)
     assert env.divergence.tolist() == [DISTANCE if i == FAULTY else 0 for i in range(N)]
     assert env._parking.parked.tolist() == [i == FAULTY for i in range(N)]
-    robot_calls, cube_calls = len(env.h.robot.calls), len(env.h.objects["cube"].calls)
+    robot_calls, cube_calls = len(env.handles.robot.calls), len(env.handles.objects["cube"].calls)
     ids, q = env._park()
     assert np.asarray(ids).tolist() == [FAULTY] and np.array_equal(q, start[[FAULTY]])
-    writes = {name: kwargs for name, _, kwargs in env.h.robot.calls[robot_calls:]}
+    writes = {name: kwargs for name, _, kwargs in env.handles.robot.calls[robot_calls:]}
     assert np.array_equal(writes["write_joint_position_to_sim_index"]["position"], start[[FAULTY]])
     assert not writes["write_joint_velocity_to_sim_index"]["velocity"].any()
-    cube_writes = {name: kwargs for name, _, kwargs in env.h.objects["cube"].calls[cube_calls:]}
+    cube_writes = {name: kwargs for name, _, kwargs in env.handles.objects["cube"].calls[cube_calls:]}
     assert np.array_equal(cube_writes["write_root_pose_to_sim_index"]["root_pose"], good_pose[[FAULTY]])
     assert np.asarray(cube_writes["write_root_pose_to_sim_index"]["env_ids"]).tolist() == [FAULTY]  # its instance
     assert not cube_writes["write_root_velocity_to_sim_index"]["root_velocity"].any()
@@ -199,10 +199,10 @@ def test_droid_env_judges_the_snapshot_and_parks_objects_at_the_last_good_state_
 def test_droid_joint_speed_and_a_nan_env_is_parked_without_a_divergence_verdict(monkeypatch, simulator):
     env = _droid(monkeypatch, simulator)
     env._clear_faults()
-    data = env.h.robot.data
+    data = env.handles.robot.data
     _refresh(env)
     data.joint_vel.torch[1, 2] = -5.01 * env._joint_vel_limits[1, 2]
-    data.joint_vel.torch[0, env.h.gripper_joint_id] = 900.0     # the gripper is not judged (realm.sim.divergence)
+    data.joint_vel.torch[0, env.handles.gripper_joint_id] = 900.0     # the gripper is not judged (realm.sim.divergence)
     data.joint_pos.torch[FAULTY, 0] = np.nan
     _refresh(env)
     assert env.divergence.tolist() == [0, JOINT_SPEED, 0, 0]                 # the NaN env is PHYSICS_NAN's
@@ -220,7 +220,7 @@ def test_droid_read_states_packs_joint_velocities_into_its_one_transfer(monkeypa
                         {k: np.array(v, np.float64) for k, v in fields.items()})
     reader._contact_tensors = lambda: (np.zeros((N, 2)), np.zeros(N), None, np.zeros(N, bool), np.zeros(N, bool))
     journal = []
-    reader.h.robot.journal_into(journal, "robot")
+    reader.handles.robot.journal_into(journal, "robot")
     reader._read_states()
     assert len(packs) == 1 and packs[0][:4] == ["body_pos", "body_quat", "joint_pos", "joint_vel"]
     assert sorted(member for _, member in journal) == ["data.body_link_pos_w", "data.body_link_quat_w",
@@ -243,9 +243,9 @@ def test_droid_step_parks_a_newly_faulted_env_and_syncs_poses_before_the_capture
     robot.definition, robot.num_envs, robot.ee_control, robot._ee_command = env.definition, N, False, None
     robot._torch = SimpleNamespace(tensor=lambda x, **_: np.asarray(x, np.float32), float32=np.float32,
                                    as_tensor=lambda x, **_: np.asarray(x, np.float32).view(FakeTensor))
-    env.h.preset, env.h.cameras = SimpleNamespace(slews_targets=False), {"external_0": None}
-    env.h.robot.set_joint_position_target_index = lambda **_: None
-    env.h.sim = SimpleNamespace(forward=lambda: calls.append("forward"))
+    env.handles.preset, env.handles.cameras = SimpleNamespace(slews_targets=False), {"external_0": None}
+    env.handles.robot.set_joint_position_target_index = lambda **_: None
+    env.handles.sim = SimpleNamespace(forward=lambda: calls.append("forward"))
     monkeypatch.setattr(env, "_physics", lambda render=False, passes=1: calls.append("physics"))
     monkeypatch.setattr(env, "_capture", lambda passes: calls.append("render"))
     monkeypatch.setattr(env.reader.scorer, "update", lambda snapshot: calls.append("score") or np.zeros(N))

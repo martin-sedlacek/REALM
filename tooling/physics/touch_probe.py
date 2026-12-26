@@ -64,8 +64,8 @@ class Run:
         from scipy.spatial.transform import Rotation
 
         self.env, self.drawer, self.n = env, drawer, env.num_envs
-        h = env.h
-        self.limits = _np(h.robot.data.joint_pos_limits)[:, h.arm_joint_ids]
+        handles = env.handles
+        self.limits = _np(handles.robot.data.joint_pos_limits)[:, handles.arm_joint_ids]
         self.rows, self.stage_rows, self.success_rows, self.tags = [], [], [], []
         env.reset()
         self.obs = env.warmup()
@@ -91,8 +91,8 @@ class Run:
         result = self.env.step(self.action())
         self.obs = result.obs
         self.state = self.drawer.read()
-        h = self.env.h
-        q = _np(h.robot.data.joint_pos)[:, h.arm_joint_ids]
+        handles = self.env.handles
+        q = _np(handles.robot.data.joint_pos)[:, handles.arm_joint_ids]
         margins = np.minimum(q - self.limits[..., 0], self.limits[..., 1] - q)          # (N, 7)
         margin = margins.min(axis=1)
         finite = np.isfinite(q).all(axis=1) & self.drawer.finite(self.state)
@@ -201,13 +201,13 @@ def drop_onto(env, name, top, height=0.10, settle_steps=45, step=None) -> dict:
     origins = np.asarray(env._origins, float)
     rows = []
     for i in range(env.num_envs):
-        hd = env.h.env_objects[i][name]
+        hd = env.handles.env_objects[i][name]
         pose = host(hd.asset.data.root_pose_w)[hd.inst].astype(float).copy()
         pose[:3] = top[i] + origins[i] + [0.0, 0.0, height]
-        ids = torch.tensor([hd.inst], device=env.h.device)
+        ids = torch.tensor([hd.inst], device=env.handles.device)
         hd.asset.write_root_pose_to_sim_index(root_pose=torch.as_tensor(pose[None], dtype=torch.float32,
-                                                                        device=env.h.device), env_ids=ids)
-        hd.asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(1, 6, device=env.h.device), env_ids=ids)
+                                                                        device=env.handles.device), env_ids=ids)
+        hd.asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(1, 6, device=env.handles.device), env_ids=ids)
         rows.append(hd)
     for _ in range(settle_steps):
         step()
@@ -231,7 +231,7 @@ def robot_group_census(env) -> list:
     rows = []
     for i in range(env.num_envs):
         main = env.plan.env_specs[i].main_object().name
-        hd = env.h.env_objects[i][main]
+        hd = env.handles.env_objects[i][main]
         root_main = str(hd.asset.cfg.prim_path)
         for token in ("{ENV_REGEX_NS}", "/World/envs/env_[^/]+", "/World/envs/env_.*"):
             root_main = root_main.replace(token, f"/World/envs/env_{i}")
@@ -329,7 +329,7 @@ def collider_census(env, name) -> list:
             groups.append((str(prim.GetPath()), [str(t) for t in inc]))
     rows = []
     for i in range(env.num_envs):
-        hd = env.h.env_objects[i][name]
+        hd = env.handles.env_objects[i][name]
         root = str(hd.asset.cfg.prim_path)
         for token in ("{ENV_REGEX_NS}", "/World/envs/env_[^/]+", "/World/envs/env_.*"):
             root = root.replace(token, f"/World/envs/env_{i}")
@@ -435,16 +435,16 @@ def swap_mains(env, name, mapping) -> dict:
     from realm.sim.arrays import N as host
 
     origins = np.asarray(env._origins, float)
-    handles = [env.h.env_objects[i][name] for i in range(env.num_envs)]
+    handles = [env.handles.env_objects[i][name] for i in range(env.num_envs)]
     poses = [host(hd.asset.data.root_pose_w)[hd.inst].astype(float).copy() for hd in handles]
     for i, j in enumerate(mapping):
         hd = handles[j]
         pose = poses[i].copy()
         pose[:3] = poses[i][:3] - origins[i] + origins[i]          # env i's spot, world frame
-        ids = torch.tensor([hd.inst], device=env.h.device)
+        ids = torch.tensor([hd.inst], device=env.handles.device)
         hd.asset.write_root_pose_to_sim_index(root_pose=torch.as_tensor(pose[None], dtype=torch.float32,
-                                                                        device=env.h.device), env_ids=ids)
-        hd.asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(1, 6, device=env.h.device), env_ids=ids)
+                                                                        device=env.handles.device), env_ids=ids)
+        hd.asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(1, 6, device=env.handles.device), env_ids=ids)
     return dict(mapping=list(map(int, mapping)))
 
 
@@ -511,11 +511,11 @@ def main(argv=None):
             lo, hi = snap().main.aabb_min.copy(), snap().main.aabb_max.copy()
             main_top = np.c_[(lo[:, :2] + hi[:, :2]) / 2, hi[:, 2]]
             record["main_aabb"] = dict(min=lo.tolist(), max=hi.tolist())
-            record["main_engine_root"] = [(_np(env.h.env_objects[i][scene_plan.env_specs[i].main_object().name]
-                                                  .asset.data.root_pos_w)[env.h.env_objects[i][
+            record["main_engine_root"] = [(_np(env.handles.env_objects[i][scene_plan.env_specs[i].main_object().name]
+                                                  .asset.data.root_pos_w)[env.handles.env_objects[i][
                                                       scene_plan.env_specs[i].main_object().name].inst]
                                            - np.asarray(env._origins, float)[i]).tolist() for i in range(env.num_envs)]
-            record["robot_root"] = (_np(env.h.robot.data.root_pos_w) - np.asarray(env._origins, float)).tolist()
+            record["robot_root"] = (_np(env.handles.robot.data.root_pos_w) - np.asarray(env._origins, float)).tolist()
             record["ee_at_reset"] = np.asarray(run.obs.ee_pos, float).tolist()
             force = lambda: np.asarray(snap().main_force, float)
             position = lambda: np.asarray(snap().main.position, float)

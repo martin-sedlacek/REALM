@@ -234,7 +234,7 @@ def test_a_rebound_sb_noun_wave_reads_each_env_s_forces_as_a_fresh_build(task, m
     narrower = 0
     for built, wave in pairs:
         rebound, step, _ = plan_env(built, rng, monkeypatch)
-        for env_id, handles in enumerate(rebound.h.env_objects):     # what DroidReader.rebind writes before _bind
+        for env_id, handles in enumerate(rebound.handles.env_objects):     # what DroidReader.rebind writes before _bind
             for name, handle in handles.items():
                 handle.spec = wave.env_specs[env_id].object(name)
         rebound._bind(wave)

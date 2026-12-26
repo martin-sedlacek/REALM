@@ -134,7 +134,7 @@ def test_a_droid_rebind_onto_another_light_draw_relights_with_both_plans_entitie
     entities = {id(built_plan): {"light": _light("DomeLightCfg", "/World/DomeLight", 1050.0, (1, 0.9, 0.8))},
                 id(plan): {"light": _light("DomeLightCfg", "/World/DomeLight", 350.0, (0.8, 0.9, 1))}}
     reader = object.__new__(module.DroidReader)
-    reader.h = SimpleNamespace(plan=built_plan, sim="sim", scene=SimpleNamespace(stage="stage"),
+    reader.handles = SimpleNamespace(plan=built_plan, sim="sim", scene=SimpleNamespace(stage="stage"),
                                cameras={"wrist": "camera"})
     reader.definition, reader.preset = "DROID", presets.PRESETS[preset]
     renderer = reader.preset.renderer

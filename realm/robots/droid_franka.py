@@ -21,7 +21,7 @@ def finite_actions(actions) -> np.ndarray:
 
 
 class DroidFranka:
-    """The Franka of a DROID wave over its scene handles ``h``: joint (8 values) or EE (7) commands, gripper
+    """The Franka of a DROID wave over its scene ``handles``: joint (8 values) or EE (7) commands, gripper
     {1 open, -1 closed}. ``torch`` is the env's (this module stays host-importable).
 
     What the env drives: ``action_targets(actions)`` (this step's targets from the driver's (N, A) actions),
@@ -36,13 +36,14 @@ class DroidFranka:
     _gripper_goal = _gripper_cmd = None
     _gripper_rate = 0.0
 
-    def __init__(self, h, robot_spec, num_envs: int, timings, torch):
-        self.h, self.definition, self.num_envs, self.timings, self._torch = h, h.definition, num_envs, timings, torch
+    def __init__(self, handles, robot_spec, num_envs: int, timings, torch):
+        self.handles, self.definition, self.num_envs = handles, handles.definition, num_envs
+        self.timings, self._torch = timings, torch
         self.control = robot_spec.control
         self.ee_control = robot_spec.control != "joint"
         self.warmup_steps = self.definition.warmup_steps
-        self._resolve = ee_resolve_substeps(h.dt, h.decimation)   # pure: the substeps an EE mode re-solves at
-        self._controller = DroidController(h.robot, h.arm_joint_ids, h.ee_body_id,
+        self._resolve = ee_resolve_substeps(handles.dt, handles.decimation)   # pure: the substeps an EE mode re-solves at
+        self._controller = DroidController(handles.robot, handles.arm_joint_ids, handles.ee_body_id,
                                            compensate=not self.ee_control, timings=timings)
         self._arm_target = None
         self._ee_command = None
@@ -50,8 +51,8 @@ class DroidFranka:
         #: (env ids, held arm joint positions) of the parked envs during a step; None when none is parked.
         self.parked_arm = None
         if self.ee_control:
-            self._ee = EEControl(h.robot, h.arm_joint_ids, h.ee_body_id, robot_spec.control, num_envs, h.device,
-                                 height_offset=robot_spec.ee_height_offset, ee_quat=self.definition.ee_quat)
+            self._ee = EEControl(handles.robot, handles.arm_joint_ids, handles.ee_body_id, robot_spec.control, num_envs,
+                                 handles.device, height_offset=robot_spec.ee_height_offset, ee_quat=self.definition.ee_quat)
             self._ee_faults = np.zeros(num_envs, bool)
 
     @property
@@ -61,7 +62,7 @@ class DroidFranka:
     def reset(self, q):
         "A new episode held at the joint positions ``q`` (N, J): the arm target, no EE command, no gripper slew."
         self.parked_arm = None
-        self._arm_target = q[:, self.h.arm_joint_ids].clone()
+        self._arm_target = q[:, self.handles.arm_joint_ids].clone()
         self._ee_command = None
         self._gripper_goal, self._gripper_cmd = None, None
 
@@ -79,7 +80,7 @@ class DroidFranka:
 
     def action_targets(self, actions):
         "(arm targets (N, 7), gripper targets (N, 1)) of a step's ``actions``."
-        h = self.h
+        handles = self.handles
         torch = self._torch
         actions = finite_actions(actions)
         width = self.action_dim
@@ -89,52 +90,53 @@ class DroidFranka:
             self._ee_command = actions[:, :6]
             arm_targets = self._ee_targets()
         else:
-            arm_targets = torch.as_tensor(actions[:, :7], dtype=torch.float32, device=h.device)
+            arm_targets = torch.as_tensor(actions[:, :7], dtype=torch.float32, device=handles.device)
         gripper = torch.tensor([[self.definition.gripper_target(a)] for a in actions[:, -1]],
-                               dtype=torch.float32, device=h.device)
+                               dtype=torch.float32, device=handles.device)
         self.parked_arm = None
         return arm_targets, gripper
 
     def park(self, targets, ids, q):
         "The parked envs ``ids`` hold the joint positions ``q`` this step: their arm rows and gripper rows."
-        self.parked_arm = (ids, q[:, self.h.arm_joint_ids])
-        targets[1][ids, 0] = q[:, self.h.gripper_joint_id]
+        self.parked_arm = (ids, q[:, self.handles.arm_joint_ids])
+        targets[1][ids, 0] = q[:, self.handles.gripper_joint_id]
         return targets
 
     def hold(self, q):
         "Position targets = ``q`` for every joint (the settle's hold)."
-        self.h.robot.set_joint_position_target_index(target=q)
+        self.handles.robot.set_joint_position_target_index(target=q)
 
     def command(self, targets):
         "This step's targets: the arm's (parked rows held), the gripper's (slewed per substep on Newton)."
-        h = self.h
+        handles = self.handles
         arm_targets, gripper = targets
         self._arm_target = self._held(arm_targets)
-        if h.preset.slews_targets:
+        if handles.preset.slews_targets:
             # Unslewed, the Robotiq snaps in one MuJoCo-Warp substep and kicks a held object away.
             self._gripper_goal = gripper
             if self._gripper_cmd is None:
                 self._gripper_cmd = gripper.clone()
-                self._gripper_rate = float(h.robot.data.joint_vel_limits.torch[0, h.gripper_joint_id]) * h.dt
+                limit = handles.robot.data.joint_vel_limits.torch[0, handles.gripper_joint_id]
+                self._gripper_rate = float(limit) * handles.dt
             if self.parked_arm is not None:
                 self._gripper_cmd[self.parked_arm[0]] = gripper[self.parked_arm[0]]
         else:
-            set_gripper_target(h, gripper)
+            set_gripper_target(handles, gripper)
 
     def substep_control(self, i):
         "Substep ``i``: EE modes re-solve on every 120 Hz tick after the first; the impedance law; the gripper slew."
-        h = self.h
+        handles = self.handles
         if self._ee_command is not None and i in self._resolve:
             self._arm_target = self._held(self._ee_targets())
         self._controller.apply(self._arm_target)
         if self._gripper_goal is not None:
             self._gripper_cmd = slew_step(self._gripper_goal, self._gripper_cmd, self._gripper_rate)
-            set_gripper_target(h, self._gripper_cmd)
+            set_gripper_target(handles, self._gripper_cmd)
 
     def warmup_actions(self, hold_q) -> list:
         """The warm-up's commands: per step the hold command (EE: the pose after the settle; joint: ``hold_q``'s arm),
         gripper closed, then open (the definition's ``warmup_gripper``, REALM: +1 open, -1 closed)."""
-        base = self._warmup_ee_cmd() if self.ee_control else hold_q[:, self.h.arm_joint_ids].cpu().numpy()
+        base = self._warmup_ee_cmd() if self.ee_control else hold_q[:, self.handles.arm_joint_ids].cpu().numpy()
         return [np.concatenate([base, np.full((self.num_envs, 1), self.definition.warmup_gripper(t))], axis=1)
                 for t in range(self.warmup_steps)]
 

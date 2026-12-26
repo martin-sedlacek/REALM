@@ -59,12 +59,12 @@ def droid_spec(payload):
 
 
 def stage_of(env):
-    return env.h.scene.stage
+    return env.handles.scene.stage
 
 
 def object_key(env, name):
     "Scene key the engine spawned plan object ``name`` under."
-    return env.h.env_objects[0][name].key
+    return env.handles.env_objects[0][name].key
 
 
 def label_ids(labels, prefix):
@@ -114,7 +114,7 @@ def planned_objects(payload, env):
 
     spec = ScenePlan.from_dict(payload['plan']).env_specs[0]
     spawned = {obj.name: obj for obj in env.plan.env_specs[0].objects}
-    return [(obj, env.h.env_objects[0][obj.name].key if obj.name in env.h.env_objects[0] else None,
+    return [(obj, env.handles.env_objects[0][obj.name].key if obj.name in env.handles.env_objects[0] else None,
              spawned.get(obj.name, obj)) for obj in spec.objects]
 
 
@@ -472,9 +472,9 @@ def check_hidden_physics(record, payload, env, sensors, images, engine):
     from realm.sim.arrays import N
 
     main = next(o for o in droid_spec(payload)['objects'] if o['role'] == 'main')
-    handle = env.h.env_objects[0][main['name']]
+    handle = env.handles.env_objects[0][main['name']]
     key = handle.key
-    base = env.h.physics_baseline[handle.key]
+    base = env.handles.physics_baseline[handle.key]
     asset = handle.asset
     selected_joints = [handle.joint_id] if handle.articulated else None
     baseline = N(base['mass'])[0]
@@ -656,7 +656,7 @@ def reset_reads(env):
     "The cell's reset: (observation, hold action, policy camera sensors)."
     env.reset()
     obs = env.warmup()
-    return obs, np.concatenate([obs.joint_pos, np.ones((1, 1))], axis=1), env.h.cameras
+    return obs, np.concatenate([obs.joint_pos, np.ones((1, 1))], axis=1), env.handles.cameras
 
 
 def hold_reads(env, obs, action, steps, after_step=lambda: None):

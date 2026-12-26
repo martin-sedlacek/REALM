@@ -205,14 +205,14 @@ class ArmParams:
     ``write_joint_friction_coefficient_to_sim_index`` (static = ``friction`` [N m], ``viscous`` [N m s/rad], the
     ``ImplicitActuatorCfg`` fields of the same names), ``set_masses_index`` / ``set_inertias_index``."""
 
-    def __init__(self, h):
+    def __init__(self, handles):
         import torch
 
         from realm.sim.arrays import T
 
-        self.h, self.torch = h, torch
-        robot, data = h.robot, h.robot.data
-        self.joint_ids = list(h.arm_joint_ids)
+        self.handles, self.torch = handles, torch
+        robot, data = handles.robot, handles.robot.data
+        self.joint_ids = list(handles.arm_joint_ids)
         names = list(robot.body_names)
         self.body_ids = [names.index(link) for link in ARM_LINKS]
         pick = lambda x: T(x)[:, self.joint_ids].clone()
@@ -229,10 +229,10 @@ class ArmParams:
 
     def apply(self, rows) -> None:
         "One row (dict) per env; a missing key writes the built value back."
-        torch, robot = self.torch, self.h.robot
+        torch, robot = self.torch, self.handles.robot
         n = len(rows)
-        if n != self.h.num_envs:
-            raise ValueError(f"{n} parameter rows for {self.h.num_envs} envs")
+        if n != self.handles.num_envs:
+            raise ValueError(f"{n} parameter rows for {self.handles.num_envs} envs")
         ids = list(range(n))
 
         def matrix(key, built):
@@ -260,7 +260,7 @@ class ArmParams:
         "The engine's per-env arm values after :meth:`apply` (N, 7) each, and link masses."
         from realm.sim.arrays import N
 
-        data = self.h.robot.data
+        data = self.handles.robot.data
         out = {k: N(getattr(data, a))[:, self.joint_ids] for k, a in
                (("armature", "joint_armature"), ("friction", "joint_friction_coeff"),
                 ("viscous_friction", "joint_viscous_friction_coeff"))}
@@ -289,10 +289,10 @@ class BatchReplay:
         self.commands = np.stack(cmds, 1)                       # (T, N, 8)
         plan = replay_plan(twin_config(task), [e["meas"][0, :7] for e in episodes], seed, robot)
         self.env = droid_env(plan, preset, CameraSetup(render=False, record=False), device)
-        robot_rows = self.env.h.instance_env_ids.get("robot")
+        robot_rows = self.env.handles.instance_env_ids.get("robot")
         if robot_rows is not None and list(robot_rows) != list(range(len(episodes))):
             raise RuntimeError(f"robot instances are not in env order: {robot_rows}")
-        self.params = ArmParams(self.env.h)
+        self.params = ArmParams(self.env.handles)
 
     def run(self, rows=None, steps=None) -> tuple:
         """(sim (N, T, 7) arm joints after each step, start gap (N,) rad) for parameter ``rows``; None writes nothing (the
