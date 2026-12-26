@@ -82,7 +82,7 @@ def test_droid_ladders_of_the_one_table_are_the_retired_droid_file():
     from realm.environments.ladder import unexecutable
     from realm.environments.scoring import DROID_TASK_TYPES, DroidInputs, droid_ladders
     from realm.environments.env_logic import task_progressions
-    from realm.environments.utils import load_task_progressions
+    from realm.environments.ladder import load_task_progressions
 
     table = load_task_progressions()
     assert {k: list(v) for k, v in task_progressions().items()} == DROID_LADDERS_533764E

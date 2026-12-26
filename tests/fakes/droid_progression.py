@@ -82,8 +82,7 @@ def row_check(wave: WaveScorer, stage: str, snapshot, env: int, own: bool = Fals
     ref = scorer.reference
     if not own:
         ref = Reference(*(None if value is None else value[row:row + 1].copy()
-                          for value in (ref.pos0, ref.quat0, ref.openness0, ref.captured, ref.was_lifted,
-                                        ref.source0)), nan_openness_read=ref.nan_openness_read)
+                          for value in (ref.pos0, ref.quat0, ref.openness0, ref.captured, ref.was_lifted)))
     return bool(STAGE_CHECKS[stage](wave.inputs_of(key, snapshot), ref, scorer.rules, np.ones(1, bool))[0])
 
 

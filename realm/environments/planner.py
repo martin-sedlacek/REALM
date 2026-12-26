@@ -42,7 +42,7 @@ from realm.environments.spec import (
     RobotSpec,
     ScenePlan,
 )
-from realm.environments.utils import load_task_progressions
+from realm.environments.ladder import load_task_progressions
 from realm.common.geometry import camera_pose_in_env, quat_to_euler_xyz, yaw_quat
 from realm.common.placement import PlacementError
 from realm.common.version import realm_version

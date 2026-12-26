@@ -11,7 +11,7 @@ import yaml
 from realm.environments import env_logic
 from realm.environments import ladder
 from realm.environments.scoring import droid_ladders
-from realm.environments.utils import TASK_PROGRESSIONS_PATH, load_task_progressions
+from realm.environments.ladder import TASK_PROGRESSIONS_PATH, load_task_progressions
 
 
 def test_importing_the_scorers_reads_no_yaml():
