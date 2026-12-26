@@ -14,7 +14,6 @@ import warp as wp
 from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
 from isaaclab.cloner import CloneCfg, InclusionSet
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
-from isaaclab.scene import interactive_scene as lab_scene
 from isaaclab.sim import SimulationContext
 from isaaclab.utils import configclass
 from pxr import Usd, UsdPhysics
@@ -32,6 +31,7 @@ from realm.sim.background_plan import HDRI_PREFIX, PANORAMA_PRIM_PATH, ROOM_PREF
 from realm.sim.camera_rules import ROBOT_LABEL
 from realm.sim.cameras import camera_cfg, label_prims
 from realm.sim.contacts import contact_sensor_cfgs
+from realm.sim._isaaclab_compat import realm_scene_class
 from realm.sim.layout import (
     SceneLayout,
     world_compositions,
@@ -87,36 +87,6 @@ def slot_cfg(layout: SceneLayout, key: str, variants: list, preset: SimPreset, c
         # wrappers.py:86-98 copies a non-None value onto every variant; False would switch their contact reporting off.
         activate_contact_sensors=True)
     return cfgs[0].replace(spawn=spawn)
-
-
-def realm_scene_class(layout: SceneLayout):
-    """``InteractiveScene``, or for a Newton wave with slots a subclass planning each env's composition explicitly."""
-    if not layout.slots:
-        return InteractiveScene
-    claimed, comps, _env_layout = world_compositions(layout)
-
-    class RealmInteractiveScene(InteractiveScene):
-        def _collect_asset_cfgs(self):
-            combinations = self.cloner_cfg.clone_combinations
-            self.cloner_cfg.clone_combinations = []
-            try:
-                cfgs, _worlds, _weights = super()._collect_asset_cfgs()
-            finally:
-                self.cloner_cfg.clone_combinations = combinations
-            names = {id(cfg): name for name, cfg in vars(self.cfg).items() if cfg is not None}
-            groups, offset = [], 0
-            for cfg in cfgs:           # the prototype numbering of _collect_asset_cfgs
-                count = lab_scene.cloner.num_spawn_variants(getattr(cfg, "spawn", None))
-                per_env = lab_scene.cloner.path.match(cfg.prim_path, self._env_fmt) is not None
-                spawned = isinstance(cfg, (lab_scene.AssetBaseCfg, lab_scene.CameraCfg)) and cfg.spawn is not None
-                if per_env and spawned:
-                    groups.append((names.get(id(cfg)), offset, count))
-                offset += count
-            worlds = tuple(tuple(start + comp.get(name, 0) for name, start, _count in groups
-                                 if name not in claimed or name in comp) for comp in comps)
-            return cfgs, worlds, np.ones(len(worlds))
-
-    return RealmInteractiveScene
 
 
 def _stage_entities(spec0, definition: RobotDefinition, preset: SimPreset) -> dict:
@@ -418,7 +388,7 @@ class DroidScene:
                           sensors=sensors)
 
     def clone(self) -> tuple:
-        return realm_scene_class(self.layout), _clone_cfg(self.layout), self.layout.env_spacing
+        return realm_scene_class(self.layout, InteractiveScene), _clone_cfg(self.layout), self.layout.env_spacing
 
 
     def labels(self, scene):
