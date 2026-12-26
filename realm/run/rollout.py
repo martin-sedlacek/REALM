@@ -126,7 +126,7 @@ class DroidReads:
         if obs is not self._obs:
             self._obs, self._extracted = obs, {}
         if i not in self._extracted:
-            self._extracted[i] = extract_from_obs(obs.member(i), robot_name=self.env.definition.name)
+            self._extracted[i] = extract_from_obs(obs.member(i))
         return self._extracted[i]
 
     def state(self, obs):
@@ -171,9 +171,6 @@ class DroidReads:
     def diverged(self):
         "Envs whose finite state left what physics allows (``Env.divergence``, a ``realm.sim.divergence`` reason)."
         return self.env.divergence
-
-    def placed_fraction(self):
-        return None
 
     def film(self, recorder, obs, i):
         base_im, _, base_im_second, _, wrist_im, _, _ = self.extracted(obs, i)

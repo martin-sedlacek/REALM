@@ -83,8 +83,6 @@ class Reads:
     def diverged(self):
         return np.zeros(N, np.int8)
 
-    def placed_fraction(self):
-        return np.zeros(N)
 
     def film(self, recorder, obs, i):
         pass

@@ -118,7 +118,7 @@ def test_a_nan_verdict_wins_over_divergence_and_a_success_stands():
     from realm.run.wave import PHYSICS_NAN, WaveRun
 
     run = WaveRun(None, None, None, done=np.zeros(3, bool), blown=np.array([True, False, False]),
-                  lengths=np.zeros(3, int), placed_at_end=np.zeros(3), diverged=np.array([DISTANCE, JOINT_SPEED, 0],
+                  lengths=np.zeros(3, int), diverged=np.array([DISTANCE, JOINT_SPEED, 0],
                                                                                           np.int8))
     assert run.sim_fault(0, False) == (PHYSICS_NAN, None)
     assert run.sim_fault(1, False) == (PHYSICS_DIVERGED, "joint_speed")

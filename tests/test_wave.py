@@ -69,8 +69,6 @@ class Reads:
         script = getattr(self.env, "diverged", None)
         return script[len(self.env.actions)] if script else np.zeros(N, np.int8)
 
-    def placed_fraction(self):
-        return np.full(N, 0.5)
 
     def film(self, recorder, obs, i):
         recorder.append((len(self.env.actions), i))
@@ -106,7 +104,6 @@ def test_finished_envs_are_held_and_the_wave_stops_when_all_finish():
     np.testing.assert_array_equal(env.actions[4][0], env.actions[2][0])   # env 0 repeats its last command
     assert run.progress.timestamps[1] == {"reach": 0, "grasp": 2, "place": 4}
     np.testing.assert_array_equal(run.trajectory("qpos", 0), np.stack([_obs(t)["state"][0] for t in range(3)]))
-    assert run.placed_at_end.tolist() == [0.5] * N
 
 
 def test_render_requests_follow_the_policy_and_unrendered_steps_keep_the_last_images():
@@ -152,15 +149,6 @@ def test_status_is_read_after_each_step_and_qpos_before_it():
     assert reads.status_calls == [1, 2, 3]
     np.testing.assert_array_equal(run.trajectory("hands", 0)[:, 0], [1.0, 2.0, 3.0])
     np.testing.assert_array_equal(run.trajectory("qpos", 0)[:, 0], [0.0, 1.0, 2.0])
-
-
-def test_query_inactive_hands_the_policy_no_mask():
-    env = FakeWaveEnv(_script(3, {}), STAGES, reset_obs=_obs(0))
-    reads = Reads(env)
-    policy = Policy()
-    sinks = WaveSinks(EpisodeMetrics(N, 0.1), StageProgress(STAGES, N), reads, RenderSchedule(2), [None] * N)
-    run_wave(env, policy, WaveConfig([0, 1, 2], 3, hold=np.zeros((N, 4)), query_inactive=True), sinks)
-    assert policy.calls == [None] * 3
 
 
 def test_the_schedule_films_after_the_step_on_its_cadence_or_each_fresh_frame_the_policy_is_shown():
