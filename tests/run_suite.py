@@ -230,6 +230,9 @@ SUITE = {
                                  "OVRTX shader / datastore caches land on the Kit cache bind before renderer init."),
     "test_newton_slots": _pytest("tests/test_newton_slots.py",
                                  "Newton waves with per-env object variants: slot entities give every world the same bodies."),
+    "test_container_launchers": _pytest("tests/test_container_launchers.py",
+                                        "run_docker.sh / run_apptainer.sh with stubbed runtimes: collider and Kit/OVRTX "
+                                        "caches are bound where the code expects them."),
     "test_task_progression_rubrics": _script_local(
         "tests/test_task_progression_rubrics.py",
         "rubric stages vs success_conditions."),
