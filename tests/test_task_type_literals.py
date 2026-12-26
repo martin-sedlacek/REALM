@@ -45,12 +45,7 @@ TASK_TYPE_NAMES = {"task_type", "original_task_type", "new_task_type"}
 # self.task_progression is the rubric OrderedDict; see the module docstring.
 NEVER_A_STRING = {"task_progression"}
 #: task type -> why comparisons against it stay although no shipped config declares it.
-LADDER_ONLY = {
-    "pour": "a task_progressions.yaml ladder row the DROID scorer keeps (scoring.DROID_TASK_TYPES); no DROID10 "
-            "twin pours",
-    "turn_faucet": "a task_progressions.yaml ladder row the DROID scorer keeps (EITHER_WAY_JOINT_TASK_TYPES, "
-                   "ladder._touch_and_moved_joint); no DROID10 twin turns a faucet",
-}
+LADDER_ONLY: dict = {}
 
 
 def _declared_task_types():
