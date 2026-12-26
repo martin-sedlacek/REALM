@@ -119,8 +119,9 @@ class Env:
     def collision_read(self, active=None):
         return self.reader.collision_read(active)
 
+    @property
     def states(self) -> list:
-        return self.reader.states()
+        return self.reader.states
 
     def ee_pose(self, i: int):
         return self.reader.ee_pose(i)

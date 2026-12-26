@@ -172,3 +172,57 @@ def test_the_check_finds_the_preset_read():
     snippet = ast.parse("def run(env):\n    preset = env.preset\n    return env.plan, self.env.scorer, env.marker\n"
                         "def mark(env):\n    env.marker = 1\n")
     assert undefined_public_reads("x.py", snippet, env_class_names() - {"preset"}) == [(2, "preset")]
+
+
+# ``Env`` forwards each of these to the reader (``return self.reader.<name>...``); a forwarder must have the reader's
+# kind. 4f9a0b3 wrote ``states`` as a method calling the reader's ``states`` property, so ``env.states`` (read by
+# tests/test_env_smoke.py and tooling/placement/support_probe.py) and ``env.states()`` both raised on the GPU.
+READER_CLASSES = (("realm/environments/env.py", "DroidReader"), ("realm/environments/env_logic.py", "DroidWaveLogic"))
+
+
+def _kinds(path, name) -> dict:
+    "name -> 'property' | 'method' | 'attribute' for one class (``self.<name> =`` stores are attributes)."
+    cls = next(n for n in _tree(path).body if isinstance(n, ast.ClassDef) and n.name == name)
+    kinds = {}
+    for node in ast.walk(cls):
+        if (isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and isinstance(node.value, ast.Name)
+                and node.value.id == "self"):
+            kinds.setdefault(node.attr, "attribute")
+    for f in cls.body:
+        if isinstance(f, ast.FunctionDef):
+            prop = any(isinstance(d, ast.Name) and d.id == "property" for d in f.decorator_list)
+            kinds[f.name] = "property" if prop else "method"
+    return kinds
+
+
+def forwarders() -> dict:
+    """Env member -> (its kind, how it reaches the reader: 'read' for ``self.reader.<name>``, 'call' for
+    ``self.reader.<name>(...)``), for every member whose return value is that same reader name."""
+    cls = next(n for n in _tree(ENV_MODULES[0]).body if isinstance(n, ast.ClassDef) and n.name == "Env")
+    out = {}
+    for f in cls.body:
+        if not isinstance(f, ast.FunctionDef) or f.name.startswith("_"):
+            continue
+        ret = next((n.value for n in f.body if isinstance(n, ast.Return)), None)
+        call = isinstance(ret, ast.Call)
+        target = ret.func if call else ret
+        if (isinstance(target, ast.Attribute) and target.attr == f.name and isinstance(target.value, ast.Attribute)
+                and target.value.attr == "reader"):
+            prop = any(isinstance(d, ast.Name) and d.id == "property" for d in f.decorator_list)
+            out[f.name] = ("property" if prop else "method", "call" if call else "read")
+    return out
+
+
+def test_each_env_forwarder_has_the_reader_s_kind():
+    reader = {}
+    for path, name in reversed(READER_CLASSES):
+        reader.update(_kinds(path, name))
+    forwarded = forwarders()
+    assert {"plan", "preset", "states", "object_poses", "collision_flags"} <= set(forwarded)
+    wrong = []
+    for name, (kind, how) in sorted(forwarded.items()):
+        want = reader.get(name)
+        callable_ = want == "method"
+        if want is None or (kind == "method") != callable_ or (how == "call") != callable_:
+            wrong.append(f"Env.{name}: {kind} that {how}s the reader's {want}")
+    assert not wrong, "\n".join(wrong)
