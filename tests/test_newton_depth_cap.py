@@ -1,7 +1,6 @@
-"""realm.sim.newton_depth_cap: the cap constant, the REALM_NEWTON_DEPTH_CAP knob, the kernel's geometry and the
-once-per-process solver hook.
+"""realm.sim.newton_depth_cap: the cap constant, the kernel's geometry and the once-per-process solver hook.
 
-Host without Warp (``make check``): the constant and the knob (warp-free in realm.config.engine) and the NumPy
+Host without Warp (``make check``): the constant (warp-free in realm.config.engine) and the NumPy
 reference of the rule (realm.sim.newton_math.cap_contact_depth). With CPU Warp
 (``uv run --with warp-lang python -m pytest -q tests/test_newton_depth_cap.py``, or the container): the real
 module, the kernel launched on CPU against that reference, and the hook against a stand-in
@@ -16,38 +15,11 @@ import types
 import numpy as np
 import pytest
 
-from realm.config.engine import DEPTH_CAP, EngineSettings
+from realm.config.engine import DEPTH_CAP
 from realm.sim.newton_math import cap_contact_depth as reference, transform_point, transform_point_inverse
 
-ENV = "REALM_NEWTON_DEPTH_CAP"
-
-
 def test_cap_is_two_millimetres():
-    assert DEPTH_CAP == 0.002 == EngineSettings().newton_depth_cap
-
-
-@pytest.mark.parametrize("raw,expected", [
-    (None, 0.002), ("", 0.002), ("  ", 0.002),
-    ("0.005", 0.005), (" 0.001 ", 0.001), ("1e-3", 0.001),
-    ("off", None), ("OFF", None), ("none", None), ("0", None), (" Off ", None),
-])
-def test_knob(raw, expected):
-    env = {} if raw is None else {ENV: raw}
-    assert EngineSettings.from_env(env).newton_depth_cap == expected
-
-
-def test_knob_rejects_garbage():
-    with pytest.raises(ValueError):
-        EngineSettings.from_env({ENV: "two millimetres"})
-
-
-def test_module_reads_the_settings(manager, monkeypatch):
-    m = manager[0]
-    assert m.DEPTH_CAP == DEPTH_CAP
-    for raw, expected in (("", 0.002), ("0.004", 0.004), ("off", None)):
-        monkeypatch.setenv(ENV, raw)
-        assert m.depth_cap() == expected
-        assert m.depth_cap(EngineSettings()) == DEPTH_CAP
+    assert DEPTH_CAP == 0.002
 
 
 # ------------------------------------------------------------------------------------------------
@@ -166,10 +138,10 @@ def manager(monkeypatch):
     return importlib.import_module("realm.sim.newton_depth_cap"), NewtonManager, calls
 
 
-def test_hook_installs_once_and_registers_one_callback_per_scene(manager, monkeypatch):
+def test_hook_installs_once_and_registers_one_callback_per_scene(manager):
     module, NewtonManager, calls = manager
     install_newton_depth_cap = module.install_newton_depth_cap
-    monkeypatch.delenv(ENV, raising=False)
+    assert module.DEPTH_CAP == DEPTH_CAP
     install_newton_depth_cap()
     wrapped = NewtonManager.initialize_solver.__func__
     install_newton_depth_cap()                                   # idempotent
@@ -183,14 +155,3 @@ def test_hook_installs_once_and_registers_one_callback_per_scene(manager, monkey
     NewtonManager.initialize_solver()
     assert len(NewtonManager._state_force_callbacks) == 1
     NewtonManager._state_force_callbacks[0](types.SimpleNamespace(body_q=None))   # no contacts yet: a no-op
-
-
-def test_hook_off_leaves_the_manager_alone(manager, monkeypatch):
-    module, NewtonManager, calls = manager
-    install_newton_depth_cap = module.install_newton_depth_cap
-    original = NewtonManager.initialize_solver.__func__
-    monkeypatch.setenv(ENV, "off")
-    install_newton_depth_cap()
-    assert NewtonManager.initialize_solver.__func__ is original
-    NewtonManager.initialize_solver()
-    assert NewtonManager._state_force_callbacks == [] and calls == ["initialize"]

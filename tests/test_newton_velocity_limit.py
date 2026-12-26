@@ -172,13 +172,7 @@ def test_mimic_group_is_capped_as_one_through_its_leader(monkeypatch):
     monkeypatch.setattr(SolverMuJoCo, "_mujoco_warp_step", SolverMuJoCo._mujoco_warp_step)
     monkeypatch.setattr(SolverMuJoCo, "__init__", SolverMuJoCo.__init__)
     install_newton_velocity_limits()
-    # REALM_NEWTON_VLIMIT_MIMIC=exempt (A/B): the group runs as uncapped
-    monkeypatch.setenv("REALM_NEWTON_VLIMIT_MIMIC", "exempt")
-    exempt_solver, exempt = _run_mimic(newton, wp)
-    np.testing.assert_array_equal(exempt, free)
-    assert not covered(exempt_solver, 0) and not covered(exempt_solver, 1)
-    monkeypatch.delenv("REALM_NEWTON_VLIMIT_MIMIC")
-    solver, capped = _run_mimic(newton, wp)    # default: capped through the leader
+    solver, capped = _run_mimic(newton, wp)    # capped through the leader
     # follower cap 0.8 at gear -0.5 binds first: the leader is held at 1.6 so the follower runs at -0.8
     np.testing.assert_allclose(capped[-20:, 0], 1.6, rtol=1e-5)
     np.testing.assert_allclose(capped[-20:, 1], -0.8, rtol=1e-3)

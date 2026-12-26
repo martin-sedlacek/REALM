@@ -178,19 +178,16 @@ def test_choose_collider(approximation, metrics, engine, movable, expected):
     assert choose_collider(approximation, metrics, engine=engine, movable=movable) == expected
 
 
-def test_newton_depth_switch_is_newton_only(monkeypatch):
-    from realm.sim.colliders import (NEWTON_DEPTH_ENV, NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M,
-                                     choose_collider, precise_min_depth)
+def test_newton_depth_switch_is_newton_only():
+    from realm.sim.colliders import (NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M, choose_collider,
+                                     precise_min_depth)
 
-    monkeypatch.delenv(NEWTON_DEPTH_ENV, raising=False)
     assert precise_min_depth("physx") == PRECISE_MIN_DEPTH_M == 0.015
-    assert precise_min_depth("newton") == NEWTON_PRECISE_MIN_DEPTH_M
-    monkeypatch.setenv(NEWTON_DEPTH_ENV, "0.004")
-    assert precise_min_depth("newton") == 0.004 and precise_min_depth("physx") == 0.015
-    # a 6 mm concavity: pieces on Newton under the override, PhysX unchanged (hull / its SDF)
-    assert choose_collider("convexHull", _m(0.006), engine="newton") == ("convexDecomposition", "decomposition")
-    assert choose_collider("convexHull", _m(0.006), engine="physx") == (None, "hull")
-    assert choose_collider("convexHull", _m(0.003), engine="newton") == (None, "hull")
+    assert precise_min_depth("newton") == NEWTON_PRECISE_MIN_DEPTH_M == 0.010
+    # a 12 mm concavity: pieces on Newton, PhysX unchanged (hull / its SDF)
+    assert choose_collider("convexHull", _m(0.012), engine="newton") == ("convexDecomposition", "decomposition")
+    assert choose_collider("convexHull", _m(0.012), engine="physx") == (None, "hull")
+    assert choose_collider("convexHull", _m(0.006), engine="newton") == (None, "hull")
 
 
 @pytest.mark.parametrize("thickness,grasped,engine,expected", [

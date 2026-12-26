@@ -24,10 +24,9 @@ from realm.robots.droid_franka import DroidFranka
 from realm.sim import solvers
 from realm.sim.arrays import N, snapshot_tensors
 from realm.sim.camera_rules import (DEPTH, SEGMENTATION, blank_envs, check_blank, mask_labels,
-                                    object_masks)
+                                    object_masks, post_process, to_uint8)
 from realm.sim.contact_topology import partner_order, self_mask
 from realm.sim.divergence import ROWS_DROPPED, Parking, Watch, describe, divergence
-from realm.sim.image_post import post_process, to_uint8
 from realm.sim.object_usd import content_sha256
 from realm.sim.layout import reusable, scene_light_draw
 from realm.sim.object_poses import geometry_points

@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 from realm.sim.colliders.author import (_METRICS_CACHE, ColliderPlanRow, _articulated, _editable,  # noqa: F401
-                                        apply_collider_rules, asset_geometry_hash, auto_colliders, body_depth,
+                                        apply_collider_rules, auto_colliders, body_depth,
                                         is_movable, local_geometry, mesh_colliders, mesh_world_geometry,
                                         newton_full_hulls, part_metrics, plan_colliders,
                                         precise_manipulated_colliders, rigid_body_of)
 from realm.sim.colliders.geometry import (concavity_depth, hull_mesh, mesh_metrics, mesh_topology,  # noqa: F401
                                           piece_thickness, solid_properties, surface_gap, weld)
 from realm.sim.colliders.ladder import (COARSE_APPROXIMATIONS, COLLIDER_RULES_VERSION, LADDER,  # noqa: F401
-                                        MAX_DECOMPOSITION_PIECES, NEWTON_DEPTH_ENV, NEWTON_PRECISE_MIN_DEPTH_M,
+                                        MAX_DECOMPOSITION_PIECES, NEWTON_PRECISE_MIN_DEPTH_M,
                                         PRECISE_APPROXIMATION, PRECISE_MIN_DEPTH_M, PRECISE_ROLES,
-                                        PRIMITIVE_TOLERANCE_M, RULES_ENV, ColliderCase, choose_collider,
+                                        PRIMITIVE_TOLERANCE_M, ColliderCase, choose_collider,
                                         collider_cache_dir, collider_rules_mode, effective_depth, is_static_spawn,
                                         needs_precise_collider, newton_hull_vertex_limit, precise_min_depth)
 from realm.sim.colliders.newton_coacd import (MIN_DECOMPOSITION_PIECES, MIN_PIECE_THICKNESS_M,  # noqa: F401

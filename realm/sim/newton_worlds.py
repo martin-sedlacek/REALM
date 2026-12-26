@@ -6,7 +6,6 @@ import importlib
 
 from isaaclab.cloner import path as clone_path
 
-from realm.config.engine import EngineSettings, settings_or_env
 from realm.sim.newton_world_shapes import uniform_variant_shapes
 
 
@@ -24,7 +23,7 @@ def variant_groups(plan, source_builders: dict) -> list:
     return [group for group in by_template.values() if len(group) > 1]
 
 
-def newton_uniform_worlds(settings: EngineSettings | None = None):
+def newton_uniform_worlds():
     """Wrap Isaac Lab's Newton ``replicate_builder_mapping`` so each slot's variants share one shape layout; once."""
     # the module that calls replicate_builder_mapping by its global name: replicate.py on isaaclab_newton 9.1.4 and 18.x
     replicate = importlib.import_module("isaaclab_newton.cloner.replicate")
@@ -33,8 +32,6 @@ def newton_uniform_worlds(settings: EngineSettings | None = None):
         return
 
     def replicate_uniform(builder, plan, positions, quaternions, source_builders, **kwargs):
-        if not settings_or_env(settings).newton_uniform_worlds:   # A/B probes: Newton's own refusal
-            return mapping(builder, plan, positions, quaternions, source_builders, **kwargs)
         sites = kwargs.get("source_site_indices") or {}
         for group in variant_groups(plan, source_builders):
             structure = {src: (source_builders[src].body_count, source_builders[src].joint_count) for src in group}

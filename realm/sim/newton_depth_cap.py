@@ -4,8 +4,7 @@ from __future__ import annotations
 from realm.sim import newton_access
 import warp as wp
 
-# DEPTH_CAP (warp-free, realm/config/engine.py) is re-exported for callers of this module.
-from realm.config.engine import DEPTH_CAP, EngineSettings, settings_or_env  # noqa: F401
+from realm.config.engine import DEPTH_CAP
 
 
 @wp.kernel(enable_backward=False)
@@ -49,11 +48,6 @@ def cap_contact_depth(  # a port of realm.sim.newton_math.cap_contact_depth
         point1[tid] = wp.transform_point(wp.transform_inverse(x1), moved)
 
 
-def depth_cap(settings: EngineSettings | None = None) -> float | None:
-    "The cap in effect [m] (``REALM_NEWTON_DEPTH_CAP``, metres or ``off``), None when off."
-    return settings_or_env(settings).newton_depth_cap
-
-
 def _make_callback(cap: float):
     def callback(state):
         contacts = newton_access.contacts()
@@ -70,14 +64,11 @@ def _make_callback(cap: float):
     return callback
 
 
-def install_newton_depth_cap(settings: EngineSettings | None = None) -> None:
-    """Register the cap before every solver initialisation (before CUDA graph capture), once per process."""
-    cap = depth_cap(settings)
-    if cap is None:
-        return
+def install_newton_depth_cap() -> None:
+    """Register :data:`DEPTH_CAP` before every solver initialisation (before CUDA graph capture), once per process."""
 
     def register() -> None:
         if not any(getattr(c, "_realm_depth_cap", False) for c in newton_access.state_force_callbacks()):
-            newton_access.add_state_force_callback(_make_callback(cap))
+            newton_access.add_state_force_callback(_make_callback(DEPTH_CAP))
 
     newton_access.run_before_solver_init("depth_cap", register)

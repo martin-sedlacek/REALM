@@ -1,6 +1,6 @@
 """PhysX heterogeneous waves: a source whose only target env is its own is parsed from USD, not replicated
 onto itself (realm/sim/scene_plan.py, realm/sim/physx_worlds.py). Host-side selection only; the two-bodies defect and the fix are
-measured on a GPU (support_probe, REALM_PHYSX_SELF_COPY=1 for Isaac Lab's behaviour)."""
+measured on a GPU (support_probe)."""
 
 from __future__ import annotations
 
