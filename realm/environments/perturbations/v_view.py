@@ -6,7 +6,7 @@ import numpy as np
 from realm.common import plan_math as pm
 from realm.config.shared import DRAWER_TASK_TYPES, DRAWER_V_VIEW_KEYS, V_VIEW_MAX_ROLL_DEG
 from realm.environments import view_rules, view_setup
-from realm.environments.capabilities import UnsupportedCell
+from realm.environments.stream_preflight import UnsupportedCell
 from realm.common.geometry import camera_pose_in_env
 
 #: Draws before a cell is refused: 64 misses put the admissible share under 4.6 % at 95 % confidence.

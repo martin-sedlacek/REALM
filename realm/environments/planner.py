@@ -1,6 +1,7 @@
 """build_plan(): task, stage, robot and camera configs + catalogue + rng -> ScenePlan, byte-identical per seed."""
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 from dataclasses import dataclass
@@ -32,7 +33,6 @@ from realm.environments.object_specs import object_from_cfg
 from realm.environments.perturbations._context import PlanContext
 from realm.environments.perturbations.registry import PERTURBATION_FNS
 from realm.environments.scoring import droid_ladders
-from realm.environments.seeding import task_stream
 from realm.environments.spec import (
     DEFAULT_CLIPPING_RANGE,
     CameraSpec,
@@ -54,6 +54,17 @@ SPAWN_BBOX_KEYS = ("x_min", "x_max", "y_min", "y_max", "z")
 ARM_JOINTS = 7
 #: Tolerance (deg) between a stage's declared ``top_rectangle`` yaw and its surface's orientation.
 TOP_YAW_TOL_DEG = 0.1
+
+
+def task_words(task_uuid: str) -> list:
+    """The task id as four 32-bit words (SHA-256, so it is stable across processes and platforms)."""
+    digest = hashlib.sha256(str(task_uuid).encode("utf-8")).digest()
+    return [int.from_bytes(digest[i:i + 4], "little") for i in range(0, 16, 4)]
+
+
+def task_stream(rng: np.random.Generator, task_uuid: str) -> np.random.Generator:
+    """A generator for one rollout of ``task_uuid``: advances ``rng`` by exactly one draw."""
+    return np.random.default_rng([int(rng.integers(2 ** 63)), *task_words(task_uuid)])
 
 
 def _load_yaml(path: Path) -> dict:

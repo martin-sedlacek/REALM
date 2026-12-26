@@ -55,7 +55,7 @@ def plan_cell(robot, task, kind, seed, multi_view=False):
     import numpy as np
 
     from realm.config.shared import COMPATIBILITY_MATRIX, UNSUPPORTED_BY_PERTURBATION
-    from realm.environments.capabilities import UnsupportedCell
+    from realm.environments.stream_preflight import UnsupportedCell
     from realm.environments.planner import build_plan, default_background, load_task_config
 
     cfg = twin_config(task)

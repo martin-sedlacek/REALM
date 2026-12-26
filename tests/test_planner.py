@@ -108,7 +108,7 @@ def test_different_seed_different_plan(perturbation):
 def test_envs_of_one_wave_differ_and_each_draws_from_its_task_stream():
     """Each env draws from its own stream keyed on the task's global id, one parent draw per env: the
     V-AUG draw of env i is the first two draws of that stream."""
-    from realm.environments.seeding import task_stream
+    from realm.environments.planner import task_stream
 
     p = plan("pick_spoon", "V-AUG", num_envs=2, seed=5)
     assert p[0].image_aug != p[1].image_aug
@@ -122,7 +122,7 @@ def test_envs_of_one_wave_differ_and_each_draws_from_its_task_stream():
 
 def test_tasks_and_suites_do_not_share_draws_and_wave_size_does_not_matter():
     from realm.environments.planner import load_task_config
-    from realm.environments.seeding import task_stream, task_words
+    from realm.environments.planner import task_stream, task_words
 
     # the same seed and perturbation: two tasks draw different values
     a = [s.image_aug for s in plan("pick_spoon", "V-AUG", num_envs=4, seed=7)]
@@ -464,7 +464,7 @@ def test_sb_vrb_changes_task_type_and_provides_a_target():
 
 
 def test_sb_vrb_receivers_match_the_new_verb():
-    from realm.environments.perturbations.receivers import allowed
+    from realm.environments.perturbations.sb_vrb import allowed
 
     for task in ("put_green_block_into_bowl", "rotate_marker", "pick_spoon", "stack_cubes"):
         for spec in plan(task, "SB-VRB", num_envs=6):

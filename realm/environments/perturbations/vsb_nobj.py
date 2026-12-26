@@ -1,13 +1,56 @@
 """VSB-NOBJ: replace the main object with an out-of-domain catalogue draw and rewrite its noun."""
 from __future__ import annotations
 
+from functools import lru_cache
+
+from realm.assets import semantics
+from realm.assets.semantics import OUT_OF_DOMAIN
 from realm.assets.nouns import entry_noun, is_ambiguous, normalise, object_noun, scene_nouns, unambiguous
-from realm.config.shared import FIXED_BASE_TASK_TYPES, GRASPABLE_MAX_DIM
+from realm.config.shared import FIXED_BASE_TASK_TYPES, GRASPABLE_MAX_DIM, VSB_NOBJ_MIN_POOL
 from realm.environments.legalize import replace_on_support
 from realm.environments.object_specs import object_category, spec_from_entry
 from realm.environments.perturbations._context import refuse_if_unsupported
-from realm.environments.perturbations.object_sampling import draw
-from realm.environments.perturbations.out_of_domain import catalog_pool, require_pool
+from realm.environments.perturbations.object_sampling import candidates, draw
+
+ASSIGNMENT_PATH = semantics.SEMANTICS_PATH
+
+
+class OutOfDomainPoolError(RuntimeError):
+    """The out-of-domain pool of a VSB-NOBJ cell is too small to draw a replacement from."""
+
+
+@lru_cache(maxsize=1)
+def assignments() -> dict:
+    """Domain decisions from shipped categories, without text embedding assignments."""
+    return {p: {"qcodes": sorted(semantics.package_codes(p)), "domain": semantics.package_domain(p)}
+            for p in semantics.inventory()["packages"]}
+
+
+def out_of_domain_packages(records=None) -> frozenset:
+    """Packages outside the expanded DROID in-domain category set; unresolved ones are excluded."""
+    records = assignments() if records is None else records
+    return frozenset(pkg for pkg, rec in records.items()
+                     if rec["domain"] == OUT_OF_DOMAIN and not rec.get("flagged"))
+
+
+def require_pool(pool: list, where: str) -> list:
+    """``pool`` if it holds at least ``VSB_NOBJ_MIN_POOL`` candidates; raises otherwise."""
+    if len(pool) < VSB_NOBJ_MIN_POOL:
+        raise OutOfDomainPoolError(
+            f"VSB-NOBJ: {where} has {len(pool)} out-of-domain replacement candidate(s), fewer than "
+            f"VSB_NOBJ_MIN_POOL={VSB_NOBJ_MIN_POOL}. The pool is not widened: review shipped categories in "
+            f"{ASSIGNMENT_PATH.name} or add measured out-of-domain assets.")
+    return pool
+
+
+def catalog_pool(catalog, *, max_dim, exclude_categories=None, exclude_packages=(), records=None) -> list:
+    """Out-of-domain catalogue entries, sorted by package, at most ``max_dim``, without the exclusions."""
+    allowed = getattr(catalog, "out_of_domain_packages", None)
+    if allowed is None or records is not None:
+        allowed = out_of_domain_packages(records)
+    return [e for e in candidates(catalog, exclude_categories=exclude_categories, max_dim=max_dim,
+                                  exclude_packages=exclude_packages)
+            if e.package in allowed]
 
 
 def vsb_nobj(spec, rng, ctx) -> None:

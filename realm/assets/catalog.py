@@ -57,7 +57,7 @@ TAGS = (
 )
 
 # The catalogue's broad receiver tags. SB-VRB additionally checks shipped semantic identities,
-# measured openings and the new task's relation (environments/perturbations/receivers.py).
+# measured openings and the new task's relation (environments/perturbations/sb_vrb.py).
 RECEIVER_TAG_CATEGORIES = ("bowl", "box", "tray", "plate", "cup", "mug", "glass", "wineglass", "jug", "basket", "bin")
 SURFACE_CATEGORIES = ("desk", "table", "workbench", "counter")
 

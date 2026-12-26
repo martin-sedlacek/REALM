@@ -40,7 +40,7 @@ def failure_class(exc_type: str, message: str) -> str:
 
 def is_declared_refusal(exc) -> bool:
     "A refusal the planner declares on purpose: ``UnsupportedCell`` or a ``NotImplementedError`` saying so."
-    from realm.environments.capabilities import UnsupportedCell
+    from realm.environments.stream_preflight import UnsupportedCell
 
     return isinstance(exc, UnsupportedCell) or (
         isinstance(exc, NotImplementedError) and "deliberate refusal" in str(exc))

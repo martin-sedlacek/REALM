@@ -308,7 +308,7 @@ def _summarise(cell, rows, rollouts) -> dict:
 
 def twin_cell(robot, task, kind, seed, repeats) -> dict:
     "Audit of one twin cell: ``layout_diversity.plan_env`` per rollout on one generator."
-    from realm.environments.capabilities import UnsupportedCell
+    from realm.environments.stream_preflight import UnsupportedCell
     from realm.common.placement import PlacementError
     from tooling.physics.layout_diversity import plan_env
 
