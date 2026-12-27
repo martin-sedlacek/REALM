@@ -8,6 +8,7 @@
 - [Evaluating policies](Evaluating-Policies.md) — observations, control modes, adapters, CLI flags/presets, scoring predicates, CSV metrics, and viewer
 
 ## Benchmark reference
+- [Robots](Robots.md) — the DROID arm, its joint and end-effector control, and its cameras
 - [Task catalogue](Tasks.md) — the 10 DROID tasks and stage ladders
 - [Perturbations](Perturbations.md) — all 17 settings, refused cells, backgrounds, and placement/sampling rules
 

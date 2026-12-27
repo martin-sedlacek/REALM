@@ -59,20 +59,9 @@ At every policy query step, the environment produces a batched `Observation`
 
 ## Control modes & action space
 
-Select the robot command space with `--control`:
-
-| `--control` | Dim | Action layout | Controller |
-| --- | ---: | --- | --- |
-| `joint` *(default)* | 8 | 7 absolute arm joint targets [rad], gripper | Joint impedance every physics tick (120 Hz) + Panda Coriolis term |
-| `ee_absolute` | 7 | Base-frame xyz [m], Euler RPY [rad], gripper | DM Robotics constrained Cartesian IK (`/opt/realm-control-venv`) + impedance |
-| `ee_delta` | 7 | Base-frame xyz delta, rotvec delta [rad], gripper | Same Cartesian IK + impedance on delta targets |
-
-- **Gripper (Robotiq 2F-85):** The low-level controller takes `+1` (open) / `−1` (closed), stroke time `0.5 s`.
-  Policy adapters convert automatically via `realm/common/policy_conventions.py` (DROID-trained adapters like
-  `openpi` and `dreamzero` use `1` = closed in both state and action).
-- **Arm dynamics:** Passive arm dynamics (`realm/robots/definitions/droid.yaml`) are sys-id fitted to 23 real
-  DROID 1.0.1 episodes (held-out worst-joint error `1.18° → 0.56°`, hand error `0.60 → 0.38 cm`). Pass
-  `--robot DROID_v15pre` to reproduce pre-fit 1.5 runs.
+`--control` selects the command space: `joint` *(default, 8-D: 7 absolute joint targets + gripper)*, `ee_absolute`
+or `ee_delta` *(7-D: base-frame pose or pose delta + gripper)*. The controllers, gains, gripper convention, arm
+sys-id and cameras are described per robot in [Robots](Robots.md).
 
 ## Built-in policy adapters
 

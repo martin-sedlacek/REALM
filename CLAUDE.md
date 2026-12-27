@@ -35,7 +35,7 @@ asset fetching, Streamlit viewer) run via `uv`.
 - **Scoring:** `realm/environments/ladder.py`, `realm/environments/predicates.py`,
   `realm/environments/scoring.py`, `realm/config/tasks/task_progressions.yaml`.
 - **Simulation & Presets:** `realm/sim/presets.py` (`physx`, `newton`, `smoke`),
-  `realm/sim/newton/` (Newton MuJoCo-Warp helpers & Warp kernels),
+  `realm/sim/newton_*.py` (Newton MuJoCo-Warp helpers & Warp kernels),
   `realm/sim/_isaaclab_compat.py` (isolated Isaac Lab 3.0.0 private-API shims),
   `realm/sim/scene_builder.py`, `realm/sim/cameras.py`, `realm/sim/render_schedule.py`.
 - **Robot & Control:** `realm/robots/droid_franka.py`, `realm/robots/droid_control.py` (joint
