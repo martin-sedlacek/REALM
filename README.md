@@ -1,18 +1,17 @@
-<p align="center"><img src="images/realm_logo.png" alt="REALM logo" width="120"></p>
+<p align="center"><img src="images/realm_logo.png" alt="REALM logo" width="240"></p>
 
 <h1 align="center">REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation</h1>
 
 <p align="center">
-  <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen" alt="Project page"></a>
-  <a href="https://arxiv.org/abs/2512.19562"><img src="https://img.shields.io/badge/paper-arXiv-red" alt="arXiv"></a>
-  <a href="wiki/Home.md"><img src="https://img.shields.io/badge/docs-wiki-orange" alt="Documentation"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="MIT licence"></a>
-  <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue" alt="Assets usable commercially"></a>
+  <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen?style=for-the-badge" alt="Project page"></a>
+  <a href="https://arxiv.org/abs/2512.19562"><img src="https://img.shields.io/badge/paper-arXiv-red?style=for-the-badge" alt="arXiv"></a>
+  <a href="wiki/Home.md"><img src="https://img.shields.io/badge/docs-wiki-orange?style=for-the-badge" alt="Documentation"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue?style=for-the-badge" alt="MIT licence"></a>
+  <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue?style=for-the-badge" alt="Assets usable commercially"></a>
 </p>
 
 ![The ten DROID tasks under Default](images/readme_tasks.jpg)
 
-<sub>The DROID10 tasks — top: `put_green_block_into_bowl`, `put_banana_into_box`, `rotate_marker`, `rotate_mug`, `pick_spoon`; bottom: `pick_water_bottle`, `stack_cubes`, `push_switch`, `open_drawer`, `close_drawer`.</sub>
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
@@ -50,7 +49,38 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 > [!WARNING]
 > Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
-## The tasks
+## Getting Started
+
+### Installation
+
+Requires a Linux host with an NVIDIA GPU, Docker (or Apptainer), and uv (used by `setup.sh --assets` to download and prepare assets on the host). If all these are present, you can run:
+
+```sh
+./setup.sh --docker                    # or: ./setup.sh --apptainer
+./setup.sh --assets                    # downloads & prepares assets into ./data (override with --data-path <dir>)
+source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.sh
+./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
+  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
+  --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
+```
+
+> [!WARNING]
+> For installation in offline settings (e.g., some HPC clusters), please see
+> [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
+
+See [Installation](wiki/Installation.md) for full details and [Quickstart](wiki/Quick-Start.md) for next steps toward evluating a policy in REALM.
+
+### Host Tools (optional)
+
+You can also separately install our lightweight host tools environment with [uv](https://docs.astral.sh/uv/). This includes a web-based results viewer, scene editor and a set of offline tests to verify code integrity.
+
+We recommend that you run these first with:
+```sh
+uv sync --locked
+uv run make check
+```
+
+## Tasks
 
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
 `binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the policy's
@@ -64,7 +94,7 @@ exterior camera under `Default`: pi0.5 rollouts mid-task, and step 0 for `stack_
 | 3 | `rotate_mug` | rotate | 8 | `open_drawer` | open_drawer |
 | 4 | `pick_spoon` | pick | 9 | `close_drawer` | close_drawer |
 
-## The 17 settings
+## Perturbations
 
 One setting applies per cell. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
 cell's scenes are the same on every host and engine. Perturbations change the scene specification, never the
@@ -86,29 +116,6 @@ compare with the `Default` frames above):
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Ranges, refused cells and sampling rules:
 [Perturbations](wiki/Perturbations.md).
-
-## Install and run
-
-A Linux host with an NVIDIA GPU and Docker or Apptainer runs the simulation; [uv](https://docs.astral.sh/uv/) runs
-the host tools.
-
-```sh
-uv sync --locked
-./setup.sh --docker                                  # or: ./setup.sh --apptainer --sif-path /path/to/realm.sif
-./setup.sh --assets --data-path /path/to/realm/data  # SimReady catalogue + rooms/HDRIs
-export REALM_DATA_PATH=/path/to/realm/data
-REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare
-./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
-  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
-  --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
-```
-
-The DROID robot USD (`franka.usd`, Robotiq 2F-85 variant) is fetched from NVIDIA's asset server (`ISAAC_NUCLEUS_DIR`)
-on networked nodes. For offline or HPC compute nodes, mirror it once beforehand—see
-[Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
-
-[Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md).
-`uv run make check` runs the host checks.
 
 ## Documentation
 
@@ -152,3 +159,11 @@ If you use REALM, please cite:
          year={2026}
 }
 ```
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/Isaac%20Sim-6.2-76B900" alt="Isaac Sim 6.2">
+  <img src="https://img.shields.io/badge/Isaac%20Lab-3.0.0-76B900" alt="Isaac Lab 3.0.0">
+  <img src="https://img.shields.io/badge/Newton-1.9-76B900" alt="Newton 1.9">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License MIT"></a>
+</p>
