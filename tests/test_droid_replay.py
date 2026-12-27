@@ -6,7 +6,6 @@ import json
 
 import numpy as np
 import pytest
-import yaml
 
 from realm.robots.definition import load_robot_settings
 from realm.robots.droid_control import panda_chain
@@ -176,18 +175,16 @@ def test_score_dir_reads_replay_npz(tmp_path):
     assert line.startswith("| run | ") and line.count("|") == S.TABLE_HEAD[0].count("|")
 
 
-def test_settings_yaml_reproduces_the_shipped_sysid28_settings(tmp_path):
-    shipped = load_robot_settings("DROID_sysid28")
-    row = {key: [shipped.actuator_overrides[group][key][f"panda_joint{i + 1}"]
-                 for group, idx in S.JOINT_GROUPS.items() for i in idx]
-           for key in ("armature", "viscous_friction", "friction")}
-    row["link_mass_scale"] = [shipped.link_mass_scale[f"panda_link{i}"] for i in range(1, 8)]
+def test_settings_yaml_round_trips_a_fitted_row(tmp_path):
+    "A fitted row written by ``settings`` loads back as the same actuator overrides on the one DROID definition."
+    row = {key: [round(0.01 * (i + 1) + 0.1 * k, 6) for i in range(7)]
+           for k, key in enumerate(("armature", "viscous_friction", "friction"))}
     (tmp_path / "robots").mkdir()
     (tmp_path / "robots" / "fitted.yaml").write_text(S.settings_yaml(row, "a note\nover two lines", name="fitted"))
     made = load_robot_settings("fitted", config_root=str(tmp_path))
-    assert made.name == "fitted" and made.definition == shipped.definition and made.control == shipped.control
-    assert made.actuator_overrides == shipped.actuator_overrides
-    assert made.link_mass_scale == shipped.link_mass_scale
-    assert (made.wrist_camera, made.ee_height_offset) == (shipped.wrist_camera, shipped.ee_height_offset)
+    assert made.name == "fitted" and made.definition == "droid" and made.control == "joint"
+    for key in row:
+        written = {j: v for group in made.actuator_overrides.values() for j, v in group[key].items()}
+        assert [written[f"panda_joint{i + 1}"] for i in range(7)] == row[key]
     text = S.settings_yaml({"armature": S.BASELINE["armature"]}, "")
-    assert "link_mass_scale" not in yaml.safe_load(text) and "friction" not in text
+    assert "friction" not in text

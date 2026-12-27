@@ -48,8 +48,7 @@ Pick the command space with `--control`, or with a settings file that fixes it (
   and `dreamzero` use `1` = closed in both state and action).
 - **Arm dynamics.** The passive arm dynamics (armature, damping, friction in `realm/robots/definitions/droid.yaml`)
   are system-identified on 23 real DROID 1.0.1 episodes, with the controller fixed: held-out worst-joint error
-  `1.18° → 0.56°`, hand error `0.60 → 0.38 cm`. `--robot DROID_v15pre` reproduces pre-fit 1.5 runs;
-  `--robot DROID_sysid28` is the opt-in friction + mass fit.
+  `1.18° → 0.56°`, hand error `0.60 → 0.38 cm`. This is the one DROID arm; every settings file uses it.
 
 ### Cameras
 
@@ -73,11 +72,11 @@ Pick the command space with `--control`, or with a settings file that fixes it (
 
 | `--robot` | What it selects |
 | --- | --- |
-| `DROID` *(default)* | Joint control, sys-id'd arm |
+| `DROID` *(default)* | `joint` control |
 | `DROID_ee_control` | `ee_absolute` control |
 | `DROID_ee_delta_control` | `ee_delta` control |
-| `DROID_v15pre` | The arm before the 1.5.0 sys-id (reproduces earlier 1.5 runs) |
-| `DROID_sysid28` | Opt-in friction + mass fit |
+
+All three use the same definition, `realm/robots/definitions/droid.yaml`: one asset, one sys-id'd arm.
 
 A settings file holds run-time choices only (`definition`, `control`, `actuator_overrides`, `wrist_camera`,
 `ee_height_offset`); everything about the asset lives in the definition it names.

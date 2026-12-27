@@ -10,7 +10,7 @@
     # host (the pycma package, not a REALM dependency)
     uv run --with cma==4.0.0 python -m tooling.robots.arm_replay.sysid fit --dir tmp/sysid/fit_arm14 \\
         --stage arm14 --generations 60
-    uv run python -m tooling.robots.arm_replay.sysid settings --best tmp/sysid/fit_full28/best.json --name DROID_sysid28
+    uv run python -m tooling.robots.arm_replay.sysid settings --best tmp/sysid/fit_arm14/best.json --name DROID_fit
 
 **Objective.** Every train episode's recorded ``action.joint_position`` rows go open loop through REALM's joint-mode
 path (``droid_replay.BatchReplay``, bare scene, gripper commands as recorded: open over the scored window). Per
@@ -22,8 +22,7 @@ w_j = 1, the TCP the panda_hand origin by the reference Panda's FK. The candidat
 
 **Parameters** (``PARAMS``; the controller's KQ/KQD/KX/KXD/limits never change): ``arm14`` armature (log scale,
 [0.01, 1], joint7 >= 0.03, the PhysX chatter floor) and viscous joint friction ([0, 5] N m s/rad) of joints 1-7;
-``full28`` adds the static joint friction ([0, 1] N m, absolute) and the link mass scale ([0.8, 1.25], inertia
-with it) of links 1-7. CMA-ES searches the unit box; a generation is one pass of the wave (env = candidate x
+``arm21`` adds the static joint friction ([0, 1] N m, absolute) of joints 1-7. CMA-ES searches the unit box; a generation is one pass of the wave (env = candidate x
 episode, per-env writes: ``droid_replay.ArmParams``).
 
 **Protocol.** ``serve`` (container) builds the wave once, then answers ``req_<g>.json`` (one parameter row per
@@ -52,13 +51,12 @@ PARAMS = {
     "armature": (np.array(ARMATURE_LO), np.ones(7), True),
     "viscous_friction": (np.zeros(7), np.full(7, 5.0), False),
     "friction": (np.zeros(7), np.ones(7), False),
-    "link_mass_scale": (np.full(7, 0.8), np.full(7, 1.25), False),
 }
 STAGES = {"arm14": ("armature", "viscous_friction"),
-          "full28": ("armature", "viscous_friction", "friction", "link_mass_scale")}
-#: The pre-fit DROID values (`--robot DROID_v15pre`; droid.yaml before 1.5.0's fit) the arm14 search started from.
+          "arm21": ("armature", "viscous_friction", "friction")}
+#: The pre-fit DROID values (droid.yaml before 1.5.0's fit) the arm14 search started from.
 BASELINE = {"armature": [0.25, 0.50, 0.25, 0.50, 0.25, 0.15, 0.03], "viscous_friction": [0.0] * 7,
-            "friction": [0.0] * 7, "link_mass_scale": [1.0] * 7}
+            "friction": [0.0] * 7}
 VEL_WEIGHT = 0.5
 WINDOW = 240
 #: Held-out episodes per split (of the 23 in droid_episodes.yaml).
@@ -371,13 +369,14 @@ TABLE_HEAD = ["| run | j1 | j2 | j3 | j4 | j5 | j6 | j7 | worst (free) | TCP cm 
               "| extra lag | loss | n |", "|" + "---|" * 15]
 
 
-def settings_yaml(row: dict, note: str, name: str = "DROID_sysid28") -> str:
-    """``realm/config/robots/<name>.yaml`` text for a fitted parameter row (an opt-in ``--robot``; the default DROID's
-    arm is realm/robots/definitions/droid.yaml, the arm14 fit since 1.5.0)."""
+def settings_yaml(row: dict, note: str, name: str = "DROID_fit") -> str:
+    """``realm/config/robots/<name>.yaml`` text for a fitted parameter row, to evaluate a fit as ``--robot <name>``
+    before shipping it. DROID has one arm: a fit that ships replaces the values in realm/robots/definitions/droid.yaml
+    and the settings file is deleted."""
     names = [f"panda_joint{i}" for i in range(1, 8)]
     lines = [
         f"# Robot settings for `--robot {name}`: DROID joint-position control with the arm's passive dynamics",
-        "# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). Opt-in. The controller",
+        "# fitted to real DROID 1.0.1 trajectories (tooling/robots/arm_replay/sysid.py). A candidate, not shipped. The controller",
         "# (realm/robots/droid_control.py KQ / KQD / KX / KXD / EFFORT_LIMIT) is not part of the fit.",
         "#",
     ] + [f"# {line}" for line in note.splitlines()] + [
@@ -388,9 +387,6 @@ def settings_yaml(row: dict, note: str, name: str = "DROID_sysid28") -> str:
             if key in row:
                 body = ", ".join(f"{names[i]}: {row[key][i]:.6g}" for i in idx)
                 lines.append(f"    {key}: {{{body}}}")
-    if "link_mass_scale" in row:
-        body = ", ".join(f"panda_link{i + 1}: {v:.6g}" for i, v in enumerate(row["link_mass_scale"]))
-        lines.append(f"link_mass_scale: {{{body}}}")
     lines += ["wrist_camera: true", "ee_height_offset: 0.0", ""]
     return "\n".join(lines)
 
@@ -432,7 +428,7 @@ def main(argv=None) -> int:
     b.add_argument("--step-sizes", type=float, nargs="+", default=list(STEP_SIZES), help="joint steps [rad]")
     b.add_argument("--out", type=Path, required=True)
     w = sub.add_parser("settings", help="host: print a robot settings yaml for a best.json")
-    w.add_argument("--name", default="DROID_sysid28")
+    w.add_argument("--name", default="DROID_fit")
     w.add_argument("--best", type=Path, required=True)
     w.add_argument("--note", default="")
     argv = list(sys.argv[1:] if argv is None else argv)

@@ -3,8 +3,7 @@
 # A settings file holds RUN-TIME control choices only; everything about the asset (USD, joints,
 # links, gripper convention, wrist camera, actuator gains) lives in the definition it names
 # (realm/robots/definitions/<definition>.yaml). Accepted `--robot` names are the stems of the
-# files in this directory: DROID, DROID_ee_control, DROID_ee_delta_control, plus the opt-in arm variants
-# DROID_v15pre (the arm before the 1.5.0 sys-id) and DROID_sysid28 (the friction + mass fit, stiction dead band).
+# files in this directory: DROID, DROID_ee_control, DROID_ee_delta_control (one arm, three control modes).
 #
 # Keys:
 #   definition          realm/robots/definitions/<definition>.yaml

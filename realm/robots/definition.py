@@ -384,25 +384,10 @@ class RobotSettings:
     wrist_camera: bool = True
     ee_height_offset: float = 0.0       # added to commanded z in ee_absolute mode
     source_path: Optional[str] = None
-    #: Opt-in {link name: factor} on the built link masses, inertia scaled with them (DROID_sysid28). Empty (the
-    #: default, every shipped setting but DROID_sysid28) writes nothing: the robot is built exactly as before.
-    link_mass_scale: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.control not in CONTROL_MODES:
             raise ValueError(f"{self.name}: control {self.control!r} not in {CONTROL_MODES}")
-        self.link_mass_scale = parse_link_mass_scale(self.link_mass_scale, self.name)
-
-
-def parse_link_mass_scale(raw, name: str) -> dict:
-    "``link_mass_scale``: {link: factor}, every factor finite and in (0, 10]."
-    out = {}
-    for link, factor in (raw or {}).items():
-        factor = float(factor)
-        if not 0.0 < factor <= 10.0:
-            raise ValueError(f"{name}: link_mass_scale[{link}] = {factor} outside (0, 10]")
-        out[str(link)] = factor
-    return out
 
 
 def _settings_dir(config_root: Optional[str]) -> str:
@@ -434,7 +419,6 @@ def load_robot_settings(name: str, config_root: Optional[str] = None) -> RobotSe
         wrist_camera=bool(data.get("wrist_camera", True)),
         ee_height_offset=float(data.get("ee_height_offset", 0.0)),
         source_path=path,
-        link_mass_scale=dict(data.get("link_mass_scale") or {}),
     )
 
 

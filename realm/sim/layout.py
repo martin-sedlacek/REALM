@@ -255,9 +255,7 @@ def _env_signature(spec: EnvSpec, light_in_place: bool) -> tuple:
             objects, *_lights_signature(spec, light_in_place),
             tuple(_camera_signature(c) for c in spec.cameras), extras.get("env_spacing"), background_of(spec),
             json.dumps(extras.get("panorama"), sort_keys=True), bool(extras.get("room_scenery")),
-            json.dumps(spec.spawn_bbox, sort_keys=True),
-            # opt-in, so a default robot's signature is the tuple it always was
-            *((tuple(sorted(extras["link_mass_scale"].items())),) if extras.get("link_mass_scale") else ()))
+            json.dumps(spec.spawn_bbox, sort_keys=True))
 
 
 def _contact_objects(plan: ScenePlan) -> tuple:

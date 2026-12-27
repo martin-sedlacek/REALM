@@ -77,34 +77,13 @@ def test_impedance_saturates_exactly_at_each_joints_effort_limit():
     np.testing.assert_array_equal(fast, np.sign(far) * GAINS[-1])
 
 
-#: The arm14 fit (realm/robots/definitions/droid.yaml); DROID_v15pre restores PRE_FIT_ARMATURE with no viscous friction.
+#: The arm14 fit (realm/robots/definitions/droid.yaml), DROID's one arm.
 FITTED_ARMATURE = {"panda_shoulder": {"panda_joint1": 0.124985, "panda_joint2": 0.427417, "panda_joint3": 0.079746,
                                       "panda_joint4": 0.143959},
                    "panda_forearm": {"panda_joint5": 0.060768, "panda_joint6": 0.045453, "panda_joint7": 0.057956}}
 FITTED_VISCOUS = {"panda_shoulder": {"panda_joint1": 4.15549, "panda_joint2": 2.16979, "panda_joint3": 3.53731,
                                      "panda_joint4": 4.9885},
                   "panda_forearm": {"panda_joint5": 3.87466, "panda_joint6": 1.38898, "panda_joint7": 1.12539}}
-PRE_FIT_ARMATURE = {"panda_shoulder": {"panda_joint1": 0.25, "panda_joint2": 0.5, "panda_joint3": 0.25, "panda_joint4": 0.5},
-                    "panda_forearm": {"panda_joint5": 0.25, "panda_joint6": 0.15, "panda_joint7": 0.03}}
-
-
-@pytest.mark.parametrize("engine", ENGINES)
-def test_droid_v15pre_restores_the_pre_fit_arm(engine):
-    "``--robot DROID_v15pre``: the arm as before the 1.5.0 sys-id (armature, no viscous friction), nothing else changed."
-    from realm.robots.definition import resolve_robot
-
-    settings, definition = resolve_robot("DROID_v15pre")
-    groups = physics_actuators(definition, engine, settings.actuator_overrides)
-    default = physics_actuators(definition, engine)
-    for group, armature in PRE_FIT_ARMATURE.items():
-        kwargs = actuator_kwargs(groups[group])
-        assert kwargs["armature"] == armature
-        assert set(kwargs["viscous_friction"].values()) == {0.0}
-        fitted = actuator_kwargs(default[group])
-        assert {k: v for k, v in kwargs.items() if k not in ("armature", "viscous_friction")} == \
-            {k: v for k, v in fitted.items() if k not in ("armature", "viscous_friction")}
-    assert settings.link_mass_scale == {} and settings.control == "joint"
-
 
 @pytest.mark.parametrize("name", DEFINITIONS)
 @pytest.mark.parametrize("engine", ENGINES)

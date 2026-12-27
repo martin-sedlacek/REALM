@@ -25,7 +25,7 @@ from realm.environments.env_logic import wave_main_names
 from realm.environments.spec import CameraSpec, ScenePlan
 from realm.robots.definition import RobotDefinition
 from realm.robots.robot_cfg import build_articulation_cfg, robot_link_path
-from realm.sim.arrays import N, T
+from realm.sim.arrays import N
 from realm.sim.background_plan import HDRI_PREFIX, PANORAMA_PRIM_PATH, ROOM_PREFIX, STUDIO_LOOK, background_of
 from realm.sim.camera_rules import ROBOT_LABEL
 from realm.sim.cameras import camera_cfg, label_prims
@@ -437,8 +437,6 @@ class DroidScene:
             instance_env_ids=instance_env_ids,
         )
         handles.physics_baseline = capture_physics_baseline(handles)
-        if plan.env_specs[0].extras.get("link_mass_scale"):   # opt-in (DROID_sysid28): nothing is written without it
-            apply_link_mass_scale(handles)
         if "cuda" in sim.device:
             torch.cuda.synchronize()
         return handles
@@ -514,26 +512,6 @@ def write_object_joints(handles: SceneHandles):
             asset.write_joint_position_to_sim_index(position=full, env_ids=[handle.inst])
             asset.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(full), env_ids=[handle.inst])
             asset.set_joint_position_target_index(target=full, env_ids=[handle.inst])
-
-
-def apply_link_mass_scale(handles: SceneHandles) -> None:
-    """``extras["link_mass_scale"]`` ({link: factor}, ``RobotSettings.link_mass_scale``) on the built robot, once after
-    the build: each named link's mass times its factor, its inertia by the same ratio, in every env (Isaac Lab 3.0.0
-    base_articulation.py:1494/1593)."""
-    scale_by_link = handles.plan.env_specs[0].extras["link_mass_scale"]
-    if any(spec.extras.get("link_mass_scale") != scale_by_link for spec in handles.plan.env_specs):
-        raise ValueError("link_mass_scale differs across the wave's envs; it is a robot setting")
-    names = list(handles.robot.body_names)
-    unknown = sorted(set(scale_by_link) - set(names))
-    if unknown:
-        raise ValueError(f"link_mass_scale names links the robot does not have: {unknown}")
-    mass, inertia = T(handles.robot.data.body_mass).clone(), T(handles.robot.data.body_inertia).clone()
-    scale = torch.ones_like(mass)
-    for link, factor in scale_by_link.items():
-        scale[:, names.index(link)] = float(factor)
-    ids = list(range(handles.num_envs))
-    handles.robot.set_masses_index(masses=mass * scale, env_ids=ids)
-    handles.robot.set_inertias_index(inertias=inertia * scale[..., None], env_ids=ids)
 
 
 def capture_physics_baseline(handles: SceneHandles) -> dict:

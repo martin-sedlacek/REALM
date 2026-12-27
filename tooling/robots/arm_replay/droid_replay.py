@@ -14,8 +14,8 @@ through ``Env.step`` at 15 Hz, the gripper binarised as ``realm.run.rollout`` do
 Episodes shorter than the wave's step count hold their last command; the extra steps are dropped on save.
 
 ``--param-grid <json>`` (a list of rows) replays every episode once per row, each env with its row's arm physics
-written after the build (:func:`apply_arm_params`: ``armature`` / ``viscous_friction`` / ``friction`` per arm joint,
-``link_mass_scale`` per arm link, inertia scaled with mass); a missing key keeps the built value. Without it one row
+written after the build (:func:`apply_arm_params`: ``armature`` / ``viscous_friction`` / ``friction`` per arm joint); a missing key keeps
+the built value. Without it one row
 ``{}`` replays the robot settings as built (``--robot``). Writes ``<out>/droid_ep<NNNNNN>_<preset>_joint[_p<k>].npz``.
 
 ``compare`` prints mean absolute joint error per joint: the sim state after step t against the real row
@@ -199,11 +199,11 @@ def replay_plan(cfg, reset_poses, seed: int, robot: str = "DROID"):
 
 class ArmParams:
     """Per-env arm physics on a built DROID wave (container only): the built values read once, then rows written as
-    absolute values (``link_mass_scale`` relative to the built masses), so repeated writes never compound.
+    absolute values, so repeated writes never compound.
 
     Isaac Lab 3.0 (isaaclab_isaacsim assets/articulation/articulation.py): ``write_joint_armature_to_sim_index``,
     ``write_joint_friction_coefficient_to_sim_index`` (static = ``friction`` [N m], ``viscous`` [N m s/rad], the
-    ``ImplicitActuatorCfg`` fields of the same names), ``set_masses_index`` / ``set_inertias_index``."""
+    ``ImplicitActuatorCfg`` fields of the same names)."""
 
     def __init__(self, handles):
         import torch
@@ -219,7 +219,6 @@ class ArmParams:
         self.built = dict(armature=pick(data.joint_armature), friction=pick(data.joint_friction_coeff),
                           viscous_friction=pick(data.joint_viscous_friction_coeff))
         self.mass = T(data.body_mass).clone()
-        self.inertia = T(data.body_inertia).clone()
 
     def built_values(self) -> dict:
         "env 0's built arm values (7-vectors) and link masses [kg], for the record."
@@ -248,13 +247,6 @@ class ArmParams:
             joint_friction_coeff=matrix("friction", self.built["friction"]),
             joint_viscous_friction_coeff=matrix("viscous_friction", self.built["viscous_friction"]),
             joint_ids=self.joint_ids, env_ids=ids)
-        scale = torch.ones_like(self.mass)
-        for i, row in enumerate(rows):
-            if row.get("link_mass_scale") is not None:
-                scale[i, self.body_ids] = torch.as_tensor(np.asarray(row["link_mass_scale"], float),
-                                                          dtype=scale.dtype, device=scale.device)
-        robot.set_masses_index(masses=self.mass * scale, env_ids=ids)
-        robot.set_inertias_index(inertias=self.inertia * scale[..., None], env_ids=ids)
 
     def read_back(self) -> dict:
         "The engine's per-env arm values after :meth:`apply` (N, 7) each, and link masses."

@@ -167,8 +167,6 @@ def planner_robot_settings(robot: str = "DROID", config_root=None) -> dict:
     settings["control"] = robot_settings.control
     settings["ee_height_offset"] = robot_settings.ee_height_offset
     settings["actuator_overrides"] = dict(robot_settings.actuator_overrides)
-    if robot_settings.link_mass_scale:   # opt-in (DROID_sysid28); absent from every other robot's settings
-        settings["link_mass_scale"] = dict(robot_settings.link_mass_scale)
     settings["source"] = robot_settings.source_path or "resolve_robot"
     return settings
 
@@ -305,8 +303,6 @@ def build_env_spec(request: PlanRequest, ctx: PlanContext) -> EnvSpec:
         spec.extras["panorama"] = dict(stage_cfg["panorama"])
     if stage_cfg.get("robot_column") is False:
         spec.extras["robot_column"] = False
-    if ctx.robot_settings.get("link_mass_scale"):   # opt-in (DROID_sysid28); no key, no change, for every other robot
-        spec.extras["link_mass_scale"] = dict(ctx.robot_settings["link_mass_scale"])
     top_shape = stage_cfg["surface"].get("top_shape", "box")
     if top_shape not in ("box", "disc"):
         raise ValueError(f"stage {stage_cfg['name']!r}: surface top_shape {top_shape!r} is not 'box' or 'disc'")
