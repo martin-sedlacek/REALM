@@ -45,9 +45,9 @@ HELD_OUT = 7
 #: (lower, upper, log_scale) per 6-joint parameter vector.
 PARAMS = {
     "armature": (np.full(N_JOINTS, 0.01), np.ones(N_JOINTS), True),
-    "viscous_friction": (np.zeros(N_JOINTS), np.full(N_JOINTS, 10.0), False),
-    "stiffness": (np.full(N_JOINTS, 50.0), np.full(N_JOINTS, 600.0), True),
-    "damping": (np.full(N_JOINTS, 1.0), np.full(N_JOINTS, 80.0), True),
+    "viscous_friction": (np.zeros(N_JOINTS), np.full(N_JOINTS, 5.0), False),
+    "stiffness": (np.full(N_JOINTS, 50.0), np.full(N_JOINTS, 5000.0), True),
+    "damping": (np.full(N_JOINTS, 1.0), np.full(N_JOINTS, 400.0), True),
 }
 STAGES = {
     "arm12": ("armature", "viscous_friction"),
@@ -261,12 +261,19 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                 candidates = json.loads(req_path.read_text())["candidates"]
                 arm_arr = np.tile(BASELINE["armature"], (total_envs, 1))
                 vf_arr = np.tile(BASELINE["viscous_friction"], (total_envs, 1))
+                kp_arr = np.tile(BASELINE["stiffness"], (total_envs, 1))
+                kd_arr = np.tile(BASELINE["damping"], (total_envs, 1))
+                has_pd = any("stiffness" in r or "damping" in r for r in candidates)
                 for c_idx, row in enumerate(candidates):
                     sl = slice(c_idx * n_eps, (c_idx + 1) * n_eps)
                     if "armature" in row:
                         arm_arr[sl] = row["armature"]
                     if "viscous_friction" in row:
                         vf_arr[sl] = row["viscous_friction"]
+                    if "stiffness" in row:
+                        kp_arr[sl] = row["stiffness"]
+                    if "damping" in row:
+                        kd_arr[sl] = row["damping"]
                 robot.write_joint_armature_to_sim_index(
                     armature=torch.as_tensor(arm_arr, dtype=torch.float32, device=device),
                     joint_ids=arm_ids, env_ids=env_ids)
@@ -274,6 +281,13 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                     joint_friction_coeff=built_friction,
                     joint_viscous_friction_coeff=torch.as_tensor(vf_arr, dtype=torch.float32, device=device),
                     joint_ids=arm_ids, env_ids=env_ids)
+                if has_pd:
+                    robot.write_joint_stiffness_to_sim_index(
+                        stiffness=torch.as_tensor(kp_arr, dtype=torch.float32, device=device),
+                        joint_ids=arm_ids, env_ids=env_ids)
+                    robot.write_joint_damping_to_sim_index(
+                        damping=torch.as_tensor(kd_arr, dtype=torch.float32, device=device),
+                        joint_ids=arm_ids, env_ids=env_ids)
 
                 q0 = base_q0.clone()
                 v0 = torch.zeros_like(q0)

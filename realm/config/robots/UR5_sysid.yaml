@@ -1,25 +1,41 @@
-# Fitted UR5e arm dynamics (arm12, loss=1.8211 on Arururu12/UR5e_Gello_Cube_bin_v5).
+# Fitted UR5e arm dynamics (pd24, loss=0.4220 on Arururu12/UR5e_Gello_Cube_bin_v5).
 name: UR5_sysid
 definition: ur5
 control: joint
 actuator_overrides:
   ur5_shoulder:
     armature:
-      shoulder_pan_joint: 0.012191
-      shoulder_lift_joint: 0.01012
-      elbow_joint: 0.538717
+      shoulder_pan_joint: 0.847397
+      shoulder_lift_joint: 0.17288
+      elbow_joint: 0.307723
     viscous_friction:
-      shoulder_pan_joint: 0.043714
-      shoulder_lift_joint: 0.00243
-      elbow_joint: 2.934992
+      shoulder_pan_joint: 1.002421
+      shoulder_lift_joint: 1.695677
+      elbow_joint: 0.839887
+    stiffness:
+      shoulder_pan_joint: 4974.811086
+      shoulder_lift_joint: 4995.09806
+      elbow_joint: 3996.393159
+    damping:
+      shoulder_pan_joint: 379.356117
+      shoulder_lift_joint: 352.674101
+      elbow_joint: 399.93488
   ur5_wrist:
     armature:
-      wrist_1_joint: 0.120022
-      wrist_2_joint: 0.09218
-      wrist_3_joint: 0.102633
+      wrist_1_joint: 0.193929
+      wrist_2_joint: 0.020143
+      wrist_3_joint: 0.136277
     viscous_friction:
-      wrist_1_joint: 0.00255
-      wrist_2_joint: 0.589491
-      wrist_3_joint: 0.310902
+      wrist_1_joint: 3.283575
+      wrist_2_joint: 0.365145
+      wrist_3_joint: 4.658032
+    stiffness:
+      wrist_1_joint: 2523.14171
+      wrist_2_joint: 946.275387
+      wrist_3_joint: 4015.044485
+    damping:
+      wrist_1_joint: 321.12609
+      wrist_2_joint: 7.788268
+      wrist_3_joint: 399.923206
 wrist_camera: true
 ee_height_offset: 0.0

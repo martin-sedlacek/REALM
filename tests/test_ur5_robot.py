@@ -47,10 +47,10 @@ def test_ur5_sysid_settings_load_and_override_actuators():
     acts = physics_actuators(defn, "physx", settings.actuator_overrides)
     shoulder = actuator_kwargs(acts["ur5_shoulder"])
     wrist = actuator_kwargs(acts["ur5_wrist"])
-    assert shoulder["armature"]["elbow_joint"] == pytest.approx(0.538717)
-    assert shoulder["viscous_friction"]["elbow_joint"] == pytest.approx(2.934992)
-    assert wrist["armature"]["wrist_1_joint"] == pytest.approx(0.120022)
-    assert wrist["viscous_friction"]["wrist_3_joint"] == pytest.approx(0.310902)
+    assert shoulder["armature"]["elbow_joint"] == pytest.approx(0.307723)
+    assert shoulder["stiffness"]["shoulder_lift_joint"] == pytest.approx(4995.09806)
+    assert wrist["damping"]["wrist_1_joint"] == pytest.approx(321.12609)
+    assert wrist["viscous_friction"]["wrist_3_joint"] == pytest.approx(4.658032)
 
 
 def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
