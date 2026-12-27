@@ -1,7 +1,7 @@
 """Bounded penetration recovery for Newton contacts: cap the depth the solver sees (PhysX: maxDepenetrationVelocity)."""
 from __future__ import annotations
 
-from realm.sim import newton_access
+from realm.sim.newton import access as newton_access
 import warp as wp
 
 # DEPTH_CAP (warp-free, realm/config/engine.py) is re-exported for callers of this module.
@@ -9,7 +9,7 @@ from realm.config.engine import DEPTH_CAP, EngineSettings, settings_or_env  # no
 
 
 @wp.kernel(enable_backward=False)
-def cap_contact_depth(  # a port of realm.sim.newton_math.cap_contact_depth
+def cap_contact_depth(  # a port of realm.sim.newton.math.cap_contact_depth
     count: wp.array(dtype=int),
     shape0: wp.array(dtype=int),
     shape1: wp.array(dtype=int),

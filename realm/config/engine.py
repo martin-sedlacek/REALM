@@ -16,10 +16,10 @@ NEWTON_SUBSTEPS = 4
 #: swappable gripper's jaws (one value; at MuJoCo's 0.02 s the Robotiq linkage lags > 0.1 rad).
 NEWTON_EQ_SOLREF = 0.004
 
-#: Deepest penetration the MuJoCo solver is given [m] (realm/sim/newton_depth_cap.py).
+#: Deepest penetration the MuJoCo solver is given [m] (realm/sim/newton/depth_cap.py).
 DEPTH_CAP = 0.002
 
-#: How the Newton velocity limit caps a mimic group (realm/sim/newton_velocity_limit.py); ``leader`` is the default.
+#: How the Newton velocity limit caps a mimic group (realm/sim/newton/velocity_limit.py); ``leader`` is the default.
 MIMIC_MODES = ("leader", "exempt", "group")
 MIMIC_MODE = "leader"
 
@@ -121,7 +121,7 @@ class EngineSettings:
     shipped_assets: str = field(default="auto", metadata=_knob("REALM_SHIPPED_ASSETS", lambda raw: raw.strip().lower()))
     #: Extra RenderProduct settings, ``type name=value`` items separated by ``;`` (parsed where they are applied).
     ovrtx_settings: str = field(default="", metadata=_knob("REALM_OVRTX_SETTINGS"))
-    # DROID Newton tuning after reset (realm/sim/newton_setup.py), as text: "off"/"none" disables
+    # DROID Newton tuning after reset (realm/sim/newton/setup.py), as text: "off"/"none" disables
     newton_eq_solref: Optional[str] = field(default=None, metadata=_knob("REALM_NEWTON_EQ_SOLREF"))
     newton_geom_solref: Optional[str] = field(default=None, metadata=_knob("REALM_NEWTON_GEOM_SOLREF"))
 

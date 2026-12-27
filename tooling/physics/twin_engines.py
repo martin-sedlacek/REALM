@@ -25,7 +25,7 @@ Both are measurement only: no pose, velocity, force or solver parameter is writt
 """
 from __future__ import annotations
 
-from realm.sim import newton_access
+from realm.sim.newton import access as newton_access
 import os
 
 import numpy as np
@@ -117,7 +117,7 @@ def primitive_bounds(shape, rotation=None, translation=None):
 
 
 def near_spawn_peaks(peaks, invalid, poses, velocities, objects, initial_z):
-    """Apply one solver step of the shared monitor rule (realm.sim.newton_monitor._sample) in place."""
+    """Apply one solver step of the shared monitor rule (realm.sim.newton.monitor._sample) in place."""
     finite = np.isfinite(poses).all(1) & np.isfinite(velocities).all(1)
     with np.errstate(invalid="ignore"):
         finite &= np.einsum("ij,ij->i", poses[:, 3:], poses[:, 3:]) > 1.0e-12
@@ -229,7 +229,7 @@ class NewtonEngine:
 
     def __init__(self, env=None):
         from isaaclab_newton.physics import NewtonManager as manager
-        from realm.sim.newton_monitor import NewtonMonitor
+        from realm.sim.newton.monitor import NewtonMonitor
 
         self.manager = manager
         self.probe = NewtonMonitor(newton_access.model(), newton_access.solver())
@@ -294,11 +294,11 @@ class NewtonEngine:
         """Check the scalar task joints against solver arrays; returns (records, limitation or None).
 
         SolverMuJoCo ignores joint_velocity_limit (Newton 1.6.1 solver_mujoco.py:396); REALM's per-tick clamp
-        (realm.sim.newton_velocity_limit) enforces it, so a joint is enforced when the clamp covers its MuJoCo DOF.
+        (realm.sim.newton.velocity_limit) enforces it, so a joint is enforced when the clamp covers its MuJoCo DOF.
         """
         from realm.sim.arrays import N
         from realm.sim.hidden_physics import JOINT_FACTORS
-        from realm.sim.newton_velocity_limit import covered, enforced
+        from realm.sim.newton.velocity_limit import covered, enforced
 
         model, solver = newton_access.model(), newton_access.solver()
         mjw_model = solver.mjw_model

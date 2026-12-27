@@ -7,7 +7,7 @@ import numpy as np
 import warp as wp
 from newton import GeoType, Mesh, Model, ModelBuilder, ShapeFlags
 
-from realm.sim.newton_world_layout import (PAD_LABEL, PAD_SIZE_M, SHAPE_LISTS, grown_fields, remap_pairs,
+from realm.sim.newton.world_layout import (PAD_LABEL, PAD_SIZE_M, SHAPE_LISTS, grown_fields, remap_pairs,
                                            shape_category, unclassified_shape_fields, variant_plan)
 
 

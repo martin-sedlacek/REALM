@@ -54,8 +54,7 @@ log = logging.getLogger("realm.env")
 
 class Env:
     """One wave of N envs on a built scene ``h``, stepped at the control rate: ``drive`` maps commands to targets and
-    runs the substep control, ``reader`` reads the scene for the scorer and the policy. Unknown attributes resolve on
-    the reader (``rebind``, ``object_poses``, ``scorer``, ...)."""
+    runs the substep control, ``reader`` reads the scene for the scorer and the policy."""
 
     def __init__(self, h: SceneHandles, drive, reader, timings, control_hz, origins, limits):
         self.h, self.drive, self.reader, self.timings = h, drive, reader, timings
@@ -69,15 +68,72 @@ class Env:
         self._clear_faults()
         reader.env = self
 
-    def __getattr__(self, name):
-        reader = self.__dict__.get("reader")
-        if reader is None or name.startswith("__"):
-            raise AttributeError(name)
-        return getattr(reader, name)
+    @property
+    def plan(self):
+        return self.reader.plan
+
+    @property
+    def built_plan(self):
+        return self.reader.built_plan
+
+    @property
+    def definition(self):
+        return self.reader.definition
+
+    @property
+    def ee_control(self):
+        return self.reader.ee_control
+
+    @property
+    def scorer(self):
+        return self.reader.scorer
+
+    @property
+    def pose_faults(self):
+        return self.reader.pose_faults
 
     @property
     def stage_names(self) -> tuple:
         return self.reader.scorer.flags()[0]
+
+    def rebind(self, plan: ScenePlan):
+        return self.reader.rebind(plan)
+
+    def relight(self, plan: ScenePlan):
+        return self.reader.relight(plan)
+
+    def object_poses(self):
+        return self.reader.object_poses()
+
+    def collision_flags(self, active=None):
+        return self.reader.collision_flags(active)
+
+    def collision_read(self, active=None):
+        return self.reader.collision_read(active)
+
+    def states(self) -> list:
+        return self.reader.states()
+
+    def ee_pose(self, i: int):
+        return self.reader.ee_pose(i)
+
+    def contact_pair(self, i: int):
+        return self.reader.contact_pair(i)
+
+    def grasping(self, i: int) -> bool:
+        return self.reader.grasping(i)
+
+    def placed_on_target(self, i: int) -> bool:
+        return self.reader.placed_on_target(i)
+
+    def poses_of(self, i: int) -> dict:
+        return self.reader.poses_of(i)
+
+    def stage_done(self, i: int) -> dict:
+        return self.reader.stage_done(i)
+
+    def to_robot_frame(self, i: int, pose6):
+        return self.reader.to_robot_frame(i, pose6)
 
     def _clear_faults(self):
         "A new episode: nothing parked, diverged or blank."

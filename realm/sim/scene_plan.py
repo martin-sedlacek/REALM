@@ -49,7 +49,7 @@ def instance_env_map(asset, env_origins, expected_env_ids) -> list:
     return nearest_env_ids(N(asset.data.root_pos_w), N(env_origins), expected_env_ids, asset.cfg.prim_path)
 
 #: Runtime patch that gives a heterogeneous wave's worlds what each engine's views need (``world_strategy``).
-WORLD_PATCHES = {"newton": ("realm.sim.newton_worlds", "newton_uniform_worlds"),
+WORLD_PATCHES = {"newton": ("realm.sim.newton.worlds", "newton_uniform_worlds"),
                  "physx": ("realm.sim.physx_worlds", "physx_single_env_sources")}
 
 

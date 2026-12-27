@@ -210,7 +210,7 @@ def light_image_effect(draw, default_rgb, cell_rgb):
 def velocity_limit_limitations(joint_names, authored):
     """Limitations of an articulated B-HOBJ cell on an engine that ignores the task joint's velocity limit.
 
-    Newton's SolverMuJoCo ignores it (Newton 1.6.1 solver_mujoco.py:396) unless realm.sim.newton_velocity_limit is
+    Newton's SolverMuJoCo ignores it (Newton 1.6.1 solver_mujoco.py:396) unless realm.sim.newton.velocity_limit is
     installed. A joint with no authored cap is not a limitation (nothing reaches the bound on either engine); an authored
     cap (the drawer cabinet's 0.1 m/s) is, and the cell stays partial. ``authored``: {joint: cap or None}.
     """

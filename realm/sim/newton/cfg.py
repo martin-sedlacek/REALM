@@ -6,11 +6,11 @@ Isaac Lab 3.0.0 references (SCRATCH/refs/IsaacLab/source):
 """
 from __future__ import annotations
 
-from realm.sim import newton_access
+from realm.sim.newton import access as newton_access
 import numpy as np
 
 from realm.config.engine import NEWTON_SUBSTEPS, EngineSettings, settings_or_env
-from realm.sim.newton_pad_friction import apply_pad_impedance
+from realm.sim.newton.pad_friction import apply_pad_impedance
 
 #: Contact / constraint capacities per world (MuJoCo-Warp 3.12.0 io.py put_data): overflow drops rows and can NaN the state.
 MJWARP_NJMAX = 4096
@@ -80,7 +80,7 @@ def tune_newton_contacts(geom_timeconst: float, eq_timeconst: float | None = Non
         written[name] = current
     if own:
         print(f"newton: {int(keep[0].sum())} geoms keep their asset's contact (mjc:solmix)", flush=True)
-    apply_pad_impedance()      # the finger pads' own impedance on top (realm/sim/newton_pad_friction.py)
+    apply_pad_impedance()      # the finger pads' own impedance on top (realm/sim/newton/pad_friction.py)
     return written
 
 

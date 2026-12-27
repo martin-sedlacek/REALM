@@ -12,8 +12,8 @@ from newton.solvers import SolverMuJoCo
 
 from realm.config.engine import MIMIC_MODE, MIMIC_MODES, EngineSettings, settings_or_env  # noqa: F401
 from realm.sim import solver_overflow
-from realm.sim.newton_dense_limit import index_range_refusal, require_dense_nv
-from realm.sim.newton_math import MIMIC_EXEMPT, MIMIC_GROUP, MJ_HINGE, MJ_SLIDE, velocity_limit_covered
+from realm.sim.newton.dense_limit import index_range_refusal, require_dense_nv
+from realm.sim.newton.math import MIMIC_EXEMPT, MIMIC_GROUP, MJ_HINGE, MJ_SLIDE, velocity_limit_covered
 
 _EQ_JOINT = wp.constant(int(EqType.JOINT))
 _MJ_SLIDE = wp.constant(MJ_SLIDE)
@@ -31,7 +31,7 @@ _KINEMATIC_BODY = 2
 
 @wp.func
 def _gear(c: _EqRow, dif: wp.float32) -> wp.float32:
-    # a port of realm.sim.newton_math.equality_gear
+    # a port of realm.sim.newton.math.equality_gear
     return c[1] + dif * (2.0 * c[2] + dif * (3.0 * c[3] + dif * 4.0 * c[4]))
 
 
@@ -254,7 +254,7 @@ def limit_joint_velocities(solver) -> None:
 
 def install_newton_velocity_limits() -> None:
     """Wrap ``SolverMuJoCo._mujoco_warp_step`` once per process (MuJoCo-Warp path only); the ``__init__`` wrapper
-    also checks the dense-Jacobian DOF limit (realm/sim/newton_dense_limit.py)."""
+    also checks the dense-Jacobian DOF limit (realm/sim/newton/dense_limit.py)."""
     original = SolverMuJoCo._mujoco_warp_step
     if getattr(original, "_realm_velocity_limit", False):
         return
@@ -279,7 +279,7 @@ def install_newton_velocity_limits() -> None:
 
     @functools.wraps(init)        # Isaac Lab reads the solver cfg fields from this signature
     def __init__(self, *args, **kwargs):
-        # The dense-Jacobian DOF limit first: a named refusal instead of put_model's (realm/sim/newton_dense_limit.py).
+        # The dense-Jacobian DOF limit first: a named refusal instead of put_model's (realm/sim/newton/dense_limit.py).
         require_dense_nv(args[0] if args else kwargs["model"], kwargs.get("jacobian"))
         self._realm_jacobian = kwargs.get("jacobian")
         init(self, *args, **kwargs)

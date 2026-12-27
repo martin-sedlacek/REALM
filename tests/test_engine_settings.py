@@ -63,9 +63,9 @@ def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monk
     with pytest.raises(ValueError):
         presets.set_newton_contact_gap()
     sim = Path(presets.__file__).parent
-    assert "set_newton_contact_gap()" in (sim / "newton_setup.py").read_text()
+    assert "set_newton_contact_gap()" in (sim / "newton" / "setup.py").read_text()
     # The one builder writes it after sim.reset(), through the Newton preset's hooks.
-    from realm.sim import newton_setup
+    from realm.sim.newton import setup as newton_setup
 
     assert presets.PRESETS["newton"].reset_hooks.after is newton_setup.after_reset
     assert "hooks.after(" in (sim / "scene_builder.py").read_text()

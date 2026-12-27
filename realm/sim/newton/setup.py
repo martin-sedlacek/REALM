@@ -1,7 +1,7 @@
 """Newton (MuJoCo-Warp) model setup around ``sim.reset()``: one sequence for both builders."""
 from __future__ import annotations
 
-from realm.sim import newton_access
+from realm.sim.newton import access as newton_access
 from dataclasses import dataclass
 from typing import Callable
 
@@ -9,9 +9,9 @@ import numpy as np
 
 from realm.config.engine import NEWTON_EQ_SOLREF, EngineSettings
 from realm.sim import solvers
-from realm.sim.newton_dense_limit import set_cell
-from realm.sim.newton_pad_friction import set_pad_links
-from realm.sim.newton_cfg import (NEWTON_GEOM_SOLIMP, set_mjwarp_model_rows, set_newton_contact_gap,
+from realm.sim.newton.dense_limit import set_cell
+from realm.sim.newton.pad_friction import set_pad_links
+from realm.sim.newton.cfg import (NEWTON_GEOM_SOLIMP, set_mjwarp_model_rows, set_newton_contact_gap,
                                   tune_newton_contacts)
 
 #: Contact time constant (s) of every geom on Newton (softer pads squeeze held objects out); needs >= 2 solver steps.

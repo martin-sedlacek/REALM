@@ -7,7 +7,7 @@ import importlib
 from isaaclab.cloner import path as clone_path
 
 from realm.config.engine import EngineSettings, settings_or_env
-from realm.sim.newton_world_shapes import uniform_variant_shapes
+from realm.sim.newton.world_shapes import uniform_variant_shapes
 
 
 def variant_groups(plan, source_builders: dict) -> list:
@@ -39,7 +39,7 @@ def newton_uniform_worlds(settings: EngineSettings | None = None):
         for group in variant_groups(plan, source_builders):
             structure = {src: (source_builders[src].body_count, source_builders[src].joint_count) for src in group}
             if len(set(structure.values())) > 1:   # not paddable here; Newton refuses the wave (newton_world_error)
-                print(f"[realm.sim.newton_worlds] variants differ in (bodies, joints): {structure}", flush=True)
+                print(f"[realm.sim.newton.worlds] variants differ in (bodies, joints): {structure}", flush=True)
                 continue
             before = {src: source_builders[src].shape_count for src in group}
             remaps = uniform_variant_shapes({src: source_builders[src] for src in group})
@@ -49,7 +49,7 @@ def newton_uniform_worlds(settings: EngineSettings | None = None):
                     sites[key] = {label: [int(old_to_new[i]) for i in idx] for label, idx in sites[key].items()}
             if remaps:
                 after = source_builders[group[0]].shape_count
-                print(f"[realm.sim.newton_worlds] {len(group)} variants of {group[0].rsplit('/', 2)[-2]}: "
+                print(f"[realm.sim.newton.worlds] {len(group)} variants of {group[0].rsplit('/', 2)[-2]}: "
                       f"shapes {sorted(set(before.values()))} -> {after} each", flush=True)
         return mapping(builder, plan, positions, quaternions, source_builders, **kwargs)
 

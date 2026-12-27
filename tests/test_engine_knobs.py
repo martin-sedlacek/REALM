@@ -21,7 +21,8 @@ from realm.config.engine import (
     EngineSettings,
     parse_overrides,
 )
-from realm.sim import newton_cfg, presets, render_cfg
+from realm.sim import presets, render_cfg
+from realm.sim.newton import cfg as newton_cfg
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,7 +64,7 @@ def test_unset_environment_is_the_defaults():
 
 
 def test_defaults_are_the_documented_constants():
-    from realm.sim import newton_pad_friction
+    from realm.sim.newton import pad_friction as newton_pad_friction
 
     s = EngineSettings()
     assert s.newton_collide_hz == newton_cfg.NEWTON_COLLIDE_HZ == 240
@@ -126,7 +127,7 @@ def test_parse_overrides():
 def test_engine_modules_read_no_environment_themselves():
     """Every engine knob of these modules goes through EngineSettings (the grippers' module:
     tests/test_engine_knobs_grippers.py)."""
-    files = ["realm/sim/presets.py", "realm/sim/newton_cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
+    files = ["realm/sim/presets.py", "realm/sim/newton/cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
              "realm/sim/articulation_usd.py", "realm/sim/physx_worlds.py", "realm/robots/manipulator.py",
              *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "realm/sim").glob("newton_*.py"))]
     for path in files:
@@ -270,7 +271,7 @@ def test_launcher_records_the_engine_settings(monkeypatch, capsys):
 # Newton pads and worlds: the decisions on plain arrays
 # ------------------------------------------------------------------------------------------------
 def test_pad_rows_raise_only_the_pads():
-    from realm.sim import newton_pad_friction as pads
+    from realm.sim.newton import pad_friction as pads
 
     condim, torsion, rolling = np.array([3, 4, 3, 6]), np.full(4, 0.001, np.float32), np.array([0, 0, 0.01, 0], np.float32)
     c, t, r = pads.pad_rows(condim, torsion, rolling, [1, 2, 3])
@@ -281,14 +282,14 @@ def test_pad_rows_raise_only_the_pads():
 
 
 def test_pad_geoms_across_worlds():
-    from realm.sim.newton_pad_friction import pad_geoms
+    from realm.sim.newton.pad_friction import pad_geoms
 
     assert pad_geoms(np.array([[-1, 5, 0, 1], [-1, 5, 9, 7]]), [0, 7]) == [2, 3]
     assert pad_geoms(np.array([[-1, 5]]), [0]) == []
 
 
 def test_variant_plan():
-    from realm.sim.newton_world_layout import variant_plan
+    from realm.sim.newton.world_layout import variant_plan
 
     a, b = ("mesh", True, False), ("box", True, False)
     plan = variant_plan({"v0": [a, a, b], "v1": [b, a], "v2": [a, a, b]})

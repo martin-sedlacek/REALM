@@ -11,11 +11,11 @@ from realm.config.engine import EngineSettings, settings_or_env
 from realm.config.shared import CONTROL_HZ
 from realm.robots import registry
 from realm.sim import solvers
-from realm.sim.newton_setup import reset_hooks
+from realm.sim.newton.setup import reset_hooks
 
 # Re-exported: callers and tests import the Newton and renderer builders from here (``presets.newton_mjwarp_cfg``
 # is looked up here by build_physics_cfg, so a test may replace it on this module).
-from realm.sim.newton_cfg import (  # noqa: F401
+from realm.sim.newton.cfg import (  # noqa: F401
     DROID_TRIANGLE_PAIRS_PER_WORLD,
     MJWARP_NCONMAX,
     MJWARP_NJMAX,
@@ -94,7 +94,7 @@ class SimPreset:
 
     @property
     def reset_hooks(self):
-        "What this preset's physics needs around ``sim.reset()`` (:func:`realm.sim.newton_setup.reset_hooks`)."
+        "What this preset's physics needs around ``sim.reset()`` (:func:`realm.sim.newton.setup.reset_hooks`)."
         return reset_hooks(self.physics_family)
 
     @property

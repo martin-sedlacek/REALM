@@ -1,8 +1,8 @@
-"""realm.sim.newton_depth_cap: the cap constant, the REALM_NEWTON_DEPTH_CAP knob, the kernel's geometry and the
+"""realm.sim.newton.depth_cap: the cap constant, the REALM_NEWTON_DEPTH_CAP knob, the kernel's geometry and the
 once-per-process solver hook.
 
 Host without Warp (``make check``): the constant and the knob (warp-free in realm.config.engine) and the NumPy
-reference of the rule (realm.sim.newton_math.cap_contact_depth). With CPU Warp
+reference of the rule (realm.sim.newton.math.cap_contact_depth). With CPU Warp
 (``uv run --with warp-lang python -m pytest -q tests/test_newton_depth_cap.py``, or the container): the real
 module, the kernel launched on CPU against that reference, and the hook against a stand-in
 ``isaaclab_newton.physics.NewtonManager``. The in-graph callback on a live Newton scene stays GPU-only.
@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 from realm.config.engine import DEPTH_CAP, EngineSettings
-from realm.sim.newton_math import cap_contact_depth as reference, transform_point, transform_point_inverse
+from realm.sim.newton.math import cap_contact_depth as reference, transform_point, transform_point_inverse
 
 ENV = "REALM_NEWTON_DEPTH_CAP"
 
@@ -136,7 +136,7 @@ def test_kernel_matches_the_reference_on_cpu(manager):
 # ------------------------------------------------------------------------------------------------
 @pytest.fixture
 def manager(monkeypatch):
-    """(realm.sim.newton_depth_cap imported against a stand-in NewtonManager, the manager, its calls)."""
+    """(realm.sim.newton.depth_cap imported against a stand-in NewtonManager, the manager, its calls)."""
     pytest.importorskip("warp")
     calls = []
 
@@ -162,8 +162,8 @@ def manager(monkeypatch):
     package.physics = physics
     monkeypatch.setitem(sys.modules, "isaaclab_newton", package)
     monkeypatch.setitem(sys.modules, "isaaclab_newton.physics", physics)
-    monkeypatch.delitem(sys.modules, "realm.sim.newton_depth_cap", raising=False)
-    return importlib.import_module("realm.sim.newton_depth_cap"), NewtonManager, calls
+    monkeypatch.delitem(sys.modules, "realm.sim.newton.depth_cap", raising=False)
+    return importlib.import_module("realm.sim.newton.depth_cap"), NewtonManager, calls
 
 
 def test_hook_installs_once_and_registers_one_callback_per_scene(manager, monkeypatch):

@@ -258,7 +258,7 @@ class _SceneCfg:
 
 def _droid_stand_ins(monkeypatch, journal):
     "``realm.sim.scene_builder`` imported over the stand-ins, its simulator-facing names recording into ``journal``."
-    import realm.sim.newton_setup as newton_setup
+    import realm.sim.newton.setup as newton_setup
     import realm.sim.scene_builder as sb
 
     def contacts(layout, definition, main_names, target_name, *factories, link_path=None):

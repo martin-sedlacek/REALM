@@ -29,7 +29,7 @@ def _stage():
 
 def test_limit_solref_on_limited_joints_only(monkeypatch):
     from realm.sim.articulation_usd import newton_limit_solref
-    from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, NEWTON_LIMIT_SOLREF
+    from realm.sim.newton.cfg import NEWTON_LIMIT_SOLIMP, NEWTON_LIMIT_SOLREF
 
     monkeypatch.delenv("REALM_NEWTON_LIMIT_SOLREF", raising=False)
     stage, root = _stage()

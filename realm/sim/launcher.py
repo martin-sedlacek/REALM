@@ -115,13 +115,13 @@ def prepare_renderer(renderer: str, cameras: bool) -> None:
 def install_newton_patches() -> None:
     """REALM's Newton runtime patches (depenetration bound, joint velocity caps, pad contacts), installed by
     :func:`launch` once the app is up; order pinned by tests/test_step_order.py."""
-    from realm.sim.newton_depth_cap import install_newton_depth_cap
-    from realm.sim.newton_pad_friction import install_newton_pad_friction
-    from realm.sim.newton_velocity_limit import install_newton_velocity_limits
+    from realm.sim.newton.depth_cap import install_newton_depth_cap
+    from realm.sim.newton.pad_friction import install_newton_pad_friction
+    from realm.sim.newton.velocity_limit import install_newton_velocity_limits
 
-    from realm.sim.newton_compat import install_newton_compat
+    from realm.sim.newton.compat import install_newton_compat
 
-    install_newton_compat()   # Isaac Lab 3.0.0's Newton names on a newer Newton (realm.sim.newton_compat); missing-only
+    install_newton_compat()   # Isaac Lab 3.0.0's Newton names on a newer Newton (realm.sim.newton.compat); missing-only
     install_newton_depth_cap()
     install_newton_velocity_limits()
     install_newton_pad_friction()

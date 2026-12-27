@@ -7,7 +7,7 @@ import math
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 from realm.config.engine import EngineSettings, settings_or_env
-from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, newton_limit_solref_values
+from realm.sim.newton.cfg import NEWTON_LIMIT_SOLIMP, newton_limit_solref_values
 
 #: PreviewSurface finish of the flange coupler (colour and opacity come from the robot definition).
 COUPLER_ROUGHNESS = COUPLER_METALLIC = 0.5

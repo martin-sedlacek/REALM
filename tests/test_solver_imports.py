@@ -21,7 +21,7 @@ from realm.sim import solvers
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The modules that reach a solver's hooks (the env, the scene builder, the Newton setup).
-IMPORTERS = ("realm.environments.env", "realm.sim.scene_builder", "realm.sim.newton_setup")
+IMPORTERS = ("realm.environments.env", "realm.sim.scene_builder", "realm.sim.newton.setup")
 #: Every module a solver preset names: none is loaded unless that solver runs.
 SOLVER_MODULES = frozenset(module for entry in registry.solver_presets().values()
                            for module in (entry["solver"], entry["settings"], entry["builder"]))

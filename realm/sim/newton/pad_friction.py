@@ -1,7 +1,7 @@
 """Gripper pads as contact patches on Newton: condim 6 (torsional and rolling friction) on the finger colliders."""
 from __future__ import annotations
 
-from realm.sim import newton_access
+from realm.sim.newton import access as newton_access
 import functools
 
 import numpy as np

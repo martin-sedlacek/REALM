@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import warp as wp
 
-from realm.sim.newton_math import monitor_report
+from realm.sim.newton.math import monitor_report
 
 #: Fall below the spawn height (m) after which an object is off its support and its speed no peak.
 FALL_DEPTH_M = wp.constant(0.10)
@@ -104,7 +104,7 @@ class NewtonMonitor:
         solver.step = step
 
     def result(self):
-        "The verdict (``realm.sim.newton_math.monitor_report``) from the read-back counters."
+        "The verdict (``realm.sim.newton.math.monitor_report``) from the read-back counters."
         return monitor_report(self.ticks.numpy()[0], self.labels, self.peaks.numpy(), self.invalid.numpy(),
                               self.spawn_depth.numpy(), self.spawn_partner.numpy(), self.velocity_clamps.numpy(),
                               self.model.joint_qd_start.numpy(), self.model.joint_label,

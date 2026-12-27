@@ -12,10 +12,10 @@ import pytest
 
 #: (module, function) of install_newton_patches, in call order.
 NEWTON_PATCHES = [
-    ("realm.sim.newton_compat", "install_newton_compat"),
-    ("realm.sim.newton_depth_cap", "install_newton_depth_cap"),
-    ("realm.sim.newton_velocity_limit", "install_newton_velocity_limits"),
-    ("realm.sim.newton_pad_friction", "install_newton_pad_friction"),
+    ("realm.sim.newton.compat", "install_newton_compat"),
+    ("realm.sim.newton.depth_cap", "install_newton_depth_cap"),
+    ("realm.sim.newton.velocity_limit", "install_newton_velocity_limits"),
+    ("realm.sim.newton.pad_friction", "install_newton_pad_friction"),
 ]
 
 

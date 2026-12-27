@@ -1,4 +1,4 @@
-"""realm.sim.newton_math: NumPy references of the Newton patches' kernels and their host-side decisions.
+"""realm.sim.newton.math: NumPy references of the Newton patches' kernels and their host-side decisions.
 
 Host (``make check``): each reference / decision on hand-made inputs. With CPU Warp (+ Newton, + mujoco_warp for the
 velocity limit), the Warp ports are launched on the same inputs and compared:
@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from realm.sim import newton_math as nm
+from realm.sim.newton import math as nm
 
 
 def test_transforms_round_trip():
@@ -65,7 +65,7 @@ def test_velocity_kernel_is_the_reference():
     try:
         from mujoco_warp._src.types import EqType
 
-        from realm.sim import newton_velocity_limit as vl
+        from realm.sim.newton import velocity_limit as vl
     except ImportError:
         pytest.skip("mujoco_warp not importable")
     vec11 = wp.types.vector(length=11, dtype=wp.float32)

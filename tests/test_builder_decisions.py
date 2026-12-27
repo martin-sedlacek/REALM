@@ -99,7 +99,7 @@ def test_world_strategy_per_engine(monkeypatch):
     monkeypatch.setattr(sb, "build_layout", build)
     monkeypatch.setattr(sb, "merge_view_variants", lambda layout: merged)
     monkeypatch.setattr(sb, "multi_env_variants", lambda layout: [])
-    assert sb.world_strategy("hetero", "newton") == (merged, ("realm.sim.newton_worlds", "newton_uniform_worlds"))
+    assert sb.world_strategy("hetero", "newton") == (merged, ("realm.sim.newton.worlds", "newton_uniform_worlds"))
     assert built["hetero"] is False                       # Newton merges variants into slots, no per-env split
     merged.slots = {}
     assert sb.world_strategy("hetero", "newton") == (merged, None)
@@ -156,7 +156,7 @@ def test_shared_decisions_import_without_the_simulator():
     import subprocess
     import sys
 
-    code = ("import sys, realm.sim.step_rules, realm.sim.newton_setup, realm.sim.frames, realm.sim.object_rules,"
+    code = ("import sys, realm.sim.step_rules, realm.sim.newton.setup, realm.sim.frames, realm.sim.object_rules,"
             " realm.sim.scene_handles, realm.sim.scene_plan;"
             "bad = [m for m in ('torch', 'isaaclab', 'warp', 'pxr') if m in sys.modules]; assert not bad, bad")
     subprocess.run([sys.executable, "-c", code], check=True)

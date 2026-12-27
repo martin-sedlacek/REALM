@@ -47,7 +47,7 @@ NEWTON_COACD_SETTINGS = dict(mcts_nodes=20, mcts_iterations=5, mcts_max_depth=1,
 _PIECES: dict = {}
 
 #: Metres per mesh unit of the components the importer is decomposing now, by :func:`geometry_key` (set around each
-#: ``approximate_meshes`` call by :mod:`realm.sim.newton_coacd_import`; Newton passes the mesh in its own units).
+#: ``approximate_meshes`` call by :mod:`realm.sim.newton.coacd_import`; Newton passes the mesh in its own units).
 _SCALES: dict = {}
 
 
@@ -109,7 +109,7 @@ def cache_key(mesh, args, kwargs) -> str | None:
 
 
 def run_filtered(mesh, *args, **kwargs) -> list:
-    """``coacd.run_coacd`` as Newton's importer sees it under REALM (:mod:`realm.sim.newton_coacd_import`)."""
+    """``coacd.run_coacd`` as Newton's importer sees it under REALM (:mod:`realm.sim.newton.coacd_import`)."""
     if args:
         raise TypeError("Newton's importer passes CoACD settings as keywords only")
     key, compute = filtered_request(mesh, kwargs)

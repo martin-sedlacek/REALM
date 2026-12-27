@@ -1,4 +1,4 @@
-"""Newton setup around ``sim.reset()`` (realm.sim.newton_setup), both builders: the pure tuning decisions and the
+"""Newton setup around ``sim.reset()`` (realm.sim.newton.setup), both builders: the pure tuning decisions and the
 adapter's write order and ``newton:`` log lines, on stand-ins for the writers it calls and isaaclab_newton. The expected lines
 are the ones the builders printed before the two sequences became one (main 37c5209, checked old against new on the
 same stand-ins)."""
@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from realm.sim import newton_setup as ns
+from realm.sim.newton import setup as ns
 
 
 def test_timeconst_parses_the_off_spellings():
@@ -106,7 +106,7 @@ def test_colliders_authoring_their_contact_keep_it():
     "The engine's one contact skips exactly the geoms whose asset authors a mixing weight (mjc:solmix)."
     import numpy as np
 
-    from realm.sim.newton_cfg import asset_contact_rows
+    from realm.sim.newton.cfg import asset_contact_rows
 
     solmix = np.array([[1.0, 1000.0, 1.0, 1000.0]] * 2)
     assert asset_contact_rows(solmix).tolist() == [[False, True, False, True]] * 2
