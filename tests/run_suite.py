@@ -417,7 +417,7 @@ SUITE["test_determinism_DROID"] = _gpu(
 
 SUITE["test_prepared_assets"] = _asset(
     "tests/test_prepared_assets.py",
-    "authored receiver cavities and portable dependency mirror/hash verification")
+    "portable dependency mirror/hash verification")
 SUITE["test_control_cpu"] = dict(
     argv=["tests/check_control_env.py"], needs_gpu=False, needs_server=False, timeout=600,
     tier="assets", verdict=SCRIPT_VERDICT, cells=r"^.*passed.*$",

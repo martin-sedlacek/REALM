@@ -21,7 +21,7 @@ from realm.sim.colliders import apply_mass_rule
     ("kitchenware_spoon_b01", ("teaspoon", "teaspoon"), (1.0, 1.0, 1.0)),
     ("dishware_glass_wine_a01", ("wine glass", "wineglass"), (0.8, 0.8, 0.9)),
     ("food_beverage_can_b01", ("can", "can_of_soda"), (1.42, 1.42, 1.42)),
-    ("food_produce_banana_b01", ("banana", "banana"), (1.1, 0.9, 1.0)),
+    ("food_produce_banana_a01", ("banana", "banana"), (1.1, 0.9, 1.0)),
 ])
 def test_plan_mass_equals_spawn_mass(key, hints, scale):
     """The spawn step on the asset referenced into a stage at a spawn scale (as Isaac Lab spawns it) authors the

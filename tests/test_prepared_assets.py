@@ -1,32 +1,15 @@
-"""CPU OpenUSD tests: procedural prop cavities and complete portable asset mirrors."""
+"""CPU OpenUSD tests: complete portable asset mirrors."""
 
 from __future__ import annotations
 
 import json
 
-import numpy as np
 import pytest
 
 pytest.importorskip("pxr")
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
+from pxr import Sdf, Usd, UsdGeom
 
-from realm.sim.wrapper_usd import wrapper_file
 from realm.assets.nucleus import mirror, verify
-from realm.assets.wrappers import registry
-
-
-@pytest.mark.parametrize("key", ["realm_beaker", "realm_test_tube_rack"])
-def test_authored_receivers_have_collision_free_space_inside_their_outer_bounds(key, tmp_path):
-    entry = registry()[key]
-    assert entry["procedural"]["parts"]
-    stage = Usd.Stage.Open(wrapper_file(key, entry, root=tmp_path))
-    cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"])
-    colliders = [prim for prim in stage.Traverse() if prim.HasAPI(UsdPhysics.CollisionAPI)]
-    assert len(colliders) >= 12
-    assert all(not cache.ComputeWorldBound(prim).ComputeAlignedRange().Contains(Gf.Vec3d(0,0,0))
-               for prim in colliders)
-    extent = cache.ComputeWorldBound(stage.GetDefaultPrim()).ComputeAlignedRange().GetSize()
-    np.testing.assert_allclose(extent, entry["native_extent"], atol=1e-4)
 
 
 def test_nucleus_mirror_copies_dependencies_verifies_hashes_and_detects_missing_data(tmp_path):

@@ -16,7 +16,7 @@ from realm.common.paths import host_asset_root
 from realm.sim.colliders import precise_manipulated_colliders
 
 
-@pytest.mark.parametrize("key,decomposed", [("food_beverage_bottledWater_c01", False), ("food_produce_banana_b01", True)])
+@pytest.mark.parametrize("key,decomposed", [("food_beverage_bottledWater_c01", False), ("kitchenware_mug_c01", True)])
 def test_registry_assets(key, decomposed):
     root = Path(os.environ.get("REALM_ASSET_DIR", host_asset_root(os.environ) / "realm"))
     from realm.assets.wrappers import registry
