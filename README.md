@@ -48,6 +48,9 @@ excluded.</sub>
 >
 > > ⚠️ <sub>NVIDIA's assets are fetched under their terms as a third-party and can change. Please check and comply with each provider's licence.</sub>
 
+> [!TIP]
+> **New: Newton support.** Besides the default Isaac Sim PhysX + Kit RTX, REALM 1.5 runs on Newton (MuJoCo-Warp) with the OVRTX renderer; swap with one flag, `--sim_preset newton`. Report the two presets separately; see [CLI, engines, and presets](wiki/CLI-and-Engines.md) and the [Newton limitations](wiki/Release-Notes.md#known-limitations-on-newton--ovrtx).
+
 > [!WARNING]
 > Results are not 1:1 comparable with the paper, which uses an older version of the codebase; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
