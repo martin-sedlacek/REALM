@@ -81,50 +81,58 @@ uv run make check
 
 ## Tasks
 
+REALM currently only supports the set of 10 atomic tasks from DROID (see below). This pools together slightly modified variations of the original paper's two tasks sets REALM-base (8 pick-and-place tasks) and REALM-articulated (2 drawer tasks). Each tasks supports all viableeprturbations settings yielding 161 distinct settings.  
+
+Every task is scored with `task progression` based on sequence of stages to be performed in order, such as reach, grasp, lift, place, etc. (see [Task catalogue](wiki/Tasks.md)). The `binary success rate` is awarded when the last stage check is passed, regardless of task progressions.
+
+### DROID10
+
 ![The ten DROID tasks under Default](images/readme_tasks.jpg)
 
-The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)).
 
-| ID | Task | Skill | ID | Task | Skill |
-|---:|---|---|---:|---|---|
-| 0 | `put_green_block_into_bowl` | put | 5 | `pick_water_bottle` | pick |
-| 1 | `put_banana_into_box` | put | 6 | `stack_cubes` | stack |
-| 2 | `rotate_marker` | rotate | 7 | `push_switch` | push |
-| 3 | `rotate_mug` | rotate | 8 | `open_drawer` | open_drawer |
-| 4 | `pick_spoon` | pick | 9 | `close_drawer` | close_drawer |
+| ID | Instruction | Skill | Type | Distractors |
+|---:|---|---|---|:---:|
+| 0 | "put the green block in the bowl" | `put` | atomic | 5 |
+| 1 | "put the banana in the box" | `put` | atomic | 4 |
+| 2 | "rotate the marker" | `rotate` | atomic | 4 |
+| 3 | "rotate the mug" | `rotate` | atomic | 3 |
+| 4 | "pick up the spoon" | `pick` | atomic | 3 |
+| 5 | "pick up the water bottle" | `pick` | atomic | 3 |
+| 6 | "stack the green block on the yellow block" | `stack` | atomic | 2 |
+| 7 | "push the light switch" | `push` | atomic | 0 |
+| 8 | "open the top drawer" | `open_drawer` | atomic | 0 |
+| 9 | "close the top drawer" | `close_drawer` | atomic | 0 |
 
 ## Perturbations
 
 ![The 16 perturbations, one task each](images/readme_perturbations.jpg)
 
-One setting applies per cell. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
-cell's scenes are the same on every host and engine. Perturbations change the scene specification, never the
-simulator.
+Each perturbation randomizes one specific aspect of the task. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
+cell's scenes are the same on every host and engine. We categorize perturbations int 3 categories - visual, semantic, and beahvioral. The table below briefly summarizes what changes in each of the in respective order: 
 
 | Family | Settings | What changes |
 |---|---|---|
-| Default | `Default` | Nothing: the unperturbed scene and instruction |
-| Visual | `V-AUG`, `V-VIEW`, `V-SC`, `V-LIGHT`, `V-BG` | Image blur/sharpen and gain, a real DROID camera pose, swapped and added distractors, light intensity and colour temperature, one of four rooms |
-| Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | Only the instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge |
+| Default | `Default` | N/A |
+| Visual | `V-AUG`, `V-VIEW`, `V-SC`, `V-LIGHT`, `V-BG` | Visual aspects: Image blur/sharpen and gain, camera poses, distractor instances, light intensity and colour, the background scene. |
+| Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | The instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge |
 | Behavioural | `B-HOBJ` | The main object's mass and, if articulated, its joint dynamics |
 | Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor promoted to main object, a changed skill, a new object pose, anisotropic object scaling, an object of a category DROID never saw |
 
-Each of the 16 perturbations at step 0, on a different task each time (instructions the setting rewrites are quoted;
-compare with the `Default` frames above):
-
-
-
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
-tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Ranges, refused cells and sampling rules:
+tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
 [Perturbations](wiki/Perturbations.md).
 
 ## Documentation
 
-- [Installation](wiki/Installation.md), [Quickstart](wiki/Quick-Start.md), [Evaluating policies](wiki/Evaluating-Policies.md)
-- [Task catalogue](wiki/Tasks.md), [Perturbations](wiki/Perturbations.md)
-- [Known issues](wiki/Known-Issues.md), [Reproducibility](wiki/Reproducibility.md),
-  [Licensing](wiki/Licensing.md)
+- [Installation](wiki/Installation.md) — containers, assets, and offline/HPC setup
+- [Quickstart](wiki/Quick-Start.md) — first rollout and results viewer
+- [Evaluating policies](wiki/Evaluating-Policies.md) — CLI flags, policy clients, control modes, and metrics
+- [Robots](wiki/Robots.md) — DROID arm, joint/EE control, dynamics sys-id, and cameras
+- [Task catalogue](wiki/Tasks.md) — all ten tasks and stage-ladder scoring
+- [Perturbations](wiki/Perturbations.md) — the 16 perturbation settings, ranges, and sampling rules
+- [Known issues](wiki/Known-Issues.md) — limitations (including Newton gaps) and troubleshooting
+- [Reproducibility](wiki/Reproducibility.md) — seeding, determinism, and v0.1 paper comparison
+- [Licensing](wiki/Licensing.md) — component licences, attributions, and third-party terms
 
 ## Licensing and acknowledgments
 
