@@ -1,0 +1,115 @@
+"""Host-safe tests for the UR5e + Robotiq 2F-85 robot definition, planning, and 6-DoF joint control."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from realm.environments.availability import require_droid_plan_execution
+from realm.environments.planner import PlanRequest, build_plan
+from realm.robots.definition import load_definition, load_robot_settings
+from realm.robots.droid_franka import DroidFranka
+from realm.robots.robot_cfg import actuator_kwargs, initial_joint_pos, physics_actuators
+from realm.run.eval import SUPPORTED_TASKS
+
+
+def test_ur5_definition_and_settings_load_cleanly():
+    settings = load_robot_settings("UR5")
+    defn = load_definition(settings.definition)
+
+    assert settings.name == "UR5"
+    assert settings.control == "joint"
+    assert defn.name == "UR5"
+    assert defn.num_arm_joints == 6
+    assert defn.ee_link == "wrist_3_link"
+    assert Path(defn.expanded_usd_path()).is_file()
+
+    acts = physics_actuators(defn, "physx", settings.actuator_overrides)
+    assert actuator_kwargs(acts["ur5_shoulder"])["stiffness"] == 300.0
+    assert actuator_kwargs(acts["ur5_wrist"])["joint_effort_limit"] == 28.0
+    init_q = initial_joint_pos(defn, None)
+    assert len(defn.arm_joints) == 6
+    assert all(j in init_q for j in defn.arm_joints)
+    assert init_q[defn.gripper_joint] == defn.gripper_open
+
+
+def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
+    for task_id in range(8):
+        plan = build_plan(PlanRequest(
+            task_cfg_path=f"REALM_DROID10_TWIN/{SUPPORTED_TASKS[task_id]}/default.yaml",
+            perturbation="Default",
+            robot="UR5",
+            num_envs=1,
+            rng=np.random.default_rng(1234),
+        ))
+        spec = plan.env_specs[0]
+        assert spec.robot.definition == "ur5"
+        assert len(spec.robot.reset_joint_pos) == 6
+        require_droid_plan_execution(plan)
+
+    drawer_plan = build_plan(PlanRequest(
+        task_cfg_path="REALM_DROID10_TWIN/open_drawer/default.yaml",
+        perturbation="Default",
+        robot="UR5",
+        num_envs=1,
+        rng=np.random.default_rng(1234),
+    ))
+    with pytest.raises(NotImplementedError, match="open_drawer"):
+        require_droid_plan_execution(drawer_plan)
+
+
+def test_ur5_six_dof_implicit_pd_drive():
+    defn = load_definition("ur5")
+    recorded = {}
+
+    class _FakeRobot:
+        def set_joint_position_target_index(self, *, target, joint_ids=None):
+            recorded["target"] = target
+            recorded["joint_ids"] = joint_ids
+
+    class _FakeTorch:
+        float32 = np.float32
+
+        @staticmethod
+        def as_tensor(x, dtype=None, device=None):
+            return np.asarray(x, dtype=dtype)
+
+        @staticmethod
+        def tensor(x, dtype=None, device=None):
+            return np.asarray(x, dtype=dtype)
+
+    handles = SimpleNamespace(
+        definition=defn,
+        robot=_FakeRobot(),
+        arm_joint_ids=list(range(6)),
+        gripper_joint_id=6,
+        ee_body_id=7,
+        dt=1.0 / 120.0,
+        decimation=8,
+        device="cpu",
+        preset=SimpleNamespace(slews_targets=False),
+    )
+    robot_spec = SimpleNamespace(control="joint", ee_height_offset=0.0)
+    drive = DroidFranka(handles, robot_spec, num_envs=2, timings=None, torch=_FakeTorch)
+    assert drive.action_dim == 7
+    assert drive._controller is None
+
+    actions = np.zeros((2, 7), dtype=np.float32)
+    actions[:, :6] = 0.25
+    actions[:, 6] = -1.0  # closed
+    targets = drive.action_targets(actions)
+    assert targets[0].shape == (2, 6)
+    assert np.allclose(targets[1], [[0.05], [0.05]])
+
+    drive.command(targets)
+    drive.substep_control(0)
+    assert recorded["joint_ids"] == list(range(6))
+    assert np.allclose(recorded["target"], 0.25)
+    drive.close()
+
+    with pytest.raises(NotImplementedError, match="joint only"):
+        DroidFranka(handles, SimpleNamespace(control="ee_absolute", ee_height_offset=0.0),
+                    num_envs=1, timings=None, torch=_FakeTorch)

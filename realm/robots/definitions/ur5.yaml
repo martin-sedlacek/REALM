@@ -1,0 +1,120 @@
+# RobotDefinition for UR5e + Robotiq 2F-85 (`realm/robots/ur5/ur5e_robotiq.usd`).
+#
+# Ported from the REALM 1.x UR5e + Robotiq asset (`main:realm/robots/ur5/ur5e_robotiq.usd` and
+# `main:realm/config/robots/UR5.yaml`). Uses implicit joint-position PD control (`--control joint`,
+# 7-D action: 6 arm joints [rad] + gripper {+1 open, -1 closed}).
+#
+# NOTE (container verification): `ur5e_robotiq.usd` references Isaac Sim 4.1 S3 sub-part USDs
+# (`http:/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.1/...`). Verify
+# asset loading inside the Isaac Sim 6.2 container with `test_env_smoke.py --robot UR5` and
+# repoint/bundle those references if offline or on Isaac Sim 6.2 Nucleus.
+
+name: UR5
+usd_path: "${REALM_REPO}/realm/robots/ur5/ur5e_robotiq.usd"
+variants: {}
+variants_by_physics: {}
+
+base_height: 0.863891
+support:
+  package: desk_a01
+  hull_tolerance_m: 0.0005
+  max_hull_vertices: 64
+  max_hull_faces: 64
+  max_hull_extent_ratio: 50
+  decomposition: {threshold: 0.05, mcts_nodes: 20, mcts_iterations: 5, mcts_max_depth: 1, merge: true, seed: 0,
+                  max_pieces: 32}
+column: {size: [0.15, 0.15], rgba: [0.35, 0.35, 0.38, 1.0]}
+
+base_link: base_link
+arm_joints:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+ee_link: wrist_3_link
+finger_links: [gripper_link_left_inner_finger, gripper_link_right_inner_finger]
+
+# Prismatic finger joints (0.0 m open, 0.05 m closed) in ur5e_robotiq.usd.
+gripper_joint: left_inner_finger_prismatic_joint
+gripper_open: 0.0
+gripper_closed: 0.05
+gripper_passive_joints:
+  - right_inner_finger_prismatic_joint
+  - left_inner_finger_joint
+  - right_inner_finger_joint
+  - left_inner_knuckle_joint
+  - right_inner_knuckle_joint
+  - left_inner_finger_knuckle_joint
+  - right_inner_finger_knuckle_joint
+
+# Table-top ready pose (elbow up, wrist facing down toward the workspace).
+reset_joint_pos: [0.0, -1.5707963267948966, 1.5707963267948966, -1.5707963267948966, -1.5707963267948966, 0.0]
+
+wrist_camera:
+  mount_link: wrist_3_link
+  offset_pos: [0.0, -0.06, 0.04]
+  offset_rot: [0.0, 0.0, 0.0, 1.0]
+  width: 1280
+  height: 720
+  focal_length: 2.8
+  horizontal_aperture: 5.376
+  clipping_range: [0.02, 20.0]
+
+self_contact_unit:
+  - wrist_3_link
+  - tool0
+  - gripper_link_coupling
+  - gripper_link_base
+  - gripper_link_left_outer_knuckle
+  - gripper_link_left_outer_finger
+  - gripper_link_left_inner_finger
+  - gripper_link_left_inner_knuckle
+  - gripper_link_right_outer_knuckle
+  - gripper_link_right_outer_finger
+  - gripper_link_right_inner_finger
+  - gripper_link_right_inner_knuckle
+
+self_collisions: true
+disable_gravity: true
+
+# Implicit PD gains and passive dynamics from REALM 1.x UR5.yaml (kp=300, effort 150/28 N m).
+actuators:
+  ur5_shoulder:
+    joints: ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint"]
+    stiffness: 300.0
+    damping: 30.0
+    effort_limit: 150.0
+    velocity_limit: 3.14159
+    armature: {shoulder_pan_joint: 0.24911348, shoulder_lift_joint: 0.4372361, elbow_joint: 0.31639045}
+    friction: {shoulder_pan_joint: 0.11384403, shoulder_lift_joint: 0.09991353, elbow_joint: 0.25778541}
+  ur5_wrist:
+    joints: ["wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
+    stiffness: 300.0
+    damping: 30.0
+    effort_limit: 28.0
+    velocity_limit: 3.14159
+    armature: {wrist_1_joint: 0.314077, wrist_2_joint: 0.27217656, wrist_3_joint: 0.13080035}
+    friction: {wrist_1_joint: 0.10271196, wrist_2_joint: 0.19960002, wrist_3_joint: 0.12415259}
+  gripper_drive:
+    joints: [".*_inner_finger_prismatic_joint"]
+    stiffness: 17.0
+    damping: 0.02
+    effort_limit: 4.0
+    velocity_limit: 0.1
+  gripper_finger:
+    joints: [".*_inner_finger_joint"]
+    stiffness: 0.2
+    damping: 0.001
+    effort_limit: 50.0
+    velocity_limit: 10.0
+  gripper_passive:
+    joints: [".*_inner_knuckle_joint", ".*_inner_finger_knuckle_joint"]
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 1.0
+    velocity_limit: 10.0
+
+notes:
+  - "Ported from main:realm/robots/ur5/ur5e_robotiq.usd and main:realm/config/robots/UR5.yaml."

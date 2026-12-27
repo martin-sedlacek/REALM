@@ -167,6 +167,8 @@ def planner_robot_settings(robot: str = "DROID", config_root=None) -> dict:
     settings["control"] = robot_settings.control
     settings["ee_height_offset"] = robot_settings.ee_height_offset
     settings["actuator_overrides"] = dict(robot_settings.actuator_overrides)
+    settings["num_arm_joints"] = definition.num_arm_joints
+    settings["reset_joint_pos"] = list(definition.reset_joint_pos)
     settings["source"] = robot_settings.source_path or "resolve_robot"
     return settings
 
@@ -256,10 +258,17 @@ def build_robot_spec(stage_cfg: dict, task_cfg: dict, robot_settings: dict,
     """`control` None -> the robot settings file's mode (`realm/config/robots/<name>.yaml`), else joint."""
     r = stage_cfg["robot"]
     control = control or robot_settings.get("control") or "joint"
-    reset = task_cfg.get("reset_joint_pos")
-    reset = list(reset) if reset is not None else [float(v) for v in DEFAULT_RESET_JOINTPOS]
-    if len(reset) != ARM_JOINTS:
-        raise ValueError(f"reset_joint_pos must have {ARM_JOINTS} entries, got {len(reset)}")
+    expected_joints = int(robot_settings.get("num_arm_joints", ARM_JOINTS))
+    default_reset = robot_settings.get("reset_joint_pos") or DEFAULT_RESET_JOINTPOS
+    task_reset = task_cfg.get("reset_joint_pos")
+    if task_reset is not None and len(task_reset) == expected_joints:
+        reset = [float(v) for v in task_reset]
+    elif task_reset is not None and expected_joints == ARM_JOINTS:
+        raise ValueError(f"reset_joint_pos must have {expected_joints} entries, got {len(task_reset)}")
+    else:
+        reset = [float(v) for v in default_reset]
+    if len(reset) != expected_joints:
+        raise ValueError(f"reset_joint_pos must have {expected_joints} entries, got {len(reset)}")
     return RobotSpec(
         definition=robot_settings["definition"],
         position=list(r.get("position", [0.0, 0.0, 0.0])),
