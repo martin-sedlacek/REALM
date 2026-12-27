@@ -37,6 +37,22 @@ def test_ur5_definition_and_settings_load_cleanly():
     assert init_q[defn.gripper_joint] == defn.gripper_open
 
 
+def test_ur5_sysid_settings_load_and_override_actuators():
+    settings = load_robot_settings("UR5_sysid")
+    defn = load_definition(settings.definition)
+
+    assert settings.name == "UR5_sysid"
+    assert settings.definition == "ur5"
+    assert settings.control == "joint"
+    acts = physics_actuators(defn, "physx", settings.actuator_overrides)
+    shoulder = actuator_kwargs(acts["ur5_shoulder"])
+    wrist = actuator_kwargs(acts["ur5_wrist"])
+    assert shoulder["armature"]["elbow_joint"] == pytest.approx(0.538717)
+    assert shoulder["viscous_friction"]["elbow_joint"] == pytest.approx(2.934992)
+    assert wrist["armature"]["wrist_1_joint"] == pytest.approx(0.120022)
+    assert wrist["viscous_friction"]["wrist_3_joint"] == pytest.approx(0.310902)
+
+
 def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
     for task_id in range(8):
         plan = build_plan(PlanRequest(

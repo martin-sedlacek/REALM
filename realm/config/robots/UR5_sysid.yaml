@@ -1,0 +1,25 @@
+# Fitted UR5e arm dynamics (arm12, loss=1.8211 on Arururu12/UR5e_Gello_Cube_bin_v5).
+name: UR5_sysid
+definition: ur5
+control: joint
+actuator_overrides:
+  ur5_shoulder:
+    armature:
+      shoulder_pan_joint: 0.012191
+      shoulder_lift_joint: 0.01012
+      elbow_joint: 0.538717
+    viscous_friction:
+      shoulder_pan_joint: 0.043714
+      shoulder_lift_joint: 0.00243
+      elbow_joint: 2.934992
+  ur5_wrist:
+    armature:
+      wrist_1_joint: 0.120022
+      wrist_2_joint: 0.09218
+      wrist_3_joint: 0.102633
+    viscous_friction:
+      wrist_1_joint: 0.00255
+      wrist_2_joint: 0.589491
+      wrist_3_joint: 0.310902
+wrist_camera: true
+ee_height_offset: 0.0

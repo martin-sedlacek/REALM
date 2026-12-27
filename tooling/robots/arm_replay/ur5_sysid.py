@@ -196,15 +196,14 @@ def export_episodes(out_dir: Path, repo: str = DEFAULT_REPO, count: int = 24, he
 
 def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "physx",
           device: str = "cuda:0") -> None:
-    """Container GPU worker: step ``popsize x n_train`` UR5 envs per CMA-ES generation."""
+    """Container GPU worker: step ``popsize x n_train`` bare UR5e envs per CMA-ES generation."""
     import torch
 
     from realm.environments.planner import PlanRequest, build_plan
-    from realm.run.run_config import CameraSetup
+    from realm.robots.definition import load_definition
     from realm.sim.arrays import N
     from realm.sim.launcher import launch
     from realm.sim.presets import resolve_preset
-    from realm.sim.scene_builder import build_scene, close_scene
 
     work_dir, episodes_dir = Path(work_dir), Path(episodes_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -221,18 +220,35 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
     plan = build_plan(PlanRequest(
         task_cfg_path="REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml",
         perturbation="Default",
-        num_envs=total_envs,
+        num_envs=1,
         rng=np.random.default_rng(1234),
         robot="UR5",
     ))
+    defn = load_definition("ur5")
+    robot_spec = plan.env_specs[0].robot
 
-    with launch(preset, argparse.Namespace(viz="none", device=device, seed=1234)):
-        h = build_scene(plan, preset, CameraSetup(render=False, record=False), device=device)
-        robot = h.robot
-        arm_ids = h.arm_joint_ids
+    with launch(preset, argparse.Namespace(viz="none", device=device, seed=1234), cameras=False):
+        from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+        from isaaclab.utils import configclass
+
+        from realm.robots.robot_cfg import build_articulation_cfg
+        from realm.sim.launcher import make_simulation_context
+        from realm.sim.scene_builder import close_scene
+
+        sim = make_simulation_context(preset, num_envs=total_envs)
+
+        @configclass
+        class _UR5SceneCfg(InteractiveSceneCfg):
+            robot = build_articulation_cfg(defn, robot_spec, preset, prim_path="{ENV_REGEX_NS}/Robot")
+
+        scene = InteractiveScene(_UR5SceneCfg(num_envs=total_envs, env_spacing=2.5, replicate_physics=True))
+        sim.reset()
+        robot = scene["robot"]
+        arm_ids = [robot.joint_names.index(j) for j in defn.arm_joints]
         built_friction = torch.as_tensor(N(robot.data.joint_friction_coeff)[:, arm_ids],
                                          dtype=torch.float32, device=device)
         base_q0 = torch.as_tensor(N(robot.data.default_joint_pos), dtype=torch.float32, device=device)
+        print(f"[ur5_sysid] ready: {total_envs} envs, horizon={horizon}, substeps={substeps}", flush=True)
         gen = 0
         try:
             while True:
@@ -266,7 +282,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                         q0[c_idx * n_eps + e_idx, arm_ids] = torch.as_tensor(
                             ep["obs_q"][0], dtype=torch.float32, device=device)
                 robot.write_joint_state_to_sim(q0, v0)
-                h.sim.forward()
+                sim.forward()
 
                 traj = np.zeros((popsize, n_eps, horizon, N_JOINTS), dtype=np.float32)
                 for t in range(horizon):
@@ -278,9 +294,9 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                     robot.set_joint_position_target_index(
                         target=torch.as_tensor(cmd, dtype=torch.float32, device=device), joint_ids=arm_ids)
                     for _ in range(substeps):
-                        h.scene.write_data_to_sim()
-                        h.sim.step(render=False)
-                        h.scene.update(preset.physics_dt)
+                        scene.write_data_to_sim()
+                        sim.step(render=False)
+                        scene.update(preset.physics_dt)
                     q_now = N(robot.data.joint_pos)[:, arm_ids]
                     traj[:, :, t, :] = q_now.reshape(popsize, n_eps, N_JOINTS)
 
@@ -289,7 +305,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                 out_tmp.replace(work_dir / f"res_{gen}.npz")
                 gen += 1
         finally:
-            close_scene(h.sim)
+            close_scene(sim)
 
 
 def fit(work_dir: Path, episodes_dir: Path, stage: str = "arm12", generations: int = 50,
