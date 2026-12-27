@@ -17,11 +17,6 @@ REALM is a simulation benchmark for generalization in robotic manipulation. We t
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
 Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
-  > [!WARNING]
-  > Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
-
-  > [!WARNING]
-  > Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
 ## News
 
@@ -49,9 +44,19 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
 ## Getting Started
 
+  > [!WARNING]
+  > Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
+
+  > [!WARNING]
+  > Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
+
+> [!TIP]
+> For installation in offline settings (e.g., some HPC clusters), please see
+> [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
+
 ### Installation
 
-Requires a Linux host with an NVIDIA GPU, Docker (or Apptainer), and uv (used by `setup.sh --assets` to download and prepare assets on the host). If all these are present, you can run:
+Requires a Linux host with an NVIDIA GPU, Docker (or Apptainer), and uv (used by `setup.sh --assets` to download and prepare assets on the host). See [Installation](wiki/Installation.md) for full details. If all these requiremnets are present, you can run:
 
 ```sh
 ./setup.sh --docker                    # or: ./setup.sh --apptainer
@@ -62,11 +67,7 @@ source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
-See [Installation](wiki/Installation.md) for full details and [Quickstart](wiki/Quick-Start.md) for next steps toward evluating a policy in REALM.
-
-> [!TIP]
-> For installation in offline settings (e.g., some HPC clusters), please see
-> [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
+ Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evluating a policy in REALM.
 
 ### Host Tools (optional)
 
