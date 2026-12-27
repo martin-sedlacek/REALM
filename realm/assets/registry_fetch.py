@@ -49,7 +49,6 @@ POLYHAVEN_HDRIS = {
         "tv_studio")},
     "brown_photostudio": _polyhaven_url("brown_photostudio_02"),
     "empty_warehouse": _polyhaven_url("empty_warehouse_01"),
-    "home_office": _polyhaven_url("home_office", "exr"),
 }
 #: The HDRIs fetched and verified for offline runs.
 DEFAULT_HDRIS = ("empty_warehouse_01", "empty_workshop", "lythwood_room", "hospital_room", "brown_photostudio_02")

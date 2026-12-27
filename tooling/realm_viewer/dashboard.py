@@ -22,7 +22,6 @@ from tooling.realm_viewer.plots import (
     render_model_legend,
     success_counts,
 )
-from tooling.realm_viewer.report import generate_comprehensive_report
 
 st.set_page_config(layout="wide", page_title="Experiment Dashboard")
 
@@ -310,20 +309,9 @@ if selected_runs:
     model_to_color = {model: COLORS[i % len(COLORS)] for i, model in enumerate(unique_models)}
 
     st.title("Experiment Dashboard")
-    col_title, col_download, col_csv = st.columns([2, 1, 1])
+    col_title, col_csv = st.columns([3, 1])
     with col_title:
         st.markdown(f"<h3><b>Experiment:</b> {experiment_name}</h3><h3><b>Model:</b> {model_name}</h3>", unsafe_allow_html=True)
-    with col_download:
-        if st.button("📄 Generate PDF Report", width="stretch"):
-            with st.spinner("Generating comprehensive PDF report..."):
-                pdf_buffer = generate_comprehensive_report(df_full, model_to_marker, model_to_color)
-                st.download_button(
-                    label="⬇️ Download PDF",
-                    data=pdf_buffer,
-                    file_name=f"REALM_Report_{experiment_name.replace(' ', '_')}.pdf",
-                    mime="application/pdf",
-                    width="stretch"
-                )
     with col_csv:
         csv_data = df.to_csv(index=False).encode('utf-8')
         st.download_button(

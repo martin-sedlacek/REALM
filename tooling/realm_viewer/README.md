@@ -28,8 +28,3 @@ Runs under `<logs>/nvdata_box_frompolicy_*` get one-click **Load** buttons.
 
 The layout is the same for 1.x and 1.5 runs, so both load, but do not compare them: they come from
 different simulators ([Reproducibility](../../wiki/Reproducibility.md)).
-
-## Known issues
-
-- **Generate PDF Report** (`report.py`) is broken: it draws on matplotlib axes but calls the Plotly
-  plot functions in `plots/`, so it fails. Use **Download CSV** or the on-screen plots.

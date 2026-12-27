@@ -31,11 +31,22 @@ package = false
 realm-policy-clients = { path = "packages/realm-policy-clients", editable = true }
 
 [tool.coverage.run]
-# `make coverage` scope: assets and robots are left out of the number; their tests still run in `make check`.
-omit = [
-    "realm/assets/*",
-    "realm/robots/*",
+# Measure the full `realm/` package.
+source = ["realm"]
+
+[tool.pyright]
+# Basic static type checking for host-importable packages (no Isaac Lab / omni stubs required).
+typeCheckingMode = "basic"
+include = [
+    "realm/common",
+    "realm/config",
+    "realm/environments",
+    "realm/gym_env.py",
+    "realm/inference",
+    "realm/results",
+    "realm/run",
 ]
+exclude = ["realm/environments/env.py"]
 
 [tool.ruff]
 exclude = [".claude"]
@@ -54,7 +65,7 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # Warp kernels: bool(False)/float(1.0) declare dynamic variables, `in` and merged `and`
 # guards do not compile (or short-circuit) the same way inside @wp.kernel / @wp.func.
-"realm/sim/newton_*.py" = ["UP018", "SIM102", "SIM109"]
+"realm/sim/newton/*.py" = ["UP018", "SIM102", "SIM109"]
 "examples/**" = ["PLC0415"]
 "scripts/**" = ["PLC0415"]
 "tests/**" = ["PLC0415"]
@@ -102,10 +113,10 @@ select = [
 "realm/sim/colliders/newton_coacd.py" = ["PLC0415"]
 "realm/sim/launcher.py" = ["PLC0415"]
 "realm/sim/lights.py" = ["PLC0415"]
-"realm/sim/newton_access.py" = ["PLC0415"]
-"realm/sim/newton_cfg.py" = ["PLC0415"]
-"realm/sim/newton_pad_friction.py" = ["PLC0415"]
-"realm/sim/newton_setup.py" = ["PLC0415"]
+"realm/sim/newton/access.py" = ["PLC0415"]
+"realm/sim/newton/cfg.py" = ["PLC0415"]
+"realm/sim/newton/pad_friction.py" = ["PLC0415"]
+"realm/sim/newton/setup.py" = ["PLC0415"]
 "realm/sim/presets.py" = ["PLC0415"]
 "realm/sim/render_cfg.py" = ["PLC0415"]
 "realm/sim/relight.py" = ["PLC0415"]
