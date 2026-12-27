@@ -1,0 +1,24 @@
+# Contact nouns of REALM's contact-material rule (realm/assets/contact_material.py; loaded by contact_nouns).
+# Hand-maintained. Consulted only when an object's asset bindings and the mass rule's own tables
+# (mass_classes.yaml noun_classes) name no class: furniture and the nouns the mass rule weighs by their contents
+# (a bottle is weighed as its liquid; its surface is glass). Same matching as mass_classes.yaml (whole words,
+# longest then rightmost phrase wins). Class names are realm.assets.mass_rule.CLASSES keys; the class's friction
+# is contact_material.TABLE. tests/test_contact_material.py checks that every object of every list resolves.
+noun_classes:
+  wood: [table, breakfast table, coffee table, desk, counter, countertop, kitchen counter, cabinet, top cabinet,
+         bottom cabinet, drawer cabinet, drawer, chair, armchair, straight chair, shelf, workbench]
+  glass: [bottle, jar, bottle of wine, wine bottle]
+  plastic: [water bottle, spray bottle, soap dispenser, battery, digital camera, camera, dental floss, table lamp,
+            lamp, toaster, toaster oven, pitcher, thermos, jug, sharpener, part, rotor, peg, stand, goal, piggy bank]
+  aluminium: [can, tin can, canned]
+  paper: [carton, juice box, ticket, packet, sugar packet, tea bag, cereal]
+  rubber: [gym shoe, shoe, soccer ball, football, basketball, volleyball, eraser, mat, pad]
+  stone: [wall]
+
+# Contact overrides: checked FIRST, before the asset's bindings and the mass rule's class, for nouns whose mass-rule
+# match names the wrong surface (a colour word read as a fruit, a rack read as what it holds). Same matching as
+# above, on every hint. Masses are not affected (the mass rule never reads this file).
+override_classes:
+  wood: [block, mug tree]
+  plastic: [brick, test tube rack]
+  rubber: [soccer ball, golf ball]

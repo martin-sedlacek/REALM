@@ -1,0 +1,67 @@
+# The public sources of the DROID twins' generated assets, pinned by SHA-256 (tooling/twins/prepare.py fetches
+# them; the REALM twin builder, a maintainer tool not shipped, builds from the same files). A download whose hash
+# differs is refused.
+# A new panorama or tile material is added here first, with the hash of the file at its URL.
+polyhaven:
+  licence: CC0-1.0 (https://polyhaven.com/license)
+  # the tonemapped 8-bit JPG of a Poly Haven HDRI
+  url: https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/{name}.jpg
+simready:
+  licence: CC-BY-4.0 (NVIDIA SimReady assets; attribute nvidia/simready-assets)
+  repo: nvidia/simready-assets
+  revision: 4763fbfaa4f8e97658e68b57d01b4c86659e08b5   # realm/config/objects/simready_catalog.yaml source_revision
+  url: https://huggingface.co/datasets/{repo}/resolve/{revision}/{package}/simready_usd/Textures/{file}
+panoramas:
+  lebombo: 2e70777b9947b8a74809c22b9485bea6c4d67955e1ab2747507890b429eb1e9b
+  lythwood_lounge: 14fb89bdaadfcc3f3974d1bad29656db0354bf7d96d72f69bc137d991d2fa119
+  lythwood_room: 6c7a6f1e9aab94d7810e142dfbcb2eaf73aa57861462b41e743a184c4f6fd5d3
+  pine_attic: f42fbad5dc1bb54585c87cc097c813aefc58b487d6d55190bac43ec7e7d7b838
+  poly_haven_studio: 82b99d2198bfa82ea38c3bea84db5c369cb75676303e7a6a8d3c4e7892d1e04f
+  reading_room: 878a79b90bac614f1785b031919db47e9f71cf1374fa6e860cab22266e5331b6
+  relax_inn_seaview_suite: f0c320a66ea8968348dea91e553b176420a25e8204ba5ccf10b462215e2ab117
+  small_empty_house: b8356e5b2e19300c7564e66150ff5a6867706a096e0cdb6c7e8e8b9e138d980d
+  small_empty_room_3: e4fc5eb36d5bd529ad3816ece64eb3b210d429904d665613ccbf3fd65bcae427
+# Tile material -> the one SimReady package its textures are taken from. Several packages ship a tile of the
+# same name with different pixels (t_metal_bronzePolished_a01: five variants); the package is the pin.
+tiles:
+  t_fabric_gray_a01:
+    package: airSystem_air_filter_a01
+    alb: {file: t_fabric_gray_a01_tile_alb.jpg, sha256: 1620dd23135463d1c7cf5981a367c46d5219fcd449e77d72d56d9456c3bbc702}
+  t_fabric_white_o01:
+    package: bedding_a01
+    alb: {file: t_fabric_white_o01_tile_alb.jpg, sha256: aaa5e40f75b388ed948244d4e185901209acf785ab6249c7f975f3d7dd5a0180}
+  t_marble_veinedGlossy_c01:
+    package: dispenser_a01
+    alb: {file: t_marble_veinedGlossy_c01_tile_alb.png, sha256: 8d1da23bb0fd86484d138cf079ceb4d83d0abe272fb718ca95de856a9bde3bfc}
+    nor: {file: t_marble_veinedGlossy_c01_tile_nor.png, sha256: e1bf42bf9f4bc49b24d427161eff77978c704105c6fd5ba6ad75d77ca6f64c55}
+    orm: {file: t_marble_veinedGlossy_c01_tile_orm.png, sha256: bd0f39fc55413df2daa80c0059e7eaf40fbc68a47cfaab3c78c89194da244edd}
+  t_metal_bronzePolished_a01:
+    package: equipment_paintPressurePot_tank_a01
+    alb: {file: t_metal_bronzePolished_a01_tile_alb.png, sha256: 1ef1aac3815fed6bd6af80fdc59d28b00f29021bbd15727ac54acc5767f42ac6}
+    nor: {file: t_metal_bronzePolished_a01_tile_nor.png, sha256: e6ac86e52abc18712847b160ecdde5437eac5eb290dd8394fd1dba38386e6267}
+    orm: {file: t_metal_bronzePolished_a01_tile_orm.png, sha256: 9c6a192c1e1d6b209b17a8beca3a2635200fd6e27dd2c2e1d35282a745bffe49}
+  t_metal_painted_a03:
+    package: handTool_ratchet_a01
+    alb: {file: t_metal_painted_a03_tile_alb.png, sha256: 1e9b38ab48c6928931b71a56ec741d19a7070c6c56c3b25195d3da493bb10207}
+    nor: {file: t_metal_painted_a03_tile_nor.png, sha256: eb4faae963c75c53873c22a34f6c297ddc4b49855ec64b95c05d603b3b733580}
+    orm: {file: t_metal_painted_a03_tile_orm.png, sha256: 948692ab8726cae5bb1cb592986e28f852cfc12c791e836908d99d52cbf4c38c}
+  t_wood_oak_a02:
+    package: labware_cabinet_a01
+    alb: {file: t_wood_oak_a02_tile_alb.png, sha256: f805373eedde1939eb0072ac5a640d792fd7a65452a5aca2279e91ca54d0eab5}
+    nor: {file: t_wood_oak_a02_tile_nor.png, sha256: 7eb6fff95eb1fd9b592958cb670ce3e5cda3b9bee3cb67984743926b14ccebdc}
+    orm: {file: t_wood_oak_a02_tile_orm.png, sha256: 8c8cf7b5924887525746256e3b3ef381a9685e0d3d6c8b57c235b70dfad05237}
+  t_wood_recycled_a01:
+    package: furniture_workbench_standard_e01
+    alb: {file: t_wood_recycled_a01_tile_alb.png, sha256: f4e6018a1b0a5fb6b0236cd644b688597d537ea25e9514382887fe57c2b07441}
+    nor: {file: t_wood_recycled_a01_tile_nor.png, sha256: b92b2d768e07dd6a3a16da2ceb8829948cdf213b9cd093bb53e2e61b3d58ef96}
+    orm: {file: t_wood_recycled_a01_tile_orm.png, sha256: 5fb547200178377f4873596c1791b1eaf7994dc2853a363ee2bbb819d6250a2a}
+  t_wood_tintedMidGloss_a01:
+    package: furniture_table_coffee_low_a01
+    alb: {file: t_wood_tintedMidGloss_a01_tile_alb.png, sha256: 60ca9022f0d60b64848ab6702782c648899d949c2b719c4d0f83abf7772cf67e}
+    nor: {file: t_wood_tintedMidGloss_a01_tile_nor.png, sha256: a929f0eb60495ca6cc32d6c12ed85e3f00ce119c674a467a9a1b2cdc5394e01c}
+    orm: {file: t_wood_tintedMidGloss_a01_tile_orm.png, sha256: 477f60c04a0c040476d7baf68f72e5a86ba14df9df73044e8e4400544ac5345d}
+  t_wood_walnutPanelling_a02:
+    package: furniture_counter_coffeeStation_a01
+    alb: {file: t_wood_walnutPanelling_a02_tile_alb.png, sha256: 72f4d6152657d32712c416db5c26ff7813f2416c1aac680930c5e1ddce37a6f4}
+    nor: {file: t_wood_walnutPanelling_a02_tile_nor.png, sha256: 660d0e97a4e3c9751b9555a6ec492ca64210bda28ee94ef5883ed2437013a559}
+    orm: {file: t_wood_walnutPanelling_a02_tile_orm.png, sha256: 92cbdfbd7da1c15c61244c2f2543bbcfae0996837ad9046783e0d511eb285031}

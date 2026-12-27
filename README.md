@@ -1,173 +1,179 @@
-# REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation
+<p align="center"><img src="images/realm_logo.png" alt="REALM logo" width="240"></p>
+
+<h1 align="center">REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation</h1>
 
 <p align="center">
-  <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen" alt="Project Page"></a>
-  <a href="https://arxiv.org/abs/2512.19562/"><img src="https://img.shields.io/badge/paper-preprint-red" alt="arXiv"></a>
-  <a href="https://github.com/martin-sedlacek/REALM/wiki"><img src="https://img.shields.io/badge/doc-page-orange" alt="Documentation"></a>
-  <a href="https://github.com/martin-sedlacek/REALM/issues"><img src="https://img.shields.io/github/issues/martin-sedlacek/REALM?color=yellow" alt="Issues"></a>
-  <a href="https://github.com/martin-sedlacek/REALM/discussions"><img src="https://img.shields.io/github/discussions/martin-sedlacek/REALM?color=blueviolet" alt="Discussions"></a>
+  <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen?style=for-the-badge" alt="Project page"></a>
+  <a href="https://arxiv.org/abs/2512.19562"><img src="https://img.shields.io/badge/paper-arXiv-red?style=for-the-badge" alt="arXiv"></a>
+  <a href="wiki/Home.md"><img src="https://img.shields.io/badge/docs-wiki-orange?style=for-the-badge" alt="Documentation"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue?style=for-the-badge" alt="MIT licence"></a>
+  <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue?style=for-the-badge" alt="Assets usable commercially"></a>
 </p>
 
-![](./images/realm_overview_fig.png)
+![REALM benchmark action shots](images/readme_teaser.jpg)
 
-REALM is a large-scale realistic simulation environment and benchmark for generalization 
-in robotic manipulation. It supports 7 distinct manipulation skills and stress-tests them 
-against 15 perturbations. Through empirical validation, we show that evaluation results 
-in simulation are strongly correlated to real-world performance. 
 
-# Installation 🛠️
+REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
+under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
+Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
-See the [Installation guide](https://github.com/martin-sedlacek/REALM/wiki/Installation) for the
-full setup and dataset options.
 
-1. Clone the project repository:
-```
-git clone https://github.com/martin-sedlacek/REALM.git
-cd REALM
-```
+## News
 
-2. Run the setup script:
-```bash
-# [RECOMMENDED] Docker:
-./setup.sh --docker --dataset
+- **[2026-12-26]** **New licensing.** REALM now ships with much more permissive licensing from v 1.5 onwards. All bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0 - permitting academic and commercial use with attribution. 
+- **[2026-12-26]** **Newton support (experimental).** REALM now supports Newton (MuJoCo-Warp) as a physics engine. Enable it with `--sim_preset newton`!
+- **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0!
 
-# w/ custom dataset path:
-./setup.sh --docker --dataset --data-path /path/to/dataset
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="images/readme_table1.png">
+  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.0 23.3 at 4 envs, v1.5 391.3 at its maximum (16.8 times v1.0)">
+</picture>
 
-# Apptainer (HPC clusters, less stable):
-./setup.sh --apptainer --dataset
-```
+<sub>**Fig. I:** maximum throughput comparison with previous REALM versions on a single L40S GPU.</sub>
 
-[//]: # (> ❗ **Please note that running with apptainer is currently not stable.**)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="images/readme_table2.png">
+  <img src="images/readme_table2.png" alt="Three simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM 159.7, RoboLab 151.9, RoboDojo 22.5">
+</picture>
 
-[//]: # (> We noticed that the apptainer can crash inexplicably on some systems. )
+<sub>**Fig. II:** comparison with other benchmarks under equalized settings (e.g., num of parallel envs, rendering resolution and num physics steps) on a single L40S GPU.</sub>
 
-[//]: # (> It is recommended to use the stable Docker container if possible.)
 
-# Quick Start (Pi0.5 evaluation)
 
-See [Quick start](https://github.com/martin-sedlacek/REALM/wiki/Quick-Start) for the complete
-container and evaluation workflow.
+## Getting Started
 
-1. Start a model server (e.g., [openpi](https://github.com/Physical-Intelligence/openpi)):
-```bash
-git clone https://github.com/Physical-Intelligence/openpi.git
-cd openpi
-uv sync
-XLA_PYTHON_CLIENT_MEM_FRACTION=0.5 uv run scripts/serve_policy.py policy:checkpoint \
-    --policy.config=pi05_full_droid_finetune \
-    --policy.dir=gs://openpi-assets/checkpoints/pi05_droid_jointpos
-```
+  > [!WARNING]
+  > Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
 
-2. Open the containerized environment:
-```bash
-cd $REALM_ROOT
-source ./scripts/run_docker.sh
-```
+  > [!WARNING]
+  > Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
-3. Run an evaluation inside the container:
-```bash
-OMNIGIBSON_HEADLESS=1 python /app/examples/01_pi0_eval.py
+> [!TIP]
+> For installation in offline settings (e.g., some HPC clusters), please see
+> [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
+
+### Installation
+
+Requires a Linux host with an NVIDIA GPU, Docker (or Apptainer), and uv (used by `setup.sh --assets` to download and prepare assets on the host). See [Installation](wiki/Installation.md) for full details. If all these requiremnets are present, you can run:
+
+```sh
+./setup.sh --docker                    # or: ./setup.sh --apptainer
+./setup.sh --assets                    # downloads & prepares assets into ./data (override with --data-path <dir>)
+source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.sh
+./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
+  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
+  --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
-4. View results in the REALM viewer:
-```bash
-# !!! Set this to point to your local REALM logs folder:
-export REALM_LOGS=/path/to/REALM/logs
+ Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evluating a policy in REALM.
 
+### Host Tools (optional)
+
+You can also separately install our lightweight host tools environment with [uv](https://docs.astral.sh/uv/). This includes a web-based results viewer, scene editor and a set of offline tests to verify code integrity.
+
+We recommend that you run these first with:
+```sh
 uv sync --locked
-uv run streamlit run tooling/realm_viewer/dashboard.py
+uv run make check
 ```
 
-This will open a web UI where you can view results from the experiments. Navigate to the experiment created from step 3
-and scroll to the bottom. Click on the "unpack video parquet" and view the video of your simulated rollout. 
+## Tasks
 
-See [Logging](https://github.com/martin-sedlacek/REALM/wiki/Logging) for the report schema and
-dashboard options.
+REALM currently only supports the set of 10 atomic tasks from DROID (see below). This pools together slightly modified variations of the original paper's two tasks sets REALM-base (8 pick-and-place tasks) and REALM-articulated (2 drawer tasks). Each tasks supports all viableeprturbations settings yielding 161 distinct settings.  
 
-# Full benchmark evaluation:
+Every task is scored with `task progression` based on sequence of stages to be performed in order, such as reach, grasp, lift, place, etc. (see [Task catalogue](wiki/Tasks.md)). The `binary success rate` is awarded when the last stage check is passed, regardless of task progressions.
 
-See [Running evaluations](https://github.com/martin-sedlacek/REALM/wiki/Running-Evaluations) for
-all flags, rendering modes, model clients, and how to resume interrupted runs.
+### DROID10
 
-```bash
-# Example:
-examples/02_evaluate.py \
-    --perturbation_id <0-15> \
-    --task_id <0-9> \
-    --repeats 25 \
-    --max_steps 800 \
-    --model_name pi05 \
-    --model_type openpi \
-    --port 8000 \
-    --experiment_name my_full_eval
-# HDRI scenes are the default; add --no-hdri_background for the 1.0.x house scenes.
-```
-
-# Tasks and Perturbations
-
-See [Tasks and perturbations](https://github.com/martin-sedlacek/REALM/wiki/Tasks-and-Perturbations)
-for task progression, perturbation behavior, and compatibility details.
-
-| PERTURBATION_ID | Perturbation | Description                                                                                     | Category |
-|:----------------| :--- |:------------------------------------------------------------------------------------------------| :--- |
-| 0               | **Default** | Testing a skill under no specific perturbations.                                                | General |
-| 1               | **V-AUG** | Randomize *blur* and *contrast*.                                                                | Visual |
-| 2               | **V-VIEW** | Random shifts to external *camera pose*.                                                        | Visual |
-| 3               | **V-SC** | Randomly spawn *new distractors* in the scene.                                                  | Visual |
-| 4               | **V-LIGHT** | Randomize illumination *color* and *intensity*.                                                 | Visual |
-| 5               | **S-PROP** | Reference objects based on their properties.                                                    | Semantic |
-| 6               | **S-LANG** | Reference similar verbs and remove articles.                                                    | Semantic |
-| 7               | **S-MO** | Reference spatial relationships in the scene.                                                   | Semantic |
-| 8               | **S-AFF** | Reference human needs and use cases.                                                            | Semantic |
-| 9               | **S-INT** | Reference facts about the world that typically require knowledge from Internet-scale text data. | Semantic |
-| 10              | **B-HOBJ** | Randomize manipulated object *mass*.                                                            | Behavioral |
-| 11              | **SB-NOUN** | Reference *another known object* in the scene.                                                  | Semantic + Behavioral |
-| 12              | **SB-VRB** | Change the *tested skill* for another compatible one.                                           | Semantic + Behavioral |
-| 13              | **VB-POSE** | Randomize manipulated *object pose*.                                                            | Visual + Behavioral |
-| 14              | **VB-MOBJ** | Randomize object *size* and *shape*.                                                            | Visual + Behavioral |
-| 15              | **VSB-NOBJ** | Sample a *new unseen manipulated object*.                                                       | Visual + Semantic + Behavioral |
-
-| TASK_ID | Task |
-|:--------| :--- |
-| 0       | put_green_block_in_bowl |
-| 1       | put_banana_into_box |
-| 2       | rotate_marker |
-| 3       | rotate_mug |
-| 4       | pick_spoon |
-| 5       | pick_water_bottle |
-| 6       | stack_cubes |
-| 7       | push_switch |
-| 8       | open_drawer |
-| 9       | close_drawer |
-
-The paper results and the exact evaluation conditions are documented on the
-[Reproducibility](https://github.com/martin-sedlacek/REALM/wiki/Reproducibility) page.
+![The ten DROID tasks under Default](images/readme_tasks.jpg)
 
 
-# Acknowledgments and Licensing
-REALM-authored source code is available under the [MIT License](LICENSE).
-Bundled third-party code retains its own licenses. Simulator assets, datasets, and
-external runtime components have separate terms described in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+| ID | Instruction | Skill | Type | Distractors |
+|---:|---|---|---|:---:|
+| 0 | "put the green block in the bowl" | `put` | atomic | 5 |
+| 1 | "put the banana in the box" | `put` | atomic | 4 |
+| 2 | "rotate the marker" | `rotate` | atomic | 4 |
+| 3 | "rotate the mug" | `rotate` | atomic | 3 |
+| 4 | "pick up the spoon" | `pick` | atomic | 3 |
+| 5 | "pick up the water bottle" | `pick` | atomic | 3 |
+| 6 | "stack the green block on the yellow block" | `stack` | atomic | 2 |
+| 7 | "push the light switch" | `push` | atomic | 0 |
+| 8 | "open the top drawer" | `open_drawer` | atomic | 0 |
+| 9 | "close the top drawer" | `close_drawer` | atomic | 0 |
 
-Most importantly, please note that we build on top of essential simulation tooling and the dataset from BEHAVIOR-1K, which adheres to its own licensing and terms of usage prohibiting e.g., commercial usage. For more information, please see https://behavior.stanford.edu/.
+## Perturbations
 
-This work was supported by the European Union's Horizon Europe projects AGIMUS (No. 101070165), euROBIN (No. 101070596), 
-ERC FRONTIER (No. 101097822), and ELLIOT (No. 101214398). Pavlo Yefanov (PY) and Georgy Ponimatkin (GP) were also partly 
-supported by Grant Agency of the Czech Technical University in Prague under allocations SGS25/158/OHK3/3T/13 (PY) and 
-SGS25/156/OHK3/3T/13 (GP). Martin Sedlacek was partly supported by the ELLIS Unit Amsterdam as part of the MSc Honours Programme. 
-Compute resources and infrastructure were supported by the Ministry of Education, Youth and Sports of the Czech Republic 
+![The 16 perturbations, one task each](images/readme_perturbations.jpg)
+
+Each perturbation randomizes one specific aspect of the task. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
+cell's scenes are the same on every host and engine. We categorize perturbations int 3 categories - visual, semantic, and beahvioral. The table below briefly summarizes what changes in each of the in respective order: 
+
+| Family | Settings | What changes |
+|---|---|---|
+| Default | `Default` | N/A |
+| Visual | `V-AUG`, `V-VIEW`, `V-SC`, `V-LIGHT`, `V-BG` | Visual aspects: Image blur/sharpen and gain, camera poses, distractor instances, light intensity and colour, the background scene. |
+| Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | The instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge. |
+| Behavioural | `B-HOBJ` | The main object's mass and, if articulated, its joint dynamics. |
+| Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor becomes the main object, a changed skill required on the same manipualted object, a new object pose, changed object shape and proportions, a novel object of a category unseen in the data (e.g., DROID). |
+
+Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
+tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
+[Perturbations](wiki/Perturbations.md).
+
+## Documentation
+
+- [Installation](wiki/Installation.md) — containers, assets, and offline/HPC setup
+- [Quickstart](wiki/Quick-Start.md) — first rollout and results viewer
+- [Evaluating policies](wiki/Evaluating-Policies.md) — CLI flags, policy clients, control modes, and metrics
+- [Robots](wiki/Robots.md) — DROID arm, joint/EE control, dynamics sys-id, and cameras
+- [Task catalogue](wiki/Tasks.md) — all ten tasks and stage-ladder scoring
+- [Perturbations](wiki/Perturbations.md) — the 16 perturbation settings, ranges, and sampling rules
+- [Known issues](wiki/Known-Issues.md) — limitations (including Newton gaps) and troubleshooting
+- [Reproducibility](wiki/Reproducibility.md) — seeding, determinism, and v0.1 paper comparison
+- [Licensing](wiki/Licensing.md) — component licences, attributions, and third-party terms
+
+## Licensing and acknowledgments
+
+REALM's source code is licensed under the [MIT License](LICENSE), and the bundled scene and asset library is
+licensed under CC-BY-4.0, CC0, MIT, or Apache-2.0. To the best of the authors' knowledge as of December 26, 2026,
+these terms permit both academic and commercial use subject to the applicable attribution requirements.
+
+Certain third-party assets (including NVIDIA Isaac Sim assets such as the robot model and some `V-BG` room scenes) are not
+redistributed by REALM and are fetched directly from their providers at installation under those providers' own
+terms. A component-by-component summary and attribution list is maintained in [Licensing](wiki/Licensing.md).
+**Disclaimer:** All third-party licence information is provided "as is" for informational convenience only, reflects
+the terms as reviewed on December 26, 2026, and does not constitute legal advice. Third-party providers may amend
+their terms at any time without notice, and the REALM authors assume no obligation to monitor or update these
+summaries. End users are solely responsible for independently verifying and complying with all applicable
+third-party licences, and the authors disclaim any liability for non-compliance.
+
+This work was supported by the European Union's Horizon Europe projects AGIMUS (No. 101070165), euROBIN (No. 101070596),
+ERC FRONTIER (No. 101097822), and ELLIOT (No. 101214398). Pavlo Yefanov (PY) and Georgy Ponimatkin (GP) were also partly
+supported by Grant Agency of the Czech Technical University in Prague under allocations SGS25/158/OHK3/3T/13 (PY) and
+SGS25/156/OHK3/3T/13 (GP). Martin Sedlacek was partly supported by the ELLIS Unit Amsterdam as part of the MSc Honours Programme.
+Compute resources and infrastructure were supported by the Ministry of Education, Youth and Sports of the Czech Republic
 through the e-INFRA CZ (ID:90254) and by the European Union's Horizon Europe project CLARA (No. 101136607).
 
-# Citation
 
-If you use REALM or found our results useful for your research, please consider citing this work:
-```
+## Citation
+
+If you use REALM, please cite:
+
+```bibtex
 @article{sedlacek2025realm,
-    title = {REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation},
-    author = {Martin Sedlacek, Pavlo Yefanov, Georgy Ponimatkin, Jai Bardhan, Simon Pilc, Mederic Fourmy, Evangelos Kazakos, Cees G. M. Snoek, Josef Sivic, Vladimir Petrik},
-    year = {2026},
-    journal = {IEEE Robotics and Automation Letters (RA-L)}
+         title={REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation},
+         author={Martin Sedlacek and Pavlo Yefanov and Georgy Ponimatkin and Jai Bardhan and Simon Pilc and Mederic Fourmy and Evangelos Kazakos and Cees G. M. Snoek and Josef Sivic and Vladimir Petrik},
+         journal={IEEE Robotics and Automation Letters (RA-L)},
+         year={2026}
 }
 ```
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/Isaac%20Sim-6.2-76B900" alt="Isaac Sim 6.2">
+  <img src="https://img.shields.io/badge/Isaac%20Lab-3.0.0-76B900" alt="Isaac Lab 3.0.0">
+  <img src="https://img.shields.io/badge/Newton-1.9-76B900" alt="Newton 1.9">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License MIT"></a>
+</p>

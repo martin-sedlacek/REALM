@@ -1,0 +1,364 @@
+# The object list: one row per source mesh, keyed by a neutral name from its source (realm/assets/wrappers.py
+# says what each field means). native_extent, colliders, approximation, articulated and centre_offset are
+# measured in source axes by the wrapper recorder (maintainer tool, not shipped) -- rerun it after
+# adding a row or changing a row's inputs; tests/test_wrappers.py fails while a recorded field disagrees.
+dishware_cup_paper_a01:
+  approximation:
+  - convexDecomposition
+  category: paper_cup
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08006
+  - 0.08006
+  - 0.10992
+  package: dishware_cup_paper_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/dishware_cup_paper_a01
+dishware_glass_wine_a01:
+  approximation:
+  - convexDecomposition
+  category: wineglass
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.08182
+  - 0.08182
+  - 0.22706
+  package: dishware_glass_wine_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/dishware_glass_wine_a01
+food_beverage_bottledWater_c01:
+  approximation:
+  - convexHull
+  category: bottle_of_water
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.05918
+  - 0.05918
+  - 0.16672
+  package: food_beverage_bottledWater_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_bottledWater_c01
+food_beverage_can_b01:
+  approximation:
+  - convexHull
+  category: can_of_soda
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06718
+  - 0.06717
+  - 0.09158
+  package: food_beverage_can_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_beverage_can_b01
+food_processed_chips_b01:
+  approximation:
+  - convexHull
+  category: bag_of_cookies
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.10789
+  - 0.1625
+  - 0.04216
+  package: food_processed_chips_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_processed_chips_b01
+food_produce_banana_a01:
+  approximation:
+  - convexHull
+  category: banana
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.11604
+  - 0.16222
+  - 0.03162
+  package: food_produce_banana_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_banana_a01
+food_produce_lemon_a01:
+  approximation:
+  - convexHull
+  category: lemon
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07452
+  - 0.06009
+  - 0.05943
+  package: food_produce_lemon_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_lemon_a01
+food_produce_orange_a01:
+  approximation:
+  - convexHull
+  category: orange
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09968
+  - 0.09998
+  - 0.07932
+  package: food_produce_orange_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/food_produce_orange_a01
+forgecad_drinking_glass:
+  approximation:
+  - convexHull
+  category: water_glass
+  colliders: 25
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.06991
+  - 0.06991
+  - 0.15
+  noun: water glass
+  source: https://huggingface.co/datasets/ForgeCAD/simready-assets/tree/main/drinking_glass
+kitchenware_bowl_c01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.14669
+  - 0.14669
+  - 0.06289
+  package: kitchenware_bowl_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_c01
+kitchenware_bowl_d01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.19474
+  - 0.19474
+  - 0.06966
+  package: kitchenware_bowl_d01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_d01
+kitchenware_bowl_e01:
+  approximation:
+  - convexDecomposition
+  category: bowl
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09969
+  - 0.09969
+  - 0.04967
+  package: kitchenware_bowl_e01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_bowl_e01
+kitchenware_mug_c01:
+  approximation:
+  - convexDecomposition
+  category: mug
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09688
+  - 0.14451
+  - 0.1219
+  noun: mug
+  package: kitchenware_mug_c01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_mug_c01
+kitchenware_spoon_b01:
+  approximation:
+  - convexHull
+  category: teaspoon
+  colliders: 1
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.03499
+  - 0.19096
+  - 0.01359
+  noun: teaspoon
+  package: kitchenware_spoon_b01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_spoon_b01
+kitchenware_tray_a01:
+  approximation:
+  - convexDecomposition
+  category: tray
+  colliders: 1
+  container: true
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.26731
+  - 0.44968
+  - 0.07136
+  noun: tray
+  package: kitchenware_tray_a01
+  source: https://huggingface.co/datasets/nvidia/simready-assets/tree/main/kitchenware_tray_a01
+palatial_d00052_butter_knife:
+  approximation:
+  - convexHull
+  category: table_knife
+  colliders: 3
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.20922
+  - 0.02629
+  - 0.01077
+  noun: table knife
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch26/D00052_Butter_Knife
+palatial_d00127_chocolate:
+  approximation:
+  - convexHull
+  category: chocolate_bar
+  colliders: 25
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.09984
+  - 0.17742
+  - 0.014
+  noun: chocolate bar
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch16/D00127%20Chocolate
+palatial_d00213_corkscrew:
+  approximation:
+  - convexHull
+  category: corkscrew
+  colliders: 14
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.13759
+  - 0.04042
+  - 0.17529
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch27/D00213%20Corkscrew
+palatial_d00329_frying_pan_pot:
+  approximation:
+  - convexHull
+  category: frying_pan
+  colliders: 28
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.37168
+  - 0.2408
+  - 0.06236
+  noun: frying pan
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch4/D00329%20Frying%20Pan%20Pot
+palatial_d00489_lemon_half:
+  approximation:
+  - convexHull
+  category: half_apple
+  colliders: 1
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.04134
+  - 0.04403
+  - 0.03974
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch17/D00489%20Lemon%20Half
+palatial_d00494_lid:
+  approximation:
+  - convexHull
+  category: lid
+  colliders: 118
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.29887
+  - 0.29814
+  - 0.10198
+  noun: lid
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch6/D00494%20Lid
+palatial_d00623_plate:
+  approximation:
+  - convexHull
+  category: plate
+  colliders: 35
+  domain: out_of_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.1912
+  - 0.1912
+  - 0.02124
+  noun: plate
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch8/D00623%20Plate
+palatial_d00832_succulent:
+  approximation:
+  - convexHull
+  category: pot_plant
+  colliders: 118
+  domain: unlisted
+  license: CC-BY-4.0
+  native_extent:
+  - 0.29086
+  - 0.28714
+  - 0.24157
+  noun: pot plant
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch4/D00832%20Succulent
+palatial_d00860_teaspoon:
+  approximation:
+  - convexHull
+  category: teaspoon
+  colliders: 11
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.13759
+  - 0.0345
+  - 0.021
+  noun: teaspoon
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch10/D00860%20Teaspoon
+palatial_d00890_pesto_jar:
+  approximation:
+  - convexHull
+  category: jar_of_puree
+  colliders: 2
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07185
+  - 0.07184
+  - 0.09448
+  noun: jar of puree
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch30/D00890%20Pesto%20Jar
+palatial_d00941_wine_bottle:
+  approximation:
+  - convexHull
+  category: bottle_of_wine
+  colliders: 7
+  domain: in_domain
+  license: CC-BY-4.0
+  native_extent:
+  - 0.07639
+  - 0.07629
+  - 0.29395
+  noun: bottle of wine
+  source: https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library/tree/main/batch32/D00941%20Wine%20Bottle
+realm_dry_erase_marker:
+  approximation:
+  - convexDecomposition
+  category: marker
+  colliders: 1
+  domain: in_domain
+  license: MIT
+  native_extent:
+  - 0.02104
+  - 0.12085
+  - 0.01888
+  noun: marker
+  source: assets/third_party/local/dry_erase_marker/dry_erase_marker.usd

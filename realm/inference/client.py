@@ -1,57 +1,80 @@
+"""Active DROID policy adapters: debug, openpi and DreamZero."""
+
+from __future__ import annotations
+
+import logging
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
-import omnigibson as og
-from openpi_client import websocket_client_policy, image_tools
 
-from realm.geometry import axisangle_to_rpy
-from realm.inference.dreamzero import DreamZeroClient
+from realm.common.policy_conventions import OPENPI_IMAGE_SIZE
+
+log = logging.getLogger("realm")
+
+#: (width, height) DreamZero's views are resized to.
+DREAMZERO_IMAGE_WH = (320, 180)
+
+
+def hold_chunk(action, rows):
+    "A debug chunk: ``rows`` copies of the hold ``action``."
+    return np.tile(np.asarray(action, float), (int(rows), 1))
+
+
+def close_connection(client):
+    "Close a policy connection: its own ``close``, else the websocket of an openpi client that has none."
+    if hasattr(client, "close"):
+        client.close()
+    elif getattr(client, "_ws", None) is not None:
+        client._ws.close()
 
 
 class _DebugAdapter:
-
-
+    "Holds the observed pose, gripper open, as a chunk, so ``--horizon`` sets how often it is queried and renders."
     client = None
+    #: Rows per answer: more than any ``--horizon`` a run uses, so the horizon alone sets the chunk.
+    CHUNK = 1024
 
     def __init__(self, host, port):
         pass
 
     def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
               use_base_im_second=False, ee_control=False, cartesian_position=None):
-        if ee_control:
-            return np.array([0.41402626, -0.13211727, 0.57253086, -3.09742367, 0.2580259, -0.24700592, -1])
-        return np.atleast_1d(np.zeros(8))
+        pose = cartesian_position if ee_control else robot_state
+        return hold_chunk(np.r_[np.asarray(pose, float), 1.], self.CHUNK)
 
 
 class _OpenPIAdapter:
-
-
     def __init__(self, host, port):
-        og.log.info("Connecting to server...")
-        self.client = websocket_client_policy.WebsocketClientPolicy(
-            host=host,
-            port=port
-        )
+        from openpi_client import image_tools, websocket_client_policy
+
+        self.resize = image_tools.resize_with_pad
+        log.info("Connecting to server...")
+        self.client = websocket_client_policy.WebsocketClientPolicy(host=host, port=port)
 
     def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
               use_base_im_second=False, ee_control=False, cartesian_position=None):
-        img_to_use = base_im_second if use_base_im_second else base_im
+        return self.client.infer(self.request(instruction, base_im, base_im_second, wrist_im,
+                                             robot_state, gripper_state, use_base_im_second))["actions"]
 
-        obs_dict = {
+    def request(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
+                use_base_im_second=False, **_):
+        exterior = base_im_second if use_base_im_second else base_im
+        size = OPENPI_IMAGE_SIZE
+        return {
             "prompt": instruction,
             "observation/joint_position": robot_state,
             "observation/gripper_position": np.atleast_1d(np.array(gripper_state)),
-            "observation/exterior_image_1_left": image_tools.resize_with_pad(img_to_use, 224, 224),
-            "observation/wrist_image_left": image_tools.resize_with_pad(wrist_im, 224, 224)
+            "observation/exterior_image_1_left": self.resize(exterior, size, size),
+            "observation/wrist_image_left": self.resize(wrist_im, size, size),
         }
-        pred = self.client.infer(obs_dict)
-        return pred["actions"]
 
 
 class _DreamZeroAdapter:
-
-
     def __init__(self, host, port):
+        from realm_policy_clients.dreamzero import DreamZeroClient
+
         self.client = DreamZeroClient(host=host, port=port)
 
     def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
@@ -59,126 +82,35 @@ class _DreamZeroAdapter:
         assert base_im_second is not None, "DreamZero requires --multi-view (second external camera)"
         assert cartesian_position is not None, "DreamZero requires cartesian_position (robot-relative EE pose)"
 
-        base_im_resized = np.array(Image.fromarray(base_im).resize((320, 180)), dtype=np.uint8)
-        base_im_second_resized = np.array(Image.fromarray(base_im_second).resize((320, 180)), dtype=np.uint8)
-        wrist_im_resized = np.array(Image.fromarray(wrist_im).resize((320, 180)), dtype=np.uint8)
+        def resized(image):
+            return np.array(Image.fromarray(image).resize(DREAMZERO_IMAGE_WH), dtype=np.uint8)
 
-        obs_dict = {
-            "observation/exterior_image_0_left": base_im_resized,
-            "observation/exterior_image_1_left": base_im_second_resized,
-            "observation/wrist_image_left": wrist_im_resized,
+        return self.client.infer({
+            "observation/exterior_image_0_left": resized(base_im),
+            "observation/exterior_image_1_left": resized(base_im_second),
+            "observation/wrist_image_left": resized(wrist_im),
             "observation/joint_position": np.array(robot_state, dtype=np.float32),
             "observation/cartesian_position": np.array(cartesian_position, dtype=np.float32),
             "observation/gripper_position": np.array(np.atleast_1d(gripper_state), dtype=np.float32),
-            "prompt": instruction
-        }
-
-        return self.client.infer(obs_dict)
+            "prompt": instruction,
+        })
 
 
-class _GR00TAdapter:
-
-
-    def __init__(self, host, port):
-        og.log.info("Connecting to server...")
-        self.client = websocket_client_policy.WebsocketClientPolicy(host=host, port=port)
-
-    def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
-              use_base_im_second=False, ee_control=False, cartesian_position=None):
-        base_im_resized = np.asarray(Image.fromarray(base_im).resize((320, 180))).astype(np.uint8)
-        base_im_second_resized = np.asarray(Image.fromarray(base_im_second).resize((320, 180))).astype(np.uint8)
-        wrist_im_resized = np.asarray(Image.fromarray(wrist_im).resize((320, 180))).astype(np.uint8)
-
-        obs_dict = {
-            "prompt": [instruction],
-            "state.joint_position": np.array(robot_state).astype(np.float32).reshape(1, 7),
-            "state.gripper_position": np.atleast_1d(np.array(gripper_state)).astype(np.float32).reshape(1, 1),
-            "video.exterior_image_1": base_im_resized[None],
-            "video.exterior_image_2": base_im_second_resized[None],
-            "video.wrist_image": wrist_im_resized[None]
-        }
-        pred = self.client.infer(obs_dict)
-        return np.concatenate(
-            [pred["action.joint_position"],
-             pred["action.gripper_position"].reshape(-1, 1)], axis=-1)
-
-
-class _GR00TN16Adapter:
-
-
-    def __init__(self, host, port):
-        # Imported here, not at module level: realm.inference.base needs zmq + msgpack, which the
-        # eval containers only carry when this server type is actually in use.
-        from realm.inference.base import ExternalRobotInferenceClient
-        self.client = ExternalRobotInferenceClient(host=host, port=port)
-
-    def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
-              use_base_im_second=False, ee_control=False, cartesian_position=None):
-        base_im_resized = image_tools.resize_with_pad(base_im, 224, 224)[None, None]
-        wrist_im_resized = image_tools.resize_with_pad(wrist_im, 224, 224)[None, None]
-
-        obs_dict = {
-            "observation": {
-                "video.wrist_image_left": wrist_im_resized,
-                "video.exterior_image_1_left": base_im_resized,
-                "state.joint_position": np.array(robot_state).astype(np.float32).reshape(1, 1, 7),
-                "state.gripper_position": np.atleast_1d(np.array(gripper_state)).astype(np.float32).reshape(1, 1, 1),
-                "annotation.language.language_instruction": [instruction]
-            }
-        }
-
-        pred = self.client.get_action(obs_dict)[0]
-        return np.concatenate(
-            [pred["action.joint_position"].reshape(-1, 7),
-             pred["action.gripper_position"].reshape(-1, 1)], axis=-1)
-
-
-class _MolmoActAdapter:
-    """MolmoAct over the openpi websocket protocol: raw images, supports EE control. DISABLED.
-
-    TODO: all DROID EE control poses need to have flip_pose_pointing_down() applied before being
-    passed to the step.
-    """
-
-    def __init__(self, host, port):
-        og.log.info("Connecting to server...")
-        self.client = websocket_client_policy.WebsocketClientPolicy(host=host, port=port)
-
-    def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
-              use_base_im_second=False, ee_control=False, cartesian_position=None):
-        img_to_use = base_im_second if use_base_im_second else base_im
-        obs_dict = {
-            "images": [img_to_use, wrist_im],
-            "instruction": instruction,
-        }
-        pred = self.client.infer(obs_dict)
-        pred_action_chunk = pred["action"]
-
-        if ee_control:
-            pred_action_chunk = axisangle_to_rpy(pred_action_chunk)
-
-        return pred_action_chunk
-
-
-# Keep these keys aligned with the gripper conventions in realm.rollout.
+# Keep these keys aligned with the gripper conventions in realm.common.policy_conventions.
 ADAPTERS = {
     "debug": _DebugAdapter,
     "openpi": _OpenPIAdapter,
     "dreamzero": _DreamZeroAdapter,
-    # "GR00T": _GR00TAdapter,          # disabled -- see the block comment above
-    # "GR00T_N16": _GR00TN16Adapter,   # disabled
-    # "molmoact": _MolmoActAdapter,    # disabled
 }
 
 
 class InferenceClient:
-    def __init__(self, model_type, port, host="127.0.0.1", timeout=150.0):
+    def __init__(self, model_type, port, host="127.0.0.1"):
         adapter_cls = ADAPTERS.get(model_type)
         if adapter_cls is None:
             raise NotImplementedError(
                 f"model_type {model_type!r} has no registered adapter. Registered: "
-                f"{sorted(ADAPTERS)}. GR00T / GR00T_N16 / molmoact exist in "
-                f"realm/inference/client.py but are deliberately disabled."
+                f"{sorted(ADAPTERS)}."
             )
         self.model_type = model_type
         self.host = host
@@ -186,7 +118,10 @@ class InferenceClient:
         self._adapter = adapter_cls(host, port)
         self.client = self._adapter.client
 
-    def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state, use_base_im_second=False, ee_control=False, cartesian_position=None):
+    def infer(self, instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
+              use_base_im_second=False, ee_control=False, cartesian_position=None, control_mode=None):
+        if self.model_type == "debug" and control_mode == "ee_delta":   # hold = a zero delta
+            cartesian_position = np.zeros(6)
         return self._adapter.infer(
             instruction, base_im, base_im_second, wrist_im, robot_state, gripper_state,
             use_base_im_second=use_base_im_second, ee_control=ee_control,
@@ -196,3 +131,62 @@ class InferenceClient:
     def reset(self):
         if hasattr(self.client, "reset"):
             self.client.reset()
+
+    def close(self):
+        close_connection(self.client)
+
+
+class PolicyChunks:
+    """DROID's per-env action-chunk queues: one ``InferenceClient`` per env, the first ``horizon`` rows of each
+    answer (a 1-D answer is one action), queried serially or on a worker pool (``parallel``)."""
+
+    def __init__(self, clients, num_envs, horizon, *, parallel=False):
+        if horizon < 1:
+            raise ValueError(f"horizon must be positive, not {horizon}")
+        self.clients, self.parallel, self.horizon = clients, parallel, horizon
+        self.queues = [deque() for _ in range(num_envs)]
+        self._pool = None
+
+    def infer_one(self, i, request):
+        return self.clients[i].infer(**request)
+
+    def needs(self, active=None):
+        "Envs whose queue is empty and that still act (``active`` None: every env)."
+        return [i for i, q in enumerate(self.queues) if not q and (active is None or active[i])]
+
+    def steps_to_query(self, active=None):
+        "Actions left in the shortest active queue plus one (``active`` None: every queue)."
+        return min((len(q) for i, q in enumerate(self.queues) if active is None or active[i]), default=0) + 1
+
+    def push(self, i, chunk):
+        "Validate one answer and queue its first ``horizon`` rows (a 1-D answer: one action) for env ``i``."
+        chunk = np.asarray(chunk)
+        if chunk.ndim not in (1, 2) or not chunk.size or not np.isfinite(chunk).all():
+            raise ValueError(f"policy returned an invalid action chunk: {chunk.shape}")
+        if chunk.ndim == 1:
+            self.queues[i].append(chunk.copy())
+        else:
+            self.queues[i].extend(chunk[:self.horizon].copy())
+
+    def pop(self, i):
+        return self.queues[i].popleft()
+
+    def refill(self, need, request):
+        "Query the policy for every env in ``need`` and queue the answers in ``need`` order, whatever the fan-out."
+        if not need:
+            return
+        if self.parallel and len(need) > 1:
+            if self._pool is None:
+                self._pool = ThreadPoolExecutor(len(self.queues), thread_name_prefix="policy")
+            results = list(self._pool.map(lambda i: self.infer_one(i, request(i)), need))
+        else:
+            results = [self.infer_one(i, request(i)) for i in need]
+        for i, result in zip(need, results):
+            self.push(i, result)
+
+    def shutdown(self):
+        "Stop the worker threads; the connections stay open."
+        if self._pool is not None:
+            self._pool.shutdown(wait=True)
+            self._pool = None
+

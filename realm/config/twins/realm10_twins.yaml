@@ -1,0 +1,190 @@
+# REALM10 SimReady twins: hand-curated choices on top of the builder's generated asset inventory.
+# The REALM twin builder (maintainer tool, not shipped) turns this into realm/config/stages/twin_<task>.yaml and
+# realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml, the furniture USDs and the panorama room proxy.
+#
+# materials: name -> {tile: t_<material> (SimReady tileable PBR; absent -> flat colour), tile_m, rgb (tint
+#   or flat colour), roughness, metallic}. Picked from the 1.x reference frames (REALM 1.x rollout videos).
+# furniture: 1.x scene instance name (inventory) -> {builder, materials, options}; instances not listed come from the
+#   panorama only. The 1.x scene removed some instances (removed_in_1x); those are never rebuilt.
+# objects: 1.x object name -> twin asset. registry: a row of the object list (realm/config/objects/objects.yaml;
+#   curated SimReady / Palatial stand-ins for the 1.x objects). axes: the stand-in's axes in this slot where
+#   the wrapper rule at the 1.x box (realm.assets.wrappers.axes) would lie it another way.
+#   catalogue: a package of the SimReady catalogue (realm/config/objects/simready_catalog.yaml) spawned as itself
+#   (kind simready, the planner's own) at `scale` (uniform, of its real size), named by its catalogue noun.
+#   yaw_deg: the stand-in's heading in the env frame where the 1.x model's does not carry over to it.
+#   The noun instructions use for an object (semantic_class in the task YAML) is the rendered asset's, not the
+#   1.x object's (realm/assets/nouns.py): a primitive is named by its colour and shape; a registry model by
+#   the catalogue noun of its SimReady package, else by the row's own `noun`. `noun:` states it by hand --
+#   required for a stand-in that is neither, and used where the derived noun does not describe the render.
+#   Check a new noun against a rendered frame.
+
+materials:
+  wood_light:   {tile: t_wood_recycled_a01, tile_m: 0.9, rgb: [1.0, 0.90, 0.75], roughness: 0.45}
+  wood_walnut:  {tile: t_wood_walnutPanelling_a02, tile_m: 0.9, rgb: [0.85, 0.62, 0.45], roughness: 0.45}
+  wood_dark:    {tile: t_wood_walnutPanelling_a02, tile_m: 0.9, rgb: [0.45, 0.32, 0.24], roughness: 0.4}
+  wood_maple:   {tile: t_wood_recycled_a01, tile_m: 0.9, rgb: [1.0, 0.95, 0.85], roughness: 0.45}
+  wood_orange:  {tile: t_wood_oak_a02, tile_m: 0.9, rgb: [1.0, 0.85, 0.70], roughness: 0.5}
+  marble_white: {tile: t_marble_veinedGlossy_c01, tile_m: 1.0, rgb: [1.0, 1.0, 1.0], roughness: 0.2}
+  marble_dark:  {tile: t_marble_veinedGlossy_c01, tile_m: 1.0, rgb: [0.16, 0.16, 0.17], roughness: 0.25}
+  metal_black:  {tile: t_metal_painted_a03, tile_m: 0.3, rgb: [0.08, 0.08, 0.08], roughness: 0.45}
+  metal_brass:  {tile: t_metal_bronzePolished_a01, tile_m: 0.3, rgb: [0.85, 0.80, 0.62], roughness: 0.3, metallic: 1.0}
+  fabric_navy:  {tile: t_fabric_gray_a01, tile_m: 0.3, rgb: [0.12, 0.17, 0.32], roughness: 0.9}
+  fabric_runner: {tile: t_fabric_white_o01, tile_m: 0.5, rgb: [0.80, 0.85, 0.88], roughness: 0.95}
+  white_matte:  {rgb: [0.93, 0.93, 0.92], roughness: 0.35}
+  cabinet_cream: {rgb: [0.86, 0.80, 0.68], roughness: 0.5}
+  cabinet_oak:  {tile: t_wood_tintedMidGloss_a01, tile_m: 0.9, rgb: [0.95, 0.70, 0.45], roughness: 0.5}
+
+defaults:
+  base_height: 0.863891          # DROID arm base above the column foot, as on the desk stage
+  spawn_margin_z: 0.0            # objects rest on the support (1.x dropped them from its spawn z)
+
+tasks:
+  put_green_block_into_bowl:
+    hdri: {name: small_empty_room_3, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_twin_0
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, materials: {main: wood_light, legs: wood_light}}
+      straight_chair_twin_1: {builder: chair, options: {style: metal}, materials: {seat: wood_light, frame: metal_black}}
+    objects:
+      cube: {primitive: cube}
+      bowl: {registry: kitchenware_bowl_d01}
+      corkscrew: {registry: palatial_d00213_corkscrew, axes: [0, 2, 1], noun: corkscrew}   # Palatial D00213 Corkscrew (CLOSE: a wing corkscrew, lying)
+      table_knife: {registry: palatial_d00052_butter_knife}
+      wineglass: {registry: dishware_glass_wine_a01}
+      water_glass: {registry: forgecad_drinking_glass}   # ForgeCAD drinking_glass (EXACT): clear glass (the wrapper keeps the source material)
+      bottle_of_wine: {registry: palatial_d00941_wine_bottle, noun: wine bottle}   # Palatial D00941 Wine Bottle: empty clear glass, so not "bottle of wine"
+
+  pick_spoon:
+    hdri: {name: relax_inn_seaview_suite, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_twin_0
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, options: {legs: trestle}, materials: {main: marble_white, legs: metal_brass}}
+      armchair_twin_1: {builder: chair, options: {style: upholstered}, materials: {seat: fabric_navy, frame: metal_brass}}
+      armchair_twin_2: {builder: chair, options: {style: upholstered}, materials: {seat: fabric_navy, frame: metal_brass}}
+      armchair_twin_3: {builder: chair, options: {style: upholstered}, materials: {seat: fabric_navy, frame: metal_brass}}
+    objects:
+      teaspoon: {registry: kitchenware_spoon_b01, axes: [1, 0, 2]}
+      can_of_soda: {registry: food_beverage_can_b01}
+      half_apple: {registry: palatial_d00489_lemon_half, noun: lemon half}   # Palatial D00489 Lemon Half in the 1.x half-apple slot
+      beaker: {registry: dishware_cup_paper_a01}
+      plate: {registry: palatial_d00623_plate}
+      tray: {registry: kitchenware_tray_a01}
+
+  pick_water_bottle:
+    hdri: {name: pine_attic, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_twin_0
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, materials: {main: marble_dark, legs: metal_black}}
+      straight_chair_twin_0: {builder: chair, options: {style: wood}, materials: {seat: wood_orange, frame: wood_orange}}
+      straight_chair_twin_1: {builder: chair, options: {style: wood}, materials: {seat: wood_orange, frame: wood_orange}}
+      straight_chair_twin_2: {builder: chair, options: {style: wood}, materials: {seat: wood_orange, frame: wood_orange}}
+      straight_chair_twin_3: {builder: chair, options: {style: wood}, materials: {seat: wood_orange, frame: wood_orange}}
+    extra_objects:
+      - {name: pot_plant, registry: palatial_d00832_succulent, from_furniture: pot_plant_kxmvco_0, role: immutable}
+    objects:
+      bottle_of_water: {registry: food_beverage_bottledWater_c01, rest_above_support: 0.0,     # stands inside the pan on its collider floor,
+                        in_container: {name: frying_pan, at: [-0.064, -0.006]}}       # at the bowl centre (the bbox centre is on the wall)
+      lid: {registry: palatial_d00494_lid}
+      orange: {registry: food_produce_orange_a01}
+      bowl: {registry: kitchenware_bowl_c01}
+      frying_pan: {registry: palatial_d00329_frying_pan_pot, bounding_box: [0.372, 0.241, 0.062]}   # Palatial D00329 at its native size
+
+  put_banana_into_box:
+    hdri: {name: lythwood_room, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: coffee_table_twin_0
+    furniture:
+      coffee_table_twin_0: {builder: table_round, materials: {main: white_matte, legs: white_matte}}
+    objects:
+      banana: {registry: food_produce_banana_a01, axes: [1, 0, 2]}
+      # The 1.x "box" was a tray. An open corrugated box (0.64 x 0.51 x 0.30 m, front wall 0.14 m) at
+      # 0.45: 0.286 x 0.230 x 0.136 m, inside 0.270 x 0.212 m, front wall 6.4 cm; low front toward the banana (-y).
+      # Square to the table its footprint fits the round top (the tray, turned 45 deg, overhung it): the planner
+      # moves it from the 1.x spot to the nearest free one on the disc, the orange in it (plan note).
+      box: {catalogue: box_cardboard_open_a01, scale: 0.45, yaw_deg: 0}
+      orange: {registry: food_produce_orange_a01}
+      lemon: {registry: food_produce_lemon_a01, axes: [0, 1, 2]}
+      toy_dice1: {primitive: cube, rgba: [0.92, 0.90, 0.85, 1.0]}
+      toy_dice2: {primitive: cube, rgba: [0.92, 0.90, 0.85, 1.0]}
+
+  rotate_marker:
+    hdri: {name: small_empty_house, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: kitchen_counter
+    composite:
+      kitchen_counter:
+        builder: counter
+        from: [bottom_cabinet_no_top_vzzafs_0, bottom_cabinet_no_top_qudfwe_0, bottom_cabinet_no_top_ufhpbn_0]
+        top_from: countertop_tpuwys_2
+        clip_to_wall: true
+        materials: {top: wood_maple, main: cabinet_cream, trim: metal_black}
+    objects:
+      marker: {registry: realm_dry_erase_marker, bounding_box: [0.17, 0.02, 0.02]}   # 1.x box is upright; it lay on the counter
+      ticket: {primitive: cube, rgba: [0.95, 0.85, 0.55, 1.0]}
+      bowl: {registry: kitchenware_bowl_e01}
+      jar_of_puree: {registry: palatial_d00890_pesto_jar}
+      teaspoon: {registry: palatial_d00860_teaspoon}
+      plate: {registry: palatial_d00623_plate}
+
+  rotate_mug:
+    hdri: {name: poly_haven_studio, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: countertop_twin_0
+    furniture:
+      countertop_twin_0: {builder: table_rect, options: {top_t: 0.05}, materials: {main: wood_dark, legs: metal_black}}
+      bottom_cabinet_twin_0: {builder: cabinet, materials: {main: wood_dark}}
+    objects:
+      mug: {registry: kitchenware_mug_c01, axes: [0, 1, 2]}
+      chocolate_bar: {registry: palatial_d00127_chocolate}
+      tea_bag: {primitive: cube, rgba: [0.85, 0.80, 0.70, 1.0]}
+      bag_of_cookies: {registry: food_processed_chips_b01}
+
+  stack_cubes:
+    hdri: {name: lebombo, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_twin_0
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, materials: {main: wood_walnut, legs: wood_walnut}}
+      straight_chair_twin_0: {builder: chair, options: {style: metal}, materials: {seat: wood_walnut, frame: metal_black}}
+      straight_chair_twin_1: {builder: chair, options: {style: metal}, materials: {seat: wood_walnut, frame: metal_black}}
+      straight_chair_twin_2: {builder: chair, options: {style: metal}, materials: {seat: wood_walnut, frame: metal_black}}
+    objects:
+      cube: {primitive: cube}
+      cube2: {primitive: cube}
+      toy_dice2: {primitive: cube, rgba: [0.92, 0.90, 0.85, 1.0]}
+      cube4: {primitive: cube}
+      toy_dice1: {primitive: cube, rgba: [0.92, 0.90, 0.85, 1.0]}
+      cube3: {primitive: cube}
+
+  push_switch:
+    hdri: {name: reading_room, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    wall_ahead: {builder: slab, materials: {main: white_matte}}   # the switch's wall
+    support: null                # wall-mounted: the switch config and a wall panel come from the 2.x task
+    furniture:
+      bottom_cabinet_no_top_twin_0: {builder: counter, materials: {top: wood_light, main: cabinet_oak, trim: metal_black}}
+    objects:
+      electric_switch: {from_2x: light_switch}
+
+  open_drawer:
+    hdri: {name: lythwood_lounge, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_support      # the 1.x task's own immutable table under the drawer cabinet
+    # 1.x sank the cabinet 0.28 m into this table (cabinet root at z 0.5, AABB centre 0.84); the twin keeps the
+    # cabinet's 1.x pose and builds the table with its top at the cabinet's bottom (top_under). On a full-height
+    # table the cabinet top rose into the 1.x camera poses (cam2 inside it, the wrist view grazing its top).
+    support_from_object: {name: breakfast_table_support, builder: table_rect, top_under: drawer,
+                          materials: {main: wood_light, legs: wood_light}}
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, materials: {main: wood_light, legs: wood_light}}
+      straight_chair_twin_1: {builder: chair, options: {style: metal}, materials: {seat: wood_light, frame: metal_black}}
+    objects:
+      drawer: {from_2x: drawer}
+
+  close_drawer:
+    hdri: {name: lythwood_lounge, yaw_deg: 0}          # Poly Haven interior (CC0) on its measured room (tooling/twins/recipe.yaml)
+    support: breakfast_table_support      # the 1.x task's own immutable table under the drawer cabinet
+    # 1.x sank the cabinet 0.28 m into this table (cabinet root at z 0.5, AABB centre 0.84); the twin keeps the
+    # cabinet's 1.x pose and builds the table with its top at the cabinet's bottom (top_under). On a full-height
+    # table the cabinet top rose into the 1.x camera poses (cam2 inside it, the wrist view grazing its top).
+    support_from_object: {name: breakfast_table_support, builder: table_rect, top_under: drawer,
+                          materials: {main: wood_light, legs: wood_light}}
+    furniture:
+      breakfast_table_twin_0: {builder: table_rect, materials: {main: wood_light, legs: wood_light}}
+      straight_chair_twin_1: {builder: chair, options: {style: metal}, materials: {seat: wood_light, frame: metal_black}}
+    objects:
+      drawer: {from_2x: drawer}

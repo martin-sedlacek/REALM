@@ -1,0 +1,152 @@
+#usda 1.0
+(
+    defaultPrim = "switch"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """REALM rocker light switch (push_switch task). Hand-authored, CC-BY-4.0 like the rest of REALM.
+
+    Geometry (Z up, metres): a wall plate standing upright in the YZ plane and a rocker on its -X
+    face. The ROBOT APPROACHES FROM -X. Overall extent is exactly [0.025, 0.06, 0.12] (x, y, z):
+      plate   box 0.012 (x) x 0.06 (y) x 0.12 (z), x in [-0.012, 0]       -> /switch/base_link
+      rocker  box 0.012 (x) x 0.03 (y) x 0.06 (z), x in [-0.025, -0.013]  -> /switch/rocker
+    Origin = centre of the plate's BACK face (x = 0): AABB centre (origin_offset) = [-0.0125, 0, 0].
+
+    Topology (what Isaac Lab 3.0 / PhysX / Newton see):
+      /switch                 Xform, PhysicsArticulationRootAPI (NOT a rigid body -- PhysX relocates a
+                              rigid-body root to its parent, so the root is kept a plain Xform)
+      /switch/world_joint     PhysicsFixedJoint with only body1 = base_link: the single-target joint
+                              that marks the articulation FIXED-BASE. Isaac Lab's fix_root_link=True
+                              finds and (re)enables exactly this joint instead of creating one.
+      /switch/rocker_joint    PhysicsRevoluteJoint base_link -> rocker, pivot at (-0.013, 0, 0),
+                              axis Y (the plate's SHORT in-plane axis, so the rocker tilts up/down
+                              along Z like a real wall rocker), limits -0.25 .. +0.25 rad (USD authors
+                              revolute limits in DEGREES: +-14.3239), PhysicsDriveAPI:angular with
+                              ~zero stiffness and a small damping so the rocker stays where pushed.
+
+    Toggle rule (scored by realm.environments.predicates / task_progression): TOGGLED_ON when the
+    rocker_joint position exceeds SWITCH_TOGGLE_FRACTION of the joint range measured from the lower
+    limit, i.e. q > lower + SWITCH_TOGGLE_FRACTION * (upper - lower). SWITCH_TOGGLE_FRACTION is the
+    planner's constant (realm/config/shared.py); the asset only fixes the range, which the planner
+    reads from the USD at build time. The task starts with the rocker at its LOWER limit
+    (init_pos = -0.25); pushing the rocker's upper half in (toward +X) drives q toward +0.25.
+
+    Mass: plate 0.25 kg, rocker 0.02 kg with its centre of mass authored AT the pivot (rocker frame
+    origin), so gravity exerts no torque on the rocker and the damping alone holds it. The rocker's
+    plate-side edge sinks ~6 mm into the plate at the limits; collision between the jointed pair is
+    disabled so this is cosmetic. Materials: UsdPreviewSurface, white plate, light-grey rocker.
+
+    Catalogue entry: custom.realm_switch in realm/config/objects/simready_catalog.yaml (measured
+    with realm.assets.usd_inspect; tests/test_custom_assets_pxr.py re-measures it).
+    """
+)
+
+def Xform "switch" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+)
+{
+    def Scope "Looks"
+    {
+        def Material "PlateMat"
+        {
+            token outputs:surface.connect = </switch/Looks/PlateMat/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.92, 0.92, 0.9)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "RockerMat"
+        {
+            token outputs:surface.connect = </switch/Looks/RockerMat/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.72, 0.72, 0.72)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+
+    def PhysicsFixedJoint "world_joint"
+    {
+        rel physics:body1 = </switch/base_link>
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+    }
+
+    def Xform "base_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.25
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Cube "plate" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </switch/Looks/PlateMat>
+            double size = 1
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            double3 xformOp:translate = (-0.006, 0, 0)
+            float3 xformOp:scale = (0.012, 0.06, 0.12)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Xform "rocker" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.02
+        point3f physics:centerOfMass = (0, 0, 0)
+        float3 physics:diagonalInertia = (0.0000075, 0.0000062, 0.0000017)
+        double3 xformOp:translate = (-0.013, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Cube "body" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </switch/Looks/RockerMat>
+            double size = 1
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            double3 xformOp:translate = (-0.006, 0, 0)
+            float3 xformOp:scale = (0.012, 0.03, 0.06)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def PhysicsRevoluteJoint "rocker_joint" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        rel physics:body0 = </switch/base_link>
+        rel physics:body1 = </switch/rocker>
+        uniform token physics:axis = "Y"
+        point3f physics:localPos0 = (-0.013, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        float physics:lowerLimit = -14.3239
+        float physics:upperLimit = 14.3239
+        bool physics:collisionEnabled = 0
+        uniform token drive:angular:physics:type = "force"
+        float drive:angular:physics:stiffness = 0.0001
+        float drive:angular:physics:damping = 0.002
+        float drive:angular:physics:maxForce = 1
+        float drive:angular:physics:targetPosition = 0
+        float drive:angular:physics:targetVelocity = 0
+    }
+}

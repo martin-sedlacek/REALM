@@ -1,23 +1,13 @@
 """Pin SB-VRB's COMPATIBILITY_MATRIX against the task configs, on the host, with no GPU.
 
-WHY THIS EXISTS. The matrix used to carry "open": ["close"] / "close": ["open"] while the task YAMLs
-declare task_type "open_drawer" / "close_drawer". Neither half of that lined up:
+A matrix key that matches no task_type makes `COMPATIBILITY_MATRIX.get(task_type, [])` fall through to `[]`:
+SB-VRB then silently perturbs nothing, which a GPU cell run reports as PASS (a no-op passes a crash test). Every
+assertion below reads the same sources the perturbation reads at runtime -- the task YAMLs and
+task_progressions.yaml -- so the test cannot drift from them.
 
-  - the KEYS matched nothing, so `COMPATIBILITY_MATRIX.get(task_type, [])` fell through to `[]` and
-    SB-VRB silently perturbed NOTHING on tasks 8 and 9. The cells stopped crashing, which is exactly
-    what a fix looks like from the outside -- the 45-cell matrix would have reported them PASS.
-  - the VALUES were not valid task_types either, so even a matching key would have raised KeyError
-    on TASK_PROGRESSIONS[env.task_type] a few lines later.
-
-The 2026-08-16 matrix verdict recommended a static test for precisely this and it never landed, so
-the regression had nothing watching it. Every assertion below reads the SAME sources the
-perturbation reads at runtime -- the task YAMLs and task_progressions.yaml -- so the test cannot
-drift from them by holding its own copy of the answer.
-
-A GPU cell run cannot replace this: a silent no-op passes a crash test.
-
-RUNS ON THE HOST, and that is now true rather than aspirational. The two dicts are read out of
-sb_vrb.py with `ast`, because importing it drags in omnigibson -- see module_level_dict below.
+RUNS ON THE HOST. The tables are read out of realm/config/shared.py with `ast` (see
+module_level_dict) so the test cannot be fooled by an import-time rewrite, and the 1.x suites
+archived under realm/config/tasks/_legacy_1x/ are skipped -- the planner refuses their schema.
 """
 
 import ast
@@ -26,8 +16,11 @@ from pathlib import Path
 import pytest
 import yaml
 
+from realm.environments.scoring import droid_ladders
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TASK_CONFIG_GLOB = "realm/config/tasks/**/*.yaml"
+LEGACY_DIR = "_legacy_1x"
 PROGRESSIONS = PROJECT_ROOT / "realm/config/tasks/task_progressions.yaml"
 SHARED = PROJECT_ROOT / "realm/config/shared.py"
 
@@ -35,13 +28,7 @@ SHARED = PROJECT_ROOT / "realm/config/shared.py"
 def module_level_dict(path, name):
     """Read a module-level literal dict out of `path` WITHOUT importing the module.
 
-    sb_vrb.py does `import omnigibson as og` at module scope, so any import of it -- including one
-    deferred into a fixture -- needs the container. Deferring only moves the ModuleNotFoundError
-    from collection time to fixture-setup time; it does not make the test host-runnable, and this
-    file's whole reason to exist is being runnable without a GPU or a container. Measured
-    2026-08-19: every test here ERROR'd on the host with `No module named 'omnigibson'`.
-
-    Parsing is not a second copy of the answer -- it reads the SAME file the perturbation is loaded
+    Parsing is not a second copy of the answer -- it reads the SAME file the perturbations import
     from, so it cannot drift from what runs. ast.literal_eval, not eval: it accepts only literals,
     so a non-literal definition raises here rather than executing anything.
     """
@@ -59,6 +46,8 @@ def declared_task_types():
 
     declared = {}
     for path in sorted(PROJECT_ROOT.glob(TASK_CONFIG_GLOB)):
+        if LEGACY_DIR in path.parts:
+            continue
         try:
             cfg = yaml.safe_load(path.read_text())
         except Exception:
@@ -72,7 +61,7 @@ def declared_task_types():
 
 
 def progression_task_types():
-    return set(yaml.safe_load(PROGRESSIONS.read_text()).keys())
+    return set(droid_ladders(yaml.safe_load(PROGRESSIONS.read_text())))
 
 
 @pytest.fixture(scope="module")
@@ -158,7 +147,7 @@ def test_verb_phrases_are_not_task_types_verbatim(verb_phrase):
 
 
 # --------------------------------------------------------------------------------------------------
-# The two 2026-08-19 fixes: SB-VRB's deliberate refusal of the drawer tasks, and the
+# SB-VRB's deliberate refusal of the drawer tasks, and the
 # instruction_obj_to_replace field that has to be a substring of its own instruction.
 # --------------------------------------------------------------------------------------------------
 
@@ -182,9 +171,12 @@ def unsupported():
 def test_unsupported_task_types_are_explicit(unsupported):
 
     assert unsupported == {
-        "SB-VRB": {"open_drawer", "close_drawer"},
+        # push: no compatible skill for push, the cell would be Default under another name.
+        "SB-VRB": {"open_drawer", "close_drawer", "push"},
         "SB-NOUN": {"push"},
         "VB-MOBJ": {"open_drawer", "close_drawer"},
+        # 2.0: no second articulated switch / cabinet asset exists to draw a replacement from.
+        "VSB-NOBJ": {"push", "open_drawer", "close_drawer"},
     }, (
         "Unexpected unsupported task registry; update it deliberately with a reason. "
         f"Found: {unsupported}"
@@ -196,21 +188,21 @@ def test_unsupported_task_types_stay_matrix_keys(matrix, unsupported):
     missing = sorted({t for types in unsupported.values() for t in types if t not in matrix})
     assert not missing, (
         "task_type(s) in UNSUPPORTED_BY_PERTURBATION are absent from COMPATIBILITY_MATRIX. sb_vrb would "
-        "then raise KeyError ('table and configs disagree') instead of the NotImplementedError that "
+        "then raise KeyError (table and configs disagree) instead of the NotImplementedError that "
         f"says the refusal is deliberate: {missing}"
     )
 
 
 def test_instruction_obj_to_replace_occurs_in_its_instruction():
-    """sb_noun.py:21 and vsb_nobj.py:36 do instruction.replace(field, ...).
+    """sb_noun.py and vsb_nobj.py do instruction.replace(field, ...).
 
     A field that is not a substring of the instruction replaces nothing, so the perturbation reports
-    PASS while not perturbing. close_drawer/default.yaml carried the VERB ("close drawer") instead of
-    the object ("top drawer") and was the only one of the ten REALM_DROID10 tasks to do so; 9:VSB-NOBJ
-    is a recorded matrix PASS earned that way.
+    PASS while not perturbing (e.g. the verb "close drawer" in place of the object "top drawer").
     """
     offenders = []
-    for path in sorted(PROJECT_ROOT.glob("realm/config/tasks/**/*.yaml")):
+    for path in sorted(PROJECT_ROOT.glob(TASK_CONFIG_GLOB)):
+        if LEGACY_DIR in path.parts:
+            continue
         try:
             cfg = yaml.safe_load(path.read_text())
         except Exception:

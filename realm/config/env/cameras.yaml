@@ -1,0 +1,14 @@
+# Camera intrinsics (from the 1.x configs). Poses come from camera_extrinsics.yaml (external,
+# robot-base relative) and the robot definition (wrist mount).
+external:
+  width: 1280
+  height: 720
+  focal_length: 9.825
+  horizontal_aperture: 20.955
+  clipping_range: [0.05, 20.0]
+wrist:
+  width: 1280
+  height: 720
+  focal_length: 2.8
+  horizontal_aperture: 5.376
+  clipping_range: [0.02, 20.0]

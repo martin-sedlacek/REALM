@@ -1,0 +1,8 @@
+# Read by realm.robots.registry. Every --robot name resolves to a settings file in realm/config/robots/.
+# The simulation presets this tree carries (realm.sim.presets.PRESETS, --sim_preset): Isaac Sim PhysX + Kit RTX
+# (physx, the default) and Newton MuJoCo-Warp (newton with OVRTX, smoke with the Warp renderer); Isaac Lab builds
+# each one's physics config.
+presets:
+  newton: null
+  physx: null
+  smoke: null

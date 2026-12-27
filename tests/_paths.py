@@ -1,18 +1,16 @@
 """Where a test's scratch artifacts go, and how a test decides a child eval really ran.
 
-Shared by the script-style tests that drive an eval example in a subprocess (test_integrity,
-test_perturbations_integrity, test_single_task, test_pi0_integration, test_vector_integrity) so
-the rules below are stated once instead of five times, and cannot drift apart. run_eval_cell is
-the whole single-env cell -- launch, log, crash-classify, artifact-check -- because the three
-single-env drivers used to carry three copies of it and the copies had already drifted (their
-progress-line phrasing disagreed, which run_suite.py's `cells` regexes then had to track
-per-file).
+Shared by the script-style tests that drive an eval example in a subprocess (test_single_task,
+test_perturbations_integrity, test_pi0_integration, test_vector_integrity) so the rules below are
+stated once instead of four times, and cannot drift apart. run_eval_cell is the whole single-env
+cell -- launch, log, crash-classify, artifact-check.
 
-Import-light on purpose: nothing here imports omnigibson (pandas is deferred into
-check_artifacts), so the DRIVERS stay host-importable and boot no Isaac -- only their child
+Import-light on purpose: nothing here imports the simulator stack (pandas is deferred into
+check_artifacts), so the DRIVERS stay host-importable and boot no simulator -- only their child
 processes need the container. eval_const_list is what makes that possible for the drivers'
 SUPPORTED_TASKS / SUPPORTED_PERTURBATIONS needs.
 """
+import json
 import os
 import re
 import subprocess
@@ -22,69 +20,98 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
-from realm.paths import run_log_dir  # noqa: E402  (import-light: realm/__init__.py is empty)
+from realm.config.shared import DROID_SUITE
+from realm.environments.availability import require_droid_task_execution
+from realm.common.paths import run_log_dir
 
 #: The script every single-env cell drives. A module constant so a test harness can substitute a
 #: stub (the real one cannot run outside the container), and so the choice is stated once.
 EVALUATE_SCRIPT = PROJECT_ROOT / "examples" / "02_evaluate.py"
+VECTOR_EVALUATE_SCRIPT = PROJECT_ROOT / "examples" / "04_vector_evaluate.py"
+
+#: The preset the smoke tests run on: Newton physics + the Warp rasterizer, no Kit, no RTX. It is
+#: what makes a 1-step cell cost seconds rather than minutes. Override with REALM_TEST_SIM_PRESET
+#: to run the same drivers on the photoreal presets.
+DEFAULT_SIM_PRESET = os.environ.get("REALM_TEST_SIM_PRESET", "smoke")
 
 
 def eval_const_list(name):
-    """Read a top-level list literal out of realm/eval.py WITHOUT importing it.
+    """Read a top-level list literal out of realm/run/eval.py WITHOUT importing it.
 
-    `from realm.eval import SUPPORTED_TASKS` looks harmless but realm/eval.py imports omnigibson
-    at module scope, which boots a full Isaac instance -- in the DRIVER, purely to read a list of
-    strings, while every cell then boots another one in its child process. Two Isaac instances in
-    one process tree is a needless risk on top of the wasted minute per invocation. Parsing the
-    literal keeps the drivers dependency-free; it is a plain list of string constants, and
-    ast.parse fails loudly if that ever stops being true.
+    realm/run/eval.py is host-importable in 2.0, but the drivers still read the two lists as text: it
+    keeps them independent of anything realm.run.eval imports, and ast.parse fails loudly if the
+    lists ever stop being plain literals -- which the batch scripts (scripts/*) also rely on.
     """
     import ast
-    tree = ast.parse((PROJECT_ROOT / "realm" / "eval.py").read_text())
+    tree = ast.parse((PROJECT_ROOT / "realm" / "run" / "eval.py").read_text())
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(
                 getattr(t, "id", None) == name for t in node.targets):
             return [ast.literal_eval(e) for e in node.value.elts]
-    raise RuntimeError(f"{name} not found as a top-level list in realm/eval.py")
+    raise RuntimeError(f"{name} not found as a top-level list in realm/run/eval.py")
+
+
+def droid_task_cfg(task):
+    """The config path `--task_id` resolves a task name to (realm.run.rollout.resolve_task)."""
+    return f"{DROID_SUITE}/{task}/default.yaml"
+
+
+def droid_task_built(task):
+    """Whether the twin's config exists: what the planner plans on the host, parked or not."""
+    return (PROJECT_ROOT / "realm" / "config" / "tasks" / droid_task_cfg(task)).exists()
+
+
+def droid_task_skip(task, task_type=None):
+    """Why a simulator suite does not run ``task``, else None: its twin is not built, or
+    ``realm.environments.availability`` parks it (the drawers)."""
+    if not droid_task_built(task):
+        return f"no config {droid_task_cfg(task)}"
+    try:
+        require_droid_task_execution(droid_task_cfg(task), task_type, robot="DROID")
+    except NotImplementedError as exc:
+        return f"parked: {exc}"
+    return None
+
+
+def droid_task_available(task):
+    """Whether a simulator suite runs ``task``; drivers skip the others by name instead of counting a failure."""
+    return droid_task_skip(task) is None
+
+
+def droid_scene_cells(tasks):
+    """The scene suite's ``(label, config)`` cells for ``tasks`` (SUPPORTED_TASKS order) and the
+    ``(label, reason)`` of each task it skips."""
+    cells, skipped = [], []
+    for i, name in enumerate(tasks):
+        label, reason = f"[{i}] task {i} {name}", droid_task_skip(name)
+        if reason:
+            skipped.append((label, reason))
+        else:
+            cells.append((f"task {i} {name}", droid_task_cfg(name)))
+    return cells, skipped
 
 
 def scratch_log_root(name):
     """Absolute path for a test's throwaway log tree.
 
     Order: an explicit REALM_TEST_LOG_DIR wins, then the container's bound log tree at /logs, then
-    PROJECT_ROOT/logs for a plain host checkout. NOT `/app/logs`: in this checkout `logs` is a
-    symlink whose target some container launchers do not mount, so `/app/logs` can dangle in the
-    container and the first makedirs dies.
+    PROJECT_ROOT/logs for a plain host checkout.
 
     TWO SUITE RUNS CANNOT SHARE THIS PATH: the name has no per-invocation discriminator, and the
     parquets are appended to, so a concurrent run makes whichever finishes second report
-    FAIL_ROWS(2!=1) -- which reads exactly like a regression and is not one. Set
-    REALM_TEST_LOG_DIR to a distinct path
-    per concurrent invocation, or serialize; test_vector_integrity has no override and needs a
-    distinct --experiment_name instead -- run_suite's four vector entries now each pass one
-    (`suite_vector_*`), because they previously all defaulted to "vector_integrity" and the _tasks
-    matrix and _drawers entry write the SAME t8/t9:Default cells, so _drawers reported FAIL_ROWS in
-    every suite run where both ran. test_vector_integrity also clears each cell's own tree before
-    writing it now, which is what stops rows surviving from one sweep into the next. Do not "fix" this by relaxing the exact-rows check -- it
-    is what made the collision visible, and what stops a half-finished sweep reading as complete.
+    FAIL_ROWS -- which reads exactly like a regression and is not one. Set REALM_TEST_LOG_DIR to a
+    distinct path per concurrent invocation, or serialize. Every driver clears its own tree
+    before writing it.
     """
     return os.path.join(scratch_log_base(), name)
 
 
 def scratch_log_base():
-    """The ROOT that scratch_log_root(name) puts `name` under, resolved the same way.
-
-    test_vector_integrity needs the root itself rather than a named subtree, because it composes
-    `<root>/<experiment_name>/debug/<run_id>` and `<root>/<experiment_name>/_runlogs`. It used to
-    hardcode `/logs`, which scripts/run_apptainer.sh does NOT bind -- so every per-cell child log
-    landed in the container's --writable-tmpfs overlay (64 MB, discarded on exit) and a crashed
-    cell could not be diagnosed at all: the parent keeps only the first traceback line. Resolving
-    it here means the artifacts and logs reach real disk under the repo.
-    """
+    """The ROOT that scratch_log_root(name) puts `name` under, resolved the same way."""
     override = os.environ.get("REALM_TEST_LOG_DIR")
     if override:
         return override
-    if os.path.isdir("/logs"):
+    if os.path.isdir("/logs") and os.access("/logs", os.W_OK):
         return "/logs"
     return os.path.join(PROJECT_ROOT, "logs")
 
@@ -94,20 +121,19 @@ def scratch_log_base():
 CRASH_MARKERS = re.compile(
     r"Traceback \(most recent call last\)|AssertionError|AttributeError|KeyError|TypeError|"
     r"IndexError|RuntimeError|Segmentation fault|CUDA error|out of memory", re.I)
-# Isaac tears down with a segfault after all work is done, on passing runs as well as failing ones.
+# Kit tears down with a segfault after all work is done, on passing runs as well as failing ones.
 # Counting that as a crash would fail every cell.
 TEARDOWN_NOISE = re.compile(r"Fatal Python error: Segmentation fault|"
                             r"srun: error:.*Segmentation fault|core dumped")
 
 
 def crash_lines(output):
-
     return [ln for ln in (output or "").splitlines()
             if CRASH_MARKERS.search(ln) and not TEARDOWN_NOISE.search(ln)]
 
 
 def check_artifacts(task_log_dir, task, perturbation, repeats):
-    """Status of the four artifacts one (task, perturbation) cell must produce.
+    """Status of the five artifacts one (task, perturbation) cell must produce.
 
     ROW COUNTS, not just "the file exists and is non-empty". Two reasons, both of which make the
     weaker check unable to fail:
@@ -115,14 +141,14 @@ def check_artifacts(task_log_dir, task, perturbation, repeats):
       1. The parquets are APPENDED to. realm_logging.append_trajectory/append_video write ONE file
          per task -- qpos/<task>.parquet -- with a row per (perturbation, repeat). So in a sweep
          over perturbations against a single task, "qpos/<task>.parquet is non-empty" is satisfied
-         for perturbation 15 by whatever perturbation 0 wrote. Once any one cell succeeds, that
-         check can never fail again, for any later cell, no matter what it does. A sweep can report
-         16/16 green with 15 cells having written nothing.
-      2. realm_logging.save_results rewrites the report after EVERY repeat, so a run that dies half
+         for perturbation 15 by whatever perturbation 0 wrote.
+      2. realm_logging.save_results rewrites the report after EVERY rollout, so a run that dies half
          way leaves a complete-LOOKING prefix. Row count is what separates it from a finished run.
 
-    So: filter each parquet to THIS cell's perturbation, and require exactly @repeats rows in both
-    the parquets and the report.
+    So: filter each parquet to THIS cell's perturbation, and require exactly @repeats rows in the
+    parquets, the report and the plans file. The plans file is additionally checked line by line:
+    every line must be a JSON object whose env_spec rebuilds into an EnvSpec (realm.environments.spec
+    is pure Python, so this runs on the host too).
 
     Returns {artifact_name: status}, where status is "PASS" or a FAIL_* string naming the reason.
     """
@@ -130,6 +156,7 @@ def check_artifacts(task_log_dir, task, perturbation, repeats):
 
     paths = {
         "report_csv": (os.path.join(task_log_dir, "reports", f"{task}_{perturbation}.csv"), "csv"),
+        "plans_jsonl": (os.path.join(task_log_dir, "plans", f"{task}_{perturbation}.jsonl"), "jsonl"),
         "qpos_parquet": (os.path.join(task_log_dir, "qpos", f"{task}.parquet"), "parquet"),
         "actions_parquet": (os.path.join(task_log_dir, "actions", f"{task}.parquet"), "parquet"),
         "video_parquet": (os.path.join(task_log_dir, "videos", f"{task}.parquet"), "parquet"),
@@ -139,6 +166,9 @@ def check_artifacts(task_log_dir, task, perturbation, repeats):
     for key, (path, kind) in paths.items():
         if not os.path.exists(path):
             out[key] = "FAIL_MISSING"
+            continue
+        if kind == "jsonl":
+            out[key] = _check_plans(path, perturbation, repeats)
             continue
         try:
             df = pd.read_csv(path) if kind == "csv" else pd.read_parquet(path)
@@ -162,34 +192,48 @@ def check_artifacts(task_log_dir, task, perturbation, repeats):
     return out
 
 
-def summarize(cell_results):
+def _check_plans(path, perturbation, repeats):
+    from realm.environments.spec import ScenePlan
 
+    try:
+        with open(path) as fh:
+            lines = [json.loads(ln) for ln in fh if ln.strip()]
+    except Exception as exc:
+        return f"FAIL_UNREADABLE({type(exc).__name__})"
+    mine = [ln for ln in lines if ln.get("perturbation") == perturbation]
+    if len(mine) != repeats:
+        return f"FAIL_ROWS({len(mine)}!={repeats})"
+    required = {"run_id", "task", "perturbation", "seed", "version", "wave_index", "num_envs",
+                "env_spec"}
+    for ln in mine:
+        missing = required - set(ln)
+        if missing:
+            return f"FAIL_SCHEMA(missing {sorted(missing)})"
+        try:
+            ScenePlan.from_dict({"env_specs": [ln["env_spec"]], "perturbation": perturbation,
+                                 "seed": ln["seed"], "version": ln["version"]})
+        except Exception as exc:
+            return f"FAIL_ENV_SPEC({type(exc).__name__}: {str(exc)[:80]})"
+    run_ids = sorted(ln["run_id"] for ln in mine)
+    if run_ids != list(range(repeats)):
+        return f"FAIL_RUN_IDS({run_ids})"
+    return "PASS"
+
+
+def summarize(cell_results):
     ok = all(v == "PASS" for v in cell_results.values())
     return ok, ", ".join(f"{k}: {v}" for k, v in cell_results.items())
 
 
-def extra_eval_args():
-    """Extra eval-CLI arguments from REALM_TEST_EXTRA_EVAL_ARGS, appended to every child eval.
-
-    Lets the integrity drivers sweep a mode without a flag per driver, e.g.
-    ``REALM_TEST_EXTRA_EVAL_ARGS=--hdri_background python tests/run_suite.py ...``. Unset or empty
-    adds nothing. Apptainer passes the host environment through, so it reaches the container.
-    """
-    import shlex
-    return shlex.split(os.environ.get("REALM_TEST_EXTRA_EVAL_ARGS", ""))
-
-
 def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name,
                   repeats, max_steps, experiment_name, robot, no_render,
-                  run_id="test_run", model_name="debug", model_type="debug", port=8000):
+                  run_id="test_run", model_name="debug", model_type="debug", port=8000,
+                  sim_preset=DEFAULT_SIM_PRESET, num_envs=1, extra_args=()):
     """Run one (task, perturbation) cell through EVALUATE_SCRIPT and check what it produced.
 
-    The shared body of test_integrity (sweeps tasks), test_perturbations_integrity (sweeps
-    perturbations) and test_single_task (one cell): launch the child, save its combined output to
-    ``<base_log_dir>/<label>.log``, decide crash-vs-ran from the output (NOT the exit status --
-    Isaac tears down with a segfault after all work is done, on passing runs as much as failing
-    ones, so gating on returncode marked every cell failed regardless of what it produced), then
-    row-count the four artifacts with check_artifacts.
+    Launch the child, save its combined output to ``<base_log_dir>/<label>.log``, decide
+    crash-vs-ran from the output (NOT the exit status: Kit segfaults at teardown on passing runs
+    too), then row-count the artifacts with check_artifacts.
 
     Returns "EXECUTION_FAILED" or check_artifacts' {artifact: status} dict.
 
@@ -199,6 +243,7 @@ def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name
     """
     cmd = [
         sys.executable, "-u", str(EVALUATE_SCRIPT),
+        "--num_envs", str(num_envs),
         "--task_id", str(task_id),
         "--perturbation_id", str(pert_id),
         "--repeats", str(repeats),
@@ -210,13 +255,16 @@ def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name
         "--run_id", run_id,
         "--log_dir", base_log_dir,
         "--robot", robot,
+        "--sim_preset", sim_preset,
+        "--viz", "none",
+        *extra_args,
     ]
     if no_render:
         cmd.append("--no_render")
-    cmd += extra_eval_args()
 
     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(PROJECT_ROOT))
     child_log = os.path.join(base_log_dir, f"{label}.log")
+    os.makedirs(base_log_dir, exist_ok=True)
     with open(child_log, "w") as fh:
         fh.write(proc.stdout or "")
         fh.write(proc.stderr or "")
@@ -236,3 +284,16 @@ def run_eval_cell(label, base_log_dir, *, task_id, pert_id, task_name, pert_name
     if any(v != "PASS" for v in cell_results.values()):
         print(f"  full child log: {child_log}")
     return cell_results
+
+
+def print_verdict(failures, passed_message):
+    """The suite-wide verdict lines run_suite.py matches: `PASSED -- ...` / `FAILED -- N problem(s)`."""
+    print("\n" + "=" * 78)
+    if failures:
+        print(f"FAILED -- {len(failures)} problem(s):")
+        for f in failures:
+            print(f"  - {f}")
+    else:
+        print(f"PASSED -- {passed_message}")
+    print("=" * 78)
+    return 1 if failures else 0

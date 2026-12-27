@@ -1,0 +1,29 @@
+"""Spawn-time collider rules on the installed REALM registry (container: pxr and the asset tree).
+
+The host half of the rules is tests/test_colliders.py; these cases read ``REALM_ASSET_DIR``, which the host
+guard of tests/conftest.py removes for host files.
+"""
+import os
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("pxr")
+
+from pxr import Usd
+
+from realm.common.paths import host_asset_root
+from realm.sim.colliders import precise_manipulated_colliders
+
+
+@pytest.mark.parametrize("key,decomposed", [("food_beverage_bottledWater_c01", False), ("food_produce_banana_a01", True)])
+def test_registry_assets(key, decomposed):
+    root = Path(os.environ.get("REALM_ASSET_DIR", host_asset_root(os.environ) / "realm"))
+    from realm.assets.wrappers import registry
+    from realm.sim.wrapper_usd import wrapper_file
+
+    if not (root / "assets/third_party").is_dir():
+        pytest.skip(f"no registry sources under {root} (set REALM_ASSET_DIR to the installed asset root)")
+    path = wrapper_file(key, registry()[key], root=root)
+    stage = Usd.Stage.Open(str(path))
+    assert (precise_manipulated_colliders(stage.GetDefaultPrim() or stage.GetPseudoRoot()) > 0) == decomposed

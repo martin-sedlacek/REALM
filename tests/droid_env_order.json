@@ -1,0 +1,3476 @@
+{
+ "physx/joint": {
+  "construction": {
+   "calls": 6,
+   "writes": 0,
+   "journal": [
+    "PhysxManager.get_physics_sim_view",
+    "PhysxManager.create_rigid_body_view(/World/envs/env_*/Desk)",
+    "body_view.get_transforms",
+    "body_view.get_velocities",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel_limits"
+   ],
+   "values": []
+  },
+  "reset": {
+   "calls": 4419,
+   "writes": 297,
+   "journal": [
+    "robot.write_root_pose_to_sim_index",
+    "robot.write_root_velocity_to_sim_index",
+    "robot.data.default_joint_pos",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "camera_external_0.set_world_poses",
+    "scene.write_data_to_sim",
+    "scene.reset",
+    {
+     "repeat": 30,
+     "of": [
+      "robot.set_joint_position_target_index",
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_dynamics)",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      }
+     ]
+    },
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "scene.write_data_to_sim",
+    "scene.update(0.06666666666666667)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop"
+   ],
+   "values": [
+    "ee602de28125 c6a4d212e9dc ccca1c575a06 e75a2a4fcb31 aef4c0f33258 595eafd03a8e c6a4d212e9dc 95939bbf5a72",
+    "c6a4d212e9dc 6142d8fd3859 c6a4d212e9dc 83c7cdea8b93 c6a4d212e9dc d0944882a7e4 c6a4d212e9dc 8def64b7da38",
+    "c6a4d212e9dc 67ee63db2124 c6a4d212e9dc 8b6997e47d3c aef4c0f33258 cae65f246cb7 c3b484deab66 c3c35b207f4c",
+    "31da20caa5af 5e4f3539986a 2632b9def557 64c1b11c4cec 92d45ee8bbc4 aef4c0f33258 615d67fd6071 74ddb2acd539",
+    "74fd7b3e4911 e1a0a1f70505 d527fdef4919 5cfa20bf4e0a c7ed1ecf0197 3847552c8a69 aef4c0f33258 39891e068055",
+    "a4c4f4e2d337 a7299c260f18 a98c94f5fdfb 9c308e148703 0c71f01b242e ba460da6c963 83db79e16262 aef4c0f33258",
+    "c2aacf97967b aebbf3203bf5 15a055f29a37 826585e616bb 70b60957f58e f728dccffe20 614033f07d44 28815d40f40b",
+    "aef4c0f33258 8b92c723bc5c 21954255778a 7dc696cc8ec8 6dd613b9413d c2fc7bcb8aaa a3b0758fd35a 9e687a97447e",
+    "b08680b8bece aef4c0f33258 3c8db8a439d1 92402e7c2c50 c0bb4b6d3407 72fbb572b894 57dfedcb7d62 56e7d54956a0",
+    "58cb402336c1 2c10d1f3c54f aef4c0f33258 beae6789e58d 2b57ecc927db dd339c663b7a b5899ab1ef06 0dcc71a951aa",
+    "2b3fde8091af 1b632f5e40b5 94e9598acebd aef4c0f33258 14c09adc1ba4 0876c207adf9 683f323a2467 03b947feaafd",
+    "913decad5fd0 763dd0d9e1f7 216436fd485f a86dc8727d40 aef4c0f33258 6a6854024a3d 33ad8755a002 8d0d00ec5f93",
+    "de80513925d8 f0329c3a85a4 8386dac8d323 64d4dd340bfd 1e1d156811bd aef4c0f33258 daf577d0fc5e bcaa40e14d13",
+    "8714dc20ff47 0418bf1254f2 1c5ff34bf59d 455d65b14b3d c41aab57f5e9 0b37258c0e2f aef4c0f33258 65ff7a59c446",
+    "2bda059035d8 8e23aa1c8003 474ee3ec3e1b 769543737e09 78585e03393e d5087ab36241 f6baf5b2c3d5 aef4c0f33258",
+    "ece2f7d1232c 5210060a8078 1143bca99c7e f4ff8dc11623 72829a061a03 0e936f356586 4c3e92122c92 6c803bba5fdf",
+    "aef4c0f33258 fe6e94b3446c 35d1d5a4d8a5 b7d7820dcc63 09b6fe20eba5 12c2685e7913 330061898ef4 fc267ff803d3",
+    "80b35c195990 aef4c0f33258 94206a9c09de 9ab2a9a6623e e193949ce223 049a52b12210 6c0ccc41e55b cea16ce8e8cd",
+    "436d004bde38 79d608128fac aef4c0f33258 54ede45abdc1 d3c763c4a461 8a524ebda8ac f0f166a65af3 958ebd68ea21",
+    "f4666c89681c cb2067877f10 176867fcbede aef4c0f33258 db47b0dfd0ca c73e8bb54c1a ad7daf586783 fb4cd9474e51",
+    "26718553e99a f78bdd51f475 246cb8578409 5186575c677e aef4c0f33258 4e7dc39f61e8 c4f1e128e237 056bc7abf9fd",
+    "cda21a5be981 c94163fc23b9 bdfd1201a8a7 21c4c70fd7f4 07b5d21b877e aef4c0f33258 e1e2710a0c6d 4a17cb2f9576",
+    "eca2b6ad89ec b964517309ef 4dba4f4b337a 04950691ac7f 088ea91d91f7 095b9798c00d aef4c0f33258 0f0b81345e6b",
+    "9558e834f691 0bd30cb405d2 887e93680c8d b7d81c891fce 382cd8bf5355 35e6bce4b824 564c98372bc7 aef4c0f33258",
+    "3f5e3d6afd21 24835d84d4da 6a726118da5c e7e0df47ebf8 332a520f9a12 06427bdf889c c490ee201f42 852ea15b7f8a",
+    "aef4c0f33258 64bd0eb2a237 a029a9f96b67 e5e5c47d4734 f26b0964b33f 0b56597ea345 8cfea2f5a90f 183bed9b2448",
+    "402080d37962 aef4c0f33258 620100ba8054 60ca089079a7 31c1135aa1a3 8f5b9f928f50 b614c9b547c2 eca5f9d83ce8",
+    "70a9b46a1bec c4b55afc56fe aef4c0f33258 267d5c2ed64f 87a5a1be928a e4c754fc3e2c a2e3ba20bb3a a9d41dd7a56b",
+    "342023ef793f e3ca047e9cee 24c963d740b1 aef4c0f33258 6daff4dd2b30 2f4e4b3671a9 8c574bd432dc 838bae573b51",
+    "c163254ee51d 89f3c7c3b306 d34ed7901052 55a53f4257e8 aef4c0f33258 259249d3599a c77e9891b877 e72798e53dc0",
+    "0b4c185e3e50 4e687e490a0e 64a64c5a4dec d93d9a1c5d0f 54143819dd41 aef4c0f33258 c533ed715c6a 7c3357e7518b",
+    "7123798e3d32 39d48e9245a3 951d03469ce2 e8e11320dff8 6d00e29c17f4 996ecc2b1031 aef4c0f33258 4cf02545ef34",
+    "5b8e93f8784c 32664c81679d 324ad6065eba 8e65eb4ed969 ded3b765cca8 ae6fa157489d a36a858614aa aef4c0f33258",
+    "ab9112ab4488 8748fb998076 5c60b1db1697 3f58f7e9a5bc 618f345206e1 54b532226247 1e321583b37f 4128561057a4",
+    "aef4c0f33258 286941e6bff1 0b316f7d88ef 50761dfc2b62 371b61614029 d386ab3f241d 5478a4dd7952 798163a79311",
+    "bfa6c661913f aef4c0f33258 33559b44520c a879193a54d6 464ae1a2f63b 7bcfd903ead6 76f3dc06f5b1 044322dc2edc",
+    "ff1db2415d0f c7bd84857316 c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc",
+    "c6a4d212e9dc"
+   ]
+  },
+  "warmup": {
+   "calls": 5262,
+   "writes": 270,
+   "journal": [
+    {
+     "repeat": 30,
+     "of": [
+      "sim.render"
+     ]
+    },
+    {
+     "repeat": 29,
+     "of": [
+      "robot.set_joint_position_target_index",
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_dynamics)",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/score)",
+      "timings.push(REALM/snapshot)",
+      "robot.data.body_link_pos_w",
+      "robot.data.body_link_quat_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "cube.data.root_pose_w",
+      "bowl.data.root_pose_w",
+      "corkscrew.data.root_pose_w",
+      "table_knife.data.root_pose_w",
+      "wineglass.data.root_pose_w",
+      "water_glass.data.root_pose_w",
+      "bottle_of_wine.data.root_pose_w",
+      "timings.push(REALM/snapshot_transfer)",
+      "timings.pop",
+      "timings.push(REALM/snapshot_contacts)",
+      "contact_left_finger.data",
+      "contact_right_finger.data",
+      {
+       "repeat": 2,
+       "of": [
+        "contact_robot_main.data"
+       ]
+      },
+      "contact_robot_target.data",
+      "contact_robot_self.data",
+      "timings.pop",
+      "timings.push(REALM/snapshot_objects)",
+      {
+       "repeat": 3,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/observe)",
+      "timings.pop"
+     ]
+    },
+    "robot.set_joint_position_target_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "fa16ea26f5d4 b5bb677c4767 019fa6732cb8 fa93dad9eb3e e87af16f44b6 a2a84a2dc689 14cf2f6a545b 1f85deb9625f",
+    "9ef30f4099b2 fa16ea26f5d4 f6a5b60f0983 2aa6134f2a17 c021e1aa2284 8ce5f78d3141 1559b670c4c9 67eda562623e",
+    "f67061ae35f9 828dfe79d2df fa16ea26f5d4 20f5d54b7c10 17dfed043156 d61851212c8c ef63900116fc 9db8b3428349",
+    "4c382db296df e609ec35faf4 4de6d9605227 fa16ea26f5d4 978aa179fc78 e660333f1353 3e5cd513dd91 2fee3093a11d",
+    "6635ac727ed7 f623faf61e99 17e0c1c83fcf e2b5fb8c092f fa16ea26f5d4 5e47251d92bf e1a0bfdf5b54 d7aed5b00a86",
+    "ef1c23e0cba6 cc2a4a7799b7 610dd856b521 89ff6c190be7 621135fccb28 fa16ea26f5d4 45ddf81a29dc 99741cc50266",
+    "7c55db2cc994 20f009bcdd18 df39e90c1e0b 6ef81e5b1ac5 f9355760373c eabe29b94c16 fa16ea26f5d4 0ac2726e42a3",
+    "4d29c5f4c8a8 0cad6966ae5f 46b4c17c7fe9 934bfdc8f3c1 c6a175244264 71963025718e f22f2b8fdc84 fa16ea26f5d4",
+    "b6916e95915e 68c67cef88ce 7a74d1f9239f 60da14cb98f4 549e130ac7d5 5132cdf46632 e81816935a66 a03a09bb4fb9",
+    "fa16ea26f5d4 041dcf55a662 dfbe01069f3f 1c6ddbd091cf a430143ca28c ea8ff31517b0 ff90a15c82c8 0c0d05d1ffca",
+    "72f98bc2351f fa16ea26f5d4 29c0806e39b0 09c10b7ebccb 34a447cc6b3a 553387f5f645 6e5bbed712f7 e226de6aa79f",
+    "b6a49b5419fc 50c9ce4bdd14 fa16ea26f5d4 e4c66cedb914 cb8a50bae1ad a5ba8322defe 684081d0940f 56898eb0adef",
+    "57c3a3c78816 d86f2d33a5b9 37f2a618b657 fa16ea26f5d4 d53a0423b397 5455f3fc424e bbefe38aa083 971ea7d5442d",
+    "7a838b2bf0d8 9c5593cdadf0 d753cc989856 cd053a38401d fa16ea26f5d4 9728acee86f1 931d329846e7 193769ac6357",
+    "0e334a754523 52f3f87e9b1f 6949415fffc0 23e164ff2a34 6ecf9fde2f07 fa16ea26f5d4 f7387c2c64a1 ea56aa461bd6",
+    "30b92cfadecd 346e3bb4d524 a0d136f40b75 b9da1a994bab 345e23de2624 5a584cc56a41 fa16ea26f5d4 344b51d8464a",
+    "8296fbfcd9d8 65a218d41d81 d8b873cc5bfa ba87b7c31e08 00af6751c8d3 abeaf376f1e7 42b92cd1f370 cc4cfa202550",
+    "5c47bef52df6 d799494da7e1 03fac1496c27 4b6d525022e8 2b3aa48efb16 017f3456cfbd 9464b557c991 88f604efd760",
+    "cc4cfa202550 a3f1e48aa750 66ebabbfb4f9 cc7728dd8609 26ad569f5373 c5f08c36f3d8 d7f0d4b0aed2 cc88be8a136e",
+    "e2832f96f2f6 cc4cfa202550 7f4688131763 ed2ac75f80d4 c40c1d143d6a e3ceb3f4173e d4d7043e0d11 3204353a81f6",
+    "ac36318ec5a3 bd9c58be1273 cc4cfa202550 54bb283a84b4 6866a0239ecc 88c9ff97c8b4 13a18952721f 8fbca6ae0f1e",
+    "5ab99348f6dc 708f3c0f4629 b14f32cfabab cc4cfa202550 a1cdf4d94602 518397c4c38b 0c8ffeef179c b8fab516afe6",
+    "48c0c04dfbb4 472e941ac1bb 257c28a23f29 74d996e1bbd5 cc4cfa202550 67941d715e74 f25a860661e6 7bc2cca7ec33",
+    "454497f7ca8e 1672a050fbb9 0ba3459510b9 60e7ac806d02 86d0d734ce08 cc4cfa202550 1588db388bb0 5eb4c775c610",
+    "9d8fa244501e b071a21d9339 b329e202a146 db26be49bc73 df746f03b674 fd2785f835ee cc4cfa202550 5b2f0119007f",
+    "1dbe41ff3abf c6d568d9b337 d24ff6d1a5a8 2f0b568d5851 8bf6f9567dfe 3e53e5c3758c a7a40c324142 cc4cfa202550",
+    "e2c5282c521f a24865a7c166 69cd80fca9c1 78c884c2e3ac 60d697c10a2e f7f90fdd332c ab249d4ff877 8759e29fdd9d",
+    "cc4cfa202550 9d32ec0dfd7f c0b4716da7e0 6c7c2b6628db d1949d7a89db 2b7357d62067 71774eda17d7 da874f007726",
+    "59b3605daec7 cc4cfa202550 39907254a89f 87e60e02813a 64df4bd7157f 8ba8d57df61f c58b174e57dc cf2929aacab2",
+    "fe1d33329060 fb0e8349d064 cc4cfa202550 438045db2151 8e1253f1af28 4e77d867ff3b dec47d147662 636f1932bb98",
+    "eeeb36a59bea 1b59e48aa755 75db6dd88341 cc4cfa202550 9c3dfff5808f 3ba4dc34812b 6b3181b9fe44 7ad12e6fc006",
+    "895fd229de82 82a80b9b0964 f07a9ecd09b5 bd7d3569ecfc cc4cfa202550 4109b00cfa87 0c56a9960ca1 0dae37221b87",
+    "4a0a95502995 af59b2bb0f36 c8c2d6a460ba a6ef1249afa3 0d9832c35dc0 cc4cfa202550 9c8fae6805ab ee0a98f927d2",
+    "891573f5ae6d c2bb73f5990d 6d99499273ee c1a0498003fd 248cdc151f9e 013a1c3e4cba"
+   ]
+  },
+  "blind_step": {
+   "calls": 174,
+   "writes": 9,
+   "journal": [
+    "robot.set_joint_position_target_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "fa16ea26f5d4 ed8008af5d10 e389be17ef36 5f39aa1a46b7 bb19766b8e0c 66e9e6974aa4 bab0f4b6032f c391d079f639",
+    "ea4f358d8a76"
+   ]
+  },
+  "rendered_step": {
+   "calls": 186,
+   "writes": 9,
+   "journal": [
+    "robot.set_joint_position_target_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "cc4cfa202550 f2aedfb7a94d d5a2caf067aa e90d64e645ae faa4e48a6ca8 e2dc4504419b 4c2bd4175390 274abe89daa4",
+    "a4013bcc8060"
+   ]
+  },
+  "parking_step": {
+   "calls": 201,
+   "writes": 25,
+   "journal": [
+    "robot.set_joint_position_target_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "sim.forward",
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "fa16ea26f5d4 a8b2e8906766 6c32b6f398fb 2f0ac8f4636a 4c1f02e58833 edc5e0155e28 fedf5c30b85b 2317c3ea3b37",
+    "5b6b6305d6d1 70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b",
+    "3b33a906090e d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46",
+    "3b33a906090e"
+   ]
+  },
+  "parked_step": {
+   "calls": 190,
+   "writes": 25,
+   "journal": [
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b 3b33a906090e",
+    "d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46 3b33a906090e",
+    "cc4cfa202550 2a47955ea5f9 ba416fb3047e 66e96fec3a6a 66171fcc7cc5 2b051132dcbf daa4dc619e04 b6dd78cd25ee",
+    "82abb6cf727f"
+   ]
+  },
+  "rebind": {
+   "calls": 3,
+   "writes": 2,
+   "journal": [
+    "body_view.set_transforms",
+    "body_view.set_velocities",
+    "PhysxManager.invalidate_transforms"
+   ],
+   "values": [
+    "73616a06a9ad 8a1dec169c87"
+   ]
+  },
+  "close": {
+   "calls": 2,
+   "writes": 0,
+   "journal": [
+    "sim.stop",
+    "SimulationContext.clear_instance"
+   ],
+   "values": []
+  }
+ },
+ "physx/ee_absolute": {
+  "construction": {
+   "calls": 7,
+   "writes": 0,
+   "journal": [
+    "PhysxManager.get_physics_sim_view",
+    "PhysxManager.create_rigid_body_view(/World/envs/env_*/Desk)",
+    "body_view.get_transforms",
+    "body_view.get_velocities",
+    "robot.data.joint_pos",
+    "ik.start(2, 1)",
+    "robot.data.joint_vel_limits"
+   ],
+   "values": []
+  },
+  "reset": {
+   "calls": 3940,
+   "writes": 297,
+   "journal": [
+    "robot.write_root_pose_to_sim_index",
+    "robot.write_root_velocity_to_sim_index",
+    "robot.data.default_joint_pos",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "camera_external_0.set_world_poses",
+    "scene.write_data_to_sim",
+    "scene.reset",
+    {
+     "repeat": 30,
+     "of": [
+      "robot.set_joint_position_target_index",
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      }
+     ]
+    },
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "scene.write_data_to_sim",
+    "scene.update(0.06666666666666667)",
+    "ik.reset",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop"
+   ],
+   "values": [
+    "ee602de28125 c6a4d212e9dc ccca1c575a06 e75a2a4fcb31 aef4c0f33258 595eafd03a8e c6a4d212e9dc 95939bbf5a72",
+    "c6a4d212e9dc 6142d8fd3859 c6a4d212e9dc 83c7cdea8b93 c6a4d212e9dc d0944882a7e4 c6a4d212e9dc 8def64b7da38",
+    "c6a4d212e9dc 67ee63db2124 c6a4d212e9dc 8b6997e47d3c aef4c0f33258 9f0a5f1865e9 3dcddae63377 218596f51350",
+    "6ba4b5496e94 38620791ace9 d65887e15762 ecb0d21cfc34 c4a181639a0e aef4c0f33258 79b1d2608fbf dfb6cb2aa788",
+    "65dca39a5b75 a4215ce85d81 7f7dff933246 f4142fcc10e8 9de78e203e2e 3b568f706cad aef4c0f33258 189cda7a3b97",
+    "8f17e6e2bf46 e921c24e2abc 67f74ca6590b ac50dcc62eaf ff7cab7596f6 30d81d96f4e9 73239fbfd720 aef4c0f33258",
+    "64eedeefe722 213d3960b952 4eed4277bd76 4e331a8eaece 362de34c2c68 58b25e5a95a1 5221acace76d e044ef27ed8b",
+    "aef4c0f33258 75eb139ffd12 1f597d7dd4a3 cfdfa5caae80 127fcedabbc7 5abe784ed93a 2a128afb891d 1dceecaca4e1",
+    "605c0172796a aef4c0f33258 c6563f7d00db c36656ef7e4e 1900fb41edbc 055e01c25526 1c6d3788e921 e7072bd0672a",
+    "ad10c274c90f b61cf08d0f36 aef4c0f33258 f6354fe82689 4a904ee5cf83 9a04731d727e f597444d2b1f 185758591019",
+    "b1b0f9b60276 42478ce0eee3 8b6ff0c606a3 aef4c0f33258 624cca1a0232 f516b75907e6 470a5981ce92 9357fbcaf016",
+    "25d4dae3f59e 0d25fc91b948 54d137a1f1e9 6395fae8c287 aef4c0f33258 b7144a3e90aa 6397063bba45 e47f272612f5",
+    "60e47bb97b3a 7ae2f81e7b60 75fc7646cbe0 b4733cc53439 0ee629a61a9d aef4c0f33258 789473186c9b 06c561e2c045",
+    "8f071c05c38a a5f0a9d5f171 3e3e8079a70e 422aa6d1f055 ea451df31be3 8ecf4f80736d aef4c0f33258 a3df05a6ea85",
+    "a09411ca3e4a 8d27d5a3bbee e47477ec3dd2 a951fb7956d9 8a269fab554a 98841efda435 64e35bde2b03 aef4c0f33258",
+    "100dfb7c11e3 e4939f3c2fcd bfc8a8a56aa9 9f606f557a2c be3374b141db 01f0efeb7d27 f39eded44424 d5c14dcd90c2",
+    "aef4c0f33258 54757ed01057 3d901c223a08 dc9b000e74b6 ad38af9c220a 859f3888306f 75d2e161567f d16f8807ba4a",
+    "555c9f0fe7f5 aef4c0f33258 2749940128bb ea9ea94437cf 4f8b2a034893 2f384604b63b cabb840fdcfd 27675eae9b90",
+    "0557ecbdf034 6c32ef9ff68c aef4c0f33258 b2cb10088d0d f73566e08096 47b50bbc589e 6bda84fc0ff5 75eb43e8c6fa",
+    "88e882365691 c6eb7f8750d6 d4b56be478b7 aef4c0f33258 42d0b476361e accff25b7895 bad96d7cd4ac 0bc0ea0725f3",
+    "533da3f17440 e19157a6a950 5c3f56ca4c9b c8c50cfcfb40 aef4c0f33258 0b57ff59faa7 2ebf97a4025f 656bef21a817",
+    "c6887c1709c9 ecd2b074c6fd e13b118c0d60 add178ec05bf 86fa952d7b04 aef4c0f33258 ed8e985b89c3 468980129b86",
+    "1be70f199d1e 1019a9cd8ff7 59b92cbb44d8 fa0af301b89a a78cdeefd4fd 0884053eb7d7 aef4c0f33258 117ee5e934c1",
+    "38b4fe408855 50adea1d9814 598a3ccf4803 6d7d3f8d8c7e c5efb086b3f8 23e53c6e442f 80f5965b24bb aef4c0f33258",
+    "9bfa63b1fed6 4a20b1455188 e92d65cd6eec 5991c6b24eea 6d46f8367315 b6643a5813b4 6cb80c503e0b aad8c9097332",
+    "aef4c0f33258 9c8a253a0820 2bf775e96ab7 20975e817bb7 70e8aaac1c1f 2edcc9cd6f37 a0bf3be28ba3 c4b49b1e07be",
+    "344c6a2eedc6 aef4c0f33258 8f7d183b2605 b806dd4f2858 6772cb6d894e 3918f17ff649 79d95127ac3a 779d9cadfbbd",
+    "125ff07734c8 ea27d254e8a3 aef4c0f33258 c30309c7849f ad2cccc1b5f6 01c41dd8e042 a716242ab296 c276bf5c950a",
+    "bedd82aa15d8 fec04e43f4a6 2d7155fceef9 aef4c0f33258 c0656efc2ec2 aa8dbcce4b41 41dca8ad3d5c e949a7518011",
+    "ccc28dd4cb10 2691b05b66d2 393d9bffb8ea 1e85f52fdaf7 aef4c0f33258 3a615a3f5446 4e092af8c0cc b92b702b939d",
+    "ba5a35f79a25 9cb0601d4f73 7a7cea575aa9 d109f69d787c eebcafb1972d aef4c0f33258 db7bdf47bcc9 f58b0154400e",
+    "6a3dfffe8591 d772acb27d8c e8068728e991 ef9169de4934 f46dde2f248e 8c55b4b49883 aef4c0f33258 8bee338fdf89",
+    "7e734a7c13c0 eaf799010c43 d6e5fc446e86 f2ff5461b45e deb062d336df 64a681eed70f f86235803125 aef4c0f33258",
+    "a55c01128b5f 44a1222e4690 ed5adea41742 fe93151164e3 db08e415f3ba 78a1b7f4f0f8 0e4cbd8f0715 c2dbfdfa544b",
+    "aef4c0f33258 aaa218c85f56 66215d03e856 1c35fa601f0d 22158eab5d73 55eddd123e39 31cc49888972 af9810d0366c",
+    "7931d419b6f4 aef4c0f33258 5d0750bd2c6f 58679709cc68 e8855f57e9cc 181556d046b4 148880c1c27a d4bf8b31ab23",
+    "5f74a0360b0f 6700f17e1488 c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc",
+    "c6a4d212e9dc"
+   ]
+  },
+  "warmup": {
+   "calls": 5984,
+   "writes": 510,
+   "journal": [
+    {
+     "repeat": 30,
+     "of": [
+      "sim.render"
+     ]
+    },
+    {
+     "repeat": 2,
+     "of": [
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w"
+     ]
+    },
+    {
+     "repeat": 29,
+     "of": [
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve",
+      "robot.set_joint_position_target_index",
+      "timings.push(REALM/control)",
+      {
+       "repeat": 7,
+       "of": [
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop",
+        "timings.push(REALM/control)",
+        "robot.data.root_pose_w",
+        "robot.data.body_link_pose_w",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "ik.solve"
+       ]
+      },
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/score)",
+      "timings.push(REALM/snapshot)",
+      "robot.data.body_link_pos_w",
+      "robot.data.body_link_quat_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "cube.data.root_pose_w",
+      "bowl.data.root_pose_w",
+      "corkscrew.data.root_pose_w",
+      "table_knife.data.root_pose_w",
+      "wineglass.data.root_pose_w",
+      "water_glass.data.root_pose_w",
+      "bottle_of_wine.data.root_pose_w",
+      "timings.push(REALM/snapshot_transfer)",
+      "timings.pop",
+      "timings.push(REALM/snapshot_contacts)",
+      "contact_left_finger.data",
+      "contact_right_finger.data",
+      {
+       "repeat": 2,
+       "of": [
+        "contact_robot_main.data"
+       ]
+      },
+      "contact_robot_target.data",
+      "contact_robot_self.data",
+      "timings.pop",
+      "timings.push(REALM/snapshot_objects)",
+      {
+       "repeat": 3,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/observe)",
+      "timings.pop",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w"
+     ]
+    },
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.set_joint_position_target_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "e7135bd5ed08 fa16ea26f5d4 e7068b435e76 6bdc5f9cd2ac a1a767671b26 e03a4d80115d dbd82a85a46f d4a8ae3ad634",
+    "665a6d6c9d3b 25455a5a3a16 857ed3de0dc3 147c2dc57466 901522cdc493 2da625d9bcdd c6fb0a16d0d0 8fd0df6f52ae",
+    "2eec679e14b0 7f66208a0ee3 fa16ea26f5d4 4b0a66394ed9 3ca58066f157 f8a66ee79e1f d3446603e9c3 f7440dc84dc5",
+    "529aaaf64cf9 a58e87e93ad4 b90413f8e965 f993e03bcde5 bfb80e9c4b08 3037604440ad cc67ba2c9d15 c588c556c37a",
+    "f1151fa02541 af8e3e4359fe f2173b5af5a0 fa16ea26f5d4 997eca0fd767 a3845da0cd75 96dca35dd245 0a68cc95dccf",
+    "713f0fe4fcd4 25b1064e5d2e cea3adeb2c99 2ac5a185ef03 e3a050f1c4f6 da5cf6bbec43 276f95e6bea3 74e855ec93e2",
+    "fde463588e31 36bb1b0d40b0 bf124a2493f9 9d9f0442459e fa16ea26f5d4 8aabfbbc49b9 744f11341021 a6644b36d9f9",
+    "fa471d0ed8b4 b6e61ec8d8f3 2e0f4ad75270 77f48ceb9d83 33923113d863 3962b2c83a9e 3537aab02aae 32d2e180d1d9",
+    "282a1e62bffb f6e3bdb30553 920f799f34d6 175c99fe9548 6d29c911470b fa16ea26f5d4 e0cc1f08411b c055b8c10b93",
+    "79945064b6f2 95b2ec80c14d a5f9c31d837c 7dfa503829fa 6c4aab6b3e0e 71b9154b7d25 4a8d58c4394e 1bad23f69ac2",
+    "6ecb7ded27eb e79abe6a01d5 497711983622 01be41cebd06 36db38556851 c9d425662445 fa16ea26f5d4 20d0e70cdc35",
+    "357d33b797f8 998d8f747b38 de83e0ca3d34 ee3080d0be4a 9c93ed21a076 2d40ebff2a20 552c188d1a2b dfbb03ba5776",
+    "33427694fa2c 93bbcddf258b bfe182697d34 d41a885be7d6 4b3ffc2ed786 800aa22b5c19 f7a1eabfce56 fa16ea26f5d4",
+    "34912db37c2c 4d3eee1fcfe4 d36395d81740 50eaae5b5d60 bd8346123a93 e5df6bd357fa c6c2fd3070ad 1d4e02c02be8",
+    "f3e315d987c5 58abe61776e4 69c28a83ced0 6344b2c38bbe 40d04cc2cccb 3a4d24c9eef1 b1a2af1dbeb0 2782008ed7e8",
+    "fa16ea26f5d4 eb8a17198757 5fe77aed0d7c b5d8b6cd9d78 ed0b4ce3dc85 0fed6024aff9 28a15d62e22d e7e36052a6fa",
+    "1045eea8fad0 3747030254c0 62b126f5326a 12140e80329b a3c6638eae41 eaaa3f8fb1c5 79439a8fed58 96a4e7657670",
+    "c92cd95514aa fa16ea26f5d4 63836a55da12 c2e3c9d3e9a6 8437d4083dd9 8f563bb0e692 bf42dfa78b26 8e9fbdaeae28",
+    "906af5f57833 d00613c3b07a 93d9085f322c 80f48546a5cc 2e56517a79b0 b31ffe27485e f8fad331c75e a187de8cf18f",
+    "60bf1e8dc144 8027815e6f07 fa16ea26f5d4 4190e34ddfe0 b976513498bf 878d8fe1f6c9 a753149d927f 6e6fc2638b0a",
+    "e0f2674f4ab5 40968df7077c 78b5ba28e4d8 31eb154ba330 028cb4dd885f 7585735901a4 a8d2a2cea996 911a1173bdb6",
+    "39c76b555889 6865b011e86c 2ee03efed67e fa16ea26f5d4 0a42e48a2952 acfb74f788e7 667e58cb4b85 bbee01d2ff62",
+    "fe08b0872530 78f01f69a3d8 9d413a704084 87b5cc0a9a51 0405b5b9ccce c3aeaeb2ffc3 a70adb17d653 725f46afd013",
+    "89c511383cc5 ba188a8f9e4b 501fbeaa3d22 29f94667268c fa16ea26f5d4 1afbb9b1186e e790b7075d14 23ca07319adb",
+    "9b0572670d3a bd1baf74824d f80ae26065a5 f2364cab777e 106a0cf3db68 85340da90618 e1eafd124e60 27a47f25774b",
+    "534b04e33b6a 669848821699 8e0a9ac9662d 868e3a21b82e c56f35a9316b fa16ea26f5d4 79ea61049f94 91d9c398537a",
+    "f3379a6e7ba4 9655785a8870 9d88bde9fa6a 8d9d6b6a8b7a 0eeb7bb688bd 5dd2a07e3b98 b46d49dff0a1 8ecdd5d171e4",
+    "13bf650cf943 1b51ba8b316c 1609090dae2a d52fe275c5ca f8665e9aa6d1 6f0f4b459a2e fa16ea26f5d4 25fa67be6958",
+    "5b697fac2419 b4570f0a866b 8c4012059b19 e97b123d5363 f68f5d7b94dc 721a9d6242a6 9ac44b79beb2 08db678331b5",
+    "f54a65a307bd 9f53705e1c64 269717bf30e7 c348bc58b3f9 21b21c7ad768 0e5474a0549d cf4669d55182 fa16ea26f5d4",
+    "be1838556ab3 2d3fa9605621 5405bdfd427a 745ffee0cc15 54b333f7018d eab14aff8c84 eca2850de7ee a8b73803fb66",
+    "9800b4753cf7 b706babc2666 9d55d3150882 f1e53f260dbb 254c905d9e0d feec61c755b0 3f9520693b0c 26543a11acce",
+    "cc4cfa202550 2febeffa0ce7 3329d493b8dc 11ed6ac4b3f3 08ca02f7fab1 06cf1bf6399d 68a3d7b5432c 1fb17554abb0",
+    "1505d01d0429 4ca43788a573 c6e0951b0f5e 7327a510adec b8b45f9b89e9 11b7ff9e363a 72b17822175c 2ee35171625d",
+    "ff8b456088c8 cc4cfa202550 9227c314bed8 e66233c18904 a749a769801f 1247c3734d13 6b8e8cfbf3fd 612fe5b773d8",
+    "ce3f5e25f27e 7a18d9bb0e07 3a2b61a22dc0 1a87b4f03b43 87683b123006 6cbb1803f187 590cc410dc18 36d49756ffb2",
+    "af2595474149 91583c3c6394 cc4cfa202550 b81ca7caa040 5243449cdb18 d0fd8db33732 db2c744032e9 36631dfca98e",
+    "04e5adaa6160 6ea4a4b78f3c a71ed9201ee8 3163803fbd10 698b4e5cbf7a e0e003c42c31 1f873f0f189d b3f1c6d86b2b",
+    "51b37eaddb70 7e38d0735621 d8d4e5e2cb19 cc4cfa202550 bd109cf96e54 f5abdf0c67ea 10508be73a81 87c3af93ea02",
+    "0f935114047e 8bc5c2c01366 edac2895a1a3 5be61ec43b3e 82c92dc23e30 8449b62c6f7a 20ed41e4b7f6 25de82e409b2",
+    "94e5b1195861 e499a9eac496 16368b37080a 0453fb4ef92f cc4cfa202550 d90339fda9a1 49acf9638889 3d3effe047c3",
+    "76e5ee750336 0d8cbe170c65 55f42fbc5b47 44c582c3d756 5e12d20ce839 a1336363e85c fc9d8bbfc623 848ca7e97290",
+    "1763c08dd557 a761f0e96240 61b178a62662 4f751686bbeb 893493fb1c80 cc4cfa202550 4e744dfa5150 65e79d923ef9",
+    "fc58c62d2695 04c24a533c00 6e44e17a8a49 06b4c288b50a 43390e72e45d 7293d277ffd4 eeb7acaef225 807df16a7dc1",
+    "b2274c0ce67d fe0d432701ac f7c6da832560 720282fa9f2f cc91c9fa514f e4e4e1b9e697 cc4cfa202550 cb9161135397",
+    "771aba8bf05c 57172fcbd030 d23df17c7d52 f82b9f104166 3719778749f9 2993f1663544 01b4ca90d32b f816fe35d008",
+    "1cac91adcc7e 1f9ba8bb116a 458e817db4d7 eb09c9872eab 3df5ed5a3d93 e0f2a3e76c4b 4e308b69662f cc4cfa202550",
+    "dcff0636d2da c6629184aad0 20006aa74aef 1a05066649fc 7c843e6e574b ad6f899e3d49 17f60f3219d3 a748dd9b8734",
+    "53a99f3e49f8 b27a693b62fe 6e2d7ac0bd7c a671f4259185 67c3e6705af1 31e1c8502319 373f3bdf857a 6a104e20edaa",
+    "cc4cfa202550 1379f66d7543 0d374658614d 302fe23138b0 730dfd5c9fad b068374e06e2 ff23393a76c8 5649419c3cac",
+    "5bcbf9ed1396 2e6876b04707 19314a330049 6e2a0d90a5d2 fa17781ab055 80f45cf7ad70 101aca192105 7ee3ae4ad35a",
+    "f2451eb5f5fa cc4cfa202550 861d7181529d 10cc266e3bec bda1be98e325 0385de942985 81c7da6933d6 064e6e6faa2f",
+    "3c8ad8f81332 3e9791a1ed7f 536f343961bf d8ff4e8ce9cb e6ed5a0410bd f42e7c8c0a02 13c5ceb1cd42 ab39294bf2db",
+    "c0f2c011100f f5028e4415cc cc4cfa202550 0c06ac01efeb 38cd3908e1b8 f9645aa77ce4 8e57d1e1d906 8dfda1fbad58",
+    "cd3f804098b9 e2e7c972170f bc5af61d07e8 8c680bb800ae 5bf6b4ea4347 2a4867899aac f8cf4996b82f f6af70b08ae4",
+    "e2c7ef46f489 37bc8e9aec53 3dd3127f9f4f cc4cfa202550 7d90fa6e8f82 d0c9b0027142 4ae88b037e40 eac3585821fd",
+    "cf377386b850 763841460555 6ec3482beabb b7f96bfa44d6 ef40c9966c8f 4e61147965a2 cb3799d698a4 1f2a7ec6d13f",
+    "afee8ed92a88 ae0b6e21678a ec8fac3c4578 24c6d93dc0a4 cc4cfa202550 ba4b5f2a11a6 f4f0f9f3846f a961895e5b62",
+    "8fd9277e9267 37c8d09ae36f ebb05d619e94 ae240dd87651 c22c1c01ed1f 4eef2d6abd95 d963048da401 ba983220d8a9",
+    "32fc95b48145 f3f7b14eec8c 3d26825a6adc cc583dae76f0 5b98de431bdb cc4cfa202550 31952258ab2a 3e219110627c",
+    "76738a0a6bfc 1ea7304cc502 b16c2f6a088e 31d9cd40e506 98e3889ee2e5 792d09998568 edb48f6aec1e 625795dec894",
+    "1c8497860a19 a9e9c19872fc b7f5f53b4fbe 01a3a75445c8 3638325c4db9 781a7e098716 cc4cfa202550 c20f32aec3d0",
+    "b82f60f64dc2 3997726429ae d0e95e0147a6 779d742d0607 485688a3349d 87d953c8b357 121e2ed70dcf 8ed7631d6409",
+    "0e17eda755e4 69c872a2f116 f5ef2d83ccc1 8d8919bb8b4e e7677807797f c7afd474c42f"
+   ]
+  },
+  "blind_step": {
+   "calls": 198,
+   "writes": 17,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.set_joint_position_target_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "634c37a5bad8 fa16ea26f5d4 10597115cc6c a431ce533e04 dec068aa2290 2480e66fd32d 15cb704867d6 e98f8e58d90e",
+    "df5d9680b248 47bab4f01110 ec677dd25f35 25cb28c7c560 857a8594c436 33cbefdfdbd7 a70d28941e9e f754cae48aff",
+    "6aca0ab14ab5"
+   ]
+  },
+  "rendered_step": {
+   "calls": 210,
+   "writes": 17,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.set_joint_position_target_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "7af387bcc54a cc4cfa202550 31d6c276b941 422a1163bc01 d42917184d3d eaff416fa759 8ca0666859c5 68155a1465f2",
+    "1c78613333be a6a65ae4ba9c dde381b92d81 a02cbd59f07f c99645dcdad7 26340e92f93e ff367e928699 d5cfaf14521d",
+    "8a8b0d99b614"
+   ]
+  },
+  "parking_step": {
+   "calls": 225,
+   "writes": 33,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.set_joint_position_target_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "sim.forward",
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "c1e8cf394062 fa16ea26f5d4 074ae36e8391 19a69ba08c0c 200d2068c605 6600f9ddcf15 f58d9adf9dce a0a222d3bd26",
+    "6a1addd9b571 520f31026239 6650072f18bf 6d19c424ea08 d5527d9dde92 0aa1eaffb3d3 5752ba70fba2 025201955fe7",
+    "ce2773ee4924 70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b",
+    "3b33a906090e d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46",
+    "3b33a906090e"
+   ]
+  },
+  "parked_step": {
+   "calls": 214,
+   "writes": 33,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      {
+       "repeat": 2,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "9377f118f858 70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b",
+    "3b33a906090e d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46",
+    "3b33a906090e cc4cfa202550 2f35a5cffa8f 030e5405fd19 53dfdcf0d73c ef9e9187b588 2b2cdac0b6b7 765120e76305",
+    "f3483da94857 4282d482cf51 34baf9364b99 ae2ad29f5394 206f7daa4f81 a9b25f461086 acb77fbd80e6 20da15a86ffc",
+    "d9f9f2db6405"
+   ]
+  },
+  "rebind": {
+   "calls": 3,
+   "writes": 2,
+   "journal": [
+    "body_view.set_transforms",
+    "body_view.set_velocities",
+    "PhysxManager.invalidate_transforms"
+   ],
+   "values": [
+    "73616a06a9ad 8a1dec169c87"
+   ]
+  },
+  "close": {
+   "calls": 3,
+   "writes": 0,
+   "journal": [
+    "ik.close",
+    "sim.stop",
+    "SimulationContext.clear_instance"
+   ],
+   "values": []
+  }
+ },
+ "newton/joint": {
+  "construction": {
+   "calls": 3,
+   "writes": 0,
+   "journal": [
+    "NewtonManager.get_state_0",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel_limits"
+   ],
+   "values": []
+  },
+  "reset": {
+   "calls": 4419,
+   "writes": 297,
+   "journal": [
+    "robot.write_root_pose_to_sim_index",
+    "robot.write_root_velocity_to_sim_index",
+    "robot.data.default_joint_pos",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "camera_external_0.set_world_poses",
+    "scene.write_data_to_sim",
+    "scene.reset",
+    {
+     "repeat": 30,
+     "of": [
+      "robot.set_joint_position_target_index",
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_dynamics)",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      }
+     ]
+    },
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "scene.write_data_to_sim",
+    "scene.update(0.06666666666666667)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop"
+   ],
+   "values": [
+    "ee602de28125 c6a4d212e9dc ccca1c575a06 e75a2a4fcb31 aef4c0f33258 ff56e3456d65 c6a4d212e9dc 5f9c37b0ae8b",
+    "c6a4d212e9dc 0e28fcf53683 c6a4d212e9dc 107a954c5303 c6a4d212e9dc 40e7d8000cd0 c6a4d212e9dc 352d3de39908",
+    "c6a4d212e9dc 72de2d5e65c3 c6a4d212e9dc 8b6997e47d3c aef4c0f33258 cae65f246cb7 c3b484deab66 c3c35b207f4c",
+    "31da20caa5af 5e4f3539986a 2632b9def557 64c1b11c4cec 92d45ee8bbc4 aef4c0f33258 615d67fd6071 74ddb2acd539",
+    "74fd7b3e4911 e1a0a1f70505 d527fdef4919 5cfa20bf4e0a c7ed1ecf0197 3847552c8a69 aef4c0f33258 39891e068055",
+    "a4c4f4e2d337 a7299c260f18 a98c94f5fdfb 9c308e148703 0c71f01b242e ba460da6c963 83db79e16262 aef4c0f33258",
+    "c2aacf97967b aebbf3203bf5 15a055f29a37 826585e616bb 70b60957f58e f728dccffe20 614033f07d44 28815d40f40b",
+    "aef4c0f33258 8b92c723bc5c 21954255778a 7dc696cc8ec8 6dd613b9413d c2fc7bcb8aaa a3b0758fd35a 9e687a97447e",
+    "b08680b8bece aef4c0f33258 3c8db8a439d1 92402e7c2c50 c0bb4b6d3407 72fbb572b894 57dfedcb7d62 56e7d54956a0",
+    "58cb402336c1 2c10d1f3c54f aef4c0f33258 beae6789e58d 2b57ecc927db dd339c663b7a b5899ab1ef06 0dcc71a951aa",
+    "2b3fde8091af 1b632f5e40b5 94e9598acebd aef4c0f33258 14c09adc1ba4 0876c207adf9 683f323a2467 03b947feaafd",
+    "913decad5fd0 763dd0d9e1f7 216436fd485f a86dc8727d40 aef4c0f33258 6a6854024a3d 33ad8755a002 8d0d00ec5f93",
+    "de80513925d8 f0329c3a85a4 8386dac8d323 64d4dd340bfd 1e1d156811bd aef4c0f33258 daf577d0fc5e bcaa40e14d13",
+    "8714dc20ff47 0418bf1254f2 1c5ff34bf59d 455d65b14b3d c41aab57f5e9 0b37258c0e2f aef4c0f33258 65ff7a59c446",
+    "2bda059035d8 8e23aa1c8003 474ee3ec3e1b 769543737e09 78585e03393e d5087ab36241 f6baf5b2c3d5 aef4c0f33258",
+    "ece2f7d1232c 5210060a8078 1143bca99c7e f4ff8dc11623 72829a061a03 0e936f356586 4c3e92122c92 6c803bba5fdf",
+    "aef4c0f33258 fe6e94b3446c 35d1d5a4d8a5 b7d7820dcc63 09b6fe20eba5 12c2685e7913 330061898ef4 fc267ff803d3",
+    "80b35c195990 aef4c0f33258 94206a9c09de 9ab2a9a6623e e193949ce223 049a52b12210 6c0ccc41e55b cea16ce8e8cd",
+    "436d004bde38 79d608128fac aef4c0f33258 54ede45abdc1 d3c763c4a461 8a524ebda8ac f0f166a65af3 958ebd68ea21",
+    "f4666c89681c cb2067877f10 176867fcbede aef4c0f33258 db47b0dfd0ca c73e8bb54c1a ad7daf586783 fb4cd9474e51",
+    "26718553e99a f78bdd51f475 246cb8578409 5186575c677e aef4c0f33258 4e7dc39f61e8 c4f1e128e237 056bc7abf9fd",
+    "cda21a5be981 c94163fc23b9 bdfd1201a8a7 21c4c70fd7f4 07b5d21b877e aef4c0f33258 e1e2710a0c6d 4a17cb2f9576",
+    "eca2b6ad89ec b964517309ef 4dba4f4b337a 04950691ac7f 088ea91d91f7 095b9798c00d aef4c0f33258 0f0b81345e6b",
+    "9558e834f691 0bd30cb405d2 887e93680c8d b7d81c891fce 382cd8bf5355 35e6bce4b824 564c98372bc7 aef4c0f33258",
+    "3f5e3d6afd21 24835d84d4da 6a726118da5c e7e0df47ebf8 332a520f9a12 06427bdf889c c490ee201f42 852ea15b7f8a",
+    "aef4c0f33258 64bd0eb2a237 a029a9f96b67 e5e5c47d4734 f26b0964b33f 0b56597ea345 8cfea2f5a90f 183bed9b2448",
+    "402080d37962 aef4c0f33258 620100ba8054 60ca089079a7 31c1135aa1a3 8f5b9f928f50 b614c9b547c2 eca5f9d83ce8",
+    "70a9b46a1bec c4b55afc56fe aef4c0f33258 267d5c2ed64f 87a5a1be928a e4c754fc3e2c a2e3ba20bb3a a9d41dd7a56b",
+    "342023ef793f e3ca047e9cee 24c963d740b1 aef4c0f33258 6daff4dd2b30 2f4e4b3671a9 8c574bd432dc 838bae573b51",
+    "c163254ee51d 89f3c7c3b306 d34ed7901052 55a53f4257e8 aef4c0f33258 259249d3599a c77e9891b877 e72798e53dc0",
+    "0b4c185e3e50 4e687e490a0e 64a64c5a4dec d93d9a1c5d0f 54143819dd41 aef4c0f33258 c533ed715c6a 7c3357e7518b",
+    "7123798e3d32 39d48e9245a3 951d03469ce2 e8e11320dff8 6d00e29c17f4 996ecc2b1031 aef4c0f33258 4cf02545ef34",
+    "5b8e93f8784c 32664c81679d 324ad6065eba 8e65eb4ed969 ded3b765cca8 ae6fa157489d a36a858614aa aef4c0f33258",
+    "ab9112ab4488 8748fb998076 5c60b1db1697 3f58f7e9a5bc 618f345206e1 54b532226247 1e321583b37f 4128561057a4",
+    "aef4c0f33258 286941e6bff1 0b316f7d88ef 50761dfc2b62 371b61614029 d386ab3f241d 5478a4dd7952 798163a79311",
+    "bfa6c661913f aef4c0f33258 33559b44520c a879193a54d6 464ae1a2f63b 7bcfd903ead6 76f3dc06f5b1 044322dc2edc",
+    "ff1db2415d0f c7bd84857316 c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc",
+    "c6a4d212e9dc"
+   ]
+  },
+  "warmup": {
+   "calls": 5473,
+   "writes": 480,
+   "journal": [
+    {
+     "repeat": 30,
+     "of": [
+      "sim.render"
+     ]
+    },
+    "robot.data.joint_vel_limits",
+    {
+     "repeat": 29,
+     "of": [
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_dynamics)",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        "timings.pop",
+        "robot.set_joint_position_target_index",
+        "timings.pop",
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/score)",
+      "timings.push(REALM/snapshot)",
+      "robot.data.body_link_pos_w",
+      "robot.data.body_link_quat_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "cube.data.root_pose_w",
+      "bowl.data.root_pose_w",
+      "corkscrew.data.root_pose_w",
+      "table_knife.data.root_pose_w",
+      "wineglass.data.root_pose_w",
+      "water_glass.data.root_pose_w",
+      "bottle_of_wine.data.root_pose_w",
+      "timings.push(REALM/snapshot_transfer)",
+      "timings.pop",
+      "timings.push(REALM/snapshot_contacts)",
+      "contact_left_finger.data",
+      "contact_right_finger.data",
+      {
+       "repeat": 2,
+       "of": [
+        "contact_robot_main.data"
+       ]
+      },
+      "contact_robot_target.data",
+      "contact_robot_self.data",
+      "timings.pop",
+      "timings.push(REALM/snapshot_objects)",
+      {
+       "repeat": 3,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/observe)",
+      "timings.pop"
+     ]
+    },
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "b5bb677c4767 fa16ea26f5d4 019fa6732cb8 fa16ea26f5d4 fa93dad9eb3e fa16ea26f5d4 e87af16f44b6 fa16ea26f5d4",
+    "a2a84a2dc689 fa16ea26f5d4 14cf2f6a545b fa16ea26f5d4 1f85deb9625f fa16ea26f5d4 9ef30f4099b2 fa16ea26f5d4",
+    "f6a5b60f0983 fa16ea26f5d4 2aa6134f2a17 fa16ea26f5d4 c021e1aa2284 fa16ea26f5d4 8ce5f78d3141 fa16ea26f5d4",
+    "1559b670c4c9 fa16ea26f5d4 67eda562623e fa16ea26f5d4 f67061ae35f9 fa16ea26f5d4 828dfe79d2df fa16ea26f5d4",
+    "20f5d54b7c10 fa16ea26f5d4 17dfed043156 fa16ea26f5d4 d61851212c8c fa16ea26f5d4 ef63900116fc fa16ea26f5d4",
+    "9db8b3428349 fa16ea26f5d4 4c382db296df fa16ea26f5d4 e609ec35faf4 fa16ea26f5d4 4de6d9605227 fa16ea26f5d4",
+    "978aa179fc78 fa16ea26f5d4 e660333f1353 fa16ea26f5d4 3e5cd513dd91 fa16ea26f5d4 2fee3093a11d fa16ea26f5d4",
+    "6635ac727ed7 fa16ea26f5d4 f623faf61e99 fa16ea26f5d4 17e0c1c83fcf fa16ea26f5d4 e2b5fb8c092f fa16ea26f5d4",
+    "5e47251d92bf fa16ea26f5d4 e1a0bfdf5b54 fa16ea26f5d4 d7aed5b00a86 fa16ea26f5d4 ef1c23e0cba6 fa16ea26f5d4",
+    "cc2a4a7799b7 fa16ea26f5d4 610dd856b521 fa16ea26f5d4 89ff6c190be7 fa16ea26f5d4 621135fccb28 fa16ea26f5d4",
+    "45ddf81a29dc fa16ea26f5d4 99741cc50266 fa16ea26f5d4 7c55db2cc994 fa16ea26f5d4 20f009bcdd18 fa16ea26f5d4",
+    "df39e90c1e0b fa16ea26f5d4 6ef81e5b1ac5 fa16ea26f5d4 f9355760373c fa16ea26f5d4 eabe29b94c16 fa16ea26f5d4",
+    "0ac2726e42a3 fa16ea26f5d4 4d29c5f4c8a8 fa16ea26f5d4 0cad6966ae5f fa16ea26f5d4 46b4c17c7fe9 fa16ea26f5d4",
+    "934bfdc8f3c1 fa16ea26f5d4 c6a175244264 fa16ea26f5d4 71963025718e fa16ea26f5d4 f22f2b8fdc84 fa16ea26f5d4",
+    "b6916e95915e fa16ea26f5d4 68c67cef88ce fa16ea26f5d4 7a74d1f9239f fa16ea26f5d4 60da14cb98f4 fa16ea26f5d4",
+    "549e130ac7d5 fa16ea26f5d4 5132cdf46632 fa16ea26f5d4 e81816935a66 fa16ea26f5d4 a03a09bb4fb9 fa16ea26f5d4",
+    "041dcf55a662 fa16ea26f5d4 dfbe01069f3f fa16ea26f5d4 1c6ddbd091cf fa16ea26f5d4 a430143ca28c fa16ea26f5d4",
+    "ea8ff31517b0 fa16ea26f5d4 ff90a15c82c8 fa16ea26f5d4 0c0d05d1ffca fa16ea26f5d4 72f98bc2351f fa16ea26f5d4",
+    "29c0806e39b0 fa16ea26f5d4 09c10b7ebccb fa16ea26f5d4 34a447cc6b3a fa16ea26f5d4 553387f5f645 fa16ea26f5d4",
+    "6e5bbed712f7 fa16ea26f5d4 e226de6aa79f fa16ea26f5d4 b6a49b5419fc fa16ea26f5d4 50c9ce4bdd14 fa16ea26f5d4",
+    "e4c66cedb914 fa16ea26f5d4 cb8a50bae1ad fa16ea26f5d4 a5ba8322defe fa16ea26f5d4 684081d0940f fa16ea26f5d4",
+    "56898eb0adef fa16ea26f5d4 57c3a3c78816 fa16ea26f5d4 d86f2d33a5b9 fa16ea26f5d4 37f2a618b657 fa16ea26f5d4",
+    "d53a0423b397 fa16ea26f5d4 5455f3fc424e fa16ea26f5d4 bbefe38aa083 fa16ea26f5d4 971ea7d5442d fa16ea26f5d4",
+    "7a838b2bf0d8 fa16ea26f5d4 9c5593cdadf0 fa16ea26f5d4 d753cc989856 fa16ea26f5d4 cd053a38401d fa16ea26f5d4",
+    "9728acee86f1 fa16ea26f5d4 931d329846e7 fa16ea26f5d4 193769ac6357 fa16ea26f5d4 0e334a754523 fa16ea26f5d4",
+    "52f3f87e9b1f fa16ea26f5d4 6949415fffc0 fa16ea26f5d4 23e164ff2a34 fa16ea26f5d4 6ecf9fde2f07 fa16ea26f5d4",
+    "f7387c2c64a1 fa16ea26f5d4 ea56aa461bd6 fa16ea26f5d4 30b92cfadecd fa16ea26f5d4 346e3bb4d524 fa16ea26f5d4",
+    "a0d136f40b75 fa16ea26f5d4 b9da1a994bab fa16ea26f5d4 345e23de2624 fa16ea26f5d4 5a584cc56a41 fa16ea26f5d4",
+    "344b51d8464a fa16ea26f5d4 8296fbfcd9d8 fa16ea26f5d4 65a218d41d81 fa16ea26f5d4 d8b873cc5bfa fa16ea26f5d4",
+    "ba87b7c31e08 fa16ea26f5d4 00af6751c8d3 fa16ea26f5d4 abeaf376f1e7 fa16ea26f5d4 42b92cd1f370 fa16ea26f5d4",
+    "5c47bef52df6 347b4597e33d d799494da7e1 b0ddf2d88478 03fac1496c27 3382209bfa5f 4b6d525022e8 1fa5b7cc7fa8",
+    "2b3aa48efb16 abf4fd78ec20 017f3456cfbd 4d5e3a1d7a1a 9464b557c991 045fa0e849a7 88f604efd760 26c52cbeb71f",
+    "a3f1e48aa750 d63612595707 66ebabbfb4f9 b28d33c48fca cc7728dd8609 c2e0c5c9337d 26ad569f5373 d0d9de10931d",
+    "c5f08c36f3d8 dcb286c146ce d7f0d4b0aed2 3efe944540cc cc88be8a136e 738266a78f22 e2832f96f2f6 66d5e3d7ecac",
+    "7f4688131763 0ae128665237 ed2ac75f80d4 3e47570ea99a c40c1d143d6a bd16ea15f76e e3ceb3f4173e f5f94ba145d8",
+    "d4d7043e0d11 954e92d355ac 3204353a81f6 280c31f82a11 ac36318ec5a3 864519b4b36b bd9c58be1273 12aef50b090b",
+    "54bb283a84b4 45f10666bd73 6866a0239ecc 2178ad61b811 88c9ff97c8b4 841a07d64051 13a18952721f d1ea4658fe93",
+    "8fbca6ae0f1e 86541c70bd1d 5ab99348f6dc 8fde1ab3aa99 708f3c0f4629 febe1e5908ac b14f32cfabab 483e112262e3",
+    "a1cdf4d94602 4a5250128c1f 518397c4c38b aac21fac1a16 0c8ffeef179c 24da29706fa4 b8fab516afe6 15b1b42f0ff3",
+    "48c0c04dfbb4 55989aa14c34 472e941ac1bb cc4cfa202550 257c28a23f29 cc4cfa202550 74d996e1bbd5 cc4cfa202550",
+    "67941d715e74 cc4cfa202550 f25a860661e6 cc4cfa202550 7bc2cca7ec33 cc4cfa202550 454497f7ca8e cc4cfa202550",
+    "1672a050fbb9 cc4cfa202550 0ba3459510b9 cc4cfa202550 60e7ac806d02 cc4cfa202550 86d0d734ce08 cc4cfa202550",
+    "1588db388bb0 cc4cfa202550 5eb4c775c610 cc4cfa202550 9d8fa244501e cc4cfa202550 b071a21d9339 cc4cfa202550",
+    "b329e202a146 cc4cfa202550 db26be49bc73 cc4cfa202550 df746f03b674 cc4cfa202550 fd2785f835ee cc4cfa202550",
+    "5b2f0119007f cc4cfa202550 1dbe41ff3abf cc4cfa202550 c6d568d9b337 cc4cfa202550 d24ff6d1a5a8 cc4cfa202550",
+    "2f0b568d5851 cc4cfa202550 8bf6f9567dfe cc4cfa202550 3e53e5c3758c cc4cfa202550 a7a40c324142 cc4cfa202550",
+    "e2c5282c521f cc4cfa202550 a24865a7c166 cc4cfa202550 69cd80fca9c1 cc4cfa202550 78c884c2e3ac cc4cfa202550",
+    "60d697c10a2e cc4cfa202550 f7f90fdd332c cc4cfa202550 ab249d4ff877 cc4cfa202550 8759e29fdd9d cc4cfa202550",
+    "9d32ec0dfd7f cc4cfa202550 c0b4716da7e0 cc4cfa202550 6c7c2b6628db cc4cfa202550 d1949d7a89db cc4cfa202550",
+    "2b7357d62067 cc4cfa202550 71774eda17d7 cc4cfa202550 da874f007726 cc4cfa202550 59b3605daec7 cc4cfa202550",
+    "39907254a89f cc4cfa202550 87e60e02813a cc4cfa202550 64df4bd7157f cc4cfa202550 8ba8d57df61f cc4cfa202550",
+    "c58b174e57dc cc4cfa202550 cf2929aacab2 cc4cfa202550 fe1d33329060 cc4cfa202550 fb0e8349d064 cc4cfa202550",
+    "438045db2151 cc4cfa202550 8e1253f1af28 cc4cfa202550 4e77d867ff3b cc4cfa202550 dec47d147662 cc4cfa202550",
+    "636f1932bb98 cc4cfa202550 eeeb36a59bea cc4cfa202550 1b59e48aa755 cc4cfa202550 75db6dd88341 cc4cfa202550",
+    "9c3dfff5808f cc4cfa202550 3ba4dc34812b cc4cfa202550 6b3181b9fe44 cc4cfa202550 7ad12e6fc006 cc4cfa202550",
+    "895fd229de82 cc4cfa202550 82a80b9b0964 cc4cfa202550 f07a9ecd09b5 cc4cfa202550 bd7d3569ecfc cc4cfa202550",
+    "4109b00cfa87 cc4cfa202550 0c56a9960ca1 cc4cfa202550 0dae37221b87 cc4cfa202550 4a0a95502995 cc4cfa202550",
+    "af59b2bb0f36 cc4cfa202550 c8c2d6a460ba cc4cfa202550 a6ef1249afa3 cc4cfa202550 0d9832c35dc0 cc4cfa202550",
+    "9c8fae6805ab cc4cfa202550 ee0a98f927d2 cc4cfa202550 891573f5ae6d cc4cfa202550 c2bb73f5990d cc4cfa202550",
+    "6d99499273ee cc4cfa202550 c1a0498003fd cc4cfa202550 248cdc151f9e cc4cfa202550 013a1c3e4cba cc4cfa202550"
+   ]
+  },
+  "blind_step": {
+   "calls": 181,
+   "writes": 16,
+   "journal": [
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "ed8008af5d10 d59e829d4e4b e389be17ef36 4220c9730baf 5f39aa1a46b7 dd9792fbd460 bb19766b8e0c bb30011c3a75",
+    "66e9e6974aa4 ba85f882e38b bab0f4b6032f a3839f6657d7 c391d079f639 852befc3d582 ea4f358d8a76 b60fab458ad4"
+   ]
+  },
+  "rendered_step": {
+   "calls": 193,
+   "writes": 16,
+   "journal": [
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "f2aedfb7a94d 852befc3d582 d5a2caf067aa 4ed800395e20 e90d64e645ae 9f0ffaaa0f4f faa4e48a6ca8 8678a55a4b75",
+    "e2dc4504419b 4d3d4242a8c7 4c2bd4175390 69a0fcccaeeb 274abe89daa4 4155f179dcec a4013bcc8060 cc4cfa202550"
+   ]
+  },
+  "parking_step": {
+   "calls": 208,
+   "writes": 32,
+   "journal": [
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "sim.forward",
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "a8b2e8906766 d59e829d4e4b 6c32b6f398fb 4220c9730baf 2f0ac8f4636a dd9792fbd460 4c1f02e58833 bb30011c3a75",
+    "edc5e0155e28 ba85f882e38b fedf5c30b85b a3839f6657d7 2317c3ea3b37 852befc3d582 5b6b6305d6d1 b60fab458ad4",
+    "70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b 3b33a906090e",
+    "d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46 3b33a906090e"
+   ]
+  },
+  "parked_step": {
+   "calls": 197,
+   "writes": 32,
+   "journal": [
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    {
+     "repeat": 8,
+     "of": [
+      "timings.push(REALM/control)",
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_dynamics)",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b 3b33a906090e",
+    "d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46 3b33a906090e",
+    "2a47955ea5f9 1c062a007a36 ba416fb3047e 13ae9dbb7f06 66e96fec3a6a 49e5b07067d2 66171fcc7cc5 0664645c72b7",
+    "2b051132dcbf e9b1fa6551dc daa4dc619e04 ebf4dd324a3f b6dd78cd25ee 2c9ea21328ce 82abb6cf727f cc4cfa202550"
+   ]
+  },
+  "rebind": {
+   "calls": 9,
+   "writes": 4,
+   "journal": [
+    {
+     "repeat": 2,
+     "of": [
+      "sim.get_or_create_backend(ovrtx)"
+     ]
+    },
+    "renderer.reset(ovrtx, 0.0)",
+    "NewtonManager.get_state_0",
+    "state.joint_q.assign",
+    "state.joint_qd.assign",
+    "state.body_q.assign",
+    "state.body_qd.assign",
+    "NewtonManager.invalidate_fk"
+   ],
+   "values": [
+    "c08203d72de8 6c95984c2395 3016a8fa1993 4ae8f10fae3e"
+   ]
+  },
+  "close": {
+   "calls": 2,
+   "writes": 0,
+   "journal": [
+    "sim.stop",
+    "SimulationContext.clear_instance"
+   ],
+   "values": []
+  }
+ },
+ "newton/ee_absolute": {
+  "construction": {
+   "calls": 4,
+   "writes": 0,
+   "journal": [
+    "NewtonManager.get_state_0",
+    "robot.data.joint_pos",
+    "ik.start(2, 1)",
+    "robot.data.joint_vel_limits"
+   ],
+   "values": []
+  },
+  "reset": {
+   "calls": 3940,
+   "writes": 297,
+   "journal": [
+    "robot.write_root_pose_to_sim_index",
+    "robot.write_root_velocity_to_sim_index",
+    "robot.data.default_joint_pos",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "robot.set_joint_position_target_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "camera_external_0.set_world_poses",
+    "scene.write_data_to_sim",
+    "scene.reset",
+    {
+     "repeat": 30,
+     "of": [
+      "robot.set_joint_position_target_index",
+      {
+       "repeat": 8,
+       "of": [
+        "timings.push(REALM/control)",
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        {
+         "repeat": 2,
+         "of": [
+          "timings.pop"
+         ]
+        },
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop"
+       ]
+      }
+     ]
+    },
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "scene.write_data_to_sim",
+    "scene.update(0.06666666666666667)",
+    "ik.reset",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 2,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop"
+   ],
+   "values": [
+    "ee602de28125 c6a4d212e9dc ccca1c575a06 e75a2a4fcb31 aef4c0f33258 ff56e3456d65 c6a4d212e9dc 5f9c37b0ae8b",
+    "c6a4d212e9dc 0e28fcf53683 c6a4d212e9dc 107a954c5303 c6a4d212e9dc 40e7d8000cd0 c6a4d212e9dc 352d3de39908",
+    "c6a4d212e9dc 72de2d5e65c3 c6a4d212e9dc 8b6997e47d3c aef4c0f33258 9f0a5f1865e9 3dcddae63377 218596f51350",
+    "6ba4b5496e94 38620791ace9 d65887e15762 ecb0d21cfc34 c4a181639a0e aef4c0f33258 79b1d2608fbf dfb6cb2aa788",
+    "65dca39a5b75 a4215ce85d81 7f7dff933246 f4142fcc10e8 9de78e203e2e 3b568f706cad aef4c0f33258 189cda7a3b97",
+    "8f17e6e2bf46 e921c24e2abc 67f74ca6590b ac50dcc62eaf ff7cab7596f6 30d81d96f4e9 73239fbfd720 aef4c0f33258",
+    "64eedeefe722 213d3960b952 4eed4277bd76 4e331a8eaece 362de34c2c68 58b25e5a95a1 5221acace76d e044ef27ed8b",
+    "aef4c0f33258 75eb139ffd12 1f597d7dd4a3 cfdfa5caae80 127fcedabbc7 5abe784ed93a 2a128afb891d 1dceecaca4e1",
+    "605c0172796a aef4c0f33258 c6563f7d00db c36656ef7e4e 1900fb41edbc 055e01c25526 1c6d3788e921 e7072bd0672a",
+    "ad10c274c90f b61cf08d0f36 aef4c0f33258 f6354fe82689 4a904ee5cf83 9a04731d727e f597444d2b1f 185758591019",
+    "b1b0f9b60276 42478ce0eee3 8b6ff0c606a3 aef4c0f33258 624cca1a0232 f516b75907e6 470a5981ce92 9357fbcaf016",
+    "25d4dae3f59e 0d25fc91b948 54d137a1f1e9 6395fae8c287 aef4c0f33258 b7144a3e90aa 6397063bba45 e47f272612f5",
+    "60e47bb97b3a 7ae2f81e7b60 75fc7646cbe0 b4733cc53439 0ee629a61a9d aef4c0f33258 789473186c9b 06c561e2c045",
+    "8f071c05c38a a5f0a9d5f171 3e3e8079a70e 422aa6d1f055 ea451df31be3 8ecf4f80736d aef4c0f33258 a3df05a6ea85",
+    "a09411ca3e4a 8d27d5a3bbee e47477ec3dd2 a951fb7956d9 8a269fab554a 98841efda435 64e35bde2b03 aef4c0f33258",
+    "100dfb7c11e3 e4939f3c2fcd bfc8a8a56aa9 9f606f557a2c be3374b141db 01f0efeb7d27 f39eded44424 d5c14dcd90c2",
+    "aef4c0f33258 54757ed01057 3d901c223a08 dc9b000e74b6 ad38af9c220a 859f3888306f 75d2e161567f d16f8807ba4a",
+    "555c9f0fe7f5 aef4c0f33258 2749940128bb ea9ea94437cf 4f8b2a034893 2f384604b63b cabb840fdcfd 27675eae9b90",
+    "0557ecbdf034 6c32ef9ff68c aef4c0f33258 b2cb10088d0d f73566e08096 47b50bbc589e 6bda84fc0ff5 75eb43e8c6fa",
+    "88e882365691 c6eb7f8750d6 d4b56be478b7 aef4c0f33258 42d0b476361e accff25b7895 bad96d7cd4ac 0bc0ea0725f3",
+    "533da3f17440 e19157a6a950 5c3f56ca4c9b c8c50cfcfb40 aef4c0f33258 0b57ff59faa7 2ebf97a4025f 656bef21a817",
+    "c6887c1709c9 ecd2b074c6fd e13b118c0d60 add178ec05bf 86fa952d7b04 aef4c0f33258 ed8e985b89c3 468980129b86",
+    "1be70f199d1e 1019a9cd8ff7 59b92cbb44d8 fa0af301b89a a78cdeefd4fd 0884053eb7d7 aef4c0f33258 117ee5e934c1",
+    "38b4fe408855 50adea1d9814 598a3ccf4803 6d7d3f8d8c7e c5efb086b3f8 23e53c6e442f 80f5965b24bb aef4c0f33258",
+    "9bfa63b1fed6 4a20b1455188 e92d65cd6eec 5991c6b24eea 6d46f8367315 b6643a5813b4 6cb80c503e0b aad8c9097332",
+    "aef4c0f33258 9c8a253a0820 2bf775e96ab7 20975e817bb7 70e8aaac1c1f 2edcc9cd6f37 a0bf3be28ba3 c4b49b1e07be",
+    "344c6a2eedc6 aef4c0f33258 8f7d183b2605 b806dd4f2858 6772cb6d894e 3918f17ff649 79d95127ac3a 779d9cadfbbd",
+    "125ff07734c8 ea27d254e8a3 aef4c0f33258 c30309c7849f ad2cccc1b5f6 01c41dd8e042 a716242ab296 c276bf5c950a",
+    "bedd82aa15d8 fec04e43f4a6 2d7155fceef9 aef4c0f33258 c0656efc2ec2 aa8dbcce4b41 41dca8ad3d5c e949a7518011",
+    "ccc28dd4cb10 2691b05b66d2 393d9bffb8ea 1e85f52fdaf7 aef4c0f33258 3a615a3f5446 4e092af8c0cc b92b702b939d",
+    "ba5a35f79a25 9cb0601d4f73 7a7cea575aa9 d109f69d787c eebcafb1972d aef4c0f33258 db7bdf47bcc9 f58b0154400e",
+    "6a3dfffe8591 d772acb27d8c e8068728e991 ef9169de4934 f46dde2f248e 8c55b4b49883 aef4c0f33258 8bee338fdf89",
+    "7e734a7c13c0 eaf799010c43 d6e5fc446e86 f2ff5461b45e deb062d336df 64a681eed70f f86235803125 aef4c0f33258",
+    "a55c01128b5f 44a1222e4690 ed5adea41742 fe93151164e3 db08e415f3ba 78a1b7f4f0f8 0e4cbd8f0715 c2dbfdfa544b",
+    "aef4c0f33258 aaa218c85f56 66215d03e856 1c35fa601f0d 22158eab5d73 55eddd123e39 31cc49888972 af9810d0366c",
+    "7931d419b6f4 aef4c0f33258 5d0750bd2c6f 58679709cc68 e8855f57e9cc 181556d046b4 148880c1c27a d4bf8b31ab23",
+    "5f74a0360b0f 6700f17e1488 c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc c6a4d212e9dc",
+    "c6a4d212e9dc"
+   ]
+  },
+  "warmup": {
+   "calls": 6195,
+   "writes": 720,
+   "journal": [
+    {
+     "repeat": 30,
+     "of": [
+      "sim.render"
+     ]
+    },
+    {
+     "repeat": 2,
+     "of": [
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w"
+     ]
+    },
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.data.joint_vel_limits",
+    {
+     "repeat": 29,
+     "of": [
+      "timings.push(REALM/control)",
+      {
+       "repeat": 7,
+       "of": [
+        "timings.push(REALM/control_state)",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "robot.data.body_link_jacobian_w",
+        "robot.data.root_pose_w",
+        "timings.pop",
+        "timings.push(REALM/control_effort)",
+        "robot.set_joint_effort_target_index",
+        "timings.pop",
+        "robot.set_joint_position_target_index",
+        "timings.pop",
+        "timings.push(REALM/physics)",
+        "scene.write_data_to_sim",
+        "sim.step(False)",
+        "scene.update(0.008333333333333333)",
+        "timings.pop",
+        "timings.push(REALM/control)",
+        "robot.data.root_pose_w",
+        "robot.data.body_link_pose_w",
+        "robot.data.joint_pos",
+        "robot.data.joint_vel",
+        "ik.solve"
+       ]
+      },
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/score)",
+      "timings.push(REALM/snapshot)",
+      "robot.data.body_link_pos_w",
+      "robot.data.body_link_quat_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "cube.data.root_pose_w",
+      "bowl.data.root_pose_w",
+      "corkscrew.data.root_pose_w",
+      "table_knife.data.root_pose_w",
+      "wineglass.data.root_pose_w",
+      "water_glass.data.root_pose_w",
+      "bottle_of_wine.data.root_pose_w",
+      "timings.push(REALM/snapshot_transfer)",
+      "timings.pop",
+      "timings.push(REALM/snapshot_contacts)",
+      "contact_left_finger.data",
+      "contact_right_finger.data",
+      {
+       "repeat": 2,
+       "of": [
+        "contact_robot_main.data"
+       ]
+      },
+      "contact_robot_target.data",
+      "contact_robot_self.data",
+      "timings.pop",
+      "timings.push(REALM/snapshot_objects)",
+      {
+       "repeat": 3,
+       "of": [
+        "timings.pop"
+       ]
+      },
+      "timings.push(REALM/observe)",
+      "timings.pop",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    "timings.pop",
+    "robot.set_joint_position_target_index",
+    "timings.pop",
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "e7135bd5ed08 e7068b435e76 fa16ea26f5d4 6bdc5f9cd2ac a1a767671b26 fa16ea26f5d4 e03a4d80115d dbd82a85a46f",
+    "fa16ea26f5d4 d4a8ae3ad634 665a6d6c9d3b fa16ea26f5d4 25455a5a3a16 857ed3de0dc3 fa16ea26f5d4 147c2dc57466",
+    "901522cdc493 fa16ea26f5d4 2da625d9bcdd c6fb0a16d0d0 fa16ea26f5d4 8fd0df6f52ae 2eec679e14b0 fa16ea26f5d4",
+    "7f66208a0ee3 4b0a66394ed9 fa16ea26f5d4 3ca58066f157 f8a66ee79e1f fa16ea26f5d4 d3446603e9c3 f7440dc84dc5",
+    "fa16ea26f5d4 529aaaf64cf9 a58e87e93ad4 fa16ea26f5d4 b90413f8e965 f993e03bcde5 fa16ea26f5d4 bfb80e9c4b08",
+    "3037604440ad fa16ea26f5d4 cc67ba2c9d15 c588c556c37a fa16ea26f5d4 f1151fa02541 af8e3e4359fe fa16ea26f5d4",
+    "f2173b5af5a0 997eca0fd767 fa16ea26f5d4 a3845da0cd75 96dca35dd245 fa16ea26f5d4 0a68cc95dccf 713f0fe4fcd4",
+    "fa16ea26f5d4 25b1064e5d2e cea3adeb2c99 fa16ea26f5d4 2ac5a185ef03 e3a050f1c4f6 fa16ea26f5d4 da5cf6bbec43",
+    "276f95e6bea3 fa16ea26f5d4 74e855ec93e2 fde463588e31 fa16ea26f5d4 36bb1b0d40b0 bf124a2493f9 fa16ea26f5d4",
+    "9d9f0442459e 8aabfbbc49b9 fa16ea26f5d4 744f11341021 a6644b36d9f9 fa16ea26f5d4 fa471d0ed8b4 b6e61ec8d8f3",
+    "fa16ea26f5d4 2e0f4ad75270 77f48ceb9d83 fa16ea26f5d4 33923113d863 3962b2c83a9e fa16ea26f5d4 3537aab02aae",
+    "32d2e180d1d9 fa16ea26f5d4 282a1e62bffb f6e3bdb30553 fa16ea26f5d4 920f799f34d6 175c99fe9548 fa16ea26f5d4",
+    "6d29c911470b e0cc1f08411b fa16ea26f5d4 c055b8c10b93 79945064b6f2 fa16ea26f5d4 95b2ec80c14d a5f9c31d837c",
+    "fa16ea26f5d4 7dfa503829fa 6c4aab6b3e0e fa16ea26f5d4 71b9154b7d25 4a8d58c4394e fa16ea26f5d4 1bad23f69ac2",
+    "6ecb7ded27eb fa16ea26f5d4 e79abe6a01d5 497711983622 fa16ea26f5d4 01be41cebd06 36db38556851 fa16ea26f5d4",
+    "c9d425662445 20d0e70cdc35 fa16ea26f5d4 357d33b797f8 998d8f747b38 fa16ea26f5d4 de83e0ca3d34 ee3080d0be4a",
+    "fa16ea26f5d4 9c93ed21a076 2d40ebff2a20 fa16ea26f5d4 552c188d1a2b dfbb03ba5776 fa16ea26f5d4 33427694fa2c",
+    "93bbcddf258b fa16ea26f5d4 bfe182697d34 d41a885be7d6 fa16ea26f5d4 4b3ffc2ed786 800aa22b5c19 fa16ea26f5d4",
+    "f7a1eabfce56 34912db37c2c fa16ea26f5d4 4d3eee1fcfe4 d36395d81740 fa16ea26f5d4 50eaae5b5d60 bd8346123a93",
+    "fa16ea26f5d4 e5df6bd357fa c6c2fd3070ad fa16ea26f5d4 1d4e02c02be8 f3e315d987c5 fa16ea26f5d4 58abe61776e4",
+    "69c28a83ced0 fa16ea26f5d4 6344b2c38bbe 40d04cc2cccb fa16ea26f5d4 3a4d24c9eef1 b1a2af1dbeb0 fa16ea26f5d4",
+    "2782008ed7e8 eb8a17198757 fa16ea26f5d4 5fe77aed0d7c b5d8b6cd9d78 fa16ea26f5d4 ed0b4ce3dc85 0fed6024aff9",
+    "fa16ea26f5d4 28a15d62e22d e7e36052a6fa fa16ea26f5d4 1045eea8fad0 3747030254c0 fa16ea26f5d4 62b126f5326a",
+    "12140e80329b fa16ea26f5d4 a3c6638eae41 eaaa3f8fb1c5 fa16ea26f5d4 79439a8fed58 96a4e7657670 fa16ea26f5d4",
+    "c92cd95514aa 63836a55da12 fa16ea26f5d4 c2e3c9d3e9a6 8437d4083dd9 fa16ea26f5d4 8f563bb0e692 bf42dfa78b26",
+    "fa16ea26f5d4 8e9fbdaeae28 906af5f57833 fa16ea26f5d4 d00613c3b07a 93d9085f322c fa16ea26f5d4 80f48546a5cc",
+    "2e56517a79b0 fa16ea26f5d4 b31ffe27485e f8fad331c75e fa16ea26f5d4 a187de8cf18f 60bf1e8dc144 fa16ea26f5d4",
+    "8027815e6f07 4190e34ddfe0 fa16ea26f5d4 b976513498bf 878d8fe1f6c9 fa16ea26f5d4 a753149d927f 6e6fc2638b0a",
+    "fa16ea26f5d4 e0f2674f4ab5 40968df7077c fa16ea26f5d4 78b5ba28e4d8 31eb154ba330 fa16ea26f5d4 028cb4dd885f",
+    "7585735901a4 fa16ea26f5d4 a8d2a2cea996 911a1173bdb6 fa16ea26f5d4 39c76b555889 6865b011e86c fa16ea26f5d4",
+    "2ee03efed67e 0a42e48a2952 fa16ea26f5d4 acfb74f788e7 667e58cb4b85 fa16ea26f5d4 bbee01d2ff62 fe08b0872530",
+    "fa16ea26f5d4 78f01f69a3d8 9d413a704084 fa16ea26f5d4 87b5cc0a9a51 0405b5b9ccce fa16ea26f5d4 c3aeaeb2ffc3",
+    "a70adb17d653 fa16ea26f5d4 725f46afd013 89c511383cc5 fa16ea26f5d4 ba188a8f9e4b 501fbeaa3d22 fa16ea26f5d4",
+    "29f94667268c 1afbb9b1186e fa16ea26f5d4 e790b7075d14 23ca07319adb fa16ea26f5d4 9b0572670d3a bd1baf74824d",
+    "fa16ea26f5d4 f80ae26065a5 f2364cab777e fa16ea26f5d4 106a0cf3db68 85340da90618 fa16ea26f5d4 e1eafd124e60",
+    "27a47f25774b fa16ea26f5d4 534b04e33b6a 669848821699 fa16ea26f5d4 8e0a9ac9662d 868e3a21b82e fa16ea26f5d4",
+    "c56f35a9316b 79ea61049f94 fa16ea26f5d4 91d9c398537a f3379a6e7ba4 fa16ea26f5d4 9655785a8870 9d88bde9fa6a",
+    "fa16ea26f5d4 8d9d6b6a8b7a 0eeb7bb688bd fa16ea26f5d4 5dd2a07e3b98 b46d49dff0a1 fa16ea26f5d4 8ecdd5d171e4",
+    "13bf650cf943 fa16ea26f5d4 1b51ba8b316c 1609090dae2a fa16ea26f5d4 d52fe275c5ca f8665e9aa6d1 fa16ea26f5d4",
+    "6f0f4b459a2e 25fa67be6958 fa16ea26f5d4 5b697fac2419 b4570f0a866b fa16ea26f5d4 8c4012059b19 e97b123d5363",
+    "fa16ea26f5d4 f68f5d7b94dc 721a9d6242a6 fa16ea26f5d4 9ac44b79beb2 08db678331b5 fa16ea26f5d4 f54a65a307bd",
+    "9f53705e1c64 fa16ea26f5d4 269717bf30e7 c348bc58b3f9 fa16ea26f5d4 21b21c7ad768 0e5474a0549d fa16ea26f5d4",
+    "cf4669d55182 be1838556ab3 fa16ea26f5d4 2d3fa9605621 5405bdfd427a fa16ea26f5d4 745ffee0cc15 54b333f7018d",
+    "fa16ea26f5d4 eab14aff8c84 eca2850de7ee fa16ea26f5d4 a8b73803fb66 9800b4753cf7 fa16ea26f5d4 b706babc2666",
+    "9d55d3150882 fa16ea26f5d4 f1e53f260dbb 254c905d9e0d fa16ea26f5d4 feec61c755b0 3f9520693b0c fa16ea26f5d4",
+    "26543a11acce 2febeffa0ce7 347b4597e33d 3329d493b8dc 11ed6ac4b3f3 b0ddf2d88478 08ca02f7fab1 06cf1bf6399d",
+    "3382209bfa5f 68a3d7b5432c 1fb17554abb0 1fa5b7cc7fa8 1505d01d0429 4ca43788a573 abf4fd78ec20 c6e0951b0f5e",
+    "7327a510adec 4d5e3a1d7a1a b8b45f9b89e9 11b7ff9e363a 045fa0e849a7 72b17822175c 2ee35171625d 26c52cbeb71f",
+    "ff8b456088c8 9227c314bed8 d63612595707 e66233c18904 a749a769801f b28d33c48fca 1247c3734d13 6b8e8cfbf3fd",
+    "c2e0c5c9337d 612fe5b773d8 ce3f5e25f27e d0d9de10931d 7a18d9bb0e07 3a2b61a22dc0 dcb286c146ce 1a87b4f03b43",
+    "87683b123006 3efe944540cc 6cbb1803f187 590cc410dc18 738266a78f22 36d49756ffb2 af2595474149 66d5e3d7ecac",
+    "91583c3c6394 b81ca7caa040 0ae128665237 5243449cdb18 d0fd8db33732 3e47570ea99a db2c744032e9 36631dfca98e",
+    "bd16ea15f76e 04e5adaa6160 6ea4a4b78f3c f5f94ba145d8 a71ed9201ee8 3163803fbd10 954e92d355ac 698b4e5cbf7a",
+    "e0e003c42c31 280c31f82a11 1f873f0f189d b3f1c6d86b2b 864519b4b36b 51b37eaddb70 7e38d0735621 12aef50b090b",
+    "d8d4e5e2cb19 bd109cf96e54 45f10666bd73 f5abdf0c67ea 10508be73a81 2178ad61b811 87c3af93ea02 0f935114047e",
+    "841a07d64051 8bc5c2c01366 edac2895a1a3 d1ea4658fe93 5be61ec43b3e 82c92dc23e30 86541c70bd1d 8449b62c6f7a",
+    "20ed41e4b7f6 8fde1ab3aa99 25de82e409b2 94e5b1195861 febe1e5908ac e499a9eac496 16368b37080a 483e112262e3",
+    "0453fb4ef92f d90339fda9a1 4a5250128c1f 49acf9638889 3d3effe047c3 aac21fac1a16 76e5ee750336 0d8cbe170c65",
+    "24da29706fa4 55f42fbc5b47 44c582c3d756 15b1b42f0ff3 5e12d20ce839 a1336363e85c 55989aa14c34 fc9d8bbfc623",
+    "848ca7e97290 cc4cfa202550 1763c08dd557 a761f0e96240 cc4cfa202550 61b178a62662 4f751686bbeb cc4cfa202550",
+    "893493fb1c80 4e744dfa5150 cc4cfa202550 65e79d923ef9 fc58c62d2695 cc4cfa202550 04c24a533c00 6e44e17a8a49",
+    "cc4cfa202550 06b4c288b50a 43390e72e45d cc4cfa202550 7293d277ffd4 eeb7acaef225 cc4cfa202550 807df16a7dc1",
+    "b2274c0ce67d cc4cfa202550 fe0d432701ac f7c6da832560 cc4cfa202550 720282fa9f2f cc91c9fa514f cc4cfa202550",
+    "e4e4e1b9e697 cb9161135397 cc4cfa202550 771aba8bf05c 57172fcbd030 cc4cfa202550 d23df17c7d52 f82b9f104166",
+    "cc4cfa202550 3719778749f9 2993f1663544 cc4cfa202550 01b4ca90d32b f816fe35d008 cc4cfa202550 1cac91adcc7e",
+    "1f9ba8bb116a cc4cfa202550 458e817db4d7 eb09c9872eab cc4cfa202550 3df5ed5a3d93 e0f2a3e76c4b cc4cfa202550",
+    "4e308b69662f dcff0636d2da cc4cfa202550 c6629184aad0 20006aa74aef cc4cfa202550 1a05066649fc 7c843e6e574b",
+    "cc4cfa202550 ad6f899e3d49 17f60f3219d3 cc4cfa202550 a748dd9b8734 53a99f3e49f8 cc4cfa202550 b27a693b62fe",
+    "6e2d7ac0bd7c cc4cfa202550 a671f4259185 67c3e6705af1 cc4cfa202550 31e1c8502319 373f3bdf857a cc4cfa202550",
+    "6a104e20edaa 1379f66d7543 cc4cfa202550 0d374658614d 302fe23138b0 cc4cfa202550 730dfd5c9fad b068374e06e2",
+    "cc4cfa202550 ff23393a76c8 5649419c3cac cc4cfa202550 5bcbf9ed1396 2e6876b04707 cc4cfa202550 19314a330049",
+    "6e2a0d90a5d2 cc4cfa202550 fa17781ab055 80f45cf7ad70 cc4cfa202550 101aca192105 7ee3ae4ad35a cc4cfa202550",
+    "f2451eb5f5fa 861d7181529d cc4cfa202550 10cc266e3bec bda1be98e325 cc4cfa202550 0385de942985 81c7da6933d6",
+    "cc4cfa202550 064e6e6faa2f 3c8ad8f81332 cc4cfa202550 3e9791a1ed7f 536f343961bf cc4cfa202550 d8ff4e8ce9cb",
+    "e6ed5a0410bd cc4cfa202550 f42e7c8c0a02 13c5ceb1cd42 cc4cfa202550 ab39294bf2db c0f2c011100f cc4cfa202550",
+    "f5028e4415cc 0c06ac01efeb cc4cfa202550 38cd3908e1b8 f9645aa77ce4 cc4cfa202550 8e57d1e1d906 8dfda1fbad58",
+    "cc4cfa202550 cd3f804098b9 e2e7c972170f cc4cfa202550 bc5af61d07e8 8c680bb800ae cc4cfa202550 5bf6b4ea4347",
+    "2a4867899aac cc4cfa202550 f8cf4996b82f f6af70b08ae4 cc4cfa202550 e2c7ef46f489 37bc8e9aec53 cc4cfa202550",
+    "3dd3127f9f4f 7d90fa6e8f82 cc4cfa202550 d0c9b0027142 4ae88b037e40 cc4cfa202550 eac3585821fd cf377386b850",
+    "cc4cfa202550 763841460555 6ec3482beabb cc4cfa202550 b7f96bfa44d6 ef40c9966c8f cc4cfa202550 4e61147965a2",
+    "cb3799d698a4 cc4cfa202550 1f2a7ec6d13f afee8ed92a88 cc4cfa202550 ae0b6e21678a ec8fac3c4578 cc4cfa202550",
+    "24c6d93dc0a4 ba4b5f2a11a6 cc4cfa202550 f4f0f9f3846f a961895e5b62 cc4cfa202550 8fd9277e9267 37c8d09ae36f",
+    "cc4cfa202550 ebb05d619e94 ae240dd87651 cc4cfa202550 c22c1c01ed1f 4eef2d6abd95 cc4cfa202550 d963048da401",
+    "ba983220d8a9 cc4cfa202550 32fc95b48145 f3f7b14eec8c cc4cfa202550 3d26825a6adc cc583dae76f0 cc4cfa202550",
+    "5b98de431bdb 31952258ab2a cc4cfa202550 3e219110627c 76738a0a6bfc cc4cfa202550 1ea7304cc502 b16c2f6a088e",
+    "cc4cfa202550 31d9cd40e506 98e3889ee2e5 cc4cfa202550 792d09998568 edb48f6aec1e cc4cfa202550 625795dec894",
+    "1c8497860a19 cc4cfa202550 a9e9c19872fc b7f5f53b4fbe cc4cfa202550 01a3a75445c8 3638325c4db9 cc4cfa202550",
+    "781a7e098716 c20f32aec3d0 cc4cfa202550 b82f60f64dc2 3997726429ae cc4cfa202550 d0e95e0147a6 779d742d0607",
+    "cc4cfa202550 485688a3349d 87d953c8b357 cc4cfa202550 121e2ed70dcf 8ed7631d6409 cc4cfa202550 0e17eda755e4",
+    "69c872a2f116 cc4cfa202550 f5ef2d83ccc1 8d8919bb8b4e cc4cfa202550 e7677807797f c7afd474c42f cc4cfa202550"
+   ]
+  },
+  "blind_step": {
+   "calls": 205,
+   "writes": 24,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    "timings.pop",
+    "robot.set_joint_position_target_index",
+    "timings.pop",
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "634c37a5bad8 10597115cc6c d59e829d4e4b a431ce533e04 dec068aa2290 4220c9730baf 2480e66fd32d 15cb704867d6",
+    "dd9792fbd460 e98f8e58d90e df5d9680b248 bb30011c3a75 47bab4f01110 ec677dd25f35 ba85f882e38b 25cb28c7c560",
+    "857a8594c436 a3839f6657d7 33cbefdfdbd7 a70d28941e9e 852befc3d582 f754cae48aff 6aca0ab14ab5 b60fab458ad4"
+   ]
+  },
+  "rendered_step": {
+   "calls": 217,
+   "writes": 24,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    "timings.pop",
+    "robot.set_joint_position_target_index",
+    "timings.pop",
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    "sim.render",
+    "cameras.update_batch(2, 0.0)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "7af387bcc54a 31d6c276b941 852befc3d582 422a1163bc01 d42917184d3d 4ed800395e20 eaff416fa759 8ca0666859c5",
+    "9f0ffaaa0f4f 68155a1465f2 1c78613333be 8678a55a4b75 a6a65ae4ba9c dde381b92d81 4d3d4242a8c7 a02cbd59f07f",
+    "c99645dcdad7 69a0fcccaeeb 26340e92f93e ff367e928699 4155f179dcec d5cfaf14521d 8a8b0d99b614 cc4cfa202550"
+   ]
+  },
+  "parking_step": {
+   "calls": 232,
+   "writes": 40,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    "timings.pop",
+    "robot.set_joint_position_target_index",
+    "timings.pop",
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "sim.forward",
+    "timings.push(REALM/render)",
+    "sim.render",
+    "cameras.update_batch(2, 0.06666666666666667)",
+    {
+     "repeat": 3,
+     "of": [
+      "camera_external_0.data"
+     ]
+    },
+    {
+     "repeat": 3,
+     "of": [
+      "camera_wrist.data"
+     ]
+    },
+    "timings.pop",
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "c1e8cf394062 074ae36e8391 d59e829d4e4b 19a69ba08c0c 200d2068c605 4220c9730baf 6600f9ddcf15 f58d9adf9dce",
+    "dd9792fbd460 a0a222d3bd26 6a1addd9b571 bb30011c3a75 520f31026239 6650072f18bf ba85f882e38b 6d19c424ea08",
+    "d5527d9dde92 a3839f6657d7 0aa1eaffb3d3 5752ba70fba2 852befc3d582 025201955fe7 ce2773ee4924 b60fab458ad4",
+    "70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b 3b33a906090e",
+    "d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46 3b33a906090e"
+   ]
+  },
+  "parked_step": {
+   "calls": 221,
+   "writes": 40,
+   "journal": [
+    "robot.data.root_pose_w",
+    "robot.data.body_link_pose_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "ik.solve",
+    "robot.write_joint_position_to_sim_index",
+    "robot.write_joint_velocity_to_sim_index",
+    "cube.write_root_pose_to_sim_index",
+    "cube.write_root_velocity_to_sim_index",
+    "bowl.write_root_pose_to_sim_index",
+    "bowl.write_root_velocity_to_sim_index",
+    "corkscrew.write_root_pose_to_sim_index",
+    "corkscrew.write_root_velocity_to_sim_index",
+    "table_knife.write_root_pose_to_sim_index",
+    "table_knife.write_root_velocity_to_sim_index",
+    "wineglass.write_root_pose_to_sim_index",
+    "wineglass.write_root_velocity_to_sim_index",
+    "water_glass.write_root_pose_to_sim_index",
+    "water_glass.write_root_velocity_to_sim_index",
+    "bottle_of_wine.write_root_pose_to_sim_index",
+    "bottle_of_wine.write_root_velocity_to_sim_index",
+    "timings.push(REALM/control)",
+    {
+     "repeat": 7,
+     "of": [
+      "timings.push(REALM/control_state)",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "robot.data.body_link_jacobian_w",
+      "robot.data.root_pose_w",
+      "timings.pop",
+      "timings.push(REALM/control_effort)",
+      "robot.set_joint_effort_target_index",
+      "timings.pop",
+      "robot.set_joint_position_target_index",
+      "timings.pop",
+      "timings.push(REALM/physics)",
+      "scene.write_data_to_sim",
+      "sim.step(False)",
+      "scene.update(0.008333333333333333)",
+      "timings.pop",
+      "timings.push(REALM/control)",
+      "robot.data.root_pose_w",
+      "robot.data.body_link_pose_w",
+      "robot.data.joint_pos",
+      "robot.data.joint_vel",
+      "ik.solve"
+     ]
+    },
+    "timings.push(REALM/control_state)",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "robot.data.body_link_jacobian_w",
+    "robot.data.root_pose_w",
+    "timings.pop",
+    "timings.push(REALM/control_effort)",
+    "robot.set_joint_effort_target_index",
+    "timings.pop",
+    "robot.set_joint_position_target_index",
+    "timings.pop",
+    "timings.push(REALM/physics)",
+    "scene.write_data_to_sim",
+    "sim.step(False)",
+    "scene.update(0.008333333333333333)",
+    "timings.pop",
+    "timings.push(REALM/score)",
+    "timings.push(REALM/snapshot)",
+    "robot.data.body_link_pos_w",
+    "robot.data.body_link_quat_w",
+    "robot.data.joint_pos",
+    "robot.data.joint_vel",
+    "cube.data.root_pose_w",
+    "bowl.data.root_pose_w",
+    "corkscrew.data.root_pose_w",
+    "table_knife.data.root_pose_w",
+    "wineglass.data.root_pose_w",
+    "water_glass.data.root_pose_w",
+    "bottle_of_wine.data.root_pose_w",
+    "timings.push(REALM/snapshot_transfer)",
+    "timings.pop",
+    "timings.push(REALM/snapshot_contacts)",
+    "contact_left_finger.data",
+    "contact_right_finger.data",
+    {
+     "repeat": 2,
+     "of": [
+      "contact_robot_main.data"
+     ]
+    },
+    "contact_robot_target.data",
+    "contact_robot_self.data",
+    "timings.pop",
+    "timings.push(REALM/snapshot_objects)",
+    {
+     "repeat": 3,
+     "of": [
+      "timings.pop"
+     ]
+    },
+    "timings.push(REALM/observe)",
+    "timings.pop"
+   ],
+   "values": [
+    "9377f118f858 70db0c806cca c3b0603e11ae 5fc2ac97bc30 3b33a906090e 571014bbe55b 3b33a906090e 109b2137ec5b",
+    "3b33a906090e d6c48bcb0c56 3b33a906090e b540b75809c7 3b33a906090e bf564f989bf7 3b33a906090e 9b6b9b2cde46",
+    "3b33a906090e 2f35a5cffa8f 1c062a007a36 030e5405fd19 53dfdcf0d73c 13ae9dbb7f06 ef9e9187b588 2b2cdac0b6b7",
+    "49e5b07067d2 765120e76305 f3483da94857 0664645c72b7 4282d482cf51 34baf9364b99 e9b1fa6551dc ae2ad29f5394",
+    "206f7daa4f81 ebf4dd324a3f a9b25f461086 acb77fbd80e6 2c9ea21328ce 20da15a86ffc d9f9f2db6405 cc4cfa202550"
+   ]
+  },
+  "rebind": {
+   "calls": 9,
+   "writes": 4,
+   "journal": [
+    {
+     "repeat": 2,
+     "of": [
+      "sim.get_or_create_backend(ovrtx)"
+     ]
+    },
+    "renderer.reset(ovrtx, 0.0)",
+    "NewtonManager.get_state_0",
+    "state.joint_q.assign",
+    "state.joint_qd.assign",
+    "state.body_q.assign",
+    "state.body_qd.assign",
+    "NewtonManager.invalidate_fk"
+   ],
+   "values": [
+    "c08203d72de8 6c95984c2395 3016a8fa1993 4ae8f10fae3e"
+   ]
+  },
+  "close": {
+   "calls": 3,
+   "writes": 0,
+   "journal": [
+    "ik.close",
+    "sim.stop",
+    "SimulationContext.clear_instance"
+   ],
+   "values": []
+  }
+ }
+}

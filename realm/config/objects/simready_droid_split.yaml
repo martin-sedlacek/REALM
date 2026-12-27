@@ -1,0 +1,381 @@
+# Reviewed category-level crosswalk; no package names or embedding assignments.
+schema_version: 1
+source: REALM 1.x DROID in-domain categories, mapped to shipped NVIDIA Wikidata Q-codes.
+policy: A package with any in-domain Q-code is in domain; all known remaining codes are OOD except explicitly ambiguous
+  codes. Unknown/ambiguous packages are never OOD candidates.
+groups:
+- name: bottles
+  qcodes:
+  - Q80228
+  - Q5567094
+  - Q1757946
+  - Q118976093
+  - Q6817227
+  - Q894640
+  - Q1207302
+  neighbour_qcodes: []
+  reason: Container identity, not the advertised liquid or brand; includes laboratory bottles and medicine vials.
+- name: cans
+  qcodes:
+  - Q1121690
+  - Q12372738
+  - Q30715522
+  - Q98103940
+  - Q67891942
+  - Q64624850
+  - Q2846150
+  - Q3261783
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: jars
+  qcodes:
+  - Q89999446
+  neighbour_qcodes: []
+  reason: The shipped jam categories represent the jarred-food family. Generic jars absent from this snapshot remain
+    unrepresented.
+- name: cartons
+  qcodes:
+  - Q659200
+  - Q1144411
+  - Q3444710
+  - Q768267
+  - Q33435981
+  - Q110409239
+  neighbour_qcodes: []
+  reason: Packaged beverages, cereal cartons and yogurt packaging; contents do not create a new domain.
+- name: boxes
+  qcodes:
+  - Q188075
+  - Q1395006
+  neighbour_qcodes: []
+  reason: Generic and cardboard boxes are accepted neighbours of the training cereal box; category-wide because
+    the shipped code does not distinguish its contents.
+- name: drinkware
+  qcodes:
+  - Q3235198
+  - Q38110559
+  - Q386215
+  - Q1131992
+  - Q3089098
+  - Q62592958
+  - Q201573
+  - Q2453629
+  neighbour_qcodes:
+  - Q21167379
+  - Q16180001
+  - Q1531435
+  - Q136388538
+  reason: Cups, mugs and open drinking vessels; drinking glasses and stemware are accepted neighbours. Different
+    vessel material is not an unseen category.
+- name: bowls
+  qcodes:
+  - Q153988
+  - Q125230875
+  - Q102963144
+  - Q125095726
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: trays
+  qcodes:
+  - Q613972
+  neighbour_qcodes:
+  - Q67690823
+  reason: Trays and adjacent serving surfaces; plates are a conservative neighbour.
+- name: pans
+  qcodes:
+  - Q127666
+  - Q7724780
+  - Q245005
+  neighbour_qcodes:
+  - Q107444
+  reason: Pans/pots and teapots; kettles are close handled liquid-vessel neighbours.
+- name: baskets_bins
+  qcodes:
+  - Q201097
+  - Q47107
+  - Q7124763
+  - Q216530
+  - Q4743886
+  - Q104172728
+  neighbour_qcodes: []
+  reason: Baskets, buckets and waste bins; excludes generic industrial container/drum codes.
+- name: apple
+  qcodes:
+  - Q89
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: banana
+  qcodes:
+  - Q503
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: avocado
+  qcodes:
+  - Q961769
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: citrus
+  qcodes:
+  - Q13191
+  - Q1093742
+  - Q13195
+  neighbour_qcodes:
+  - Q516494
+  reason: Same object family as the source DROID category.
+- name: stone_fruit
+  qcodes:
+  - Q13202263
+  neighbour_qcodes:
+  - Q169
+  reason: Same object family as the source DROID category.
+- name: pear
+  qcodes:
+  - Q13099586
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: grape
+  qcodes:
+  - Q10978
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: strawberry
+  qcodes:
+  - Q14458220
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: tomato
+  qcodes:
+  - Q20638126
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: potato
+  qcodes:
+  - Q16587531
+  neighbour_qcodes:
+  - Q37937
+  reason: Same object family as the source DROID category.
+- name: onion
+  qcodes:
+  - Q3406628
+  neighbour_qcodes:
+  - Q23400
+  - Q21546392
+  reason: Same object family as the source DROID category.
+- name: pepper
+  qcodes:
+  - Q1548030
+  - Q201959
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: carrot
+  qcodes:
+  - Q81
+  - Q65099256
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: corn
+  qcodes:
+  - Q11575
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: broccoli
+  qcodes:
+  - Q47722
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: zucchini
+  qcodes:
+  - Q7533
+  neighbour_qcodes:
+  - Q23425
+  reason: Same object family as the source DROID category.
+- name: egg
+  qcodes:
+  - Q93189
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: bread
+  qcodes:
+  - Q7802
+  - Q23004
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: chips
+  qcodes:
+  - Q207822
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: spoons
+  qcodes:
+  - Q81895
+  - Q1762390
+  - Q7541441
+  - Q117222223
+  - Q193358
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: forks
+  qcodes:
+  - Q81881
+  - Q429755
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: knives
+  qcodes:
+  - Q32489
+  - Q115929617
+  - Q23769
+  neighbour_qcodes:
+  - Q1756462
+  reason: Same object family as the source DROID category.
+- name: spatula
+  qcodes:
+  - Q18131125
+  - Q15148
+  - Q28106738
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: shaker
+  qcodes:
+  - Q96955718
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: hammer
+  qcodes:
+  - Q25294
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: pliers
+  qcodes:
+  - Q13049940
+  - Q112571372
+  neighbour_qcodes:
+  - Q123680891
+  - Q1378235
+  reason: Same object family as the source DROID category.
+- name: wrenches
+  qcodes:
+  - Q154411
+  - Q16953
+  - Q39546
+  neighbour_qcodes:
+  - Q11347056
+  - Q13575304
+  - Q1571051
+  - Q2645890
+  - Q380288
+  reason: Same object family as the source DROID category.
+- name: screwdriver
+  qcodes:
+  - Q161071
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: drill
+  qcodes:
+  - Q58964
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: tape
+  qcodes:
+  - Q1030313
+  neighbour_qcodes:
+  - Q320441
+  - Q27098499
+  reason: Same object family as the source DROID category.
+- name: paper
+  qcodes:
+  - Q11472
+  - Q120174785
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: pen
+  qcodes:
+  - Q165447
+  neighbour_qcodes:
+  - Q69087540
+  reason: Same object family as the source DROID category.
+- name: pencil
+  qcodes:
+  - Q1783255
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: marker
+  qcodes:
+  - Q493615
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: mouse
+  qcodes:
+  - Q7987
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: sponge
+  qcodes:
+  - Q1210980
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: cleaner
+  qcodes:
+  - Q11587
+  - Q131402301
+  - Q73984
+  - Q372301
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: condiments
+  qcodes:
+  - Q178143
+  - Q131748
+  - Q2596997
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: lubricants
+  qcodes:
+  - Q323840
+  - Q10859306
+  - Q193784
+  - Q146505
+  - Q1427914
+  - Q549685
+  neighbour_qcodes: []
+  reason: Same object family as the source DROID category.
+- name: balls
+  qcodes: []
+  neighbour_qcodes:
+  - Q919777
+  reason: Same object family as the source DROID category.
+- name: sugar
+  qcodes:
+  - Q11002
+  - Q4409456
+  neighbour_qcodes: []
+  reason: The shipped codes identify sugar; the source DROID list includes jar_of_sugar. Container form does not
+    create an unseen sugar category.
+- name: bagels
+  qcodes:
+  - Q272502
+  neighbour_qcodes: []
+  reason: The original split contains half_bagel. NVIDIA does not distinguish half and whole bagels by category,
+    so the in-domain interpretation wins for the entire shipped category.
+ambiguous_qcodes:
+- Q6554101
+- Q6657015
+- Q987767
+- Q11019
+- Q6405028
+- Q1074814
+- Q30639269
+- Q1760958
+- Q1587699
+- Q47974429
+receivers:
+  inside:
+  - Q153988
+  - Q125230875
+  - Q102963144
+  - Q125095726
+  - Q1395006
+  'on':
+  - Q67690823
+  - Q613972
+  - Q617239

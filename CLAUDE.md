@@ -1,197 +1,87 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) when working in this repository. Rewritten 2026-08-19
-against the current tree (the previous version described the pre-OG-3.9.1 layout). The wiki/
-directory is the maintained operator documentation — prefer pointing at it over restating it.
+Guidance for Claude Code when working in the REALM 1.5.0 repository.
+See [wiki/Home.md](wiki/Home.md) for user documentation — prefer linking to it over restating it.
 
-## What REALM is
+## Overview
 
-A simulation benchmark for evaluating generalization of robotic manipulation policies (VLA models
-such as Pi0/Pi0.5 via openpi, and DreamZero). Ten manipulation tasks are evaluated against 16
-perturbation types (visual, semantic, behavioral) on OmniGibson **3.9.1** / IsaacSim. Since **1.1.0**
-the default scene is **HDRI** (task objects + nearby furniture in front of a photo-sphere of the house,
-`realm/environments/hdri.py`); `--no-hdri_background` gives the 1.0.x house. Everything
-sim-side runs inside a container (`.docker/realm.Dockerfile` / `.docker/realm.def`); nothing
-here is pip-installable — code runs with the repo on `PYTHONPATH`.
+REALM 1.5.0 is a GPU-parallelized robotic manipulation generalization benchmark on **Isaac Lab 3.0.0**
+(Isaac Sim 6.2 PhysX + Kit RTX by default; Newton MuJoCo-Warp + OVRTX via `--sim_preset newton`).
+It evaluates policies on 10 DROID manipulation tasks across 17 settings (`Default` + 16 visual,
+semantic, and behavioural perturbations) at **15 Hz control** over **120 Hz physics**.
 
-The image build is **self-contained**: `.docker/patches/` carries REALM's complete delta from stock
-OmniGibson 3.9.1 (twelve patches + `MANIFEST.sha256` + `PROVENANCE`), so no sibling OG-lite checkout
-and no runtime bind are involved. `MANIFEST.sha256` is verified during the build and again in
-`%test` — regenerate it in the same pass as any patch edit, never by hand.
+The simulator runs inside the container image built from `.docker/realm.Dockerfile` or
+`.docker/realm.def` with the repo mounted at `/app`. Host tools (lint, host tests, plan validation,
+asset fetching, Streamlit viewer) run via `uv`.
 
-## The one rule that governs all changes
+## Benchmark Reproducibility Rule
 
-**REALM is a benchmark: a change that moves a number is a bug, even when the old number was
-wrong.** Concretely:
-- Refactors must preserve behavior bit-for-bit, including **RNG draw order** — removing or
-  reordering a single `np.random`/`random` call shifts every draw after it. Dead draws are kept
-  and commented rather than deleted.
-- Known number-moving bugs are flagged `KNOWN ISSUE` in place and fixed only in a gated batch
-  behind a `VERSION` bump. The 1.0.0 batch (2026-08-19) shipped the last
-  gated set — `b_hobj`'s discarded scale factors, `vb_pose`'s compounding `init_poses` drift, the
-  V-AUG range disagreement — so B-HOBJ / push-task VB-POSE / V-AUG numbers recorded before 1.0.0
-  are not comparable and are being recomputed. **1.1.0** (2026-12-07) is a gated change too: HDRI
-  became the default scene, so default results from 1.1.0 on are not comparable with 1.0.x, while
-  `--no-hdri_background` stays byte-identical to 1.0.6. Change the default only with a VERSION bump,
-  through `hdri.DEFAULT_HDRI_BACKGROUND`. Every entry point reads that one constant.
-- Repeats deliberately share one seed stream (`sim_config.set_sim_config`, seed 1234); they are
-  not reseeded per rollout.
+**Do not silently move benchmark numbers.**
+- Deterministic planning consumes a single seeded RNG stream (`realm/environments/planner.py`) using
+  CPU-independent math (`realm/common/plan_math.py`). Reordering or removing random draws shifts
+  downstream scenes; `tests/test_plan_golden.py` and `tests/test_host_arithmetic.py` guard this.
+- Changes that intentionally alter plans, physics, or scoring require explicit review and a
+  `VERSION` bump.
 
-## Layout (top level)
+## Architecture Quick Map
 
-```
-realm/
-├── eval.py            single-env evaluation entry (SUPPORTED_TASKS / SUPPORTED_PERTURBATIONS
-│                      are top-level literals here; tests AST-parse them — keep them literal)
-├── vector_eval.py     N rollouts stepped together in one simulator, waves of num_envs
-├── rollout.py         everything the two paths must agree on: metrics, RenderSchedule,
-│                      Rollout, gripper conventions, result rows, artifact writing
-├── sim_config.py      OmniGibson macros + seeding (before env build) and carb render modes
-├── paths.py           run_log_dir(): the <root>/<experiment>/<model>[/<run_id>] convention
-├── realm_logging.py   CSV reports, consolidated parquets, VideoRecorder
-├── scoring_geometry.py the rubric's OnTop/Inside reads on PhysX poses on steps that do not render
-├── stage_hold.py      StageHold: a stage latches after N consecutive true steps (host-importable)
-├── geometry.py        pure pose/rotation math (no omnigibson/torch — host-importable)
-├── placement.py       collision-free placement (rejection sampling); place_within()
-├── categories.py      object-category catalogue helpers
-├── inference/         InferenceClient facade + one adapter per model type (client.py),
-│                      DreamZero client, ZMQ base, extract_from_obs + ROBOT_OBS_PROFILES (utils)
-├── environments/
-│   ├── env_base.py            scoring reference + contact/grasp predicates
-│   ├── task_progression.py    stage rubric checkers (TaskProgressionMixin)
-│   ├── joint_reset.py         drawer joint reset, batched for vector envs
-│   ├── env_config.py          OmniGibson config assembly from the YAML layers
-│   ├── scene_setup.py         post-load scene/robot fixes (SceneSetupMixin)
-│   ├── env_dynamic.py         RealmEnvironmentDynamic: construction + reset + step
-│   ├── env_vector.py          RealmVectorEnvironment: N scenes, global sim ops done ONCE
-│   ├── hdri.py                HDRI scene (default since 1.1.0): assets -> dome light + objects (host-importable)
-│   ├── vec_init_queue.py      init-queue repair for object-replacing perturbations
-│   └── perturbations/         one module per perturbation + registry.py + _helpers.py
-├── robots/
-│   ├── definitions/           DROID RobotDefinition YAMLs; OG 3.9.1 selects robots by `model`
-│   ├── controller_registry.py registers the four custom controllers + default configs
-│   ├── droid_joint_controller.py / individual_joint_pd_controller.py   joint PD (impedance / plain)
-│   ├── droid_ee_controller.py   cartesian EE control; SUPPORTED_MODES = absolute_pose,
-│   │                            pose_delta_ori — the other declared modes fail at construction
-│   ├── droid_gripper_controller.py, gains.py
-│   └── robot_ik/              dm_control/dm_robotics differential IK (normalised-velocity
-│                              unit system — read robot_ik_solver.py's module docstring first)
-└── config/                    tasks (REALM_DROID10, IMPACT, other), scenes, robots, objects, env
+- **Evaluation & CLI:** `realm/run/eval.py` (`evaluate()`), `realm/run/evaluation_cli.py`,
+  `realm/run/run_config.py` (`ENTRY_DEFAULTS`), `realm/gym_env.py` (`RealmGymEnv` Gymnasium wrapper),
+  `examples/02_evaluate.py`, `examples/04_vector_evaluate.py`, `examples/01_pi0_eval.py`,
+  `examples/05_gym_rollout.py`.
+- **Planning & Perturbations:** `realm/environments/planner.py`, `realm/environments/spec.py`,
+  `realm/environments/env.py` (`Env` with explicit reader delegation), `realm/environments/layout_rules.py`,
+  `realm/environments/perturbations/`.
+- **Scoring:** `realm/environments/ladder.py`, `realm/environments/predicates.py`,
+  `realm/environments/scoring.py`, `realm/config/tasks/task_progressions.yaml`.
+- **Simulation & Presets:** `realm/sim/presets.py` (`physx`, `newton`, `smoke`),
+  `realm/sim/newton_*.py` (Newton MuJoCo-Warp helpers & Warp kernels),
+  `realm/sim/_isaaclab_compat.py` (isolated Isaac Lab 3.0.0 private-API shims),
+  `realm/sim/scene_builder.py`, `realm/sim/cameras.py`, `realm/sim/render_schedule.py`.
+- **Robot & Control:** `realm/robots/droid_franka.py`, `realm/robots/droid_control.py` (joint
+  impedance), `realm/robots/ee_control.py` & `realm/robots/robot_ik/` (Cartesian IK in isolated
+  `/opt/realm-control-venv`).
+- **Policy Adapters:** `realm/inference/client.py` (`ADAPTERS`: `debug`, `openpi`, `dreamzero`),
+  `realm/common/policy_conventions.py` (gripper conventions).
+- **Results & Viewer:** `realm/results/metrics.py`, `realm/results/realm_logging.py`,
+  `realm/results/artifacts.py`, `tooling/realm_viewer/dashboard.py`.
 
-examples/   01_pi0_eval.py (hardcoded), 02_evaluate.py (the CLI),
-            04_vector_evaluate.py (vectorized CLI)
-tests/      script-style tests + run_suite.py driver (see Testing below)
-scripts/    portable container launchers and evaluation utilities
-wiki/       the operator docs: Quick-Start, Running-Evaluations, Logging,
-            Cluster-and-Parallel-Runs
-```
+## Common Workflows
 
-## Evaluation pipeline
-
-`realm/eval.py::evaluate()` (single env) and `realm/vector_eval.py::evaluate_vectorized()`
-(waves of `num_envs`) write identical artifacts under a `realm.paths.run_log_dir()` directory:
-
-```
-<log_root>/<experiment_name>/<model_name>[/<run_id>]/
-├── reports/{task}_{perturbation}.csv     rewritten after every rollout (resume reads it)
-├── qpos/{task}.parquet                   one row per (perturbation, repeat)
-├── actions/{task}.parquet
-└── videos/{task}.parquet                 encoded mp4 bytes
-```
-
-Shared semantics live in `realm/rollout.py`; anything the two paths must agree on goes there,
-never copy-adapted. Render-on-demand (default ON) renders only the steps whose observation feeds
-inference; pass `--no-render_on_demand` when the recorded video matters. Either way the policy gets
-the current camera frame (`realm/frame_mode.py`: Kit settings at launch, one waited pass before each
-inference when every step renders).
-
-## Inference clients
-
-`realm/inference/client.py`: `InferenceClient(model_type, port, host)` dispatches to one adapter
-per model type. **Registered:** `debug` (canned actions, no server), `openpi` (Pi0 family,
-224x224 padded, websocket), `dreamzero` (320x180, requires `--multi-view` AND the robot-frame EE
-pose). **Present but deliberately disabled:** `GR00T`, `GR00T_N16`, `molmoact` — re-enabling is
-one line in `ADAPTERS`. Gripper conventions are keyed by the same strings in `realm/rollout.py`
-(`GRIPPER_OPEN_ABOVE_HALF` / `_BELOW_HALF`); an unknown `model_type` raises rather than guessing.
-
-Observations are keyed by `robot.name` (NOT always `"DROID"`), and the wrist-camera key is
-resolved per robot through `ROBOT_OBS_PROFILES` in `realm/inference/utils.py` — update that table
-when adding a robot asset. Actions are **absolute joint positions** (7) + gripper; models emit
-gripper in (0,1), the environment expects (1,-1) with the 0.5 threshold.
-
-## Perturbations
-
-IDs 0–15: Default, V-AUG, V-VIEW, V-SC, V-LIGHT, S-PROP, S-LANG, S-MO, S-AFF, S-INT, B-HOBJ,
-SB-NOUN, SB-VRB, VB-POSE, VB-MOBJ, VSB-NOBJ. Each is one module in
-`realm/environments/perturbations/`, registered in `registry.PERTURBATION_FNS`, applied during
-`reset()`, with a contract docstring stating what it mutates on the env.
-
-Sim-state discipline: perturbations never call `og.sim.stop/play/step` directly — they use the
-`_helpers.py` wrappers, which no-op/defer in a vector env so `RealmVectorEnvironment.reset()` can
-do each global operation exactly once. Only add/remove/replace needs a stopped sim
-(`NEEDS_STOPPED_SIM`); pose writes go through `vb_pose._place` on a live sim.
-
-`task_type` is a closed namespace (put, pick, rotate, push, stack, open_drawer, close_drawer) —
-pinned by two host-runnable tests: `tests/test_task_type_literals.py` (every compared literal is
-declared) and `tests/test_perturbation_task_types.py` (SB-VRB's matrix/verb tables agree with the
-configs). Run both after touching task types.
-
-## Testing
-
-Two tiers (see `tests/run_suite.py`'s module docstring). Tier 1 is container-free and expected
-GREEN — `uv sync --locked`, then, as separate commands so a lint failure cannot hide the test
-result:
+### Verify changes on the host (no GPU needed)
 
 ```sh
-uv run ruff check realm examples tests scripts
-uv run python tests/run_suite.py --only local --strict \
-    --out tmp/suite/results.json --junit-xml tmp/suite/results.xml
-uv run python -m pytest -q tests/test_perturbation_task_types.py \
-    tests/test_cell_classification.py tests/test_robot_base_column.py \
-    tests/test_robot_definition_parity.py tests/test_evaluation_cli.py \
-    tests/test_frame_mode.py tests/test_stage_hold.py tests/test_hdri.py
+uv sync --locked
+uv run make check                          # ruff lint + all container-free tests
+uv run python tooling/docs/check_links.py  # verify README/wiki/agent doc links
+uv run python -m realm validate            # compile all 161 DROID plan cells
 ```
 
-Tier 2 needs the container/GPU and is the same driver against a RUNNING Slurm allocation:
-`python tests/run_suite.py --jobid <id> --mode stock --level smoke|suite --strict --out … --junit-xml …`.
-The tests are
-**script-style with printed verdicts** — do NOT run `pytest tests/` (collection boots Isaac); the
-eight real pytest modules (`test_perturbation_task_types`, `test_cell_classification`,
-`test_robot_base_column`, `test_robot_definition_parity`, `test_evaluation_cli`, `test_frame_mode`,
-`test_stage_hold`, `test_hdri`
-— all host-safe: ast/yaml based, or with the simulator modules stubbed) are run
-directly by filename. Exit codes are never
-trusted: Isaac exits 0 on unhandled exceptions and segfaults at teardown on passing runs.
+Always check `python -m realm check-run <run_dir> --repeats N [--video]` for GPU runs; Isaac Sim /
+Kit exit codes alone are not reliable (Kit can exit 0 after an exception or segfault on teardown
+after writing valid outputs).
 
-Changes made without a GPU need their container-side verification steps recorded in the pull
-request.
+### Add a policy adapter
 
-## Developer workflows
+1. Add an adapter class implementing `__init__(host, port)` and `infer(...) -> np.ndarray` in
+   `realm/inference/client.py` and register it in `ADAPTERS`.
+2. Add its gripper convention (`"closure"` or `"opening"`) to `DROID_CONVENTIONS` in
+   `realm/common/policy_conventions.py`.
 
-**Add a task:** config YAML under `realm/config/tasks/REALM_DROID10/<task>/default.yaml`; stage
-sequence in `task_progressions.yaml`; checkers in `task_progression.py` if a new stage type;
-register in `eval.py::SUPPORTED_TASKS` (keep it a literal list). The task_type tests must pass.
+### Add or modify a task / perturbation
 
-**Add a perturbation:** one module in `perturbations/` taking the env; register in
-`registry.PERTURBATION_FNS`; add to `eval.py::SUPPORTED_PERTURBATIONS`; use the `_helpers`
-sim-state wrappers; write the what-it-mutates docstring; call `rebase_after_play` if it
-adds/removes objects.
+- Task configs live in `realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`, stages in
+  `realm/config/stages/twin_<task>.yaml`, and task IDs in `realm/run/eval.py::SUPPORTED_TASKS`
+  (keep as a top-level literal list).
+- Perturbations live in `realm/environments/perturbations/` and modify the `ScenePlan` at plan time
+  (never the live simulator). Declare unsupported `(task_type, perturbation)` pairs in
+  `realm/config/shared.py::UNSUPPORTED_BY_PERTURBATION`.
 
-**Add a model:** one adapter class in `realm/inference/client.py` + an `ADAPTERS` entry; add the
-model_type to the gripper-convention tables in `realm/rollout.py`.
+## Key Conventions
 
-**Add a robot:** definition YAML under `realm/robots/definitions/`; config under
-`realm/config/robots/`; a `ROBOT_OBS_PROFILES` entry in `realm/inference/utils.py`; control
-frequency in `sim_config.set_sim_config`.
-
-## Conventions worth knowing before editing
-
-- Positions written into object cfgs are **scene-frame** (vector-env scenes are tiled ~25 m
-  apart; world-frame writes only look right in scene 0). `bounding_box` in a cfg is an EXTENT.
-- Rubric dicts must be deep-copied per env (`TASK_PROGRESSIONS` is module-level and mutated).
-- `og.sim.stop/play/step/render` are GLOBAL across scenes — batch them in vector paths.
-- Docstrings carry contracts. Keep implementation history out of them unless it explains a current
-  behavioral constraint.
-- `VERSION` at root is the release source of truth (`.github/workflows/release.yml` tags merges
-  to main). The lint gate (`ruff check realm examples tests scripts`, F401/F811 only) and tier-1
-  tests are kept at zero/green.
+- Keep host modules free of `isaaclab` / `omni` / `carb` top-level imports.
+- Launch container commands through `./scripts/run_docker.sh` or `./scripts/run_apptainer.sh`
+  using `python` or `bash -c` (never `bash -lc`).
+- Env-frame coordinates are metres, Z-up; quaternions are `xyzw`; `bounding_box` / `native_extent`
+  are full extents.
+- Store machine- or cluster-specific instructions in `CLAUDE.local.md` (not tracked in git).

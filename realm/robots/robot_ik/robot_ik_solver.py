@@ -1,74 +1,64 @@
-"""Differential IK for the Franka arm, via dm_robotics' Cartesian6dVelocityEffector.
+"""DROID's end-effector mapper: a normalised Cartesian velocity command to a per-step joint displacement, through
+DM Robotics' QP-based ``Cartesian6dVelocityEffector`` on the reference Panda (``arm.FrankaArm``). It runs in the
+isolated DM Robotics venv (``realm/robots/ik_worker.py``).
 
-UNIT SYSTEM -- read this before touching any conversion below. "Velocity" here does NOT mean m/s
-or rad/s: every velocity is NORMALISED to [-1, 1], the range the dm_robotics effector takes as
-`ctrl`. A "delta" is the physical per-control-step displacement (metres / radians). The two are
-related by fixed scalings:
+Units. Commands are normalised: each of the linear and the angular block is clipped to unit norm and then scaled
+to the largest displacement one control step may make (:data:`MAX_LIN_DELTA` m, :data:`MAX_ROT_DELTA` rad). The
+effector is configured in the same per-step units, so the "velocity" it solves for, and writes to the arm's
+velocity actuators, is the joint displacement of one step (at most :data:`RELATIVE_MAX_JOINT_DELTA` rad per joint).
+Its joint-velocity output is that displacement over :data:`MAX_JOINT_DELTA`, i.e. normalised again.
 
-    cartesian_delta = cartesian_velocity * [MAX_LIN_DELTA x3, MAX_ROT_DELTA x3]
-    joint_delta     = joint_velocity * MAX_JOINT_DELTA
-
-so every `*_velocity_to_delta` / `*_delta_to_velocity` method is one multiply or divide, plus
-norm-clipping into the unit ball. The solve itself (`cartesian_velocity_to_joint_velocity`) is:
-velocity -> delta -> MuJoCo effector ctrl -> back to velocity; its caller
-(droid_ee_controller._desired_joint_positions) then converts that velocity back to a delta and
-integrates it onto the current joint positions.
-
-The MuJoCo model under `robot_ik/franka/` is the solver's OWN copy of the arm, updated from the
-live OmniGibson joint state each solve -- it is not the simulated robot.
+The model is posed from the live robot's joint state and never stepped.
 """
+from __future__ import annotations
+
 import numpy as np
-from dm_control import mjcf
-from dm_robotics.moma.effectors import arm_effector, cartesian_6d_velocity_effector
 
-from realm.robots.robot_ik.arm import FrankaArm
+# The tuning below is DROID's real-Franka values (arXiv 2403.12945; github.com/droid-dataset/droid, droid/robot_ik/).
+# REGULARIZATION_WEIGHT, JOINT_LIMIT_VELOCITY_SCALE, NULLSPACE_GAIN and the iteration counts equal DM Robotics
+# 0.10.0's defaults, stated so the solve does not move with a default.
 
-#: Largest per-control-step joint displacement (radians), per joint. Uniform across the seven
-#: joints; MAX_JOINT_DELTA (its max) is the single scale used for the delta<->velocity mapping.
+#: Largest joint displacement per control step [rad], per joint; its maximum normalises joint commands.
 RELATIVE_MAX_JOINT_DELTA = np.array([0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
 MAX_JOINT_DELTA = RELATIVE_MAX_JOINT_DELTA.max()
-
-#: Largest per-control-step end-effector displacement: metres / radians. These two are the safety
-#: clamp on every commanded cartesian motion -- droid_ee_controller deliberately does NOT pre-clamp
-#: because everything passes through these on the way to the solver.
+#: Largest end-effector displacement per control step [m] / [rad]: the only clamp on a Cartesian command.
 MAX_LIN_DELTA = 0.075
 MAX_ROT_DELTA = 0.15
-
-#: Must match `control_freq` in the EE-control robot YAMLs (DROID_ee_control.yaml: 15). Only sets
-#: the effector's integration timestep; nothing checks the two agree, so a 5 Hz or 30 Hz platform
-#: needs this changed alongside its YAML.
+#: Control rate [Hz]; must equal ``control_freq`` of DROID_ee_control.yaml (15).
 CONTROL_HZ = 15
-
-#: dm_robotics ControlParams tuning, inherited from the DROID codebase this was lifted from and
-#: never re-tuned for REALM. Provenance unrecorded: treat as "works for the Franka at 15 Hz".
+#: Null-space pull towards q = 0, damping of the least-squares solve, and the joint-limit keep-out [rad] with the
+#: share of the remaining distance a joint may close per step.
 NULLSPACE_GAIN = 0.025
 REGULARIZATION_WEIGHT = 1e-2
-MIN_DISTANCE_FROM_JOINT_LIMIT = 0.3  # radians
+MIN_DISTANCE_FROM_JOINT_LIMIT = 0.3
 JOINT_LIMIT_VELOCITY_SCALE = 0.95
-MAX_CONTROL_ITERATIONS = 300  # per solve; on non-convergence the effector returns its best ctrl
+#: LSQP iterations per solve, for the Cartesian objective and for the null-space objective. If the first does
+#: not converge the effector commands zero; if the second does not, the first objective's solution.
+MAX_CONTROL_ITERATIONS = 300
+
+
+def _clip_to_unit_norm(vector: np.ndarray) -> np.ndarray:
+    norm = np.linalg.norm(vector)
+    return vector / norm if norm > 1 else vector
 
 
 class RobotIKSolver:
-
+    """One mapper: a posed MuJoCo model of the Panda and the effector chain on its velocity actuators."""
 
     def __init__(self):
-        self.relative_max_joint_delta = RELATIVE_MAX_JOINT_DELTA
-        self.max_joint_delta = MAX_JOINT_DELTA
-        self.max_lin_delta = MAX_LIN_DELTA
-        self.max_rot_delta = MAX_ROT_DELTA
-        self.control_hz = CONTROL_HZ
+        from dm_control import mjcf
+        from dm_robotics.moma.effectors import arm_effector, cartesian_6d_velocity_effector as cartesian
+
+        from realm.robots.robot_ik.arm import FrankaArm
 
         self._arm = FrankaArm()
         self._physics = mjcf.Physics.from_mjcf_model(self._arm.mjcf_model)
-        self._effector = arm_effector.ArmEffector(arm=self._arm, action_range_override=None, robot_name=self._arm.name)
-
-        self._effector_model = cartesian_6d_velocity_effector.ModelParams(self._arm.wrist_site, self._arm.joints)
-
-        self._effector_control = cartesian_6d_velocity_effector.ControlParams(
-            control_timestep_seconds=1 / self.control_hz,
-            max_lin_vel=self.max_lin_delta,
-            max_rot_vel=self.max_rot_delta,
-            joint_velocity_limits=self.relative_max_joint_delta,
+        joints = arm_effector.ArmEffector(arm=self._arm, action_range_override=None, robot_name=self._arm.name)
+        control = cartesian.ControlParams(
+            control_timestep_seconds=1 / CONTROL_HZ,
+            max_lin_vel=MAX_LIN_DELTA,
+            max_rot_vel=MAX_ROT_DELTA,
+            joint_velocity_limits=RELATIVE_MAX_JOINT_DELTA,
             nullspace_joint_position_reference=[0] * 7,
             nullspace_gain=NULLSPACE_GAIN,
             regularization_weight=REGULARIZATION_WEIGHT,
@@ -78,70 +68,37 @@ class RobotIKSolver:
             max_cartesian_velocity_control_iterations=MAX_CONTROL_ITERATIONS,
             max_nullspace_control_iterations=MAX_CONTROL_ITERATIONS,
         )
+        # Commands are about the wrist site's origin in the base (world) orientation: no control_frame.
+        model = cartesian.ModelParams(self._arm.wrist_site, self._arm.joints)
+        self._effector = cartesian.Cartesian6dVelocityEffector(self._arm.name, joints, model, control)
+        self._effector.after_compile(self._arm.mjcf_model, self._physics)
 
-        self._cart_effector_6d = cartesian_6d_velocity_effector.Cartesian6dVelocityEffector(
-            self._arm.name, self._effector, self._effector_model, self._effector_control
-        )
-        self._cart_effector_6d.after_compile(self._arm.mjcf_model, self._physics)
+    def cartesian_velocity_to_joint_velocity(self, cartesian_velocity, robot_state) -> np.ndarray:
+        """Normalised joint velocity for a normalised Cartesian velocity, at the joint state of ``robot_state``
+        (``joint_positions`` and ``joint_velocities``, 7 each)."""
+        step = self.cartesian_velocity_to_delta(cartesian_velocity)
+        self._arm.set_joint_state(self._physics, np.array(robot_state["joint_positions"]),
+                                  np.array(robot_state["joint_velocities"]))
+        # The effector reads the site pose and Jacobian from the model, so the kinematics must be current
+        # (DM Robotics 0.10.0, cartesian_6d_velocity_effector.py:444).
+        self._physics.forward()
+        self._effector.set_control(self._physics, step)
+        joint_step = self._physics.bind(self._arm.actuators).ctrl.copy()
+        return self.joint_delta_to_velocity(joint_step)
 
-    def cartesian_velocity_to_joint_velocity(self, cartesian_velocity, robot_state):
-        """Solve one differential-IK step: normalised cartesian velocity -> normalised joint velocity.
+    def cartesian_velocity_to_delta(self, cartesian_velocity) -> np.ndarray:
+        "Each block clipped to unit norm, then scaled to the per-step limit: [m] x 3, [rad] x 3."
+        command = np.asarray(cartesian_velocity)
+        linear, angular = _clip_to_unit_norm(command[:3]), _clip_to_unit_norm(command[3:6])
+        return np.concatenate([linear * MAX_LIN_DELTA, angular * MAX_ROT_DELTA])
 
-        @robot_state carries "joint_positions"/"joint_velocities" of the LIVE robot, written onto
-        the solver's own MuJoCo model before the solve.
-        """
-        cartesian_delta = self.cartesian_velocity_to_delta(cartesian_velocity)
-        qpos = np.array(robot_state["joint_positions"])
-        qvel = np.array(robot_state["joint_velocities"])
-
-        self._arm.update_state(self._physics, qpos, qvel)
-        self._cart_effector_6d.set_control(self._physics, cartesian_delta)
-        joint_delta = self._physics.bind(self._arm.actuators).ctrl.copy()
-
-        return self.joint_delta_to_velocity(joint_delta)
-
-    def cartesian_velocity_to_delta(self, cartesian_velocity):
-
-        cartesian_velocity = np.asarray(cartesian_velocity)
-
-        lin_vel, rot_vel = cartesian_velocity[:3], cartesian_velocity[3:6]
-
-        lin_vel_norm = np.linalg.norm(lin_vel)
-        rot_vel_norm = np.linalg.norm(rot_vel)
-
-        if lin_vel_norm > 1:
-            lin_vel = lin_vel / lin_vel_norm
-        if rot_vel_norm > 1:
-            rot_vel = rot_vel / rot_vel_norm
-
-        lin_delta = lin_vel * self.max_lin_delta
-        rot_delta = rot_vel * self.max_rot_delta
-
-        return np.concatenate([lin_delta, rot_delta])
-
-    def joint_velocity_to_delta(self, joint_velocity):
-
+    def joint_velocity_to_delta(self, joint_velocity) -> np.ndarray:
+        "Per-step joint displacement [rad]; the whole vector scaled down until every joint is within its limit."
         joint_velocity = np.asarray(joint_velocity)
+        overshoot = (np.abs(joint_velocity) / self.joint_delta_to_velocity(RELATIVE_MAX_JOINT_DELTA)).max()
+        if overshoot > 1:
+            joint_velocity = joint_velocity / overshoot
+        return joint_velocity * MAX_JOINT_DELTA
 
-        relative_max_joint_vel = self.joint_delta_to_velocity(self.relative_max_joint_delta)
-        max_joint_vel_norm = (np.abs(joint_velocity) / relative_max_joint_vel).max()
-
-        if max_joint_vel_norm > 1:
-            joint_velocity = joint_velocity / max_joint_vel_norm
-
-        return joint_velocity * self.max_joint_delta
-
-    def cartesian_delta_to_velocity(self, cartesian_delta):
-
-        cartesian_delta = np.asarray(cartesian_delta)
-
-        cartesian_velocity = np.zeros_like(cartesian_delta)
-        cartesian_velocity[:3] = cartesian_delta[:3] / self.max_lin_delta
-        cartesian_velocity[3:6] = cartesian_delta[3:6] / self.max_rot_delta
-
-        return cartesian_velocity
-
-    def joint_delta_to_velocity(self, joint_delta):
-
-        joint_delta = np.asarray(joint_delta)
-        return joint_delta / self.max_joint_delta
+    def joint_delta_to_velocity(self, joint_delta) -> np.ndarray:
+        return np.asarray(joint_delta) / MAX_JOINT_DELTA

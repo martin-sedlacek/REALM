@@ -1,42 +1,65 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+Guidance for contributors and coding agents working with REALM 1.5.0 (DROID on Isaac Lab 3.0.0).
+User-facing documentation lives in [wiki/Home.md](wiki/Home.md) — link to it rather than duplicating it.
 
-`realm/` contains evaluation entry points, rollout logic, environments, inference adapters, robot definitions, and layered YAML configuration. Put usage examples in `examples/`, tests in `tests/`, cluster and debugging utilities in `scripts/`, and operator documentation in `wiki/`. Longer investigations belong in `docs/`. Simulation assets live under `realm/robots/`, `custom_assets/`, and `images/`; avoid committing generated output from `logs/` or `tmp/`.
+## Project Structure
 
-REALM is a reproducibility-sensitive benchmark. Preserve behavior and RNG draw order during refactors. Changes that intentionally alter benchmark numbers require explicit review and a `VERSION` bump.
+- `realm/` — Core benchmark package:
+  - `realm/run/` — Evaluation runner (`eval.py`), CLI parser (`evaluation_cli.py`), rollout loop (`rollout.py`), config (`run_config.py`), and host validation (`validate.py`).
+  - `realm/environments/` — Scene specs (`spec.py`), deterministic planner (`planner.py`), layout/placement rules (`layout_rules.py`), scoring ladders (`ladder.py`, `predicates.py`), and perturbations (`perturbations/`).
+  - `realm/sim/` — Simulation presets (`presets.py`), PhysX & Newton (`newton/`) builders, Isaac Lab private-API shims (`_isaaclab_compat.py`), cameras, lights, colliders, and render scheduling.
+  - `realm/gym_env.py` — Thin Gymnasium-compatible wrapper (`RealmGymEnv`) over `Env`.
+  - `realm/robots/` — DROID Franka + Robotiq 2F-85 definitions, joint impedance controller (`droid_control.py`), and Cartesian IK worker (`ee_control.py`, `robot_ik/`).
+  - `realm/inference/` — Policy adapters (`client.py`: `debug`, `openpi`, `dreamzero`) and chunking (`chunks.py`).
+  - `realm/results/` — Metrics (`metrics.py`), CSV/JSONL/Parquet logging (`realm_logging.py`), and artifact verification (`artifacts.py`).
+  - `realm/config/` — Layered YAML configs for tasks, stages, robots, and objects.
+- `examples/` — Entry points: `01_pi0_eval.py` (Python API), `02_evaluate.py` (single-env CLI), `04_vector_evaluate.py` (vectorized CLI), `05_gym_rollout.py` (Gymnasium wrapper).
+- `scripts/` — Container wrappers (`run_docker.sh`, `run_apptainer.sh`) and helper scripts.
+- `tooling/` — Host tools, including the Streamlit results viewer (`tooling/realm_viewer/`), twin asset builder (`tooling/twins/`), and doc link checker (`tooling/docs/check_links.py`).
+- `tests/` — Host-safe pytest modules and GPU/container test suite (`tests/run_suite.py`).
+- `wiki/` — User documentation.
 
-## Build, Test, and Development Commands
+Avoid committing generated artifacts under `logs/` or `tmp/`.
 
-- `./setup.sh --docker --dataset` prepares the recommended container and dataset.
-- `uv sync --locked` creates the host-only lint/static-test environment; it is not a runtime.
-- `uv run ruff check realm examples tests scripts` runs the narrow ruleset in `.ruff.toml`.
-- `uv run python tests/run_suite.py --only local --strict --out tmp/suite/results.json --junit-xml tmp/suite/results.xml`
-  runs the container-free tests. Follow it with
-  `uv run python -m pytest -q tests/test_perturbation_task_types.py tests/test_cell_classification.py tests/test_robot_base_column.py tests/test_robot_definition_parity.py tests/test_evaluation_cli.py tests/test_frame_mode.py`.
-  Those two commands plus the lint above are tier 1 in full.
-- `python tests/run_suite.py --list` displays suite entries and their runtime requirements.
-- `python tests/run_suite.py --jobid <ALLOC> --mode stock --level smoke --strict --out tmp/suite/results.json --junit-xml tmp/suite/results.xml`
-  runs the approximately 12-minute GPU gate; `--level suite` runs the full approximately 1.7-hour suite.
+## Core Benchmark Invariant
 
-Use `--mode oglite` when validating scene correctness. GPU work requires the container, dataset, and an active Slurm allocation, and `--jobid` must name a RUNNING one — without it the suite starts the container on the login node, gets no GPU, and fails confusingly.
+REALM is a reproducibility-sensitive benchmark. Refactors must preserve behavior and deterministic
+RNG draw order (`realm/environments/planner.py`, `realm/common/plan_math.py`). Any change that
+intentionally alters scene plans, physics, or scoring requires explicit review and a `VERSION` bump.
 
-## Coding Style & Naming Conventions
+## Build, Lint, and Test Commands
 
-Use four-space indentation and conventional Python naming: `snake_case` for modules, functions, and variables; `PascalCase` for classes; and `UPPER_CASE` for constants. Keep configuration names aligned with existing YAML identifiers. Prefer shared behavior in `realm/rollout.py` over duplicating logic between single and vector evaluation. Do not reorder or remove random draws without treating the change as a benchmark-semantic modification.
+Simulator code runs inside the Docker or Apptainer container (`.docker/realm.Dockerfile` /
+`.docker/realm.def`); `uv` manages the host environment for linting, host tests, planning, and
+the viewer.
 
-Keep source comments brief and human-facing. Explain only non-obvious constraints; put investigation history in `docs/` and operator guidance in `wiki/`. Important maintenance invariants are:
+- **Install host tools:** `uv sync --locked`
+- **Tier-1 check (lint + all host-safe tests, no GPU):** `uv run make check`
+- **Lint only:** `uv run make lint`
+- **Fast host pytest loop:** `uv run make test-fast`
+- **Validate plans / installed assets on host:** `uv run python -m realm validate [--assets]`
+- **Check Markdown links:** `uv run python tooling/docs/check_links.py`
+- **Check a completed run's artifacts:** `uv run python -m realm check-run <run_dir> --repeats N [--video]`
+- **Run simulator inside container:**
+  `./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none ...`
+  (or `./scripts/run_apptainer.sh ...`). Always launch via the wrappers with plain `python` or
+  `bash -c`, never `bash -lc`.
 
-- OmniGibson simulator play, stop, render, and physics steps are global across vector members.
-- Object placement coordinates are scene-relative unless a call explicitly uses the world frame.
-- Wrist-camera indices follow sensor creation order and must match each robot config's sensor filter.
-- Task-progression dictionaries are mutable and must not be shared between environments.
-- Preserve historical controller booleans and RNG draw order unless the change is explicitly reviewed as benchmark-semantic.
+## Coding Style & Conventions
 
-## Testing Guidelines
+- Use 4-space indentation, `snake_case` for functions/modules/variables, `PascalCase` for classes,
+  and `UPPER_CASE` for constants.
+- Keep host-importable modules free of simulator (`isaaclab`, `omni`, `carb`) imports at module
+  top level so host validation and tier-1 tests run without a GPU container.
+- Positions in `ObjectSpec` are env-frame (metres, Z-up), quaternions are `xyzw`, and
+  `bounding_box` / `native_extent` are full extents (not half-sizes).
+- Keep `SUPPORTED_TASKS` and `SUPPORTED_PERTURBATIONS` in `realm/run/eval.py` as top-level list
+  literals (host tests AST-parse them).
+- Keep comments and docstrings concise and contract-focused.
 
-Most files in `tests/` are standalone scripts whose printed verdicts are interpreted by `tests/run_suite.py`. Do **not** run `pytest tests/`; collection can boot Isaac. Run the tier-1 commands above, or invoke only the six host-safe pytest modules by name (`test_perturbation_task_types`, `test_cell_classification`, `test_robot_base_column`, `test_robot_definition_parity`, `test_evaluation_cli`, `test_frame_mode`). Name new tests `test_<behavior>.py`, register script-style tests with the suite driver, and use `--strict` for reliable gating. Record required off-cluster verification in the pull request.
+## Pull Request Guidelines
 
-## Commit & Pull Request Guidelines
-
-Recent commits use concise, imperative, sentence-style subjects, often naming the affected component (for example, `b_hobj: cast the scaled mass to float`). Keep each commit focused. Pull requests should explain behavioral impact, list exact checks run and their mode, link relevant issues, and include logs or screenshots for simulation or visual changes. Call out any result-compatibility or asset changes explicitly.
+- Keep commits focused with concise, imperative subjects.
+- State which checks were run (host `make check`, container smoke/eval runs) and call out any
+  changes affecting benchmark results, assets, or dependencies.

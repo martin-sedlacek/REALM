@@ -1,0 +1,106 @@
+"""Small settings: PhysX settings, reset settle and seeds, each one definition with its current values."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from realm.config.engine import NEWTON_SUBSTEPS
+from realm.config.shared import CONTROL_HZ, DEFAULT_SEED, SETTLE_S, settle_steps
+from realm.sim import presets
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_physx_settings_keep_each_engines_values():
+    assert dict(bounce_threshold_velocity=0.01, friction_correlation_distance=0.00625) == presets.DROID_PHYSX
+
+
+def test_reset_settle_is_seconds_in_both_engines():
+    assert settle_steps(SETTLE_S, CONTROL_HZ) == 30                  # DROID's 30 held control steps
+    for hz in (15, 30, 50, 60):                                       # int(s * hz): truncated
+        for seconds in (0.5, 0.3):
+            assert settle_steps(seconds, hz) == int(seconds * hz)
+
+
+def _contact_refresh_s(physics_hz, substeps, decimation):
+    "Longest time between two collision passes (newton_manager.py:1687: top of the tick, then every N substeps)."
+    solver_dt = 1.0 / (physics_hz * substeps)
+    if decimation <= 0 or decimation >= substeps:
+        return substeps * solver_dt
+    marks = [0] + [i + 1 for i in range(substeps) if (i + 1) % decimation == 0 and i + 1 < substeps] + [substeps]
+    return max(b - a for a, b in zip(marks, marks[1:])) * solver_dt
+
+
+def test_newton_contacts_refresh_at_one_rate_in_both_engines():
+    # Colliding once per 120 Hz tick let a prop dropped at reset reach its support 4.8 mm deep before the
+    # first contact (0.4 mm at 240 Hz) and threw pick_spoon's half lemon off its plate. DROID ticks at
+    # 120 Hz like the shared rigs and collides on every 2nd of its 4 substeps.
+    droid_hz = 1.0 / presets.DROID_PHYSICS_DT
+    droid = presets.newton_collision_decimation(droid_hz, NEWTON_SUBSTEPS)
+    assert droid == 2
+    limit = 1.0 / presets.NEWTON_COLLIDE_HZ
+    assert _contact_refresh_s(droid_hz, NEWTON_SUBSTEPS, droid) == pytest.approx(limit)
+    assert presets.newton_collision_decimation(120, 4) == 2         # the 120 Hz rigs: every 2nd of 4 substeps
+    assert presets.newton_collision_decimation(60, 8) == 2
+    assert presets.newton_collision_decimation(480, 1) == 0
+    with pytest.raises(ValueError):
+        presets.newton_collision_decimation(0, 4)
+
+
+def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monkeypatch):
+    # Per-asset gaps (0, 2 or 10 mm) let a SimReady prop on the SimReady desk (0 + 0) sink up to 2.6 mm.
+    # One gap finds every pair before it touches.
+    from pathlib import Path
+
+    from realm.config.shared import NEWTON_SPAWN_DROP_M
+
+    landing_speed = (2 * 9.81 * NEWTON_SPAWN_DROP_M) ** 0.5
+    assert landing_speed / presets.NEWTON_COLLIDE_HZ <= 2 * presets.NEWTON_CONTACT_GAP
+    monkeypatch.setenv("REALM_NEWTON_CONTACT_GAP", "authored")
+    assert presets.set_newton_contact_gap() is None                 # the per-asset values, for probes
+    monkeypatch.setenv("REALM_NEWTON_CONTACT_GAP", "-0.001")
+    with pytest.raises(ValueError):
+        presets.set_newton_contact_gap()
+    sim = Path(presets.__file__).parent
+    assert "set_newton_contact_gap()" in (sim / "newton_setup.py").read_text()
+    # The one builder writes it after sim.reset(), through the Newton preset's hooks.
+    from realm.sim import newton_setup
+
+    assert presets.PRESETS["newton"].reset_hooks.after is newton_setup.after_reset
+    assert "hooks.after(" in (sim / "scene_builder.py").read_text()
+
+
+def test_collide_rate_probe_knob_only_changes_the_default(monkeypatch):
+    monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "120")           # the shared engine's former rate
+    assert presets.newton_collision_decimation(120, 4) == 0
+    assert presets.newton_collision_decimation(120, 4, collide_hz=240) == 2
+    monkeypatch.setenv("REALM_NEWTON_COLLIDE_HZ", "480")
+    assert presets.newton_collision_decimation(120, 4) == 1
+    assert presets.newton_collision_decimation(240, 2) == 1
+    monkeypatch.delenv("REALM_NEWTON_COLLIDE_HZ")
+    assert presets.newton_collision_decimation(120, 4) == 2
+
+
+def test_the_preset_hands_the_collide_rate_to_newton(monkeypatch):
+    seen = []
+    monkeypatch.setattr(presets, "newton_mjwarp_cfg", lambda *a, **kw: seen.append(kw) or kw)
+    presets.build_physics_cfg(presets.PRESETS["newton"])
+    assert [kw["collision_decimation"] for kw in seen] == [2]
+    assert seen[0]["num_substeps"] == NEWTON_SUBSTEPS
+
+
+def test_one_default_seed_everywhere():
+    "1234 at every entry and request, and for a launch without --seed."
+    import inspect
+
+    from realm.environments.planner import PlanRequest
+    from realm.run.run_config import ENTRY_DEFAULTS, RunConfig, entry_defaults
+    from realm.sim import launcher
+
+    assert DEFAULT_SEED == 1234 and RunConfig().seed == DEFAULT_SEED
+    assert not any("seed" in row for row in ENTRY_DEFAULTS.values())
+    assert {entry_defaults(entry, "DROID")["seed"] for entry in ENTRY_DEFAULTS} == {DEFAULT_SEED}
+    assert PlanRequest.__dataclass_fields__["seed"].default == DEFAULT_SEED
+    assert inspect.signature(launcher.seed_from_args).parameters["default"].default == DEFAULT_SEED
+    assert not hasattr(launcher, "LAUNCH_SEED")

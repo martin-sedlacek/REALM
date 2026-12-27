@@ -1,0 +1,48 @@
+{
+ "droid_one_wave": {
+  "actions/put_green_block_into_bowl.parquet": "6e81d9c48f393bc0",
+  "plans/put_green_block_into_bowl_Default.jsonl": "9b4b93bb90708213",
+  "plans/put_green_block_into_bowl_Default.run.json": "2cd02c8d728229ef",
+  "qpos/put_green_block_into_bowl.parquet": "2b2ab17f2676fae6",
+  "reports/put_green_block_into_bowl_Default.csv": "7d9167560334fd64",
+  "reports/put_green_block_into_bowl_Default.summary.json": "95341cf8ed3666f9",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "9a7290b9d8ea1e46",
+  "env_calls": "88db6f2eefded998",
+  "returned_rows": "252b7b9c9b04f62a"
+ },
+ "droid_two_waves": {
+  "actions/put_green_block_into_bowl.parquet": "0ff07d3455fa52e1",
+  "plans/put_green_block_into_bowl_Default.jsonl": "5fcdfc74008ea715",
+  "plans/put_green_block_into_bowl_Default.run.json": "57e78b44c7fff74f",
+  "qpos/put_green_block_into_bowl.parquet": "d731f7c74aee05d6",
+  "reports/put_green_block_into_bowl_Default.csv": "df62345124e282b4",
+  "reports/put_green_block_into_bowl_Default.summary.json": "c49c2d1d397757b6",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "f5e7291d1c3b594a",
+  "videos/put_green_block_into_bowl.parquet": "c4128e23866c5667",
+  "env_calls": "ad875480cd8265a0",
+  "returned_rows": "f927ce8a825bcebd"
+ },
+ "droid_partial_last_wave": {
+  "actions/put_green_block_into_bowl.parquet": "c00920ae33ce04fb",
+  "plans/put_green_block_into_bowl_Default.jsonl": "f9905ee8e12b9d07",
+  "plans/put_green_block_into_bowl_Default.run.json": "12a64fdb66124a29",
+  "qpos/put_green_block_into_bowl.parquet": "7106c4c6a66e9edd",
+  "reports/put_green_block_into_bowl_Default.csv": "60ccdb544e8dfe58",
+  "reports/put_green_block_into_bowl_Default.summary.json": "f8d16810abe83593",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "032b62e5e63ec769",
+  "env_calls": "874fc963a67fad26",
+  "returned_rows": "2c1c2e9ac69f1ae6"
+ },
+ "droid_resume": {
+  "actions/put_green_block_into_bowl.parquet": "c00920ae33ce04fb",
+  "plans/put_green_block_into_bowl_Default.jsonl": "bb07344e0d673904",
+  "plans/put_green_block_into_bowl_Default.run.json": "5e8447f9830d86b8",
+  "qpos/put_green_block_into_bowl.parquet": "7106c4c6a66e9edd",
+  "reports/put_green_block_into_bowl_Default.csv": "60ccdb544e8dfe58",
+  "reports/put_green_block_into_bowl_Default.summary.json": "f8d16810abe83593",
+  "scenes/put_green_block_into_bowl_Default.jsonl": "69bab5a11b202735",
+  "videos/put_green_block_into_bowl.parquet": "3fbbb4bfc3c74076",
+  "env_calls": "e117d4b1d801fce3",
+  "returned_rows": "80cc8b65d025d963"
+ }
+}

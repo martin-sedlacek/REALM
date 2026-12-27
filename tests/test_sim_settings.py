@@ -1,0 +1,59 @@
+"""The camera and collider-ladder settings (realm/config/engine.py): each variable parses as its old
+in-place reader did, and the readers in realm/sim take the settings as an argument instead of the environment."""
+from __future__ import annotations
+
+import dataclasses
+
+import pytest
+
+from realm.config.engine import ColliderSettings, EngineSettings, RenderSettings
+from realm.sim.camera_rules import OBSERVATION_SIZES, observation_size
+from realm.sim.colliders.ladder import (DEFAULT_CACHE_DIR, NEWTON_PRECISE_MIN_DEPTH_M, PRECISE_MIN_DEPTH_M,
+                                        collider_cache_dir, collider_rules_mode, newton_hull_vertex_limit,
+                                        precise_min_depth)
+
+@pytest.mark.parametrize("cls", [RenderSettings, ColliderSettings])
+def test_unset_environment_is_the_defaults(cls):
+    assert cls.from_env({"PATH": "/bin"}) == cls()
+    names = [f.metadata["env"] for f in dataclasses.fields(cls)]
+    assert len(names) == len(set(names))
+
+
+def test_engine_settings_own_none_of_their_variables():
+    owned = {f.metadata["env"] for f in dataclasses.fields(EngineSettings)}
+    for cls in (RenderSettings, ColliderSettings):
+        assert not owned & {f.metadata["env"] for f in dataclasses.fields(cls)}
+
+
+def test_removed_render_scale_is_refused():
+    with pytest.raises(ValueError, match="REALM_RENDER_SCALE was removed"):
+        RenderSettings.from_env({"REALM_RENDER_SCALE": "0.5"})
+
+
+@pytest.mark.parametrize("variable, raw, field, value", [
+    ("REALM_COLLIDER_RULES", " Legacy ", "collider_rules", "legacy"),
+    ("REALM_COLLIDER_RULES", "0", "collider_rules", "off"),
+    ("REALM_COLLIDER_RULES", "NONE", "collider_rules", "off"),
+    ("REALM_COLLIDER_RULES", "anything", "collider_rules", "auto"),
+    ("REALM_NEWTON_HULL_VERTICES", "32", "newton_hull_vertices", 32),
+    ("REALM_NEWTON_HULL_VERTICES", "", "newton_hull_vertices", None),
+    ("REALM_COLLIDER_CACHE", "/tmp/c", "collider_cache", "/tmp/c"),
+])
+def test_collider_variables(variable, raw, field, value):
+    assert getattr(ColliderSettings.from_env({variable: raw}), field) == value
+
+
+def test_readers_take_the_settings_without_the_environment(monkeypatch, tmp_path):
+    for variable in ("REALM_FULL_RES", "REALM_RENDER_SCALE", "REALM_COLLIDER_RULES", "REALM_NEWTON_HULL_VERTICES",
+                     "REALM_COLLIDER_CACHE"):
+        monkeypatch.delenv(variable, raising=False)
+    native, small = next(iter(OBSERVATION_SIZES.items()))
+    assert observation_size(*native, full_res=False) == small
+    assert observation_size(*native, full_res=True) == native
+
+    assert precise_min_depth("newton") == NEWTON_PRECISE_MIN_DEPTH_M
+    assert precise_min_depth("physx") == PRECISE_MIN_DEPTH_M
+    assert collider_rules_mode() == "auto" and collider_rules_mode(ColliderSettings(collider_rules="off")) == "off"
+    assert newton_hull_vertex_limit() is None and newton_hull_vertex_limit(ColliderSettings(newton_hull_vertices=16)) == 16
+    assert ColliderSettings().collider_cache == DEFAULT_CACHE_DIR
+    assert collider_cache_dir(ColliderSettings(collider_cache=str(tmp_path / "cache"))) == str(tmp_path / "cache")

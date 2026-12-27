@@ -1,3 +1,28 @@
+"""The test suite driver: tier 1 on the host, tier 2 inside the container on a GPU.
+
+    python tests/run_suite.py --only local --strict --out tmp/suite/results.json \
+        --junit-xml tmp/suite/results.xml                      # tier 1, any laptop, ~10 s
+    python tests/run_suite.py --jobid <slurm id> --level smoke --strict ...   # tier 2
+    python tests/run_suite.py --list                           # what is in the suite
+
+TWO KINDS OF TEST. pytest-style modules are run as `python -m pytest -q <file>` and judged on
+pytest's summary line. Script-style modules print their own verdict -- `PASSED -- ...` or
+`FAILED -- N problem(s)` -- and are judged on that line. Do NOT run `pytest tests/` on the whole
+directory: the script-style drivers boot a simulator in a child process when executed, and some of
+their helpers are not collectable.
+
+WHAT COUNTS AS A PASS, AND WHAT DOES NOT. Never a child's exit code: Kit exits 0 after an
+unhandled exception and can segfault at teardown after a pass, so the status carries no
+information; it is recorded, never gated on. Two things are gateable:
+
+  * `--strict` makes THIS DRIVER's status mean "every test I ran ended PASS or SKIP".
+  * `--junit-xml` writes a JUnit report ONCE, after the last test. Its ABSENCE means the driver
+    itself died (OOM, walltime, node failure), which no exit code can tell you.
+
+Tier 2 entries run through ./scripts/run_apptainer.sh (REALM_SIF + REALM_DATA_PATH set), inside
+`srun --jobid <id> --overlap` when --jobid is given, on the current node otherwise.
+"""
+from __future__ import annotations
 
 import argparse
 import json
@@ -10,223 +35,512 @@ import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent.absolute()
+sys.path.insert(0, str(PROJECT_ROOT))
 
-# Failure verdicts must precede success verdicts because the first matching pattern wins.
+from tests.conftest import host_environment
+
+# pytest -q prints one summary line: "3 passed in 0.04s", "1 failed, 2 passed in 0.1s",
+# "2 passed, 1 warning in 0.1s", "1 error in 0.1s", "no tests ran in 0.01s". Failure patterns
+# come first because the first matching pattern wins.
+PYTEST_VERDICT = [(r"^(?:\d+ \w+, )*\d+ (?:failed|errors?)\b", "FAIL"),
+                  (r"^no tests ran\b", "FAIL"),
+                  (r"^ERROR: ", "FAIL"),
+                  (r"^(?:\d+ \w+, )*\d+ passed\b", "PASS")]
+PYTEST_CELLS = r"^(?:FAILED|ERROR) .*"
+SCRIPT_VERDICT = [(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")]
+CELL_LINES = (r"^(?:--- .*|Ran evaluation for .*|CRASHED during .*|  \w+_(?:csv|parquet|jsonl): \w+.*|"
+              r"  -> (?:PASS|FAIL|CRASH|PARTIAL|NO_ARTIFACTS|NOT_IMPL|UNDECLARED_NOT_IMPL|"
+              r"REFUSAL_GONE|REFUSED|EXECUTION_FAILED)\b.*)$")
+
+
+def _pytest(file, note, timeout=300):
+    return dict(argv=[file], pytest=True, local=True, needs_gpu=False, needs_server=False,
+                timeout=timeout, tier="local", verdict=PYTEST_VERDICT, cells=PYTEST_CELLS, note=note)
+
+
+def _script_local(file, note, timeout=120):
+    return dict(argv=[file], local=True, needs_gpu=False, needs_server=False, timeout=timeout,
+                tier="local", verdict=SCRIPT_VERDICT, cells=r"^\[\d+\] .*", note=note)
+
+
+def _asset(file, note, timeout=300):
+    return dict(argv=[file], pytest=True, needs_gpu=False, needs_server=False,
+                timeout=timeout, tier="assets", verdict=PYTEST_VERDICT, cells=PYTEST_CELLS, note=note)
+
+
+def _gpu(argv, note, timeout=1800, tier="medium", cells=CELL_LINES, needs_server=False, verdict=SCRIPT_VERDICT):
+    return dict(argv=argv, needs_gpu=True, needs_server=needs_server, timeout=timeout,
+                tier=tier, verdict=verdict, cells=cells, note=note)
+
+
 SUITE = {
-    "test_task_progression_rubrics": dict(
-        argv=["tests/test_task_progression_rubrics.py"],
-        local=True,
-        needs_gpu=False, needs_server=False, timeout=120, tier="local",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^\[\d\] .*",
-        note="rubric stages vs success_conditions; static, no container.",
-    ),
-    "test_task_type_literals": dict(
-        argv=["tests/test_task_type_literals.py"],
-        local=True,
-        needs_gpu=False, needs_server=False, timeout=120, tier="local",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^\[\d\] .*",
-        note="task_type literals in realm/ vs what the task configs declare; static, no container.",
-    ),
-    "test_rollout_camera_selection": dict(
-        argv=["tests/test_rollout_camera_selection.py"],
-        needs_gpu=False, needs_server=False, timeout=900, tier="fast",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^(?:\[\d\] .*|    task_type=.*)$",
-        note="which exterior camera the drawer tasks send the policy, and the None guard.",
-    ),
-    "test_scene_object_placement": dict(
-        argv=["tests/test_scene_object_placement.py", "--num_envs", "2"],
-        needs_gpu=True, needs_server=False, timeout=1800, tier="medium",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^(?:member \d+.*|member \d+ vs member \d+.*)$",
-        note="cross-member object placement + unitsResolve; MODE-sensitive by design.",
-    ),
-    "test_joint_reset_batching": dict(
-        argv=["tests/test_joint_reset_batching.py"],
-        needs_gpu=False, needs_server=False, timeout=900, tier="fast",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^\[\d\] .*",
-        note="stubbed og.sim; no simulator, no GPU. Asserts scheduling only.",
-    ),
-    "test_scoring_geometry": dict(
-        argv=["tests/test_scoring_geometry.py"],
-        needs_gpu=True, needs_server=False, timeout=1200, tier="medium",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^non-rendered steps .*",
-        note="scoring geometry: PhysX poses inside the scoring context, nothing changed outside.",
-    ),
-    "test_scoring_geometry_vector": dict(
-        argv=["tests/test_scoring_geometry_vector.py", "--num_envs", "2"],
-        needs_gpu=True, needs_server=False, timeout=1200, tier="medium",
-        verdict=[(r"^FAILED -- \d+ problem", "FAIL"), (r"^PASSED -- ", "PASS")],
-        cells=r"^member \d+: .*",
-        note="scoring geometry in a 2-member vector env: per-member PhysX poses, OnTop vs a forced render.",
-    ),
-    "test_single_task": dict(
-        argv=["tests/test_single_task.py", "--task_id", "0"],
-        needs_gpu=True, needs_server=False, timeout=1800, tier="medium",
-        verdict=[(r"^Task \d+ \(.*\) FAILED!", "FAIL"),
-                 (r"^CRASHED during evaluation for ", "FAIL"),
-                 (r"^Task \d+ \(.*\) PASSED!", "PASS")],
-        cells=r"^  \w+_(?:csv|parquet): \w+",
-        note="one task, 1 step, 1 repeat, --no_render.",
-    ),
-    "test_single_task_drawer": dict(
-        # This drawer task exercises the OmniSurfaceMaterialPrim patch in OG-lite.
-        argv=["tests/test_single_task.py", "--task_id", "8"],
-        needs_gpu=True, needs_server=False, timeout=1800, tier="medium",
-        verdict=[(r"^Task \d+ \(.*\) FAILED!", "FAIL"),
-                 (r"^CRASHED during evaluation for ", "FAIL"),
-                 (r"^Task \d+ \(.*\) PASSED!", "PASS")],
-        cells=r"^  \w+_(?:csv|parquet): \w+",
-        note="task 8 open_drawer -- the mode-dependence control for the stock preset_name gap.",
-    ),
-    "test_integrity": dict(
-        argv=["tests/test_integrity.py"],
-        needs_gpu=True, needs_server=False, timeout=10800, tier="slow",
-        verdict=[(r"^\S+: FAILED EXECUTION", "FAIL"),
-                 (r"^\S+: FAIL \(", "FAIL"),
-                 (r"^ALL TASKS PASSED INTEGRITY CHECK!", "PASS")],
-        cells=r"^(?:--- Testing Task .*|Ran evaluation for .*|CRASHED during .*|"
-              r"\S+: (?:PASS|FAIL|FAILED EXECUTION)\b.*)$",
-        note="10 tasks x 1 step x 1 repeat, --no_render.",
-    ),
-    "test_perturbations_integrity": dict(
-        argv=["tests/test_perturbations_integrity.py", "--repeats", "3", "--max_steps", "1"],
-        needs_gpu=True, needs_server=False, timeout=14400, tier="slow",
-        verdict=[(r"^\S+: FAILED EXECUTION", "FAIL"),
-                 (r"^\S+: FAIL \(", "FAIL"),
-                 (r"^ALL PERTURBATIONS PASSED INTEGRITY CHECK!", "PASS")],
-        cells=r"^(?:--- Testing Perturbation .*|Ran evaluation for .*|CRASHED during .*|"
-              r"[\w-]+: (?:PASS|FAIL|FAILED EXECUTION)\b.*)$",
-        note="16 perturbations on task 0, 3 repeats x 1 step, rendering ON.",
-    ),
-    "test_vector_integrity_tasks": dict(
-        argv=["tests/test_vector_integrity.py", "--matrix", "tasks", "--num_envs", "2",
-              # Parquet output appends, so each suite entry needs a distinct experiment tree.
-              "--experiment_name", "suite_vector_tasks"],
-        needs_gpu=True, needs_server=False, timeout=14400, tier="slow",
-        verdict=[(r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, [1-9]\d* failed", "FAIL"),
-                 (r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, 0 failed", "PASS")],
-        cells=r"^(?:--- \d+:\S+ .*|  -> (?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE):.*|"
-              r"\d+:\S+\s+(?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE)\b.*)$",
-        note="10 tasks under Default through the vector path, num_envs=2, rendering ON.",
-    ),
-    "test_vector_integrity_tasks_shard0of2": dict(
-        argv=["tests/test_vector_integrity.py", "--matrix", "tasks", "--num_envs", "2",
-              "--shard", "0/2",
-              "--experiment_name", "suite_vector_tasks_shard0of2"],
-        needs_gpu=True, needs_server=False, timeout=14400, tier="slow",
-        verdict=[(r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, [1-9]\d* failed", "FAIL"),
-                 (r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, 0 failed", "PASS")],
-        cells=r"^(?:--- \d+:\S+ .*|  -> (?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE):.*|"
-              r"\d+:\S+\s+(?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE)\b.*)$",
-        note="tasks 0,2,4,6,8 under Default through the vector path, num_envs=2, rendering ON.",
-    ),
-    "test_vector_integrity_drawers": dict(
-        argv=["tests/test_vector_integrity.py", "--cells", "8:Default,9:Default", "--num_envs", "2",
-              "--experiment_name", "suite_vector_drawers"],
-        needs_gpu=True, needs_server=False, timeout=5400, tier="slow",
-        verdict=[(r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, [1-9]\d* failed", "FAIL"),
-                 (r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, 0 failed", "PASS")],
-        cells=r"^(?:--- \d+:\S+ .*|  -> (?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE):.*|"
-              r"\d+:\S+\s+(?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE)\b.*)$",
-        note="open_drawer + close_drawer through the vector path -- the run_joint_resets cells.",
-    ),
-    "test_vector_integrity_perturbations": dict(
-        argv=["tests/test_vector_integrity.py", "--matrix", "perturbations", "--num_envs", "2",
-              "--experiment_name", "suite_vector_perturbations"],
-        needs_gpu=True, needs_server=False, timeout=21600, tier="slow",
-        verdict=[(r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, [1-9]\d* failed", "FAIL"),
-                 (r"^\d+ passed, \d+ refused \(intentional NotImplementedError\), "
-                  r"\d+ known-broken, 0 failed", "PASS")],
-        cells=r"^(?:--- \d+:\S+ .*|  -> (?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE):.*|"
-              r"\d+:\S+\s+(?:PASS|CRASH|PARTIAL|NO_ARTIFACTS|KNOWN_BROKEN|"
-              r"NOT_IMPL|UNDECLARED_NOT_IMPL|REFUSAL_GONE)\b.*)$",
-        note="16 perturbations on task 0 through the vector path, num_envs=2.",
-    ),
-    "test_pi0_integration": dict(
-        argv=["tests/test_pi0_integration.py"],
-        needs_gpu=True, needs_server=True, timeout=7200, tier="server",
-        verdict=[(r"^SKIP: preconditions not met", "SKIP"),
-                 (r"^FAIL: ", "FAIL"),
-                 (r"^Failed to run 01_pi0_eval\.py", "FAIL"),
-                 (r"^PASS: Pi0-FAST integration test successful!", "PASS")],
+    "test_solid_overlap": _pytest("tests/test_solid_overlap.py", "no plan writes one solid inside another; an authored overlap moves to the nearest free spot without a draw."),
+    "test_view_rules": _pytest("tests/test_view_rules.py", "Plan-time view rules of DROID's cameras: frustum, measured robot occupancy, line of sight, V-VIEW redraws and the measured visibility refusal."),
+    "test_newton_velocity_limit": _asset("tests/test_newton_velocity_limit.py", "CPU SolverMuJoCo holds a capped joint at its velocity limit as PhysX does; other joints bit-identical."),
+    "test_newton_joint_limits": _asset("tests/test_newton_joint_limits.py",
+                                       "Newton spawn authoring: task-object joint limits at the contact solref / solimp."),
+    "test_camera_resolution": _pytest("tests/test_camera_resolution.py", "fixed camera presets and calibrated projection across every supported view."),
+    "test_viewer": _pytest("tests/test_viewer.py", "viewer filters, legacy report names and dashboard selection across reruns."),
+    "test_parallel_smoothness": _pytest("tests/test_parallel_smoothness.py", "bit-identical threaded SPARC columns, NumPy error settings and worker cleanup."),
+    "test_placement_sampling": _pytest("tests/test_placement_sampling.py", "placement candidate, collision-boundary and RNG parity."),
+    "test_resting": _pytest("tests/test_resting.py", "objects planned on a container rest on the measured surface under their footprint."),
+    "test_rest_poses": _pytest("tests/test_rest_poses.py", "free objects are planned on a measured stable rest of their collision hull, at their planned size, without a draw."),
+    "test_inference_contracts_droid": _pytest("tests/test_inference_contracts_droid.py", "DROID's debug / openpi wire formats, observation extraction and client settings."),
+    "test_policy_clients": _pytest("tests/test_policy_clients.py", "packages/ wire clients against dummy servers."),
+    "test_suite_protocol": _pytest("tests/test_suite_protocol.py", "fresh verification evidence, Slurm admission and untrusted child exit codes."),
+    "test_control_protocol": _pytest("tests/test_control_protocol.py", "signed joint/EE GPU-probe coverage and angular frame conventions."),
+    "test_run_state": _pytest("tests/test_run_state.py", "cell restart isolation, resume identity and committed artifact consistency."),
+    "test_droid_controller": _pytest("tests/test_droid_controller.py",
+                                     "DROID original impedance law, limits and EE command units."),
+    "test_droid_coriolis": _pytest("tests/test_droid_coriolis.py",
+                                   "DROID device Coriolis term vs the MuJoCo reference's recorded values."),
+    "test_droid_kinematics": _pytest("tests/test_droid_kinematics.py",
+                                     "DROID IK model vs Franka's DH table, EE frames, joint/effort limits, EE error law."),
+    "test_droid_actuation": _pytest("tests/test_droid_actuation.py",
+                                    "DROID impedance properties, per-engine actuator cfg, Robotiq command / slew / stroke time."),
+    "test_colliders": _pytest("tests/test_colliders.py",
+                              "REALM's collider default: sphere / box, else hull, else capped pieces, for every object."),
+    "test_collider_ladder": _pytest("tests/test_collider_ladder.py",
+                                    "collider ladder table, per-part depth, Newton piece merge (CoACD injected), log lines."),
+    "test_sim_mass": _pytest("tests/test_sim_mass.py",
+                             "mass rule stage side on plain inputs: body facts, per-collider split, notes."),
+    "test_hidden_physics": _pytest("tests/test_hidden_physics.py",
+                                   "B-HOBJ on the simulator: recompute-then-scale from the built baseline, no compounding."),
+    "test_physx_worlds": _pytest("tests/test_physx_worlds.py",
+                                 "PhysX heterogeneous waves: a single-env variant is not replicated onto itself."),
+    "test_shipped_assets": _pytest("tests/test_shipped_assets.py",
+                                   "PhysX spawns registry stand-ins as their shipped SimReady packages: same world geometry, plan untouched."),
+    "test_spawn_normalize": _pytest("tests/test_spawn_normalize.py",
+                                    "spawn normaliser math: which collider maps need a bake (shear, reflection), primitive surfaces."),
+    "test_spawn_normalize_usd": _asset(
+        "tests/test_spawn_normalize_usd.py",
+        "spawn normaliser on synthetic USDs: disabled bodies kinematic, sheared meshes / primitives baked, file layers untouched, Newton's importer before / after."),
+    "test_install_hdri": _pytest("tests/test_install_hdri.py",
+                                 "realm.assets.install_hdri: hdri.zip image members renamed into droid_hdri, the rest skipped."),
+    "test_video_extract": _pytest("tests/test_video_extract.py",
+                                  "videos_parquet_to_mp4: MP4 blobs copied byte for byte, named from the reports CSV."),
+    "test_twin_prepare": _pytest("tests/test_twin_prepare.py",
+                                 "twin prepare step: pinned downloads, recipe covers the stages, per-file equal / within bound / differs."),
+    "test_twin_assets": _pytest("tests/test_twin_assets.py",
+                                "run-start guard: a plan's stale derived twin file is refused by name; order-only passes; no plan change."),
+    "test_twin_prepare_assets": _asset(
+        "tests/test_twin_prepare_assets.py",
+        "a twin rebuilt from its pinned public sources (pxr; network unless the sources are local) equals the validated files; "
+        "so do the twins in $REALM_ASSET_ROOT.", timeout=1800),
+    "test_simready_newton_usd": _asset(
+        "tests/test_simready_newton_usd.py",
+        "SimReady catalogue and object registry: Newton variants keep every body and collider."),
+    "test_droid_finger_usd": _asset(
+        "tests/test_droid_finger_usd.py",
+        "DROID finger points: franka.usd Robotiq links sit on the base; the premise of droid.yaml finger_offsets."),
+    "test_newton_worlds": _pytest("tests/test_newton_worlds.py",
+                                  "Newton slot variants: one shape layout, (type, collides, site) per position."),
+    "test_mass_rule": _pytest("tests/test_mass_rule.py",
+                              "one mass rule for both engines and the planner: material classes, plausible known objects, plan = spawn."),
+    "test_light_body_plan": _pytest("tests/test_light_body_plan.py",
+                                    "Nothing planned on or within toppling reach of a body under 1/50 of its mass."),
+    "test_collider_bounds": _pytest("tests/test_collider_bounds.py",
+                                    "planned boxes are the delivered collider's bound under the planned "
+                                    "rotation (placement and reset_geometry), on dummy hulls."),
+    "test_layout_rules": _pytest("tests/test_layout_rules.py",
+                                 "plan layout rules on tiny specs: nearest-free moves, notes, and the pinned LAYOUT_RULES order."),
+    "test_sb_noun_drawer_joint": _pytest("tests/test_sb_noun_drawer_joint.py",
+                                         "SB-NOUN drawers: each env's prototype, handle joint and scored openness follow the plan's joint."),
+    "test_mixed_wave_order": _pytest("tests/test_mixed_wave_order.py",
+                                   "the mixed-wave PhysX world-order predictor names exactly the envs 11 GPU cells measured as exposed."),
+    "test_newton_pad_friction": _pytest("tests/test_newton_pad_friction.py",
+                                        "Newton finger pads: condim 6 and patch coefficients on the robot's finger-link shapes only."),
+    "test_newton_worlds_builder": _asset(
+        "tests/test_newton_worlds_builder.py",
+        "Newton slot variants padded and composed: MuJoCo separate-worlds checks pass, pads massless and never paired."),
+    "test_contact_material_usd": _asset(
+        "tests/test_contact_material_usd.py",
+        "a spawn's declared material (class or support) bound on every enabled collider (physics purpose); asset file byte-identical."),
+    "test_mass_two_evaluations_usd": _asset(
+        "tests/test_mass_two_evaluations_usd.py",
+        "the plan's mass-rule decision and the PhysX spawn's on the shipped package agree within 0.2 % per twin object."),
+    "test_body_offset_usd": _asset(
+        "tests/test_body_offset_usd.py",
+        "rigid body offset from the asset root, measured with pxr: SimReady Geometry/<package>_obj_NN, both variants."),
+    "test_droid_coupler_usd": _asset(
+        "tests/test_droid_coupler_usd.py",
+        "DROID flange coupler on franka.usd: on the hand, flange to gripper base, no new body or mass."),
+    "test_droid_linkage_limits_usd": _asset(
+        "tests/test_droid_linkage_limits_usd.py",
+        "DROID Robotiq linkage limits on franka.usd: the unlimited inner finger / knuckle joints get droid.yaml's range."),
+    # ---- tier 1: host, no GPU, no container --------------------------------------------------
+    "test_spec_roundtrip": _pytest("tests/test_spec_roundtrip.py",
+                                   "ScenePlan / EnvSpec JSON round trip."),
+    "test_body_offset": _pytest("tests/test_body_offset.py",
+                                "objects whose body is off the asset root: written and read back at the plan's pose."),
+    "test_finger_points": _pytest("tests/test_finger_points.py",
+                                  "finger_positions: definition finger_offsets applied in the finger link frames."),
+    "test_predicates": _pytest("tests/test_predicates.py",
+                               "pure-numpy scoring predicates (on_top, inside, grasping, ...)."),
+    "test_planner": _pytest("tests/test_planner.py",
+                            "planner determinism and perturbation draw-order pins."),
+    "test_object_nouns": _pytest("tests/test_object_nouns.py",
+                                 "instruction nouns describe the spawned asset; SB-NOUN / SB-VRB / VSB-NOBJ name one object."),
+    "test_sampling_rules": _pytest("tests/test_sampling_rules.py",
+                                   "wrapper-aware clutter exclusions, suitable receivers and reviewed semantic caches."),
+    "test_catalog": _pytest("tests/test_catalog.py",
+                            "SimReady catalogue integrity: every task's packages exist with extents."),
+    "test_custom_assets": _pytest("tests/test_custom_assets.py",
+                                  "REALM-authored USD (cabinet, switch) structure."),
+    "test_robot_definition_parity": _pytest("tests/test_robot_definition_parity.py",
+                                            "robot definition YAMLs agree where they must."),
+    "test_robot_base_column": _pytest("tests/test_robot_base_column.py",
+                                      "DROID base column height across robot configs."),
+    "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
+                                   "the CLI contract: flags, defaults, evaluate() kwargs."),
+    "test_rollout_camera_selection": _pytest(
+        "tests/test_rollout_camera_selection.py",
+        "rollout units: second-camera selection, gripper binarisation, RenderSchedule."),
+    "test_perturbation_task_types": _pytest("tests/test_perturbation_task_types.py",
+                                            "SB-VRB matrix / verb tables agree with the configs."),
+    "test_task_type_literals": _script_local(
+        "tests/test_task_type_literals.py",
+        "every task_type the code compares against (literal or named constant) is declared by a task config."),
+    "test_env_private_reads": _pytest("tests/test_env_private_reads.py",
+                                      "every env._name read in tooling/, tests/, packages/, scripts/ and examples/ names "
+                                      "something the env classes define."),
+    "test_ovrtx_caches": _pytest("tests/test_ovrtx_caches.py",
+                                 "OVRTX shader / datastore caches land on the Kit cache bind before renderer init."),
+    "test_newton_slots": _pytest("tests/test_newton_slots.py",
+                                 "Newton waves with per-env object variants: slot entities give every world the same bodies."),
+    "test_container_launchers": _pytest("tests/test_container_launchers.py",
+                                        "run_docker.sh / run_apptainer.sh with stubbed runtimes: collider and Kit/OVRTX "
+                                        "caches are bound where the code expects them."),
+    "test_task_progression_rubrics": _script_local(
+        "tests/test_task_progression_rubrics.py",
+        "rubric stages vs success_conditions."),
+    "test_cell_classification": _pytest("tests/test_cell_classification.py",
+                                        "refusal-vs-crash classification of a child log."),
+    "test_sensors": _pytest("tests/test_sensors.py",
+                            "optional depth / mask sensors: label encoding, observation slicing, flag defaults."),
+    "test_scene_layout": _pytest("tests/test_scene_layout.py",
+                                 "merged multi-body objects and their contact-filter form."),
+    "test_backgrounds": _pytest("tests/test_backgrounds.py",
+                                "one room pose, wall layout and room-prim drop for both engines."),
+    "test_wave_rules": _pytest("tests/test_wave_rules.py",
+                               "serial cells per engine, wave-size-free plans, DROID V-BG per-env rooms."),
+    "test_chunk_client": _pytest("tests/test_chunk_client.py",
+                                 "one chunk client for both engines replays the old queues and debug policies."),
+    "test_video_tiles": _pytest("tests/test_video_tiles.py",
+                                "one video tiler for both engines reproduces each engine's frames."),
+    "test_episode_metrics": _pytest("tests/test_episode_metrics.py",
+                                    "one episode bookkeeping replays the old counts, drops and endings."),
+    "test_engine_settings": _pytest("tests/test_engine_settings.py",
+                                    "backend rules, PhysX settings, reset settle and seeds."),
+    "test_perf": _pytest("tests/test_perf.py",
+                         "performance switches: parsing, scene reusability, parquet modes, command fan-out, render decision."),
+    "test_host_contracts": _pytest("tests/test_host_contracts.py",
+                                  "host validation, policy units and configuration isolation."),
+    "test_object_snapshot": _pytest("tests/test_object_snapshot.py",
+                                    "batched DROID object geometry, rebinds and owned frame storage."),
+    "test_trajectory_buffer": _pytest("tests/test_trajectory_buffer.py",
+                                      "dense trajectory ownership, completed prefixes and dtype changes."),
+    "test_stats": _pytest("tests/test_stats.py",
+                          "cell summaries, the Beta credible interval and the run comparison."),
+    "test_metrics": _pytest("tests/test_metrics.py",
+                            "motion metrics reproduce the 1.x formulas; every robot plugin maps actions by name."),
+    # Golden safety net for restructurings.
+    "test_plan_golden": _pytest("tests/test_plan_golden.py",
+                                "twin-matrix plan hashes / refusals, every robot at seed 0, against tests/golden."),
+    "test_host_arithmetic": _pytest("tests/test_host_arithmetic.py",
+                                    "plan-building math goes through realm/common/plan_math (no np.linalg, BLAS or SIMD ufuncs on a plan value)."),
+    "test_collider_snapshot": _pytest("tests/test_collider_snapshot.py",
+                                      "plan masses and stored mass decisions; with pxr + assets, twin collider decisions."),
+    "test_newton_depth_cap": _pytest("tests/test_newton_depth_cap.py",
+                                     "Newton depth cap constant; with Warp, the CPU kernel and the solver hook."),
+    "test_step_order": _pytest("tests/test_step_order.py",
+                               "install_newton_patches and finish_spawn step order, recorded."),
+    "test_newton_setup": _pytest("tests/test_newton_setup.py",
+                                 "Newton setup around sim.reset(), both builders: tuning decisions, write order, log lines."),
+    "test_builder_decisions": _pytest("tests/test_builder_decisions.py",
+                                      "Builder host decisions: object frames, instance map, root poses."),
+    "test_engine_knobs": _pytest("tests/test_engine_knobs.py",
+                                 "EngineSettings knobs/defaults/record, engine cfg field dicts, shared preset resolver."),
+    "test_newton_math": _pytest("tests/test_newton_math.py",
+                                "NumPy references of the Newton kernels and decisions; with Warp, kernels compared."),
+    "test_fakes": _pytest("tests/test_fakes.py",
+                          "shared host fakes: Isaac Lab data arrays, recorded writes, cameras, scripted wave env."),
+    "test_driver_replay": _pytest("tests/test_driver_replay.py",
+                                  "the driver end to end on scripted envs: report, plan journal, manifest, trajectories, videos and env calls pinned."),
+    "test_run_config": _pytest("tests/test_run_config.py",
+                               "RunConfig defaults equal evaluate()'s signature, keyword round trips, CLI kwargs and the run-manifest identity."),
+    "test_result_rows": _pytest("tests/test_result_rows.py",
+                                "the one motion-column and plan-line builders equal what each driver computed before."),
+    "test_wave": _pytest("tests/test_wave.py",
+                         "the one wave loop on a scripted env: holds, skips, non-finite worlds, read timing, filming; DROID adapters."),
+    "test_driver_reads": _pytest("tests/test_driver_reads.py",
+                                 "per-step environment reads of the driver equal main 91ca724's."),
+    "test_scoring_loaders": _pytest("tests/test_scoring_loaders.py",
+                                    "ladder YAML read lazily once, same values as the module constants."),
+    "test_scoring_equivalence": _pytest("tests/test_scoring_equivalence.py",
+                                        "StageLadder and DROID's scorer equal the legacy scorer, exactly."),
+    "test_scoring_snapshot": _pytest("tests/test_scoring_snapshot.py",
+                                     "ObjectStateReader arrays build the DROID Snapshot; batch equals per-env ladders."),
+    "test_scoring_env": _pytest("tests/test_scoring_env.py",
+                                "DROID env scoring on faked sim data equals legacy per env, every ready DROID e2e cell's plan."),
+    "test_sim_settings": _pytest("tests/test_sim_settings.py",
+                                 "collider-ladder settings parse as before and reach the readers; REALM_RENDER_SCALE refused."),
+    "test_planning_layer": _pytest("tests/test_planning_layer.py",
+                                   "planning layer on plain inputs: footprints, legalize, object specs, nouns, rotations."),
+    "test_paths": _pytest("tests/test_paths.py",
+                          "one Paths record for REALM_REPO / REALM_ASSET_ROOT / REALM_NUCLEUS_DIR; both readers' rules."),
+    "test_parked_tasks": _pytest("tests/test_parked_tasks.py",
+                                 "every DROID task availability refuses is skipped by name by the simulator suites."),
+    "test_droid_env_order": _pytest("tests/test_droid_env_order.py",
+                                    "DROID env on recording fakes, both engines x joint / ee_absolute: every simulator read and "
+                                    "write and timer scope of construction, reset, warm-up, steps, parking, rebind and close, in "
+                                    "order, and every written value by digest (tests/droid_env_order.json)."),
+    "test_action_timing": _pytest("tests/test_action_timing.py",
+                                  "15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
+                                  "(no dropped, repeated or reordered row, first horizon rows kept); renders only on "
+                                  "query-feeding steps; each query handed the frame of the step before it."),
+    "test_vlight_in_place": _pytest(
+        "tests/test_vlight_in_place.py",
+        "V-LIGHT in place: a kept scene takes the next draw as light writes (stage, OVRTX, ambient), one build per cell."),
+    "test_thin_floor": _pytest("tests/test_thin_floor.py",
+                               "the thin-floor receiver contact offset and its thickness reading, pure."),
+    "test_scoring_cases": _pytest("tests/test_scoring_cases.py",
+                                  "the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
+    "test_scoring_package": _pytest("tests/test_scoring_package.py",
+                                    "S1-S4, S8: each scoring-package rule refuses its cheat and keeps an honest state."),
+    "test_policy_inputs": _pytest("tests/test_policy_inputs.py",
+                                  "a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
+                                  "order, cameras vs their config, proprioception, the instruction per S-* setting."),
+    "test_asset_install": _pytest("tests/test_asset_install.py",
+                                  "setup.sh --assets runs the registry fetch; the asset check and the scene build "
+                                  "resolve the registry root and SimReady by one rule each (REALM_ASSET_DIR set: "
+                                  "unchanged); every fetched source has a licence row, none NC / SA."),
+    "test_multi_view_plan": _pytest("tests/test_multi_view_plan.py",
+                                    "external_1 is opt-in: a multi-view DROID twin plan changes only the camera list "
+                                    "(and, in V-VIEW, the drawn episode with a redraw note); default plan hashes kept."),
+    "test_wrappers": _pytest("tests/test_wrappers.py",
+                             "One object list, data-only rows, wrappers built from a row at a size (no shipped files); "
+                             "with pxr and the asset root every row rebuilds to the fields it records."),
+    "test_stream_preflight": _pytest("tests/test_stream_preflight.py",
+                                     "A46.2: the driver plans the whole stream first; unplannable cells are their own outcome; plans unchanged."),
+    "test_step_faults": _pytest("tests/test_step_faults.py",
+                                "an unusable finger / EE pose ends that env alone as PHYSICS_NAN (DROID); a step-0 blow-up still gets its row."),
+    "test_divergence": _pytest("tests/test_divergence.py",
+                               "PHYSICS_DIVERGED (25 m / 5x the joint limit) ends one env on both engines, parks it, and reads no new simulator data."),
+    "test_solver_overflow": _pytest("tests/test_solver_overflow.py",
+                                    "MuJoCo-Warp rows over njmax / contacts over nconmax: per-episode counts, the flag and its summary tally."),
+    "test_driver_timings": _pytest("tests/test_driver_timings.py",
+                                   "the driver's Timings is passed to both envs at construction: control_* / score_* buckets reach performance.json."),
+    "test_resume_identity": _pytest("tests/test_resume_identity.py",
+                                    "full_res is in the resume identity: same arguments resume, another full_res is refused by name."),
+    "test_coacd_child": _asset("tests/test_coacd_child.py",
+                               "Newton's CoACD in one-thread child processes: repeatable, a pool equals the serial "
+                               "pieces, the importer reads every component the pool predicted."),
+    "test_colliders_usd": _asset("tests/test_colliders_usd.py",
+                                 "precise colliders on the installed object registry (REALM_ASSET_DIR)."),
+    "test_mass_rule_usd": _asset("tests/test_mass_rule_usd.py",
+                                 "plan mass equals spawn mass on the installed object registry (asset root)."),
+    # Host files whose pxr / torch / warp / msgpack cases skip on the host: the whole file, inside the container.
+    **{f"{name}_container": _asset(f"tests/{name}.py", f"{name}'s cases that skip on the host, inside the container.")
+       for name in ("test_collider_snapshot", "test_colliders",
+                    "test_custom_assets", "test_hidden_physics", "test_mass_rule",
+                    "test_newton_depth_cap", "test_newton_math", "test_wrappers")},
+    "test_scene_reuse": _pytest("tests/test_scene_reuse.py",
+                                "DROID scene reuse over real plans: a rebind differs from its built plan only in reset-time "
+                                "fields; rebind counts per perturbation pinned; SB-NOUN rebinds only onto sensors filtering "
+                                "every main."),
+    "test_render_products": _pytest("tests/test_render_products.py",
+                                    "a rebound Newton + OVRTX wave restarts its renderer's history on the pinned versions only; "
+                                    "a refused rebind builds the wave fresh and warns once."),
+    "test_engine_layout": _pytest("tests/test_engine_layout.py",
+                                  "each merged function equals its retired body bit for bit."),
+    "test_scene_build_order": _pytest("tests/test_scene_build_order.py",
+                                      "the scene builder's calls pinned (tests/scene_build_order.json): DROID's every "
+                                      "call in order over every twin x perturbation x engine; case counts pinned.",
+                                      timeout=900),
+    "test_doc_links": _pytest("tests/test_doc_links.py",
+                              "every relative link and anchor in README.md, AGENTS.md, CLAUDE.md and wiki/ resolves."),
+    # ---- tier 2: container + GPU ------------------------------------------------------------
+    "test_env_smoke": _gpu(
+        ["tests/test_env_smoke.py"],
+        "The DROID env builds one scene, resets, warms up, steps (SIM agent's smoke).",
+        tier="fast",
+        cells=r"^\[\d+\] .*"),
+    "test_single_task": _gpu(
+        ["tests/test_single_task.py", "--task_id", "0"],
+        "one task, 1 step, 1 repeat, debug client, --sim_preset smoke, --no_render."),
+    "test_single_task_switch": _gpu(
+        ["tests/test_single_task.py", "--task_id", "7"],
+        "task 7 push_switch: the articulated custom asset path (the drawer twins are parked)."),
+    "test_all_tasks": _gpu(
+        ["tests/test_single_task.py", "--all"],
+        "every built REALM10 twin x 1 step x 1 repeat, --no_render.",
+        timeout=10800,
+        tier="slow"),
+    "test_vector_integrity": _gpu(
+        ["tests/test_vector_integrity.py", "--matrix", "tasks", "--num_envs", "2",
+            "--repeats", "2", "--experiment_name", "suite_vector_tasks"],
+        "every built REALM10 twin under Default, num_envs=2, 2 repeats, rendering ON (smoke preset).",
+        timeout=14400,
+        tier="slow"),
+    "test_vector_integrity_perturbations": _gpu(
+        ["tests/test_vector_integrity.py", "--matrix", "perturbations", "--num_envs", "2",
+            "--repeats", "2", "--experiment_name", "suite_vector_perturbations"],
+        "16 perturbations on task 0 through the vector path, num_envs=2.",
+        timeout=21600,
+        tier="slow"),
+    "test_perturbations_integrity": _gpu(
+        ["tests/test_perturbations_integrity.py", "--task_id", "0"],
+        "every perturbation builds a plan + env on task 0, 1 step, PASS/FAIL per cell.",
+        timeout=14400,
+        tier="slow"),
+    "test_pi0_integration": _gpu(
+        ["tests/test_pi0_integration.py"],
+        "needs a live openpi policy server on :8000. 500 steps, real policy.",
+        timeout=7200,
+        tier="server",
         cells=r"^(?:Task progression: |  - ).*",
-        note="needs a live openpi policy server on :8000. 500 steps.",
-    ),
+        needs_server=True,
+        verdict=[(r"^SKIP: preconditions not met", "SKIP")] + SCRIPT_VERDICT),
 }
+
+LOCAL = [n for n, s in SUITE.items() if s.get("local")]
+
+SUITE["test_determinism_DROID_drawer"] = _gpu(
+    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10_TWIN/open_drawer/default.yaml"],
+    "DROID open_drawer (an articulated main): two fresh seeded processes, two waves, full reports / trajectories.",
+    timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
+SUITE["test_determinism_DROID"] = _gpu(
+    ["tests/test_determinism.py", "--robot", "DROID"],
+    "DROID: two fresh seeded processes, two waves, full reports / trajectories.",
+    timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
+
+SUITE["test_prepared_assets"] = _asset(
+    "tests/test_prepared_assets.py",
+    "portable dependency mirror/hash verification")
+SUITE["test_control_cpu"] = dict(
+    argv=["tests/check_control_env.py"], needs_gpu=False, needs_server=False, timeout=600,
+    tier="assets", verdict=SCRIPT_VERDICT, cells=r"^.*passed.*$",
+    note="native DM Robotics worker in its isolated CPU venv, before Kit starts")
+SUITE["test_droid_torch"] = _asset(
+    "tests/test_droid_torch.py",
+    "CPU tensor torque path, rotated roots and permuted joints",
+    timeout=600)
+SUITE["test_droid_dynamics"] = dict(
+    SUITE["test_droid_torch"],
+    argv=["tests/test_droid_mujoco.py::test_droid_reference_model_has_seven_joints_and_correct_coriolis_properties",
+          "tests/test_droid_mujoco.py::test_batched_reference_dynamics_are_bitwise_per_env_and_do_not_leak_state",
+          "tests/test_droid_mujoco.py::test_batched_dynamics_pipeline_is_bitwise_equal_to_original_full_forward",
+          "tests/test_droid_mujoco.py::test_device_coriolis_matches_the_reference_dynamics"],
+    note="Panda reference dynamics against Isaac Lab's own MuJoCo version")
+SUITE["test_droid_coriolis_cuda"] = dict(
+    SUITE["test_droid_torch"], needs_gpu=True,
+    argv=["tests/test_droid_torch.py::test_device_coriolis_graph_replays_the_eager_recursion_bit_for_bit"],
+    note="DROID device Coriolis: the CUDA graph replays the eager recursion bit for bit")
+SUITE["test_droid_ik"] = dict(
+    SUITE["test_droid_torch"], argv=["tests/test_droid_ik.py"],
+    note="Coriolis model vs the mass-matrix identity, wrist site vs Franka DH (DM tests run in test_control_cpu)")
+SUITE["test_droid_actuation_torch"] = dict(
+    SUITE["test_droid_torch"], argv=["tests/test_droid_actuation.py"],
+    note="DROID actuation with torch: Newton slew_step equals its NumPy reference")
+SUITE["test_sim_snapshots"] = dict(
+    SUITE["test_droid_torch"], argv=["tests/test_sim_snapshots.py"],
+    note="CPU tensor snapshots, AABB equivalence and cache invalidation")
+# Tests without --sim_preset run the default engine (realm.sim.presets.DEFAULT_PRESET: PhysX + Kit RTX);
+# the *_newton entries run the same test on the selectable Newton + OVRTX engine.
+for mode in ("joint", "ee_absolute", "ee_delta"):
+    for preset in ("smoke", "physx"):
+        SUITE[f"test_droid_control_{mode}_{preset}"] = dict(
+            SUITE["test_env_smoke"],
+            argv=["tests/test_env_smoke.py", "--robot", "DROID", "--control", mode, "--sim_preset", preset,
+                  "--viz", "none", "--depth", "--segmentation", "--motion"],
+            cells=r"^(?:\[\d+\].*|DROID_RESPONSE .*)$",
+            note=f"DROID {mode} on {preset}: signed per-axis motion, cameras, depth/masks and contacts")
+from realm.sim.presets import DEFAULT_PRESET
+for suffix, preset in (("", DEFAULT_PRESET), ("_newton", "newton")):
+    SUITE[f"test_droid_scene_hold{suffix}"] = dict(
+        SUITE["test_env_smoke"], timeout=3600,
+        argv=["tests/test_env_smoke.py", "--all_tasks", "--steps", "60", "--sim_preset", preset,
+              "--num_envs", "1", "--viz", "none"],
+        note=f"every built REALM10 twin scene on {preset}: reset, cameras, finite robot/object states and "
+             "60-step hold; visual review separate")
+SUITE["test_benchmark_e2e"] = _gpu(
+    ["tests/test_benchmark_e2e.py", "--scope", "smoke"],
+    "one supported task per perturbation and DROID control mode, complete artifacts",
+    timeout=172800, cells=r"^E2E .*")
+SUITE["test_benchmark_e2e_newton"] = dict(
+    SUITE["test_benchmark_e2e"], argv=["tests/test_benchmark_e2e.py", "--scope", "smoke", "--sim_preset", "newton"],
+    note="the end-to-end smoke matrix on Newton + OVRTX")
 
 LEVELS = {
-    "smoke": ["test_task_progression_rubrics",   #    0.1 s
-              "test_joint_reset_batching",       #   53.6 s
-              "test_single_task",                #  223.3 s
-              "test_scene_object_placement"],    #  428.5 s   -> 705.5 s (~12 min) total
-    "suite": ["test_task_progression_rubrics",   #     0.1 s
-              "test_joint_reset_batching",       #    83.4 s
-              "test_single_task",                #   223.3 s
-              "test_scene_object_placement",     #   329.2 s
-              "test_single_task_drawer",         #   301.3 s
-              "test_scoring_geometry",           #   209 s (L40S)
-              "test_scoring_geometry_vector",    #   ~150 s (RTX 5090)
-              "test_vector_integrity_drawers",   #   635.7 s
-              "test_integrity",                  #  1834.8 s
-              "test_perturbations_integrity"],   #  2584.3 s   -> ~1.7 h total
-    "matrix": ["test_vector_integrity_tasks",
-               "test_vector_integrity_perturbations"],
+    "scenes": ["test_droid_scene_hold"],
+    "scenes_newton": ["test_droid_scene_hold_newton"],
+    "preflight": ["test_newton_velocity_limit", "test_newton_joint_limits", "test_control_cpu", "test_droid_dynamics", "test_droid_torch", "test_droid_ik", "test_droid_actuation_torch", "test_sim_snapshots", "test_prepared_assets", "test_twin_prepare_assets", "test_spawn_normalize_usd"],
+    "controls": [name for name in SUITE if name.startswith("test_droid_control_")],
+    "e2e": ["test_benchmark_e2e"],
+    "e2e_newton": ["test_benchmark_e2e_newton"],
+    "determinism": [name for name in SUITE if name.startswith("test_determinism_")],
+    "smoke": LOCAL + ["test_env_smoke", "test_single_task"],
+    "suite": LOCAL + ["test_env_smoke", "test_single_task", "test_single_task_switch",
+                      "test_all_tasks", "test_vector_integrity", "test_perturbations_integrity"],
+    "matrix": ["test_vector_integrity", "test_vector_integrity_perturbations"],
 }
 
-# These scene checks depend on the OG-lite up-axis fix.
-OGLITE_SENSITIVE = ["test_single_task_drawer", "test_vector_integrity_drawers",
-                    "test_scene_object_placement"]
+# Log signatures of cluster failures that are not simulator results: the test is rerun once
+# and the retry is recorded. A stale /dev/shm segment from another user's process collides with a
+# reused pid at Kit start (see wiki/Known-Issues.md).
+INFRASTRUCTURE_SIGNATURES = ("Failed to create shared memory named carb-RStringInternals",)
 
 
 def run_one(name, spec, args, outdir):
+    result = _run_once(name, spec, args, outdir)
+    if result["status"] in ("PASS",):
+        return result
+    text = Path(result["log"]).read_text(errors="replace")
+    signature = next((sig for sig in INFRASTRUCTURE_SIGNATURES if sig in text), None)
+    if signature is None:
+        return result
+    first_log = outdir / f"{name}.infrastructure-1.log"
+    Path(result["log"]).rename(first_log)
+    print(f"  {name}: infrastructure failure ({signature}); rerunning once (first log {first_log.name})", flush=True)
+    result = _run_once(name, spec, args, outdir)
+    result["infrastructure_retry"] = dict(signature=signature, first_log=str(first_log))
+    return result
+
+
+def _run_once(name, spec, args, outdir):
     log_path = outdir / f"{name}.log"
+    file = str(PROJECT_ROOT / spec["argv"][0])
     if spec.get("local"):
-        # No container, no allocation: a pure-Python test that reads source and config. Sending it
-        # through Slurm and Apptainer would cost far more than this test itself.
-        cmd = [sys.executable, "-u"] + [str(PROJECT_ROOT / spec["argv"][0])] + spec["argv"][1:]
+        # No container, no allocation: a pure-Python test that reads source and config.
+        if spec.get("pytest"):
+            cmd = [sys.executable, "-m", "pytest", "-q", file] + spec["argv"][1:]
+        else:
+            cmd = [sys.executable, "-u", file] + spec["argv"][1:]
     else:
-        container_cmd = ["./scripts/run_apptainer.sh", "python", "-u", *spec["argv"]]
+        python_args = ["-m", "pytest", "-q"] if spec.get("pytest") else ["-u"]
+        # --sim_args reaches only container scripts (not pytest): e.g. a level on Newton (--sim_preset newton).
+        extra = getattr(args, "sim_args", "")
+        sim_args = shlex.split(extra) if extra and not spec.get("pytest") else []
+        container_cmd = ["./scripts/run_apptainer.sh", "python", *python_args, *spec["argv"], *sim_args]
         inner = f"cd {shlex.quote(str(PROJECT_ROOT))} && exec {shlex.join(container_cmd)}"
         if args.jobid:
             cmd = ["srun", "--jobid", str(args.jobid), "--overlap", "bash", "-c", inner]
         else:
             cmd = ["bash", "-c", inner]
 
-    env = dict(os.environ)
-    if args.mode:
-        env["MODE"] = args.mode
-
     timeout = args.timeout or spec["timeout"]
     started = time.time()
     timed_out = False
     with open(log_path, "w") as fh:
         proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=str(PROJECT_ROOT),
-                                env=env)
+                                env=host_environment(os.environ) if spec.get("local") else dict(os.environ))
         try:
             rc = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
             # SIGTERM first, and give srun time to forward it to the step's tasks. SIGKILL straight
-            # to the local srun can leave the Isaac process running on the compute node, holding the
+            # to the local srun can leave the simulator running on the compute node, holding the
             # GPU against the next test in the sweep. Escalate only if it does not go.
             proc.terminate()
             try:
@@ -251,34 +565,28 @@ def run_one(name, spec, args, outdir):
         "name": name,
         "status": status,
         "verdict_line": matched,
-        "exit_code": rc,          # recorded, never gated on -- Isaac segfaults at teardown
+        "exit_code": rc,          # recorded, never gated on -- Kit segfaults at teardown
         "timed_out": timed_out,
         "seconds": round(elapsed, 1),
         "log": str(log_path),
         "cells": cells,
         "argv": spec["argv"],
-        "mode": env.get("MODE", "stock"),
+        "sim_args": getattr(args, "sim_args", "") or None,
         "note": spec["note"],
     }
 
 
 def print_table(results, out, blob, ran=None):
-
     if blob:
         print(f"generated {blob.get('generated')}  jobid={blob.get('jobid')}")
-    # MODE is per RESULT, never a header field: this file accumulates across invocations and the
-    # runs that matter here differ precisely in which OmniGibson bind they used. A single header
-    # mode would be the last invocation's and would mislabel every earlier row.
-    print("=" * 116)
-    print(f"{'test':<40}{'status':<22}{'mode':<8}{'seconds':>9}  {'exit':>5}  {'cells':>6}  "
-          f"timed_out")
-    print("-" * 116)
+    print("=" * 108)
+    print(f"{'test':<40}{'status':<22}{'seconds':>9}  {'exit':>5}  {'cells':>6}  timed_out")
+    print("-" * 108)
     for r in results:
         stale = ran is not None and r["name"] not in ran
-        print(f"{('* ' if stale else '  ') + r['name']:<40}{r['status']:<22}"
-              f"{r.get('mode', '?'):<8}{r['seconds']:>9}  "
+        print(f"{('* ' if stale else '  ') + r['name']:<40}{r['status']:<22}{r['seconds']:>9}  "
               f"{r['exit_code']:>5}  {len(r.get('cells', [])):>6}  {r['timed_out']}")
-    print("=" * 116)
+    print("=" * 108)
 
     def _counts(rows):
         c = {}
@@ -293,22 +601,16 @@ def print_table(results, out, blob, ran=None):
         merged = [r for r in results if r["name"] not in ran]
         print(f"this run: {_counts(fresh)}")
         if merged:
-            # Spelled out rather than just marked: the whole point is that a reader skimming for
-            # "PASS=n" does not silently credit this run with an older tier's result.
             print(f"* merged from earlier runs against this --out, NOT run now: {_counts(merged)}")
     print(f"results: {out}")
 
 
-#: statuses that are not a failure of the code under test. SKIP is a test declining to run because
-#: a precondition it cannot supply is absent (test_pi0_integration with no policy server), which is
-#: information, not a fault. Everything else -- FAIL, TIMEOUT, NO_VERDICT, *_AFTER_TIMEOUT -- is.
-#: Defined ABOVE its users (write_junit, verdict_status); it used to sit between them, which worked
-#: only because both are functions and the module body had finished executing by call time.
+#: Statuses that are not a failure of the code under test. SKIP is a test declining to run because
+#: a precondition it cannot supply is absent (test_pi0_integration with no policy server).
 OK_STATUSES = frozenset({"PASS", "SKIP"})
 
 
 def write_junit(results, path, suite_name="realm"):
-
     import xml.etree.ElementTree as ET
 
     failures = sum(1 for r in results if r["status"] == "FAIL")
@@ -320,11 +622,11 @@ def write_junit(results, path, suite_name="realm"):
                     failures=str(failures), errors=str(errors), skipped=str(skipped),
                     time=f"{sum(r['seconds'] for r in results):.1f}")
     for r in results:
-        tc = ET.SubElement(ts, "testcase", classname=f"{suite_name}.{r.get('mode', 'stock')}",
+        tc = ET.SubElement(ts, "testcase", classname=suite_name,
                            name=r["name"], time=f"{r['seconds']:.1f}")
-        detail = (f"status={r['status']} mode={r.get('mode')} exit={r['exit_code']} "
-                  f"timed_out={r['timed_out']}\nverdict_line={r.get('verdict_line')}\n"
-                  f"argv={' '.join(r['argv'])}\nlog={r['log']}\nnote={r['note']}")
+        detail = (f"status={r['status']} exit={r['exit_code']} timed_out={r['timed_out']}\n"
+                  f"verdict_line={r.get('verdict_line')}\nargv={' '.join(r['argv'])}\n"
+                  f"log={r['log']}\nnote={r['note']}")
         if r["status"] == "SKIP":
             ET.SubElement(tc, "skipped", message=str(r.get("verdict_line") or "skipped"))
         elif r["status"] == "FAIL":
@@ -332,8 +634,6 @@ def write_junit(results, path, suite_name="realm"):
                           message=str(r.get("verdict_line") or "FAIL")).text = detail
         elif r["status"] not in OK_STATUSES:
             ET.SubElement(tc, "error", message=r["status"]).text = detail
-        # cells are the per-item lines a sweep printed -- keep them, they are the detail a
-        # reviewer wants when one cell of sixteen went wrong.
         if r.get("cells"):
             ET.SubElement(tc, "system-out").text = "\n".join(r["cells"])
 
@@ -348,7 +648,6 @@ def write_junit(results, path, suite_name="realm"):
 
 
 def verdict_status(results, strict):
-
     if not strict:
         return 0
     bad = [r for r in results if r["status"] not in OK_STATUSES]
@@ -359,56 +658,105 @@ def verdict_status(results, strict):
     return 1
 
 
+def suite_revision():
+    import hashlib
+
+    from realm.common.version import source_sha256
+
+    digest = hashlib.sha256(source_sha256().encode())
+    paths = [path for folder in ("tests", "tooling") for path in (PROJECT_ROOT / folder).rglob("*.py")]
+    paths.extend((PROJECT_ROOT / "tooling/realm_viewer").glob("analytics.md"))
+    for path in sorted(paths):
+        digest.update(str(path.relative_to(PROJECT_ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def require_running_allocation(jobid):
+    result = subprocess.run(["squeue", "--noheader", "--jobs", str(jobid), "--format=%T"],
+                            capture_output=True, text=True, check=True, timeout=10)
+    if result.stdout.strip() != "RUNNING":
+        raise ValueError(f"Slurm allocation {jobid} is not RUNNING: {result.stdout.strip() or 'missing'}")
+
+
+def report_problems(blob, names, revision, junit=None):
+    problems = []
+    if not names:
+        problems.append("verification selected no tests")
+    if not blob.get("complete") or blob.get("suite_sha256") != revision:
+        problems.append("verification is incomplete or belongs to different source/tests; rerun this gate")
+    if not set(names) <= set(blob.get("selected", [])):
+        problems.append("requested tests were not all selected in this invocation")
+    for name in names:
+        rows = [r for r in blob.get("results", []) if r["name"] == name]
+        if len(rows) != 1 or rows[0].get("suite_sha256") != revision or rows[0]["status"] not in OK_STATUSES:
+            problems.append(f"{name}: missing, stale, duplicated or failed verdict")
+    if junit is not None:
+        import xml.etree.ElementTree as ET
+
+        try:
+            cases = ET.parse(junit).findall(".//testcase")
+            for name in names:
+                matches = [case for case in cases if case.get("name") == name]
+                if len(matches) != 1 or matches[0].find("failure") is not None or matches[0].find("error") is not None:
+                    problems.append(f"{name}: missing or failed JUnit case")
+        except (OSError, ET.ParseError) as exc:
+            problems.append(f"JUnit evidence is missing or invalid: {exc}")
+    return problems
+
+
+def login_node_thp_off(environ=None, hostname=None) -> bool:
+    """Turn transparent huge pages off for this runner and its children on a login node, unless
+    ``REALM_KEEP_THP=1``; True when it did. The cluster's login node ran kcompactd at 100 % with THP ``always``: numpy-heavy
+    host tests stalled about 50x (make check: 6 TIMEOUTs; THP off: 149 PASS; test_plan_golden --check 1145 s ->
+    24 s with the same hashes). Planning results do not depend on it. Test runner only, never library code."""
+    import ctypes
+    import socket
+
+    environ = os.environ if environ is None else environ
+    hostname = socket.gethostname() if hostname is None else hostname
+    if not sys.platform.startswith("linux") or not hostname.startswith("login") or environ.get("REALM_KEEP_THP") == "1":
+        return False
+    try:
+        return ctypes.CDLL(None).prctl(41, 1, 0, 0, 0) == 0     # PR_SET_THP_DISABLE, inherited by children
+    except (OSError, AttributeError):
+        return False
+
+
 def main():
+    if login_node_thp_off():
+        print("run_suite: transparent huge pages off for this login-node run (REALM_KEEP_THP=1 keeps them)", flush=True)
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--jobid", default=None, help="Slurm job to srun --overlap into. Omit to run "
                                                  "on the current node.")
-    p.add_argument("--mode", default=None, help="MODE for rr (stock/oglite)")
     p.add_argument("--out", default="suite_results.json")
     p.add_argument("--junit-xml", default=None, metavar="PATH",
                    help="also write a JUnit XML report here, ONCE, after the last test. This is "
-                        "the CI gate: its ABSENCE means the driver itself died, which an exit "
-                        "code cannot tell you. The JSON (--out) remains the incremental record.")
+                        "the CI gate: its ABSENCE means the driver itself died.")
     p.add_argument("--logdir", default=None, help="where per-test logs go (default: next to --out)")
     p.add_argument("--only", default=None,
                    help="comma-separated test names, or a tier: local/fast/medium/slow/server. "
                         "'local' is the container-free tier -- no GPU, no allocation, no image.")
     p.add_argument("--strict", action="store_true",
-                   help="make THIS DRIVER's exit status meaningful: 1 if any test did not end "
-                        "PASS or SKIP, else 0. Off by default, because the normal use of this "
-                        "script is to record what happened, and a suite with a known-failing "
-                        "member is still a useful record. This flag is what CI "
-                        "gate on. It says nothing about any CHILD's exit code, which is still "
-                        "recorded and still never trusted -- see the header.")
+                   help="exit 1 if any test did not end PASS or SKIP. What CI gates on.")
     p.add_argument("--level", default=None, choices=sorted(LEVELS),
-                   help="which GATE to run: smoke (~12 min, measured), suite (~1.7 h), matrix (hours). "
-                        "A level says what you are gating on; --only's tiers say what a test "
-                        "needs. Alternative to --only, not combinable with it.")
+                   help="which gate to run: smoke, suite, matrix, ... (LEVELS). Alternative to --only.")
     p.add_argument("--list", action="store_true")
     p.add_argument("--report", action="store_true",
-                   help="print the table from an existing --out JSON and exit, running nothing. "
-                        "The JSON is the record; this only formats it.")
+                   help="print the table from an existing --out JSON and exit, running nothing.")
+    p.add_argument("--sim_args", default="",
+                   help='extra simulator flags appended to every container script, e.g. '
+                        '"--sim_preset newton" to run a level on Newton + OVRTX instead of the default engine.')
     p.add_argument("--timeout", type=int, default=None,
-                   help="override every test's per-run timeout, in seconds. A killed test is "
-                        "recorded as TIMEOUT (or <verdict>_AFTER_TIMEOUT if it had already "
-                        "printed one), never silently dropped.")
+                   help="override every test's per-run timeout, in seconds.")
     args = p.parse_args()
 
     if args.list:
         for name, spec in SUITE.items():
-            print(f"{name:<38}{spec['tier']:<8}gpu={int(spec['needs_gpu'])} "
+            kind = "pytest" if spec.get("pytest") else "script"
+            print(f"{name:<38}{spec['tier']:<8}{kind:<8}gpu={int(spec['needs_gpu'])} "
                   f"server={int(spec['needs_server'])}  {spec['note']}")
         return 0
-
-    if args.report:
-        out = Path(args.out).absolute()
-        if not out.exists():
-            print(f"no results at {out}", file=sys.stderr)
-            return 2
-        blob = json.loads(out.read_text())
-        print_table(blob.get("results", []), out, blob)
-        return verdict_status(blob.get("results", []), args.strict)
 
     if args.level and args.only:
         print("--level and --only are alternatives; pass one", file=sys.stderr)
@@ -416,9 +764,6 @@ def main():
 
     names = list(SUITE)
     if args.level:
-        if args.level not in LEVELS:
-            print(f"unknown level {args.level!r}; known: {', '.join(LEVELS)}", file=sys.stderr)
-            return 2
         names = list(LEVELS[args.level])
     elif args.only:
         tiers = {s["tier"] for s in SUITE.values()}
@@ -426,11 +771,35 @@ def main():
         if set(wanted) <= tiers:
             names = [n for n in names if SUITE[n]["tier"] in wanted]
         else:
-            names = [n for n in wanted if n in SUITE]
             missing = [n for n in wanted if n not in SUITE]
             if missing:
                 print(f"unknown test(s): {missing}", file=sys.stderr)
                 return 2
+            names = list(dict.fromkeys(wanted))
+
+    revision = suite_revision()
+    if args.report:
+        out = Path(args.out).absolute()
+        if not out.exists():
+            print(f"no results at {out}", file=sys.stderr)
+            return 2
+        blob = json.loads(out.read_text())
+        if not args.only and not args.level:
+            names = blob.get("selected", [r["name"] for r in blob.get("results", [])])
+        rows = [r for r in blob.get("results", []) if r["name"] in names]
+        print_table(rows, out, blob)
+        problems = report_problems(blob, names, revision, args.junit_xml)
+        if args.strict and problems:
+            print("\n".join(problems), file=sys.stderr)
+            return 1
+        return verdict_status(rows, args.strict)
+
+    if args.jobid:
+        try:
+            require_running_allocation(args.jobid)
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            print(f"cannot use allocation: {exc}", file=sys.stderr)
+            return 2
 
     out = Path(args.out).absolute()
     outdir = Path(args.logdir).absolute() if args.logdir else out.parent
@@ -444,28 +813,31 @@ def main():
             results = []
     results = [r for r in results if r["name"] not in names]
 
-    def flush():
+    def flush(complete=False):
         out.write_text(json.dumps(
             {"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "jobid": args.jobid,
-             "mode": args.mode or "stock", "results": results}, indent=2))
+             "selected": names, "complete": complete, "suite_sha256": revision,
+             "results": results}, indent=2))
 
+    if args.junit_xml:
+        Path(args.junit_xml).unlink(missing_ok=True)
+    flush()
     for name in names:
         print(f"\n=== {name} ===", flush=True)
         rec = run_one(name, SUITE[name], args, outdir)
+        rec["suite_sha256"] = revision
         results.append(rec)
         flush()                       # JSON first, then print -- a killed driver still has a record
         print(f"  -> {rec['status']}  {rec['seconds']}s  exit={rec['exit_code']}"
               f"{' TIMED OUT' if rec['timed_out'] else ''}", flush=True)
 
     # Only the tests this invocation actually ran decide its status, and only they go in the XML.
-    # `results` also carries rows merged in from earlier invocations against the same --out, and an
-    # old FAIL from a tier this run did not select must neither fail this run nor appear as a
-    # failure in this run's CI report.
     mine = [r for r in results if r["name"] in names]
 
     print_table(results, out, None, ran=set(names))
     if args.junit_xml:
         write_junit(mine, args.junit_xml)
+    flush(complete=True)
     return verdict_status(mine, args.strict)
 
 

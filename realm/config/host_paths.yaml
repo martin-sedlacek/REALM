@@ -1,0 +1,4 @@
+# Host data roots for host tools and tests (the container sees /data/realm_assets). null: none on this host (default).
+#
+# asset_root: the asset root (realm_assets/) when $REALM_ASSET_ROOT_HOST is unset; null: <checkout>/data/realm_assets.
+asset_root: null

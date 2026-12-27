@@ -1,0 +1,5 @@
+# DM Robotics' native mapper is compiled against this MuJoCo ABI. Keep it outside Isaac Lab.
+dm-robotics-moma==0.10.0
+mujoco==3.3.3
+numpy>=2,<3
+pytest>=8,<9

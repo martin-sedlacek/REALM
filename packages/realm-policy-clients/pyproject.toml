@@ -1,0 +1,14 @@
+[project]
+name = "realm-policy-clients"
+version = "0.1.0"
+description = "Wire clients for the policy servers REALM evaluates that do not speak openpi's websocket protocol unchanged: AIRoA-0 (HTTP + npz), UnifoLM-WMA (HTTP + json_numpy) and DreamZero (openpi websocket with a session)."
+requires-python = ">=3.9"
+# DreamZero's client also needs a websocket policy client at run time: openpi-client (packages/openpi-client,
+# installed in the REALM image) or DreamZero's own eval_utils. It is imported when a DreamZero client is built.
+dependencies = [
+    "numpy>=1.21.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

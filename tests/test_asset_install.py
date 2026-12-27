@@ -1,0 +1,118 @@
+"""The documented install (``setup.sh --assets`` = catalogue + registry fetch) and the asset check resolve
+the same files. One registry-root rule (``realm.common.paths.realm_asset_dir``) and one SimReady lookup
+(``realm.assets.wrappers.simready_package``) serve ``realm validate --assets`` and the scene build; with
+``REALM_ASSET_DIR`` set nothing changes. Every source the fetch downloads has a licence row, none NC / SA."""
+from pathlib import Path
+
+
+from realm.common import paths as P
+from realm.assets import registry_fetch as F
+from realm.assets import wrappers as W
+
+ROOT = Path(__file__).resolve().parents[1]
+HF = "https://huggingface.co/datasets/nvidia/simready-assets/tree/main/"
+
+
+def _package(base: Path, folder: str) -> Path:
+    usd = base / folder / f"{folder}.usd"
+    usd.parent.mkdir(parents=True)
+    usd.write_text("#usda 1.0\n")
+    return usd
+
+
+def test_registry_root_rule(tmp_path):
+    assets = tmp_path / "realm_assets"
+    assert P.realm_asset_dir({}) == P.REPO_ROOT / "custom_assets/realm"
+    assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == P.REPO_ROOT / "custom_assets/realm"  # no assets/
+    (assets / "realm/assets").mkdir(parents=True)
+    assert P.realm_asset_dir({"REALM_ASSET_ROOT": str(assets)}) == assets / "realm"
+    # set: exactly as before, whatever the asset root holds
+    assert P.realm_asset_dir({"REALM_ASSET_DIR": "/x/y", "REALM_ASSET_ROOT": str(assets)}) == Path("/x/y")
+
+
+def test_simready_beside_the_registry_root_is_unchanged_with_the_variable_set(tmp_path, monkeypatch):
+    assets, other = tmp_path / "realm_assets", tmp_path / "elsewhere"
+    _package(other / "simready", "food_produce_banana_a01")             # only under $REALM_ASSET_ROOT/simready
+    monkeypatch.setenv("REALM_ASSET_ROOT", str(other))
+    monkeypatch.setenv("REALM_ASSET_DIR", str(assets / "realm"))
+    assert W.simready_package("food_produce_banana_a01", assets / "realm") is None
+    assert W.source_usd(HF + "food_produce_banana_a01", assets / "realm") is None
+    beside = _package(assets / "simready", "food_produce_banana_a01")   # beside the root: found, as before
+    assert W.source_usd(HF + "food_produce_banana_a01", assets / "realm") == beside
+
+
+def test_simready_under_the_asset_root_without_the_variable(tmp_path, monkeypatch):
+    assets = tmp_path / "realm_assets"
+    usd = _package(assets / "simready", "kitchenware_bowl_c01")
+    monkeypatch.delenv("REALM_ASSET_DIR", raising=False)
+    monkeypatch.setenv("REALM_ASSET_ROOT", str(assets))
+    checkout_root = tmp_path / "checkout/custom_assets/realm"         # a root not beside the catalogue
+    assert W.simready_package("kitchenware_bowl_c01", checkout_root) == assets / "simready/kitchenware_bowl_c01"
+    assert W.source_usd(HF + "kitchenware_bowl_c01", checkout_root) == usd
+    assert W.source_usd(HF + "not_installed_a01", checkout_root) is None
+
+
+def test_the_check_and_the_scene_build_resolve_through_one_function():
+    assert F.source_usd is W.source_usd
+    scene_build = (ROOT / "realm/sim/wrapper_usd.py").read_text()     # imports pxr: read, not imported
+    assert "from realm.assets.wrappers import" in scene_build and "src = source_usd(row[\"source\"], root)" in scene_build
+    text = (ROOT / "realm/assets/wrappers.py").read_text()
+    assert text.count("simready_package(") == 2                           # defined once, called by source_usd
+    assert F.ROOT == P.DATA_ROOT
+
+
+def test_pen_textures_are_fetched_and_checked_by_one_condition(tmp_path, monkeypatch):
+    monkeypatch.setattr(F, "ROOT", tmp_path)
+    monkeypatch.setattr(F, "rows_in_scope", dict)
+    assert not F.pen_textures_apply()
+    assert not [m for m in F.verify_offline_assets(check_rooms=False, check_hdri=False) if "pen_plastic" in m]
+    (tmp_path / F.PEN_DIR).mkdir(parents=True)
+    assert F.pen_textures_apply()
+    assert len([m for m in F.verify_offline_assets(check_rooms=False, check_hdri=False) if "pen_plastic" in m]) == 4
+
+
+def test_setup_assets_runs_the_registry_fetch_after_the_catalogue():
+    text = (ROOT / "setup.sh").read_text()
+    body = text[text.index("fetch_assets() {"):]
+    assert body.index("realm.assets.fetch --catalog") < body.index("realm.assets.registry_fetch")
+    assert 'REALM_ASSET_DIR="$ASSET_ROOT/realm"' in body
+    page = (ROOT / "wiki/Installation.md").read_text()
+    assert "python -m realm.assets.registry_fetch" in page
+
+
+def test_a_release_tree_fetches_the_isaac_assets_its_plans_draw(tmp_path, monkeypatch):
+    room = "Isaac/Environments/Office/office.usd"
+    (tmp_path / "rows.json").write_text('{{"rows": [], "isaac": ["{}"]}}'.format(room))
+    monkeypatch.setattr(F, "DRAWABLE_ROWS", tmp_path / "rows.json")
+    assert F.isaac_in_scope() == (room,) and F.isaac_in_scope(rooms=False) == ()
+
+
+def test_a_release_tree_checks_only_the_isaac_files_its_plans_draw(tmp_path, monkeypatch):
+    import gzip
+    import json
+
+    room = "Isaac/Environments/Office/office.usd"
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/isaac_env_manifest.json.gz").write_bytes(gzip.compress(json.dumps(
+        {"Isaac/Props/KLT_Bin/small_KLT.usd": ["Isaac/Props/KLT_Bin/small_KLT.usd"], room: [room, "Isaac/x.mdl"]}).encode()))
+    (tmp_path / "rows.json").write_text(json.dumps(dict(rows=[], isaac=[room])))
+    monkeypatch.setattr(F, "ROOT", tmp_path)
+    monkeypatch.setattr(F, "DRAWABLE_ROWS", tmp_path / "rows.json")
+    monkeypatch.setattr(F, "rows_in_scope", dict)
+    isaac = [m for m in F.verify_offline_assets(check_rooms=True, check_hdri=False) if m.startswith("assets/third_party/isaac")]
+    assert sorted(isaac) == ["assets/third_party/isaac/Isaac/Environments/Office/office.usd",
+                             "assets/third_party/isaac/Isaac/x.mdl"]                # no KLT bin file
+
+
+def test_the_nucleus_closure_is_committed_and_rewritten_from_a_mirror(tmp_path):
+    import json
+
+    from realm.assets import nucleus as N
+
+    files = N.closure()
+    assert N.TARGET in files and all(rel.startswith(("Isaac/", "NVIDIA/")) for rel in files)
+    (tmp_path / "mirror").mkdir()
+    (tmp_path / "mirror/manifest.json").write_text(json.dumps(dict(target=N.TARGET, files={N.TARGET: "ab", "Isaac/y": "cd"})))
+    out = tmp_path / "closure.json"
+    assert N.write_closure(tmp_path / "mirror", out) == {"Isaac/y": "cd", N.TARGET: "ab"}
+    assert N.closure(out) == {"Isaac/y": "cd", N.TARGET: "ab"}

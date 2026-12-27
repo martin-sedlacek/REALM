@@ -1,28 +1,34 @@
-import streamlit as st
-import os
-import dashboard_utils
-import ast
-import pandas as pd
+"""Browse experiment reports, plots and videos."""
 
-from plots import (
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from tooling.realm_viewer import analytics, dashboard_utils
+from tooling.realm_viewer.columns import clean_perturbation, parse_list, timestep_column
+from tooling.realm_viewer.plots import (
+    model_series,
     plot_bayesian_violin,
+    plot_dirichlet_progression_violin,
     plot_grouped_bars_with_symbols,
-    render_metric_bar_chart,
     plot_stage_frequency,
     plot_stage_frequency_per_task,
     plot_task_progression_timesteps_per_task,
+    render_metric_bar_chart,
     render_model_legend,
-    plot_dirichlet_progression_violin,
+    success_counts,
 )
-from report import generate_comprehensive_report
-import analytics
 
 st.set_page_config(layout="wide", page_title="Experiment Dashboard")
 
+# Per-model marker and color, cycled in model-name order.
 MARKERS = ['o', 's', '^', 'v', '<', '>', 'D', 'P', 'X', '*']
 COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
 
-# --- Custom CSS for tree-style sidebar buttons ---
 st.markdown("""
 <style>
 section[data-testid="stSidebar"] .stButton > button {
@@ -54,44 +60,42 @@ section[data-testid="stSidebar"] .stButton {
 </style>
 """, unsafe_allow_html=True)
 
-# Define the logs directory
 LOGS_DIR = os.environ.get("REALM_LOGS", "logs")
 VIDEOS_PER_PAGE = 6
+VIDEO_COLUMNS = 3
+TREE_MAX_DEPTH = 5
+# Runs under logs/nvdata_box_frompolicy_* get one-click "Load" buttons.
+NVDATA_BOX_PREFIX = "nvdata_box_frompolicy_"
 
-# Initialize session state
-if "selected_runs" not in st.session_state:
-    st.session_state.selected_runs = []
-if "expanded_folders" not in st.session_state:
-    st.session_state.expanded_folders = set()
-if "video_page" not in st.session_state:
-    st.session_state.video_page = 0
-if "last_selected_runs" not in st.session_state:
-    st.session_state.last_selected_runs = []
-if "search_query" not in st.session_state:
-    st.session_state.search_query = ""
+for key, default in {
+    "selected_runs": [],
+    "selected_folders": set(),
+    "expanded_folders": set(),
+    "video_page": 0,
+    "last_selected_runs": [],
+    "search_query": "",
+}.items():
+    st.session_state.setdefault(key, default)
 
-# --- Caching Wrapper Functions ---
-@st.cache_data(ttl=60)
-def get_cached_subdirectories(path):
-    return dashboard_utils.get_subdirectories(path)
-
-@st.cache_data(ttl=60)
-def get_cached_is_experiment_folder(path):
-    return dashboard_utils.is_experiment_folder(path)
-
-@st.cache_data(ttl=10)
-def get_cached_reports(path):
-    return dashboard_utils.load_reports(path)
+get_cached_subdirectories = st.cache_data(ttl=60)(dashboard_utils.get_subdirectories)
+get_cached_is_experiment_folder = st.cache_data(ttl=60)(dashboard_utils.is_experiment_folder)
+get_cached_reports = st.cache_data(ttl=10)(dashboard_utils.load_reports)
+get_cached_videos = st.cache_data(ttl=10)(dashboard_utils.get_videos)
+get_cached_experiment_metadata = st.cache_data(ttl=60)(dashboard_utils.load_experiment_metadata)
 
 @st.cache_data(ttl=10)
-def get_cached_videos(path):
-    return dashboard_utils.get_videos(path)
+def get_nvdata_box_frompolicy_experiments(logs_dir):
+    experiments = []
+    for name in dashboard_utils.get_subdirectories(logs_dir):
+        if not name.startswith(NVDATA_BOX_PREFIX):
+            continue
+        root = os.path.join(logs_dir, name)
+        for current_root, dirs, _files in os.walk(root):
+            if dashboard_utils.is_experiment_folder(current_root):
+                experiments.append(current_root)
+                dirs.clear()
+    return sorted(experiments, reverse=True)
 
-@st.cache_data(ttl=60)
-def get_cached_experiment_metadata(path):
-    return dashboard_utils.load_experiment_metadata(path)
-
-# --- Tree callbacks ---
 def _toggle_folder(path):
     if path in st.session_state.expanded_folders:
         st.session_state.expanded_folders.discard(path)
@@ -99,68 +103,54 @@ def _toggle_folder(path):
         st.session_state.expanded_folders.add(path)
 
 def _update_selection_recursive(path, val):
-
+    """Select or clear ``path`` and every run below it."""
     if get_cached_is_experiment_folder(path):
+        selected = set(st.session_state.selected_runs)
+        if val:
+            selected.add(path)
+        else:
+            selected.discard(path)
+        st.session_state.selected_runs = sorted(selected)
         st.session_state[f"chk_{path}"] = val
 
+    if val:
+        st.session_state.selected_folders.add(path)
+    else:
+        st.session_state.selected_folders.discard(path)
     st.session_state[f"fold_{path}"] = val
 
-    subdirs = get_cached_subdirectories(path)
-    for d in subdirs:
+    for d in get_cached_subdirectories(path):
         _update_selection_recursive(os.path.join(path, d), val)
 
 def _on_folder_checkbox_change(path):
-
-    val = st.session_state.get(f"fold_{path}", False)
-    _update_selection_recursive(path, val)
+    _update_selection_recursive(path, st.session_state.get(f"fold_{path}", False))
 
 def _on_experiment_checkbox_change(path):
+    _update_selection_recursive(path, st.session_state.get(f"chk_{path}", False))
 
-    val = st.session_state.get(f"chk_{path}", False)
-    _update_selection_recursive(path, val)
+def _matches(name, search_query):
+    return bool(search_query) and search_query.lower() in name.lower()
 
 def has_experiments_recursively(base_path, search_query="", match_found_in_path=False):
-
-    if search_query and not match_found_in_path:
-        match_found_in_path = search_query.lower() in os.path.basename(base_path).lower()
-
+    """Whether a run lies at or below ``base_path`` (with a search, one whose path matches it)."""
+    match_found_in_path = match_found_in_path or _matches(os.path.basename(base_path), search_query)
     if get_cached_is_experiment_folder(base_path):
-        if search_query:
-            return match_found_in_path
-        return True
+        return match_found_in_path or not search_query
+    return any(has_experiments_recursively(os.path.join(base_path, d), search_query, match_found_in_path)
+               for d in get_cached_subdirectories(base_path))
 
-    subdirs = get_cached_subdirectories(base_path)
-    for d in subdirs:
-        full_path = os.path.join(base_path, d)
-        if has_experiments_recursively(full_path, search_query, match_found_in_path):
-            return True
-    return False
-
-# --- Tree rendering ---
 def render_tree(base_path, depth=0, search_query="", match_found_in_path=False):
-
-    if depth > 5:
+    if depth > TREE_MAX_DEPTH:
         return
-
-    subdirs = get_cached_subdirectories(base_path)
-    if not subdirs:
-        return
-
-    for d in subdirs:
+    for d in get_cached_subdirectories(base_path):
         full_path = os.path.join(base_path, d)
-
-        current_match = match_found_in_path or (search_query.lower() in d.lower() if search_query else False)
-
+        current_match = match_found_in_path or _matches(d, search_query)
         if not has_experiments_recursively(full_path, search_query, current_match):
             continue
 
         is_exp = get_cached_is_experiment_folder(full_path)
-        sub_subdirs = get_cached_subdirectories(full_path)
-
-        has_children = len(sub_subdirs) > 0 and not is_exp
-
+        has_children = len(get_cached_subdirectories(full_path)) > 0 and not is_exp
         is_expanded = (full_path in st.session_state.expanded_folders) or (search_query != "")
-
         indent = "\u2003" * (depth * 2)
 
         if has_children:
@@ -169,16 +159,14 @@ def render_tree(base_path, depth=0, search_query="", match_found_in_path=False):
 
             cols = st.sidebar.columns([0.15, 0.85])
             with cols[0]:
+                st.session_state[f"fold_{full_path}"] = full_path in st.session_state.selected_folders
                 st.checkbox("Select All", key=f"fold_{full_path}", on_change=_on_folder_checkbox_change, args=(full_path,), label_visibility="collapsed")
             with cols[1]:
-                st.button(
-                    label,
-                    key=f"tree_{full_path}",
-                    on_click=_toggle_folder,
-                    args=(full_path,),
-                )
+                st.button(label, key=f"tree_{full_path}", on_click=_toggle_folder, args=(full_path,))
         elif is_exp:
             label = f"{indent}🔬 {d}"
+            # Widget state is discarded when search or collapsed folders hide a run.
+            st.session_state[f"chk_{full_path}"] = full_path in st.session_state.selected_runs
             st.sidebar.checkbox(label, key=f"chk_{full_path}", on_change=_on_experiment_checkbox_change, args=(full_path,))
         else:
             st.sidebar.markdown(
@@ -190,45 +178,31 @@ def render_tree(base_path, depth=0, search_query="", match_found_in_path=False):
         if has_children and is_expanded:
             render_tree(full_path, depth + 1, search_query, current_match)
 
-# --- Video page callbacks ---
 def _video_prev_page():
     st.session_state.video_page = max(0, st.session_state.video_page - 1)
 
 def _video_next_page():
     st.session_state.video_page += 1
 
-# --- Video section (fragment for partial reruns) ---
 @st.fragment
 def render_video_section(video_paths, selected_tasks, selected_perts, run_paths=None):
-    """Render paginated video gallery. Runs as a fragment so page navigation
-    does not trigger a full dashboard rerun."""
+    """Paginated video gallery; a fragment, so paging does not rerun the whole dashboard."""
     filtered_videos = dashboard_utils.filter_videos(video_paths, selected_tasks, selected_perts)
 
     if not filtered_videos:
         if video_paths:
             st.info("No videos match the selected filters.")
         else:
-            # Check if there are parquets in the selected runs
-            has_parquets = False
-            if run_paths:
-                for rp in run_paths:
-                    v_dir = os.path.join(rp, "videos")
-                    if os.path.exists(v_dir) and any(f.endswith(".parquet") for f in os.listdir(v_dir)):
-                        has_parquets = True
-                        break
-
-            if has_parquets:
+            if any(dashboard_utils.parquet_videos(run) for run in run_paths or ()):
                 st.info("No MP4 videos found, but parquet videos are available. Use the **Unpack Parquet Videos** button above to view them.")
             else:
                 st.info("No videos found.")
         return
 
     total_videos = len(filtered_videos)
-    total_pages = max(1, (total_videos + VIDEOS_PER_PAGE - 1) // VIDEOS_PER_PAGE)
-
+    total_pages = max(1, -(-total_videos // VIDEOS_PER_PAGE))
     if st.session_state.video_page >= total_pages:
         st.session_state.video_page = total_pages - 1
-
     start_idx = st.session_state.video_page * VIDEOS_PER_PAGE
     end_idx = min(start_idx + VIDEOS_PER_PAGE, total_videos)
 
@@ -247,66 +221,68 @@ def render_video_section(video_paths, selected_tasks, selected_perts, run_paths=
         st.button("Next →", on_click=_video_next_page,
                   disabled=(st.session_state.video_page >= total_pages - 1))
 
-    page_videos = filtered_videos[start_idx:end_idx]
-    cols = st.columns(3)
-    for i, video_path in enumerate(page_videos):
-        with cols[i % 3]:
+    cols = st.columns(VIDEO_COLUMNS)
+    for i, video_path in enumerate(filtered_videos[start_idx:end_idx]):
+        with cols[i % VIDEO_COLUMNS]:
             st.video(video_path, format="video/mp4")
             st.caption(os.path.relpath(video_path, LOGS_DIR))
 
-# ===== SIDEBAR =====
 st.sidebar.header("Filter Data & Videos")
 
-with st.sidebar.expander("Filter by Task", expanded=False):
-    selected_tasks = []
-    all_tasks = st.checkbox("All Tasks", value=False)
-    if all_tasks:
-        selected_tasks = dashboard_utils.SUPPORTED_TASKS
-    else:
-        for task in dashboard_utils.SUPPORTED_TASKS:
-            if st.checkbox(task, key=f"chk_task_{task}"):
-                selected_tasks.append(task)
+def _checkbox_filter(title, all_label, names, key_prefix):
+    with st.sidebar.expander(title, expanded=False):
+        if st.checkbox(all_label, value=False):
+            return names
+        return [name for name in names if st.checkbox(name, key=f"{key_prefix}{name}")]
 
-with st.sidebar.expander("Filter by Perturbation", expanded=False):
-    selected_perts = []
-    all_perts = st.checkbox("All Perturbations", value=False)
-    if all_perts:
-        selected_perts = dashboard_utils.SUPPORTED_PERTURBATIONS
-    else:
-        for pert in dashboard_utils.SUPPORTED_PERTURBATIONS:
-            if st.checkbox(pert, key=f"chk_pert_{pert}"):
-                selected_perts.append(pert)
+def render_success_violins(stats, group_col, model_to_marker, model_to_color):
+    """Success-rate posterior violins of ``success_counts`` rows, colored and marked per model."""
+    labels, colors, symbols, model_names = model_series(stats, group_col, model_to_color, model_to_marker)
+    fig = plot_bayesian_violin(labels, stats['sum'].tolist(), (stats['count'] - stats['sum']).tolist(), colors,
+                               symbols=symbols, model_names=model_names, model_colors=model_to_color, fontsize=12)
+    st.plotly_chart(fig, use_container_width=True)
+
+selected_tasks = _checkbox_filter("Filter by Task", "All Tasks", dashboard_utils.SUPPORTED_TASKS, "chk_task_")
+selected_perts = _checkbox_filter("Filter by Perturbation", "All Perturbations",
+                                  dashboard_utils.SUPPORTED_PERTURBATIONS, "chk_pert_")
 
 st.sidebar.markdown("---")
 
 st.sidebar.title("Experiment Browser")
 search_query = st.sidebar.text_input("Search Experiments", key="search_query", placeholder="e.g. baseline")
 
+nvdata_box_runs = get_nvdata_box_frompolicy_experiments(LOGS_DIR)
+if nvdata_box_runs:
+    with st.sidebar.expander("NV-data box from-policy", expanded=True):
+        for path in nvdata_box_runs:
+            relative_path = os.path.relpath(path, LOGS_DIR)
+            if st.button(f"Load {relative_path}", key=f"load_{path}", use_container_width=True):
+                _update_selection_recursive(path, True)
+                st.rerun()
+
 if os.path.exists(LOGS_DIR):
+    st.session_state[f"fold_{LOGS_DIR}"] = LOGS_DIR in st.session_state.selected_folders
     st.sidebar.checkbox("Select All Experiments", key=f"fold_{LOGS_DIR}", on_change=_on_folder_checkbox_change, args=(LOGS_DIR,))
 
 render_tree(LOGS_DIR, search_query=search_query)
 
-# Collect selected runs from checkboxes
-selected_runs = [key[4:] for key, value in st.session_state.items() if key.startswith("chk_") and value and os.path.isdir(key[4:]) and get_cached_is_experiment_folder(key[4:])]
+# Keep selections independently of which checkboxes are currently visible.
+selected_runs = [path for path in st.session_state.selected_runs
+                 if os.path.isdir(path) and get_cached_is_experiment_folder(path)]
 
-# ===== MAIN CONTENT =====
 if selected_runs:
-    # Reset video page when experiment selection changes
     if sorted(selected_runs) != st.session_state.get('last_selected_runs', []):
         st.session_state.video_page = 0
         st.session_state.last_selected_runs = sorted(selected_runs)
 
-    # --- Data Loading and Aggregation ---
+    # Runs live at <logs>/<experiment>/<model>/<run>.
     all_reports = []
     all_videos = []
     for run_path in selected_runs:
         report = get_cached_reports(run_path)
         if report is not None:
-            rel_path = os.path.relpath(run_path, LOGS_DIR)
-            path_parts = rel_path.split(os.sep)
-            model_name = path_parts[1] if len(path_parts) > 1 else "Unknown"
-            report['model'] = model_name
+            path_parts = os.path.relpath(run_path, LOGS_DIR).split(os.sep)
+            report['model'] = path_parts[1] if len(path_parts) > 1 else "Unknown"
             all_reports.append(report)
         all_videos.extend(get_cached_videos(run_path))
 
@@ -317,16 +293,12 @@ if selected_runs:
         df_full = pd.DataFrame()
         df = pd.DataFrame()
 
-    # --- Header ---
     if len(selected_runs) == 1:
-        rel_path = os.path.relpath(selected_runs[0], LOGS_DIR)
-        path_parts = rel_path.split(os.sep)
-        experiment_name = path_parts[0] if len(path_parts) > 0 else "N/A"
+        path_parts = os.path.relpath(selected_runs[0], LOGS_DIR).split(os.sep)
+        experiment_name = path_parts[0]
         model_name = path_parts[1] if len(path_parts) > 1 else "N/A"
     else:
-        common_path = os.path.commonpath(selected_runs)
-        rel_common_path = os.path.relpath(common_path, LOGS_DIR)
-        path_parts = rel_common_path.split(os.sep)
+        path_parts = os.path.relpath(os.path.commonpath(selected_runs), LOGS_DIR).split(os.sep)
         experiment_name = path_parts[0] if len(path_parts) > 0 and path_parts[0] != '.' else "Multiple Experiments"
         model_name = path_parts[1] if len(path_parts) > 1 else "Multiple Models"
 
@@ -337,20 +309,9 @@ if selected_runs:
     model_to_color = {model: COLORS[i % len(COLORS)] for i, model in enumerate(unique_models)}
 
     st.title("Experiment Dashboard")
-    col_title, col_download, col_csv = st.columns([2, 1, 1])
+    col_title, col_csv = st.columns([3, 1])
     with col_title:
         st.markdown(f"<h3><b>Experiment:</b> {experiment_name}</h3><h3><b>Model:</b> {model_name}</h3>", unsafe_allow_html=True)
-    with col_download:
-        if st.button("📄 Generate PDF Report", width="stretch"):
-            with st.spinner("Generating comprehensive PDF report..."):
-                pdf_buffer = generate_comprehensive_report(df_full, model_to_marker, model_to_color)
-                st.download_button(
-                    label="⬇️ Download PDF",
-                    data=pdf_buffer,
-                    file_name=f"REALM_Report_{experiment_name.replace(' ', '_')}.pdf",
-                    mime="application/pdf",
-                    width="stretch"
-                )
     with col_csv:
         csv_data = df.to_csv(index=False).encode('utf-8')
         st.download_button(
@@ -369,38 +330,28 @@ if selected_runs:
 
     st.divider()
 
-    # --- Experiment Status ---
     st.header("Experiment Status")
     try:
-        first_run_path = selected_runs[0]
-        exp_path_for_meta = os.path.dirname(os.path.dirname(first_run_path))
-
+        # metadata.json sits in the experiment folder, two levels above a run.
+        exp_path_for_meta = os.path.dirname(os.path.dirname(selected_runs[0]))
         metadata, err = get_cached_experiment_metadata(exp_path_for_meta)
-
         if metadata:
             tasks_indices = metadata.get("task_ids", [])
             perts_indices = metadata.get("perturbation_ids", [])
             required_repeats = metadata.get("repeats", 0) * len(selected_runs)
-
             st.markdown(f"**Target Configuration (from {os.path.basename(exp_path_for_meta)}/metadata.json):**\n"
                         f"* Tasks: {tasks_indices}\n"
                         f"* Perturbations: {perts_indices}\n"
                         f"* Repeats per run: {metadata.get('repeats', 0)}")
 
             status, msg = dashboard_utils.check_experiment_status(df, tasks_indices, perts_indices, required_repeats)
-
             if status:
                 st.success("✅ All required tasks and perturbations evaluated with sufficient samples across all selected runs.")
             else:
                 st.error("❌ Missing evaluations.")
                 with st.expander("Missing Combinations", expanded=False):
-                    missing_lines = msg.split("Missing evaluations:\n")
-                    if len(missing_lines) > 1:
-                        missing_items = missing_lines[1].split("\n")
-                        formatted_missing = "\n".join([f"- {item}" for item in missing_items if item.strip()])
-                        st.write(formatted_missing)
-                    else:
-                        st.write(msg)
+                    _, found, missing = msg.partition("Missing evaluations:\n")
+                    st.write("\n".join(f"- {item}" for item in missing.split("\n") if item.strip()) if found else msg)
         else:
             st.warning(f"Could not load metadata to check experiment status. {err}")
 
@@ -409,11 +360,9 @@ if selected_runs:
 
     st.divider()
 
-    # --- Model Legend (Global) ---
     if df is not None and not df.empty:
         render_model_legend(model_to_marker, model_to_color)
 
-    # --- Plots ---
     st.header("Success Metrics")
     try:
         if df is not None and not df.empty:
@@ -422,46 +371,17 @@ if selected_runs:
             with c1:
                 st.subheader("Success Rate per Task")
                 if 'binary_SR' in df.columns:
-                    task_stats = df.groupby(['task', 'model'])['binary_SR'].agg(['sum', 'count']).reset_index()
-                    task_stats = task_stats.sort_values(['task', 'model'])
-
-                    labels = [f"{row['task']} - {row['model']}" for _, row in task_stats.iterrows()]
-                    successes = task_stats['sum'].tolist()
-                    failures = (task_stats['count'] - task_stats['sum']).tolist()
-                    colors = [model_to_color[row['model']] for _, row in task_stats.iterrows()]
-                    symbols = [model_to_marker[row['model']] for _, row in task_stats.iterrows()]
-                    model_names = task_stats['model'].tolist()
-
-                    all_tasks_stats = df.groupby('model')['binary_SR'].agg(['sum', 'count']).reset_index()
-                    all_tasks_stats = all_tasks_stats.sort_values('model')
-                    for _, row in all_tasks_stats.iterrows():
-                        labels.append(f"All Tasks (Mean) - {row['model']}")
-                        successes.append(row['sum'])
-                        failures.append(row['count'] - row['sum'])
-                        colors.append(model_to_color[row['model']])
-                        symbols.append(model_to_marker[row['model']])
-                        model_names.append(row['model'])
-
-                    fig = plot_bayesian_violin(labels, successes, failures, colors, symbols=symbols, model_names=model_names, model_colors=model_to_color, fontsize=12)
-                    st.plotly_chart(fig, use_container_width=True)
+                    # Per (task, model), then one "All Tasks (Mean)" violin per model.
+                    stats = pd.concat([success_counts(df), success_counts(df.assign(task="All Tasks (Mean)"))],
+                                      ignore_index=True)
+                    render_success_violins(stats, 'task', model_to_marker, model_to_color)
 
             with c2:
                 st.subheader("Success Rate per Perturbation")
-                df['clean_pert'] = df['perturbation'].apply(lambda x: x.replace("['", "").replace("']", "") if isinstance(x, str) else str(x))
-
+                df['clean_pert'] = df['perturbation'].apply(clean_perturbation)
                 if 'binary_SR' in df.columns:
-                    pert_stats = df.groupby(['clean_pert', 'model'])['binary_SR'].agg(['sum', 'count']).reset_index()
-                    pert_stats = pert_stats.sort_values(['clean_pert', 'model'])
-
-                    labels = [f"{row['clean_pert']} - {row['model']}" for _, row in pert_stats.iterrows()]
-                    successes = pert_stats['sum'].tolist()
-                    failures = (pert_stats['count'] - pert_stats['sum']).tolist()
-                    colors = [model_to_color[row['model']] for _, row in pert_stats.iterrows()]
-                    symbols = [model_to_marker[row['model']] for _, row in pert_stats.iterrows()]
-                    model_names = pert_stats['model'].tolist()
-
-                    fig = plot_bayesian_violin(labels, successes, failures, colors, symbols=symbols, model_names=model_names, model_colors=model_to_color, fontsize=12)
-                    st.plotly_chart(fig, use_container_width=True)
+                    render_success_violins(success_counts(df, 'clean_pert'), 'clean_pert', model_to_marker,
+                                           model_to_color)
                 else:
                     st.info("No binary_SR column found for plots.")
 
@@ -512,7 +432,6 @@ if selected_runs:
 
             st.divider()
 
-            # --- Auxiliary Metrics ---
             st.header("Auxiliary metrics")
 
             with st.expander("Metric Interpretations (How to read these numbers?)"):
@@ -530,28 +449,18 @@ if selected_runs:
             with c7:
                 st.subheader("Time to Completion per Task (Successful Only)")
                 if 'task_progression' in df.columns:
-                    col_name = None
-                    for col in ['task_progression_timesteps', 'task_progression_timestamps', 'task_progression_timstamps']:
-                        if col in df.columns:
-                            col_name = col
-                            break
+                    col_name = timestep_column(df)
                     if col_name:
                         success_df = df[df['task_progression'] == 1].copy()
                         if not success_df.empty:
                             try:
-                                success_df['parsed_ts'] = success_df[col_name].apply(lambda x: ast.literal_eval(x) if isinstance(x, str) else x)
-                                success_df['completion_time'] = success_df['parsed_ts'].apply(lambda x: x[-1] if isinstance(x, list) and len(x) > 0 else 0)
-
+                                # The last stage-completion step of each successful rollout.
+                                success_df['completion_time'] = success_df[col_name].apply(parse_list).apply(
+                                    lambda x: x[-1] if isinstance(x, list) and len(x) > 0 else 0)
                                 task_time = success_df.groupby(['task', 'model'])['completion_time'].mean().reset_index()
                                 task_time = task_time.sort_values(['task', 'model'])
-
-                                labels = [f"{row['task']} - {row['model']}" for _, row in task_time.iterrows()]
-                                values = task_time['completion_time'].tolist()
-                                colors = [model_to_color[row['model']] for _, row in task_time.iterrows()]
-                                symbols = [model_to_marker[row['model']] for _, row in task_time.iterrows()]
-                                model_names = task_time['model'].tolist()
-
-                                fig = plot_grouped_bars_with_symbols(labels, values, colors, symbols, model_names, model_colors=model_to_color, ylabel="Average Completion Time")
+                                labels, colors, symbols, model_names = model_series(task_time, 'task', model_to_color, model_to_marker)
+                                fig = plot_grouped_bars_with_symbols(labels, task_time['completion_time'].tolist(), colors, symbols, model_names, model_colors=model_to_color, ylabel="Average Completion Time")
                                 st.plotly_chart(fig, use_container_width=True)
                             except Exception as e:
                                 st.error(f"Error parsing timestamps: {e}")
@@ -571,37 +480,23 @@ if selected_runs:
 
             st.divider()
 
-            # --- Physical and Kinematic Metrics ---
-            c9, c10 = st.columns(2)
-            with c9:
-                render_metric_bar_chart(df, 'joint_vel_var', "Joint Velocity Variance", "Mean Variance (rad²/s²·samples)", model_to_marker, model_to_color, color='lightblue')
-            with c10:
-                render_metric_bar_chart(df, 'joint_acc_var', "Joint Acceleration Variance", "Mean Variance (rad²/s⁴·samples)", model_to_marker, model_to_color, color='lightblue')
-
-            st.divider()
-
-            c11, c12 = st.columns(2)
-            with c11:
-                render_metric_bar_chart(df, 'joint_jerk', "Joint Jerk", "Mean Jerk (rad/s³)", model_to_marker, model_to_color, color='lightblue')
-            with c12:
-                render_metric_bar_chart(df, 'cart_jerk', "Cartesian Jerk", "Mean Jerk (m/s³)", model_to_marker, model_to_color, color='lightblue')
-
-            st.divider()
-
-            c13, c14 = st.columns(2)
-            with c13:
-                render_metric_bar_chart(df, 'joint_path_length', "Joint Path Length", "Mean Path Length (rad)", model_to_marker, model_to_color, color='lightgreen')
-            with c14:
-                render_metric_bar_chart(df, 'cart_path_length', "Cartesian Path Length", "Mean Path Length (m)", model_to_marker, model_to_color, color='lightgreen')
-
-            st.divider()
-
-            # --- Interaction and Collision Metrics ---
-            c15, c16 = st.columns(2)
-            with c15:
-                render_metric_bar_chart(df, 'collisions_env', "Environment Collisions", "Count", model_to_marker, model_to_color, color='salmon')
-            with c16:
-                render_metric_bar_chart(df, 'object_drops', "Object Drops", "Count", model_to_marker, model_to_color, color='salmon')
+            metric_pairs = [
+                [("joint_vel_var", "Joint Velocity Variance", "Mean Variance (rad²/s²·samples)", "lightblue"),
+                 ("joint_acc_var", "Joint Acceleration Variance", "Mean Variance (rad²/s⁴·samples)", "lightblue")],
+                [("joint_jerk", "Joint Jerk", "Mean Jerk (rad/s³)", "lightblue"),
+                 ("cart_jerk", "Cartesian Jerk", "Mean Jerk (m/s³)", "lightblue")],
+                [("joint_path_length", "Joint Path Length", "Mean Path Length (rad)", "lightgreen"),
+                 ("cart_path_length", "Cartesian Path Length", "Mean Path Length (m)", "lightgreen")],
+                [("collisions_env", "Environment Collisions", "Count", "salmon"),
+                 ("object_drops", "Object Drops", "Count", "salmon")],
+            ]
+            for row, pair in enumerate(metric_pairs):
+                if row:
+                    st.divider()
+                for column, (metric, title, ylabel, color) in zip(st.columns(2), pair):
+                    with column:
+                        render_metric_bar_chart(df, metric, title, ylabel, model_to_marker,
+                                                model_to_color, color=color)
 
         else:
             if df is not None:
@@ -611,201 +506,10 @@ if selected_runs:
     except Exception as e:
         st.error(f"Error in Plots: {e}")
 
-    # --- Causal Insights ---
     st.header("Causal Insights")
 
     with st.expander("How this analysis works — methodology & thresholds", expanded=False):
-        st.markdown("""
-### Overview
-
-The Causal Insights engine automatically scans every **(task × perturbation) cell** in the
-full unfiltered dataset (i.e. it ignores any sidebar filters, so that baselines are always
-computed over the complete experiment). It runs four independent analytics passes and presents
-all findings sorted by a **unified merit score**.
-
-A cell must contain **at least 10 trials** to appear in any analysis.
-
----
-
-### Unified Merit Score
-
-Every finding — regardless of which pass produced it — is scored by:
-
-```
-merit = ES × SF × SW × CW     (all components ∈ [0, 1])
-```
-
-| Component | Meaning | Formula |
-|---|---|---|
-| **ES** — Effect Size | How large is the detected deviation? | Pass-specific (see below) |
-| **SF** — Significance Factor | How statistically confident are we? | `min(1, −log₁₀(p) / 4)` |
-| **SW** — Sample Weight | How many trials back this finding? | `0.6 + 0.4 × min(1, (n−10) / 15)` |
-| **CW** — Category Weight | Epistemic value of the finding type | stage=1.0, SR=0.9, metric=0.7, ranking≤0.10 |
-
-**SF calibration** — `min(1, −log₁₀(p) / 4)` maps:
-
-| p-value | SF |
-|---|---|
-| ≤ 0.0001 | 1.00 (saturates) |
-| 0.001 | 0.75 |
-| 0.01 | 0.50 |
-| 0.05 | 0.33 |
-| 0.15 | 0.21 |
-
-**SW calibration** — penalises cells near the 10-trial minimum:
-
-| n (trials) | SW |
-|---|---|
-| 10 (minimum) | 0.60 |
-| 17 | 0.79 |
-| ≥ 25 | 1.00 |
-
-Because all four components are in [0, 1], the final merit score is always in [0, 1], making
-findings from different passes **directly comparable**. This replaces the previous system where
-stage-deviation scores ranged 0–6, success-rate scores ranged 0–0.7, and metric-anomaly scores
-were raw sigma values — three incompatible scales that produced mis-orderings.
-
----
-
-### Pass 1 — Failure Stage Deviation
-
-**Underlying distribution: Categorical / Multinomial.** The failure stage is a discrete
-label drawn from a task-specific set of categories (e.g. GRASP, REACH, LIFT_LARGE for
-pick tasks; ROTATED for rotation tasks). The number of possible categories differs by task
-and is determined by the task's stage graph — it is *not* a continuous signal and not
-normally distributed. The appropriate test for comparing two categorical distributions is
-the **chi-squared test**, which makes no distributional assumption beyond the multinomial
-sampling model.
-
-**Question:** Does a specific (task, perturbation) combination shift the failure-stage
-distribution in a statistically unusual way compared to how that task normally fails?
-
-**Method:**
-1. For every task, compute the **task-wide baseline** stage distribution — proportions of
-   trials ending in each stage pooled across all perturbations of that task.
-2. For every (task, perturbation) cell, compute the **cell stage distribution**.
-3. Run a **Pearson chi-squared test** (`scipy.stats.chi2_contingency`) with a 2×k contingency
-   table: row 0 = cell stage counts, row 1 = (task total − cell) stage counts.
-   This tests whether the cell's categorical distribution is consistent with the task baseline.
-4. Find the single stage with the **largest absolute deviation** (cell % − task baseline %).
-   Pre-filter: only proceed if this deviation is **≥ 10 percentage points**.
-5. Collect all raw p-values and compute **BH-adjusted p-values**:
-   `p_adj[i] = min(1, p_raw[i] × m / rank_ascending[i])`
-   where m = total candidates and rank is 1-based ascending by p-value.
-   Only findings with `p_adj < 0.15` (FDR ≤ 15%) are shown.
-
-**Merit components:**
-- **ES** = `|Δpp|` — deviation in proportion for the most-shifted stage (a mean deviation,
-  valid for categorical data regardless of the full distribution shape)
-- **SF** = `min(1, −log₁₀(p_bh_adj) / 4)` — uses the BH-adjusted p-value
-- **SW** = sample weight from `n_cell`
-- **CW** = 1.0 (most causal finding type — shows *which mechanism* changes)
-
----
-
-### Pass 2 — Success Rate Anomalies
-
-**Underlying distribution: Binomial.** `binary_SR` is 0 or 1 per trial, so the number of
-successes in n trials follows a Binomial(n, θ) distribution. We use **Bayesian inference
-with a uniform Beta(1,1) prior** — the same conjugate update used by the violin plots —
-giving posterior Beta(S+1, F+1) for S successes and F=n−S failures.
-
-**Question:** Is a cell's success rate a genuine outlier relative to *both* the task average
-and the perturbation average simultaneously?
-
-**Admission criteria (all three must hold):**
-- |cell posterior mean SR − task posterior mean SR| ≥ **15 percentage points**
-- |cell posterior mean SR − perturbation posterior mean SR| ≥ **15 percentage points**
-- Both deltas in the **same direction** (both above average, or both below)
-
-All baseline means are themselves Bayesian posterior means `(S+1)/(N+2)` rather than raw
-proportions — this shrinks extreme estimates from small groups toward 0.5.
-
-**Method:**
-1. Compute Bayesian posterior means for the task and perturbation baselines.
-2. Apply the three admission criteria above.
-3. Measure significance via **Bayesian posterior overlap (Monte Carlo)**:
-   - Draw 8000 samples from `Beta(S_cell+1, F_cell+1)` and `Beta(S_rest+1, F_rest+1)`
-     (where "rest" = all other perturbations of the same task).
-   - Compute P(θ_cell > θ_rest).
-   - Convert to a two-tailed p-equivalent: `p_equiv = 2 × (1 − max(P, 1−P))`.
-   - This makes no normality assumption and is exact for any sample size.
-4. Compute a **Wilson score 95% CI** for the cell SR (shown in headline).
-
-**Merit components:**
-- **ES** = `min(1, |Cohen's h| / π)` — arc-sine effect size on Bayesian posterior means:
-  `h = 2·arcsin(√SR_cell_bayes) − 2·arcsin(√SR_task_bayes)`
-  The arc-sine transform is the variance-stabilising transform for proportions.
-- **SF** = `min(1, −log₁₀(p_bayes_equiv) / 4)`
-- **SW** = sample weight from `n`
-- **CW** = 0.9
-
----
-
-### Pass 3 — Metric Anomalies in Failures
-
-**Question:** Among trials that *failed*, does a cell show unusually high values on any
-safety or motion-quality metric?
-
-**Metrics examined:**
-| Metric | Description |
-|---|---|
-| `collisions_env` | Environment collisions per trial |
-| `object_drops` | Object drops per trial |
-| `joint_vel_var` | Joint velocity variance (rad²/s²·samples) |
-| `cart_jerk` | Cartesian jerk (m/s³) |
-
-These are continuous auxiliary measurements for which a **normal approximation is
-reasonable**. Unlike binary SR (Binomial) or failure stage (Categorical/Multinomial),
-these signals are real-valued and approximately symmetric around their means in practice.
-
-**Method:**
-1. Restrict to **failed trials only** (`binary_SR == 0`).
-2. Compute the **global failure mean and std** for each metric, pooled over all cells.
-3. For each (task, perturbation) cell (with ≥10 failed trials), compute the cell mean.
-4. Pre-filter: only proceed if the cell mean is **> 1.5σ above the global failure mean**.
-5. Convert sigma to a one-tailed p-value via `scipy.stats.norm.sf(sigma)`.
-
-**Merit components:**
-- **ES** = `min(1, sigma / 4)` — normalised deviation in mean, capped at 4σ=1.0
-- **SF** = `min(1, −log₁₀(norm.sf(sigma)) / 4)` — σ=1.5→SF≈0.29; σ=3.0→SF≈0.72
-- **SW** = sample weight from `n_failed` in cell
-- **CW** = 0.7 (informative but less directly causal than stage or SR findings)
-
----
-
-### Pass 4 — Ranking Summaries
-
-Context findings always shown last via fixed low merit scores (0.04–0.10):
-
-| Finding | Merit | How computed |
-|---|---|---|
-| Best / Worst (task × pert) combo | 0.10 / 0.09 | Cell with highest / lowest mean SR (min 5 trials) |
-| Most consistent perturbation | 0.08 | Lowest std of per-task SR across tasks |
-| Most variable perturbation | 0.07 | Highest std of per-task SR across tasks |
-| Task most sensitive to perturbation | 0.06 | Largest (max SR − min SR) range across its perturbations |
-| Hardest / Easiest task | 0.05 / 0.04 | Lowest / highest mean SR across all perturbations |
-
-These are always below any real statistical finding (which have merit ≥ 0.12 in practice).
-
----
-
-### Sorting & Deduplication
-
-All findings are merged and **sorted descending by merit score**. A cell can appear in multiple
-passes — a co-occurrence is itself informative (e.g. the same condition causing both a stage
-spike and elevated collisions).
-
----
-
-### What is *not* shown
-
-- Cells with **< 10 trials** (unreliable proportions)
-- Stage deviations **< 10pp** (not practically meaningful even if significant)
-- SR anomalies that are outliers vs. only *one* baseline (task or perturbation), not both
-- Metric anomalies **< 1.5σ**
-- Stage findings with BH-adjusted p ≥ 0.15 (FDR > 15%)
-""")
+        st.markdown(Path(__file__).with_name("analytics.md").read_text())
 
     try:
         if df_full is not None and not df_full.empty:
@@ -820,7 +524,6 @@ spike and elevated collisions).
     except Exception as e:
         st.error(f"Error computing causal insights: {e}")
 
-    # --- Aggregated Reports ---
     st.header("Aggregated Reports")
     try:
         if df is not None:
@@ -831,35 +534,18 @@ spike and elevated collisions).
     except Exception as e:
         st.error(f"Error in Aggregated Reports: {e}")
 
-    # --- Videos (paginated fragment) ---
     vid_col1, vid_col2 = st.columns([1, 1])
     with vid_col1:
         st.header("Videos")
 
-    # Check for parquets to show the button
-    has_parquets = False
-    for rp in selected_runs:
-        v_dir = os.path.join(rp, "videos")
-        if os.path.exists(v_dir) and any(f.endswith(".parquet") for f in os.listdir(v_dir)):
-            has_parquets = True
-            break
-
-    if has_parquets:
+    parquets = [path for run in selected_runs for path in dashboard_utils.parquet_videos(run)]
+    if parquets:
         with vid_col2:
-            st.write("") # Spacer
+            st.write("")
             if st.button("📦 Unpack All Parquet Videos", width="stretch"):
-                unpacked_any = False
-                for rp in selected_runs:
-                    v_dir = os.path.join(rp, "videos")
-                    if os.path.exists(v_dir):
-                        p_files = [f for f in os.listdir(v_dir) if f.endswith(".parquet")]
-                        for pf in p_files:
-                            p_path = os.path.join(v_dir, pf)
-                            success, msg = dashboard_utils.unpack_parquet_videos(p_path, v_dir)
-                            if success:
-                                unpacked_any = True
-
-                if unpacked_any:
+                # Unpack every file (a list, not any(), so no short-circuit); MP4s land next to their parquet.
+                unpacked = [dashboard_utils.unpack_parquet_videos(path, os.path.dirname(path))[0] for path in parquets]
+                if any(unpacked):
                     st.success("Successfully unpacked parquet videos!")
                     st.cache_data.clear()
                     st.rerun()

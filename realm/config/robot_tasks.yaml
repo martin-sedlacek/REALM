@@ -1,0 +1,13 @@
+# The DROID-suite task types (realm.config.shared.TASK_TYPES) each robot executes: robot data read by
+# realm.environments.availability. A task type a robot does not list is parked for it: every entry point refuses it
+# with NotImplementedError before a simulator starts. Planning a parked type on the host stays possible (audits,
+# goldens).
+#
+# Keys: a robot by its definition's `name` (realm/robots/definitions/*.yaml; every `--robot` settings file of that
+# definition shares it). A robot not listed under `robots` executes `default`.
+#
+# The drawers (open_drawer, close_drawer) run on DROID
+# and stay parked for every other robot.
+default: [put, pick, rotate, push, stack]
+robots:
+  DROID: [put, pick, rotate, push, stack, open_drawer, close_drawer]

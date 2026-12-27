@@ -1,11 +1,28 @@
-# The build needs .docker/ (patch set + recipes) and the vendored openpi-client; everything below
-# is data or generated output that should not be sent as build context.
+# The build context is the repository root; .docker/ carries the recipes and entrypoint, and the
+# vendored openpi-client is installed from packages/. Everything below is data or generated
+# output that must not be sent as build context. custom_assets/ IS shipped: the drawer cabinet
+# and the switch are REALM-authored task assets, not downloaded data.
 data/
 datasets/
 logs/
 tmp/
 images/
-custom_assets/
+imagined_videos/
+val_videos/
+wiki-check/
+outputs/
+python_cache/
+.pytest_cache/
+.ruff_cache/
+.codex/
+.agents/
+.env
+custom_assets/realm/assets/third_party/hf/
+custom_assets/realm/assets/third_party/isaac/
+custom_assets/realm/assets/third_party/polyhaven/
+hf_cache/
+pip_cache/
+mamba_cache/
 *.sif
 *.zip
 .git/

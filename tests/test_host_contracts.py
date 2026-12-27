@@ -1,0 +1,171 @@
+"""Host validation, policy units and isolated engine configuration."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from realm.common.policy_conventions import policy_convention
+from realm.run.rollout import gripper_is_inverted
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_policy_conventions_preserve_gripper_direction_and_wire_units():
+    assert policy_convention("openpi").state_gripper == "closure"
+    assert gripper_is_inverted("openpi") and gripper_is_inverted("dreamzero") and gripper_is_inverted("GR00T")
+    assert not gripper_is_inverted("molmoact") and not gripper_is_inverted("debug")
+    with pytest.raises(NotImplementedError):
+        policy_convention("unknown")
+
+
+@pytest.mark.slow
+def test_repository_validates_without_simulator_or_asset_downloads(monkeypatch):
+    from realm.run.validate import validate
+
+    monkeypatch.setenv("REALM_AUTO_DOWNLOAD", "0")
+    report = validate()
+    assert report["valid"], report["errors"]
+    # the 10 REALM10 twins x 17 settings (drawer twins unparked, no desk suite)
+    assert report["droid_cells"] + report["gated_cells"] == 170
+
+
+@pytest.mark.parametrize("alias,mode", [("DROID", "joint"), ("DROID_ee_control", "ee_absolute"),
+                                       ("DROID_ee_delta_control", "ee_delta")])
+def test_droid_settings_aliases_resolve_control_and_explicit_override(alias, mode):
+    import numpy as np
+
+    from realm.environments.planner import build_plan
+
+    def plan(control=None):
+        return build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "Default", 1,
+                          np.random.default_rng(1234), robot=alias, control=control).env_specs[0].robot
+
+    resolved = plan()
+    assert resolved.definition == "droid" and resolved.control == mode
+    assert plan("joint").control == "joint"
+
+
+@pytest.mark.slow
+def test_fast_yaml_preserves_runtime_configuration_values_and_mapping_order():
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    from realm.assets.wrappers import REGISTRY_FILE
+    from realm.config.io import load_yaml
+
+    roots = [Path(__file__).resolve().parents[1] / "realm/config"]
+    paths = {path for root in roots for path in root.rglob("*.yaml")
+             if "_legacy_1x" not in path.parts and path.name != "camera_extrinsics.yaml"}
+    paths.add(REGISTRY_FILE)
+    for path in sorted(paths):
+        content = path.read_text()
+        assert json.dumps(load_yaml(content), default=str) == json.dumps(yaml.safe_load(content), default=str), path
+
+
+def test_newton_shared_collision_buffers_scale_only_past_the_default():
+    from realm.sim.presets import (DROID_TRIANGLE_PAIRS_PER_WORLD, NEWTON_TRIANGLE_PAIRS_DEFAULT,
+                                   newton_triangle_pairs)
+
+    # Default env counts keep Newton's own pipeline configuration (no collision_cfg at all).
+    for num_envs in (1, 4, 16, 61):
+        assert newton_triangle_pairs(num_envs) is None
+    first = NEWTON_TRIANGLE_PAIRS_DEFAULT // DROID_TRIANGLE_PAIRS_PER_WORLD + 1
+    assert newton_triangle_pairs(first - 1) is None
+    assert newton_triangle_pairs(first) == first * DROID_TRIANGLE_PAIRS_PER_WORLD
+    assert newton_triangle_pairs(192) == 192 * DROID_TRIANGLE_PAIRS_PER_WORLD
+
+
+def test_find_hdri_accepts_installed_panoramas(tmp_path, monkeypatch):
+    import realm.assets.registry_fetch as biman
+
+    monkeypatch.setattr(biman, "ROOT", tmp_path)
+    folder = tmp_path / "assets" / "third_party" / "droid_hdri"
+    folder.mkdir(parents=True)
+    (folder / "base__stack_cubes.png").write_bytes(b"\x89PNG")
+    (tmp_path / "assets" / "third_party" / "polyhaven").mkdir()
+    (tmp_path / "assets" / "third_party" / "polyhaven" / "studio_small_2k.hdr").write_bytes(b"#?RADIANCE")
+    assert biman.find_hdri("base__stack_cubes").name == "base__stack_cubes.png"
+    assert biman.find_hdri("studio_small").suffix == ".hdr"
+    assert biman.find_hdri("missing") is None
+    from realm.sim.background_plan import hdri_intensity, validate_background
+
+    validate_background("hdri:base__stack_cubes", droid=True)
+    assert hdri_intensity(folder / "base__stack_cubes.png") > 0
+
+
+class _FakeWarpArray:
+    def __init__(self, shape):
+        import numpy as np
+
+        self.data = np.zeros(shape, np.float32)
+        self.size = self.data.size
+
+    def numpy(self):
+        return self.data.copy()
+
+    def assign(self, values):
+        self.data = values.copy()
+
+
+def _fake_newton_manager(monkeypatch, n_eq=2):
+    import sys
+    import types
+
+    model = types.SimpleNamespace(geom_solref=_FakeWarpArray((3, 5, 2)), geom_solimp=_FakeWarpArray((3, 5, 5)),
+                                  eq_solref=_FakeWarpArray((3, n_eq, 2)))
+    manager = types.SimpleNamespace(_solver=types.SimpleNamespace(mjw_model=model, model=types.SimpleNamespace()))
+    physics = types.ModuleType("isaaclab_newton.physics")
+    physics.NewtonManager = manager
+    monkeypatch.setitem(sys.modules, "isaaclab_newton", types.ModuleType("isaaclab_newton"))
+    monkeypatch.setitem(sys.modules, "isaaclab_newton.physics", physics)
+    return model
+
+
+def test_newton_contact_tuning_writes_the_same_rows_as_before(monkeypatch):
+    """One MJWarp row writer (presets.set_mjwarp_model_rows) with DROID's values
+    (realm.sim.newton_setup.after_reset; the contact gap is stubbed here, tests/test_newton_setup.py pins it)."""
+    import numpy as np
+
+    from realm.sim import newton_setup
+
+    monkeypatch.setattr(newton_setup, "set_newton_contact_gap", lambda: None)
+    model = _fake_newton_manager(monkeypatch)
+    newton_setup.after_reset(newton_setup.droid_tuning({}))
+    assert np.all(model.eq_solref.data == np.float32([0.004, 1.0]))
+    assert np.all(model.geom_solref.data == np.float32([0.004, 1.0]))
+    assert np.all(model.geom_solimp.data == np.float32(newton_setup.NEWTON_GEOM_SOLIMP))
+
+    model = _fake_newton_manager(monkeypatch)
+    newton_setup.after_reset(newton_setup.droid_tuning({"REALM_NEWTON_GEOM_SOLREF": "off",
+                                                        "REALM_NEWTON_EQ_SOLREF": "none"}))
+    assert not model.geom_solref.data.any() and not model.eq_solref.data.any()
+
+    model = _fake_newton_manager(monkeypatch, n_eq=0)  # no equality rows: skipped, no error
+    newton_setup.after_reset(newton_setup.droid_tuning({}))
+    assert model.eq_solref.size == 0
+
+
+def test_assets_do_not_import_environments():
+    code = "import sys, realm.assets.registry_fetch; print(any(m.startswith('realm.environments') for m in sys.modules))"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=ROOT)
+    assert out.stdout.strip() == "False", out.stderr
+
+
+def test_auto_download_is_on_unless_disabled(monkeypatch):
+    from realm.assets.registry_fetch import auto_download
+
+    for value, expected in ((None, True), ("", True), ("1", True), ("0", False)):
+        if value is None:
+            monkeypatch.delenv("REALM_AUTO_DOWNLOAD", raising=False)
+        else:
+            monkeypatch.setenv("REALM_AUTO_DOWNLOAD", value)
+        assert auto_download() is expected
+    monkeypatch.setenv("BIMAN_AUTO_DOWNLOAD", "0")                      # the retired name refuses, never ignored
+    with pytest.raises(RuntimeError, match="BIMAN_AUTO_DOWNLOAD is retired"):
+        auto_download()

@@ -1,78 +1,94 @@
-# Quick Start
+# Quickstart
 
-This page assumes the container, dataset and robot definitions are installed. See
-[Installation](Installation) first.
-
-## Start on a GPU
-
-REALM requires an NVIDIA GPU. On a cluster, enter an allocated compute node before starting the
-container.
-
-```sh
-nvidia-smi
-```
+This page runs one headless rollout on a GPU, shows the files it writes, and connects a policy server.
+Complete [Installation](Installation.md) first.
 
 ## Open the container
 
-From the repository root:
-
 ```sh
-export REALM_SIF=/path/to/realm.sif
 export REALM_DATA_PATH=/path/to/realm/data
-./scripts/run_apptainer.sh
+./scripts/run_docker.sh                                   # Docker
+# or: export REALM_SIF=/path/to/realm.sif; ./scripts/run_apptainer.sh
 ```
 
-`REALM_DATA_PATH` contains `datasets/` and the writable `isaac-sim/` cache directories. The
-repository is mounted into the container at `/app`.
+The checkout is mounted at `/app`, assets at `/data/realm_assets` and results at `/logs`
+([Installation](Installation.md#container-image)). Always launch through the wrappers with plain
+`python` or `bash -c` (never `bash -lc`). On a cluster, run this on an allocated GPU node.
 
-## Run a smoke evaluation
+> [!WARNING]
+> **First runs are slow while caches warm.** The first render of a scene compiles Kit/OVRTX shaders
+> (a cold `V-BG` room takes 13–15 min on CPU before its first frame), and the first Newton run
+> decomposes non-pre-fitted CoACD colliders (~4–7 min cold). Subsequent runs reuse the cached shaders
+> and colliders; see [Known issues](Known-Issues.md#caches-and-first-run-compile-times) for cluster
+> cache tips.
 
-The debug model returns a constant action and does not need a policy server:
+## Run a debug rollout
+
+Inside the container:
 
 ```sh
-python -u examples/02_evaluate.py \
-  --task_id 0 --perturbation_id 0 \
-  --repeats 1 --max_steps 20 \
+python -u examples/02_evaluate.py --viz none --sim_preset smoke \
+  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
   --model_type debug --model_name debug --port 8000 \
-  --experiment_name smoke --run_id first --log_dir /app/logs
+  --experiment_name smoke --run_id first --log_dir /logs
+python -m realm check-run /logs/smoke/debug/first --repeats 1 --video
 ```
 
-`--port` is required by the CLI but is not used by the debug model. The run should create:
+- `--model_type debug` is a holding policy (current joints, open gripper) that needs no server; `--port` is
+  still required.
+- `--sim_preset smoke` is Newton with the Warp rasterizer, the fastest preset; its images are for plumbing
+  tests only.
+- `--viz none` runs headless.
+
+`check-run` prints `PASSED -- complete cell artifacts`. The run wrote:
 
 ```text
-logs/smoke/debug/first/
+/logs/smoke/debug/first/
+  reports/put_green_block_into_bowl_Default.csv           one row per rollout: score, stage, metrics
+  reports/put_green_block_into_bowl_Default.summary.json  success rate and credible interval
+  plans/put_green_block_into_bowl_Default.jsonl           the sampled scene, written before execution
+  qpos/, actions/, videos/                                trajectories and the MP4, as Parquet
 ```
 
-## Run with a policy server
+Extract the video with `python tooling/realm_viewer/videos_parquet_to_mp4.py /logs/smoke/debug/first`. The holding policy makes
+no task progress; a complete artifact set only shows that the run finished.
 
-REALM is a policy client. Start a compatible policy server separately, then pass its host and port:
+## Connect a policy
+
+Start a policy server outside the container, for example an [openpi](https://github.com/Physical-Intelligence/openpi)
+DROID checkpoint:
 
 ```sh
-python -u examples/02_evaluate.py \
-  --task_id 0 --perturbation_id 0 \
-  --repeats 25 --max_steps 800 --horizon 8 \
-  --model_type openpi --model_name MODEL_NAME \
-  --host POLICY_HOST --port POLICY_PORT \
-  --experiment_name evaluation --run_id single --log_dir /app/logs
+git clone https://github.com/Physical-Intelligence/openpi.git && cd openpi && uv sync
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.5 uv run scripts/serve_policy.py policy:checkpoint \
+  --policy.config=pi05_full_droid_finetune --policy.dir=gs://openpi-assets/checkpoints/pi05_droid_jointpos
 ```
 
-For vectorized evaluation:
+Then, inside the container (use `examples/04_vector_evaluate.py --num_envs 16` for parallel rollouts):
 
 ```sh
-python -u examples/04_vector_evaluate.py \
-  --num_envs 4 --repeats 25 --max_steps 800 --horizon 8 \
+python -u examples/04_vector_evaluate.py --viz none \
+  --num_envs 16 --repeats 25 --max_steps 800 \
   --task_id 0 --perturbation_id 0 \
-  --model_type openpi --model_name MODEL_NAME \
-  --host POLICY_HOST --port POLICY_PORT \
-  --experiment_name evaluation --run_id vector --log_dir /app/logs
+  --model_type openpi --model_name pi05 --host 127.0.0.1 --port 8000 \
+  --experiment_name evaluation --run_id vec --log_dir /logs
 ```
 
-The policy client retries when the server is unavailable, so check the server before starting a run.
+For single-environment debugging, use `examples/02_evaluate.py` with the same flags.
+`--model_name` labels the output directory; the checkpoint is whatever the server loaded.
 
-## Check the output
+## View the results
 
-Do not trust only the process exit code. Check that the report contains the requested repeats and
-that the expected actions, qpos and videos were written.
+On the host:
 
-See [Logging](Logging) for the output format and [Running evaluations](Running-Evaluations) for all
-arguments.
+```sh
+REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
+```
+
+Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts
+([dashboard guide](../tooling/realm_viewer/README.md)).
+
+## Next
+
+- [Evaluating policies](Evaluating-Policies.md): observation & action space, control modes, presets (`physx`/`newton`/`smoke`), CLI flags, custom adapters, and full-benchmark sweeps.
+- [Task catalogue](Tasks.md) and [Perturbations](Perturbations.md): all 10 tasks and 17 settings.

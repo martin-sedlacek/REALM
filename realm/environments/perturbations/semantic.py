@@ -1,66 +1,48 @@
-
+"""S-PROP / S-MO / S-AFF / S-INT / S-LANG: instruction rewrites from the task's cached lists or synonyms."""
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from realm.environments.env_dynamic import RealmEnvironmentDynamic
 
 
-def apply_cached_semantic_perturbations(env: "RealmEnvironmentDynamic", perturbation: str) -> None:
-
-    tmp = env.cfg["cached_semantic_perturbations"][perturbation]
-    idx = np.random.randint(0, len(tmp))
-    env.instruction = tmp[idx]
-
-
-def s_prop(env: "RealmEnvironmentDynamic") -> None:
-    apply_cached_semantic_perturbations(env, "S-PROP")
+def apply_cached_semantic_perturbation(spec, rng, ctx, perturbation: str) -> None:
+    options = ctx.task_cfg["cached_semantic_perturbations"][perturbation]
+    idx = int(rng.integers(0, len(options)))
+    spec.instruction = options[idx]
+    spec.notes.append(f"{perturbation}: cached[{idx}]")
 
 
-def s_mo(env: "RealmEnvironmentDynamic") -> None:
-    apply_cached_semantic_perturbations(env, "S-MO")
+s_prop = partial(apply_cached_semantic_perturbation, perturbation="S-PROP")
+s_mo = partial(apply_cached_semantic_perturbation, perturbation="S-MO")
+s_aff = partial(apply_cached_semantic_perturbation, perturbation="S-AFF")
+s_int = partial(apply_cached_semantic_perturbation, perturbation="S-INT")
 
 
-def s_aff(env: "RealmEnvironmentDynamic") -> None:
-    apply_cached_semantic_perturbations(env, "S-AFF")
-
-
-def s_int(env: "RealmEnvironmentDynamic") -> None:
-    apply_cached_semantic_perturbations(env, "S-INT")
-
-
-def s_lang(env: "RealmEnvironmentDynamic") -> None:
-    synonyms: dict[str, list[str]] = env.cfg.get("synonyms", None)
+def s_lang(spec, rng, ctx) -> None:
+    synonyms = ctx.task_cfg.get("synonyms")
     if synonyms is None:
-        apply_cached_semantic_perturbations(env, "S-LANG")
+        apply_cached_semantic_perturbation(spec, rng, ctx, "S-LANG")
         return
-    n_synonyms_comb = np.prod([(len(v) + 1) for v in synonyms.values()]) - 1
-    s_langs = env.cfg["cached_semantic_perturbations"].get("S-LANG", None)
+    n_synonyms_comb = int(np.prod([(len(v) + 1) for v in synonyms.values()])) - 1
+    s_langs = ctx.task_cfg["cached_semantic_perturbations"].get("S-LANG")
     if s_langs is not None:
         n_s_langs = len(s_langs)
-        if np.random.random() < n_s_langs / (n_synonyms_comb + n_s_langs):
-            apply_cached_semantic_perturbations(env, "S-LANG")
+        if rng.random() < n_s_langs / (n_synonyms_comb + n_s_langs):
+            apply_cached_semantic_perturbation(spec, rng, ctx, "S-LANG")
             return
 
-    orig_instruction: str = env.cfg["instruction"]
-    instruction = orig_instruction.lower()
-    instruction_words = instruction.split()
+    instruction_words = ctx.task_cfg["instruction"].lower().split()
+    n_replaceable = len(synonyms)
+    replace = rng.integers(2, size=n_replaceable)
+    replace[int(rng.integers(n_replaceable))] = 1
 
-    number_words_which_can_be_replaced = len(synonyms)
-    # Picking with 50% which words to replace with synonyms
-    word_idx_to_replace = np.random.randint(2, size=number_words_which_can_be_replaced)
-    # Making sure that at least one word will be replaced
-    guaranteed_replaced_word_idx = np.random.randint(number_words_which_can_be_replaced)
-    word_idx_to_replace[guaranteed_replaced_word_idx] = 1
-
-    for word_idx, (word, syns) in enumerate(synonyms.items()):
-        if not word_idx_to_replace[word_idx]:
+    for slot, (word, syns) in enumerate(synonyms.items()):
+        if not replace[slot]:
             continue
         for i, w in enumerate(instruction_words):
             if w == word:
-                s = np.random.choice(syns)
-                instruction_words[i] = s
+                instruction_words[i] = str(rng.choice(syns))
 
-    env.instruction = " ".join(instruction_words).capitalize()
+    spec.instruction = " ".join(instruction_words).capitalize()
+    spec.notes.append("S-LANG: synonyms")

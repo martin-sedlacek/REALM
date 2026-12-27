@@ -1,0 +1,38 @@
+{
+ "why": "the object-list rows a DROID plan can draw (written by the release cut, a maintainer tool not shipped); realm validate --assets checks these",
+ "rows": [
+  "dishware_cup_paper_a01",
+  "dishware_glass_wine_a01",
+  "food_beverage_bottledWater_c01",
+  "food_beverage_can_b01",
+  "food_processed_chips_b01",
+  "food_produce_banana_a01",
+  "food_produce_lemon_a01",
+  "food_produce_orange_a01",
+  "forgecad_drinking_glass",
+  "kitchenware_bowl_c01",
+  "kitchenware_bowl_d01",
+  "kitchenware_bowl_e01",
+  "kitchenware_mug_c01",
+  "kitchenware_spoon_b01",
+  "kitchenware_tray_a01",
+  "palatial_d00052_butter_knife",
+  "palatial_d00127_chocolate",
+  "palatial_d00213_corkscrew",
+  "palatial_d00329_frying_pan_pot",
+  "palatial_d00489_lemon_half",
+  "palatial_d00494_lid",
+  "palatial_d00623_plate",
+  "palatial_d00832_succulent",
+  "palatial_d00860_teaspoon",
+  "palatial_d00890_pesto_jar",
+  "palatial_d00941_wine_bottle",
+  "realm_dry_erase_marker"
+ ],
+ "isaac": [
+  "Isaac/Environments/Hospital/hospital.usd",
+  "Isaac/Environments/Office/office.usd",
+  "Isaac/Environments/Simple_Room/simple_room.usd",
+  "Isaac/Environments/Simple_Warehouse/full_warehouse.usd"
+ ]
+}

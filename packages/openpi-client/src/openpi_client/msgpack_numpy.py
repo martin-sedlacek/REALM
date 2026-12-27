@@ -12,6 +12,8 @@ The code below is adapted from https://github.com/lebedov/msgpack-numpy. The rea
 that it falls back to pickle for object arrays.
 """
 
+from __future__ import annotations
+
 import functools
 
 import msgpack
@@ -23,9 +25,18 @@ def pack_array(obj):
         raise ValueError(f"Unsupported dtype: {obj.dtype}")
 
     if isinstance(obj, np.ndarray):
+        # msgpack copies buffers synchronously into its message. Avoid an intermediate
+        # bytes allocation, retaining C-order bytes for strided and empty arrays.
+        if obj.flags.c_contiguous and obj.size:
+            try:
+                data = memoryview(obj).cast("B")
+            except (TypeError, ValueError):  # e.g. datetime64 has no buffer format
+                data = obj.tobytes()
+        else:
+            data = obj.tobytes()
         return {
             b"__ndarray__": True,
-            b"data": obj.tobytes(),
+            b"data": data,
             b"dtype": obj.dtype.str,
             b"shape": obj.shape,
         }
