@@ -1,5 +1,4 @@
-# Read by realm.robots.registry. This is the DROID release: DROID's engine (realm.run.eval) only, so every --robot name
-# is a DROID settings file (realm/config/robots/).
+# Read by realm.robots.registry. Every --robot name resolves to a settings file in realm/config/robots/.
 # The simulation presets this tree carries (realm.sim.presets.PRESETS, --sim_preset): Isaac Sim PhysX + Kit RTX
 # (physx, the default) and Newton MuJoCo-Warp (newton with OVRTX, smoke with the Warp renderer); Isaac Lab builds
 # each one's physics config.

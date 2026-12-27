@@ -1,6 +1,6 @@
 <p align="center"><img src="images/realm_logo.png" alt="REALM logo" width="120"></p>
 
-# REALM 1.5.0: the DROID release
+<h1 align="center">REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation</h1>
 
 <p align="center">
   <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen" alt="Project page"></a>
@@ -12,11 +12,15 @@
 
 ![The ten DROID tasks under Default](images/readme_tasks.jpg)
 
-<sub>The ten DROID benchmark tasks under `Default` — top: `put_green_block_into_bowl`, `put_banana_into_box`, `rotate_marker`, `rotate_mug`, `pick_spoon`; bottom: `pick_water_bottle`, `stack_cubes`, `push_switch`, `open_drawer`, `close_drawer`.</sub>
+<sub>The DROID10 tasks — top: `put_green_block_into_bowl`, `put_banana_into_box`, `rotate_marker`, `rotate_mug`, `pick_spoon`; bottom: `pick_water_bottle`, `stack_cubes`, `push_switch`, `open_drawer`, `close_drawer`.</sub>
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
 Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
+
+## News
+
+- **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0, ships with a more permissive licensing and adds support for Newton (MuJoCo-Warp).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
