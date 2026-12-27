@@ -53,7 +53,7 @@ def load_recipe(path=RECIPE) -> dict:
     return yaml.safe_load(Path(path).read_text())["tasks"]
 
 
-def load_digests(path=DIGESTS) -> dict:
+def load_file_digests(path=DIGESTS) -> dict:
     "{asset-root-relative path: sha256} of the files this commit builds."
     return TA.load_digests.__wrapped__(path)["files"]
 
@@ -294,7 +294,7 @@ def compare(root, rel: str, sha256, reference=None, bound: int = PIXEL_BOUND, co
 def check(root, tasks, recipe=None, digests=None, reference=None, bound: int = PIXEL_BOUND, content=None) -> list:
     """[(path, status, detail)] for every output and recorded digest of ``tasks``, including size mismatches."""
     recipe = recipe or load_recipe()
-    digests = load_digests() if digests is None else digests
+    digests = load_file_digests() if digests is None else digests
     content = load_content() if content is None else content
     prefixes = tuple(f"twins/{t}/" for t in tasks) + tuple(recipe[t]["room_proxy"]["texture"]
                                                          for t in tasks if recipe[t].get("room_proxy"))
@@ -328,7 +328,7 @@ def report(rows) -> bool:
 def record(reference, tasks, recipe=None, path=DIGESTS, content_hash=None) -> dict:
     """Write :data:`DIGESTS` from the outputs of ``tasks`` in ``reference`` (file and USD content hashes; needs pxr)."""
     recipe = recipe or load_recipe()
-    files, content = load_digests(path), load_content(path)
+    files, content = load_file_digests(path), load_content(path)
     for rel in outputs(reference, recipe, tasks):
         files[rel] = sha256_file(Path(reference) / rel)
         if rel.endswith((".usda", ".usd")):

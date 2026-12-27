@@ -10,7 +10,7 @@ import pytest
 
 from realm.config.shared import CONTROL_DT
 from realm.results.metrics import motion_fields, motion_metrics, smoothness_metrics, tracking_rmse
-from realm.inference.utils import DROID_ARM_DOF
+from realm.run.rollout import DROID_ARM_DOF
 from realm.results.realm_logging import droid_plan_line, plan_line
 
 

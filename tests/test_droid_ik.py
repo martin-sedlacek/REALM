@@ -199,7 +199,7 @@ def test_solves_are_deterministic_and_independent_of_the_solvers_history(solver_
 
 
 def test_nan_command_is_refused_by_the_native_mapper(solver_factory):
-    """Backstop: TaskEnv.step refuses non-finite actions (realm.robots.joints.finite_actions) before any IK; were
+    """Backstop: TaskEnv.step refuses non-finite actions (realm.robots.droid_franka.finite_actions) before any IK; were
     one to reach the native mapper it raises rather than return a NaN joint target."""
     with pytest.raises(ValueError, match="NaN"):
         _step(solver_factory(), RESET_Q, np.full(6, np.nan))

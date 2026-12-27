@@ -9,9 +9,9 @@ the one ``CONTACT_FORCE_EPS``, as the live scorers do); the package's rules are 
 """
 from __future__ import annotations
 
-from realm.config.shared import CONTAINER_RIM_MARGIN, CONTAINER_WALL_MARGIN
 from realm.environments import ladder
 from realm.environments import predicates as P
+from tests.fakes import snapshot_predicates as SP
 
 
 def _lift(stage):
@@ -27,19 +27,9 @@ def _placement(stage):
         tbox, mbox = x.target_box(), x.main_box()
         lo, hi, olo = tbox[..., 0, :], tbox[..., 1, :], mbox[..., 0, :]
         centre = x.main_centre()
-        mode = r.opts.get("place_check")
-        rim = float(r.opts.get("rim_margin", CONTAINER_RIM_MARGIN))
-        if stage == "PLACE_ONTO" or mode == "on":
-            wall = CONTAINER_WALL_MARGIN if stage == "PLACE_INTO" else 0.0
-            on = P.on_top_aabb(olo, centre, lo, hi, margin=wall)
-            if mode == "on":
-                on = on & x.supported()
-            return P.placed_into(on, False, x.grasped())
-        if mode == "inside":
-            return P.placed_into(False, P.sunk_into(olo, centre, lo, hi, rim=rim), x.grasped())
-        if mode == "seated_strict":
-            return P.placed_into(False, P.seated_in(olo, centre, lo, hi, rim=rim), x.grasped())
-        return P.placed_into(P.on_top_aabb(olo, centre, lo, hi), P.inside_aabb(olo, centre, lo, hi), x.grasped())
+        if stage == "PLACE_ONTO":
+            return SP.placed_into(P.on_top_aabb(olo, centre, lo, hi, margin=0.0), False, x.grasped())
+        return SP.placed_into(P.on_top_aabb(olo, centre, lo, hi), P.inside_aabb(olo, centre, lo, hi), x.grasped())
     return check
 
 
@@ -52,5 +42,7 @@ def pre_package_rules(monkeypatch) -> None:
         monkeypatch.setitem(ladder.STAGE_CHECKS, stage, _placement(stage))
         monkeypatch.setitem(ladder.STAGE_INPUTS, stage, frozenset({"boxes", "contact"}))
     monkeypatch.setitem(ladder.STAGE_INPUTS, "GRASP", frozenset({"contact"}))
-    monkeypatch.setattr(ladder, "PLACEMENT_GEOMETRY", {})      # placed(): the stage's own value
+    monkeypatch.setattr(ladder, "PLACEMENT_GEOMETRY",       # placed(): the stage's own value
+                        {stage: (lambda x, r, stage=stage: _placement(stage)(x, None, r, None))
+                         for stage in ("PLACE_INTO", "PLACE_ONTO")})
     monkeypatch.setattr(ladder.Scorer, "_track_motion", lambda self: None)   # no at-rest term before the package

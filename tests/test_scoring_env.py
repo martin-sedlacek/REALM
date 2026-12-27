@@ -62,11 +62,11 @@ def start_legacy(ladders, states):
 
 def refresh(env):
     "``DroidReader._read_states`` on the faked data: the packed host snapshot, then the contact scalars."
-    h = env.h
-    fields = dict(body_pos=h.robot.data.body_link_pos_w.torch, body_quat=h.robot.data.body_link_quat_w.torch,
-                  joint_pos=h.robot.data.joint_pos.torch, joint_vel=h.robot.data.joint_vel.torch)
-    for key, asset in h.objects.items():
-        spec = h.layout.prototype(key).spec
+    handles = env.handles
+    fields = dict(body_pos=handles.robot.data.body_link_pos_w.torch, body_quat=handles.robot.data.body_link_quat_w.torch,
+                  joint_pos=handles.robot.data.joint_pos.torch, joint_vel=handles.robot.data.joint_vel.torch)
+    for key, asset in handles.objects.items():
+        spec = handles.layout.prototype(key).spec
         if not spec.fixed_base:
             fields["pose", key] = asset.data.root_pose_w.torch
         if spec.is_articulated:
@@ -99,7 +99,7 @@ def fake_env(task_type, n, rng, monkeypatch):
         origin_offset=None, root_link_offset=None) for name, box, limits in objects} for i in range(n)]
     main = objects[0][0]
     target = objects[1][0] if len(objects) > 1 else None
-    env.h = SimpleNamespace(robot=robot, objects=assets, env_objects=handles,
+    env.handles = SimpleNamespace(robot=robot, objects=assets, env_objects=handles,
                             layout=SimpleNamespace(prototype=lambda key: prototypes[key]),
                             contacts=SimpleNamespace(main_name=main, target_name=target, main_names=[main]),
                             finger_link_ids=[1, 2], ee_body_id=3, gripper_joint_id=7, arm_joint_ids=list(range(7)))
@@ -304,7 +304,7 @@ def plan_env(plan, rng, monkeypatch, order=None):
                                                origin_offset=None, root_link_offset=None)
     main0, target0 = specs[0].main_object().name, specs[0].target_object()
     main_names = wave_main_names(specs)
-    env.h = SimpleNamespace(robot=robot, objects=assets, env_objects=handles,
+    env.handles = SimpleNamespace(robot=robot, objects=assets, env_objects=handles,
                             layout=SimpleNamespace(prototype=lambda key: prototypes[key]),
                             contacts=SimpleNamespace(main_name=main0, main_names=main_names,
                                                      target_name=None if target0 is None else target0.name),
@@ -410,7 +410,7 @@ def sensor_forces(env, wave_ids, force, unexplained):
     """What ``DroidReader._contact_tensors`` reads, on fakes: (finger matrices (N, 1, F), robot-main (N, S, F),
     net (N, S), target (N, S, 1) or None). ``force[e, name]``: object ``name``'s force on (finger 0, finger 1,
     link 0, ...) in wave env ``e``; ``wave_ids``: the wave env of each of this env's rows."""
-    c = env.h.contacts
+    c = env.handles.contacts
     columns = env._contact_columns or c.main_names
     rows = np.array([[force[e, name] for name in columns] for e in wave_ids])           # (N, F, 2 + S)
     net = np.array([sum(force[e, o.name][2:] for o in env.plan.env_specs[r].objects) + unexplained[e]
@@ -436,11 +436,11 @@ def mirror(env, wave, rows):
     "Give ``env`` the simulator data of ``wave``'s envs ``rows`` (all of them, or the one ``env`` runs alone)."
     env._origins[:] = wave._origins[rows]
     for field in ("body_link_pos_w", "body_link_quat_w", "joint_pos"):
-        getattr(env.h.robot.data, field).torch[:] = getattr(wave.h.robot.data, field).torch[rows]
-    for name in env.h.objects:
-        insts = [wave.h.env_objects[i][name].inst for i in rows]
+        getattr(env.handles.robot.data, field).torch[:] = getattr(wave.handles.robot.data, field).torch[rows]
+    for name in env.handles.objects:
+        insts = [wave.handles.env_objects[i][name].inst for i in rows]
         for field in ("root_pose_w", "joint_pos"):
-            getattr(env.h.objects[name].data, field).torch[:] = getattr(wave.h.objects[name].data, field).torch[insts]
+            getattr(env.handles.objects[name].data, field).torch[:] = getattr(wave.handles.objects[name].data, field).torch[insts]
 
 
 def _contact_cfgs(simulator, plan):

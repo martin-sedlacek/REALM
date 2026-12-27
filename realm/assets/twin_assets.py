@@ -51,7 +51,8 @@ def plan_twin_files(plan) -> list:
 
 @cache
 def _status(path: str, size: int, mtime_ns: int, sha: str, content: str | None, content_hash) -> str:
-    "``ok`` (bytes, or a USD file's content, as recorded) or why the file is stale; cached per file state."
+    """``ok`` (bytes, or a USD file's content, as recorded) or why the file is stale; ``size`` and ``mtime_ns`` only key
+    the cache, so a changed file is hashed again."""
     if sha256_file(path) == sha:
         return "ok"
     if content is None:

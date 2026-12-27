@@ -85,9 +85,6 @@ class WaveReads(Protocol):
     def diverged(self) -> np.ndarray:
         "(N,) int8 ``realm.sim.divergence`` reason per env (0: none): finite, but beyond what physics allows."
 
-    def placed_fraction(self) -> Optional[np.ndarray]:
-        "(N,) placed fraction now, or None when the engine does not measure it."
-
     def film(self, recorder, obs, i: int) -> None:
         "Hand env ``i``'s frame of ``obs`` to its video ``recorder``."
 
@@ -120,14 +117,12 @@ class EnvWave:
 
 @dataclass(frozen=True)
 class WaveConfig:
-    """How one wave runs: ``skip`` envs never run; ``hold`` rows before an env acts; ``query_inactive`` asks for
-every env and holds afterwards."""
+    "How one wave runs: ``skip`` envs never run; ``hold`` rows before an env acts."
 
     run_ids: Sequence[int]
     max_steps: int
     skip: Optional[Sequence[bool]] = None
     hold: Optional[np.ndarray] = None
-    query_inactive: bool = False
 
 
 class StageProgress:
@@ -161,7 +156,7 @@ class WaveSinks:
 @dataclass
 class WaveRun:
     """Per env: ``done``, ``blown`` (non-finite or faulted: PHYSICS_NAN), ``blanked`` (blank views: BLANK_FRAMES),
-``diverged`` (a ``realm.sim.divergence`` reason, 0 for none: PHYSICS_DIVERGED), ``lengths``, placed fraction, and
+``diverged`` (a ``realm.sim.divergence`` reason, 0 for none: PHYSICS_DIVERGED), ``lengths``, and
 ``qpos`` / ``actions`` / ``hands`` per active step; ``steps`` the wave's."""
 
     metrics: EpisodeMetrics
@@ -170,7 +165,6 @@ class WaveRun:
     done: np.ndarray
     blown: np.ndarray
     lengths: np.ndarray
-    placed_at_end: np.ndarray
     blanked: Optional[np.ndarray] = None
     diverged: Optional[np.ndarray] = None
     steps: int = 0
@@ -220,7 +214,7 @@ def run_wave(env: WaveEnv, policy, config: WaveConfig, sinks: WaveSinks) -> Wave
     metrics.snapshot(metrics.initial_poses, "final")
     run = WaveRun(metrics, sinks.progress, TrajectoryBuffer(config.max_steps, count),
                   done=np.zeros(count, bool) if config.skip is None else np.array(config.skip, bool),
-                  blown=np.zeros(count, bool), lengths=np.zeros(count, int), placed_at_end=np.zeros(count))
+                  blown=np.zeros(count, bool), lengths=np.zeros(count, int))
     obs = _blow_nonfinite("reset", config, sinks.reads, obs, run)  # a world the reset settle left non-finite never acts
     last = config.hold
     while run.steps < config.max_steps and not run.ended.all():
@@ -229,7 +223,7 @@ def run_wave(env: WaveEnv, policy, config: WaveConfig, sinks: WaveSinks) -> Wave
         if renders.films_shown:
             _film(sinks, obs, active)
         with timings.measure("policy"):
-            command = policy.act(obs) if config.query_inactive else policy.act(obs, active=active, hold=last)
+            command = policy.act(obs, active=active, hold=last)
         if last is not None:
             command[~active] = last[~active]
         with timings.measure("trajectory_bookkeeping"):
@@ -240,7 +234,7 @@ def run_wave(env: WaveEnv, policy, config: WaveConfig, sinks: WaveSinks) -> Wave
         result = env.step(command, render, passes, ~active)
         obs = result.obs if result.obs is not None else reads.unrendered(obs)
         obs, stepped = _hold_nonfinite(step, config, reads, obs, run, active)
-        _read_status(env, sinks, run, stepped)
+        _read_status(sinks, run, stepped)
         finished = metrics.finished(run.progress.update(step, result, stepped), stepped)
         _end_episodes(env, sinks, run, finished | (stepped & (step == config.max_steps - 1)))
         run.lengths[stepped] += 1
@@ -288,7 +282,7 @@ def _blow_nonfinite(step, config, reads, obs, run):
     return reads.held(obs, run.blown) if run.blown.any() else obs
 
 
-def _read_status(env, sinks, run, active):
+def _read_status(sinks, run, active):
     with sinks.timings.measure("status"):
         grasping, placed = sinks.reads.status(active)
         sinks.metrics.grasps(grasping, placed, active)
@@ -304,9 +298,6 @@ def _read_status(env, sinks, run, active):
 def _end_episodes(env, sinks, run, finishing):
     with sinks.timings.measure("terminal_snapshot"):
         if finishing.any():
-            placed = sinks.reads.placed_fraction()
-            if placed is not None:
-                run.placed_at_end[finishing] = placed[finishing]
             sinks.metrics.snapshot(env.object_poses(), "final", np.flatnonzero(finishing))
 
 

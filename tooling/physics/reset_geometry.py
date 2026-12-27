@@ -3,7 +3,7 @@
     uv run python -m tooling.physics.reset_geometry --out tmp/p8/reset_geometry [--jobs 16] [--suites twin]
         [--robots DROID] [--kinds V-SC] [--seeds 0 1234 2026] [--repeats 25]
 
-Plans the stream census's cells and places every spawned body as oriented boxes (planned and delivered colliders, the
+Plans every robot x twin task x kind and places every spawned body as oriented boxes (planned and delivered colliders, the
 robot's occupancy links). Boxes bound the colliders, so depths are upper bounds. Every pair with a dynamic body deeper
 than ``TOLERANCE_M`` is a violation unless :data:`EXCEPTIONS` names its reason; delivered colliders whose bottom is off
 the planned bottom are flagged ``sink`` or ``float``. Writes ``<out>.json`` and ``<out>.md``.
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-import json
 from pathlib import Path
 
 import numpy as np
@@ -229,7 +228,7 @@ def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
 
     from realm.environments.resting import container_top, is_round
     from realm.environments.collider_hull import planned_z
-    from tooling.physics.reset_audit import droid_robot
+    from tooling.physics.reset_audit import droid_reset_robot
 
     spec = _env_spec(env_spec)
     out = []
@@ -247,7 +246,7 @@ def twin_bodies(env_spec: dict, robot: str, delivered=False) -> list:
         out.append(body(obj.name, "static" if static else "dynamic", parts, container=container_top(obj) is not None,
                         round_=is_round(obj), surface=obj.role == "surface", aabb=aabb))
         out[-1]["bound"] = static   # twin scenery: its extent bounds a built furniture model
-    _, boxes, _ = droid_robot(spec)
+    _, boxes, _ = droid_reset_robot(spec)
     return out + robot_bodies(boxes, _twin_rooted(spec))
 
 
@@ -308,7 +307,7 @@ def _summarise(cell, rows, rollouts) -> dict:
 
 def twin_cell(robot, task, kind, seed, repeats) -> dict:
     "Audit of one twin cell: ``layout_diversity.plan_env`` per rollout on one generator."
-    from realm.environments.capabilities import UnsupportedCell
+    from realm.environments.stream_preflight import UnsupportedCell
     from realm.common.placement import PlacementError
     from tooling.physics.layout_diversity import plan_env
 
@@ -344,22 +343,21 @@ def audit_cell(args) -> dict:
 
 
 def cells(suites=("twin",), robots=None, tasks=None, kinds=None, seeds=None, repeats=25) -> list:
-    "The stream census's cells at each seed: ``(suite, robot, task, kind, seed, repeats)``."
+    "Every robot x twin task x kind at each seed: ``(suite, robot, task, kind, seed, repeats)``."
     from realm.config.shared import DEFAULT_SEED
-    from tooling.physics.stream_census import cells as census_cells
+    from tooling.gallery import cells as gallery
+    from tooling.physics.twin_matrix import ROBOTS
 
-    return [(*c, seed, repeats) for c in census_cells(tuple(suites), robots, tasks, kinds)
-            for seed in (seeds or (DEFAULT_SEED,))]
+    if "twin" not in suites:
+        return []
+    return [("twin", r, t, k, seed, repeats) for r in robots or ROBOTS for t in tasks or gallery.tasks(parked=())[0]
+            for k in kinds or gallery.kinds() for seed in (seeds or (DEFAULT_SEED,))]
 
 
 def run(groups, jobs=1) -> list:
-    if jobs <= 1:
-        return [audit_cell(g) for g in groups]
-    import multiprocessing
-    from concurrent.futures import ProcessPoolExecutor
+    from tooling.common import spawn_map
 
-    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(audit_cell, groups, chunksize=2))
+    return spawn_map(audit_cell, groups, jobs, chunksize=2)
 
 
 def summary(results) -> dict:
@@ -409,6 +407,8 @@ def markdown(results) -> str:
 
 
 def main(argv=None):
+    from tooling.common import write_report
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--suites", nargs="+", default=["twin"], choices=["twin"])
@@ -422,12 +422,10 @@ def main(argv=None):
     from realm.results.realm_logging import registry_sha256
 
     results = run(cells(args.suites, args.robots, args.tasks, args.kinds, args.seeds, args.repeats), args.jobs)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     payload = dict(registry_sha256=registry_sha256(), tolerance_m=TOLERANCE_M, exceptions=EXCEPTIONS,
                    summary=summary(results), cells=results)
-    args.out.with_suffix(".json").write_text(json.dumps(payload, indent=1, default=float) + "\n")
     text = markdown(results)
-    args.out.with_suffix(".md").write_text(text)
+    write_report(args.out, payload, text, default=float)
     print(text.split("\n## ")[0])
     violating = sum(r.get("violations", 0) + r.get("delivered_violations", 0) for r in results)
     errors = sum(r["status"] == "error" for r in results)

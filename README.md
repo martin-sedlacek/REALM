@@ -31,6 +31,9 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 > [!TIP]
 > **New licensing.** Codebase is MIT licensed and bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0, permitting academic and commercial use with attribution as of December 26, 2026. 
 
+> [!TIP]
+> **New: Newton support.** Besides the default Isaac Sim PhysX + Kit RTX, REALM 1.5 runs on Newton (MuJoCo-Warp) with the OVRTX renderer; swap with one flag, `--sim_preset newton`. Report the two presets separately; see [Known issues](wiki/Known-Issues.md#limitations) for Newton's gaps.
+
 > [!WARNING]
 > Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
 

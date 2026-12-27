@@ -35,6 +35,7 @@ from realm.config.shared import (
     SWITCH_TOGGLE_FRACTION,
 )
 from realm.environments import predicates as P
+from tests.fakes import snapshot_predicates as SP
 from realm.environments.spec import EnvState
 
 #: ``check(stage, pending) -> (N,) bool`` for the whole wave; only the ``pending`` rows are read.
@@ -265,11 +266,11 @@ def _on_top(s):
 def _place_into(s, ref, o, pending):
     target = _target(s)
     inside = P.inside_aabb(s.main.aabb_min, s.main.position, target.aabb_min, target.aabb_max)
-    return P.placed_into(_on_top(s), inside, _grasping(s, o))
+    return SP.placed_into(_on_top(s), inside, _grasping(s, o))
 
 
 def _place_onto(s, ref, o, pending):
-    return P.placed_into(_on_top(s), False, _grasping(s, o))
+    return SP.placed_into(_on_top(s), False, _grasping(s, o))
 
 
 def _touch_and_moved_joint(s, ref, o, pending):

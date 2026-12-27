@@ -1,12 +1,12 @@
 """Slot variants get one Newton shape layout: same count and the same (type, collides, site) at every
 position in every world, real shapes first in each category. Host-side layout math only; the padding
-of Newton builders is exercised on a GPU (realm.sim.newton.worlds, realm.sim.newton.world_shapes)."""
+of Newton builders is exercised on a GPU (realm.sim.newton_worlds)."""
 
 from __future__ import annotations
 
 import pytest
 
-from realm.sim.newton.world_layout import (NOT_PER_SHAPE, SHAPE_LISTS, SHAPE_REMAPPED, grown_fields, layout_order,
+from realm.sim.newton_world_layout import (NOT_PER_SHAPE, SHAPE_LISTS, SHAPE_REMAPPED, grown_fields, layout_order,
                                            padding, remap_pairs, shape_category, uniform_layout,
                                            unclassified_shape_fields)
 

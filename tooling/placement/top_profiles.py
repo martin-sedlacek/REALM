@@ -191,7 +191,7 @@ def assets() -> dict:
     out = {}
     for entry in Catalog.load():
         out[entry.package] = (ASSET_ROOT / "simready" / entry.package / entry.root_usd, entry.extent)
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built, logical_path
     from realm.sim.wrapper_usd import wrapper_file
 

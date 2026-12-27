@@ -12,15 +12,15 @@ simready:
   revision: 4763fbfaa4f8e97658e68b57d01b4c86659e08b5   # realm/config/objects/simready_catalog.yaml source_revision
   url: https://huggingface.co/datasets/{repo}/resolve/{revision}/{package}/simready_usd/Textures/{file}
 panoramas:
-  kiara_interior: 9da7e2ecc283b21d98ae431eafe3ea8fee264a92d0821a7ae596bd1a901b6a09
   lebombo: 2e70777b9947b8a74809c22b9485bea6c4d67955e1ab2747507890b429eb1e9b
+  lythwood_lounge: 14fb89bdaadfcc3f3974d1bad29656db0354bf7d96d72f69bc137d991d2fa119
   lythwood_room: 6c7a6f1e9aab94d7810e142dfbcb2eaf73aa57861462b41e743a184c4f6fd5d3
-  photo_studio_london_hall: 8b2677346abdc5492d99d7b7e15bccd69e4207e75f840f66c0d75efe02492fdd
+  pine_attic: f42fbad5dc1bb54585c87cc097c813aefc58b487d6d55190bac43ec7e7d7b838
   poly_haven_studio: 82b99d2198bfa82ea38c3bea84db5c369cb75676303e7a6a8d3c4e7892d1e04f
   reading_room: 878a79b90bac614f1785b031919db47e9f71cf1374fa6e860cab22266e5331b6
+  relax_inn_seaview_suite: f0c320a66ea8968348dea91e553b176420a25e8204ba5ccf10b462215e2ab117
   small_empty_house: b8356e5b2e19300c7564e66150ff5a6867706a096e0cdb6c7e8e8b9e138d980d
-  studio_country_hall: df476b2000eeedb12fec925be3d71ebcfe7ea8ab6f04e8bf92aec9233a1c4930
-  warm_restaurant: 46d927d46307093bafa42f2ffd5cfb806c45ac493fe974f90c5a2b7444c812c0
+  small_empty_room_3: e4fc5eb36d5bd529ad3816ece64eb3b210d429904d665613ccbf3fd65bcae427
 # Tile material -> the one SimReady package its textures are taken from. Several packages ship a tile of the
 # same name with different pixels (t_metal_bronzePolished_a01: five variants); the package is the pin.
 tiles:

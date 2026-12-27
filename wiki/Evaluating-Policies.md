@@ -40,7 +40,8 @@ At every policy query step, the environment produces a batched `Observation`
 | `masks` / `mask_labels` | dict or `None` | Ground-truth segmentation masks; enabled with `--segmentation` |
 
 - **Camera resolution:** By default, DROID's 1280×720 calibrated cameras render at **320×180** for speed.
-  Pass `--full-res` (or export `REALM_FULL_RES=1`) to render at native 1280×720.
+  Pass `--res-2x` (or export `REALM_FULL_RES=2x`) for 640×360, or `--full-res` (or export `REALM_FULL_RES=1`) to
+  render at native 1280×720.
 - **Action space:** Determined by `--control` (`joint`, `ee_absolute`, or `ee_delta`); see
   [Control modes & action space](#control-modes--action-space).
 
@@ -224,6 +225,7 @@ query steps (once per action chunk) and recorded video frames, rather than every
 | --- | --- | --- |
 | `--rendering_mode` | `rt` | Render quality: `rt` (ray-traced), `pt` (path-traced), `r` (fast raster), `quality` (GI/reflections/AO), `fast` (`quality` with GI/reflections/AO/translucency off on Kit RTX) |
 | `--full-res` / `--no-full-res` | off (`REALM_FULL_RES`) | Render cameras at native 1280×720 instead of 320×180 |
+| `--res-2x` | off (`REALM_FULL_RES=2x`) | Render cameras at 640×360, twice the default width and height |
 | `--multi-view` | off | Enable the second external camera (`external_1`) |
 | `--depth` / `--segmentation` | off | Also render ground-truth depth [m] or object masks (not written to disk) |
 | `--render_on_demand` / `--no-render_on_demand` | on | Toggle render-on-demand; `--no-render_on_demand` renders every control step |
@@ -236,7 +238,7 @@ query steps (once per action chunk) and recorded video frames, rather than every
 
 ### Performance switches (`--perf`)
 
-Opt-in comma-separated switches (`realm/config/perf.py`), all off by default:
+Opt-in comma-separated switches (`realm/common/performance.py`), all off by default:
 
 | Switch | Effect |
 | --- | --- |
@@ -256,7 +258,7 @@ Opt-in comma-separated switches (`realm/config/perf.py`), all off by default:
 | `REALM_LOG_DIR` / `REALM_TMP_DIR` | Override host paths mounted at `/logs` and (Apptainer) `/tmp` |
 | `REALM_KIT_CACHE` | Apptainer Kit shader cache (`shared` writes to `$REALM_DATA_PATH/isaac-sim/kit/cache`; default on Slurm is a per-job copy) |
 | `REALM_NUCLEUS_DIR` | Local Nucleus mirror for offline nodes (set automatically by container entrypoints when present) |
-| `REALM_FULL_RES` | Set to `1` to enable `--full-res` by default |
+| `REALM_FULL_RES` | Set to `1` to enable `--full-res` by default, or to `2x` for `--res-2x` |
 | `REALM_COLLIDER_CACHE` | Override Newton's CoACD collider cache directory (default `~/.cache/realm/colliders`) |
 | `REALM_COLLIDER_COACD_WORKERS` | Worker count for cold CoACD decomposition |
 | `REALM_LOGS` | Default log root for the Streamlit dashboard (`tooling/realm_viewer/dashboard.py`) |

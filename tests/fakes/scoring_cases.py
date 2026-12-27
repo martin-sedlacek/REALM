@@ -345,7 +345,7 @@ CASES = (
     Case("MOVE_CLOSE", "measured to the container's box? (issue #51)", "main resting in a corner of "
          "put_banana_into_box's box (28.6 x 23 cm), 14.7 cm from its centre", True,
          lambda: _put("MOVE_CLOSE", droid_snapshot(_block((0.11, 0.085), 0.005), resting("target", (0.0, 0.0), BOX)))),
-    # PLACE_INTO (put: no place_check; the bowl's measured cavity in its own frame, supported, released)
+    # PLACE_INTO (put: the bowl's measured cavity in its own frame, supported, released)
     Case("PLACE_INTO", "inside the container required?", "block on the table outside the round bowl, diagonally "
          "next to it (its nearest edge 10.5 cm from the bowl axis, rim radius 10 cm): inside the bowl's square box",
          False, lambda: _put("PLACE_INTO", droid_snapshot(_block(CORNER), _bowl()))),

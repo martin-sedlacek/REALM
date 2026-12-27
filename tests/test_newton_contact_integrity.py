@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -38,10 +37,10 @@ def main():
     verdict = dict(status="running", cell=args.cell, seed=args.seed, num_envs=args.num_envs)
     records = {}
 
-    def monitor(env, plan, limit=None):
+    def monitor(env, plan):
         import torch
 
-        step = env.h.sim.step
+        step = env.handles.sim.step
         initial = {}
         ticks = [0]
 
@@ -49,11 +48,11 @@ def main():
             result = step(*a, **k)
             torch.cuda.synchronize()  # observe completed Warp and Torch streams
             ticks[0] += 1
-            for e, objects in enumerate(env.h.env_objects):
+            for e, objects in enumerate(env.handles.env_objects):
                 for name, obj in objects.items():
-                    if not getattr(obj, "has_view", True) or obj.key not in env.h.objects:
+                    if not getattr(obj, "has_view", True) or obj.key not in env.handles.objects:
                         continue
-                    asset = env.h.objects[obj.key]
+                    asset = env.handles.objects[obj.key]
                     pos = asset.data.root_pose_w.torch[obj.inst]
                     vel = asset.data.root_lin_vel_w.torch[obj.inst]
                     key = (e, name)
@@ -70,10 +69,7 @@ def main():
                         record["first_bad_physics_step"] = ticks[0]
             return result
 
-        env.h.sim.step = traced
-
-    support_probe._trace_speed = monitor
-    os.environ["REALM_TRACE_SPEED"] = "1"
+        env.handles.sim.step = traced
 
     def emit():
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +83,8 @@ def main():
             from realm.assets.catalog import Catalog
 
             task, kind = args.cell.split(":", 1)
-            support_probe.run_wave(task, kind, args.num_envs, args.seed, args, preset, Catalog.load())
+            support_probe.run_wave(task, kind, args.num_envs, args.seed, args, preset, Catalog.load(),
+                                   monitor=monitor)
             bad = [r for r in records.values() if r["nonfinite"] or r["peak_level_mps"] > THRESHOLD_MPS]
             if not records:
                 raise AssertionError("no live bodies were monitored")

@@ -25,7 +25,7 @@ class PlanContext:
     task_progressions: dict = field(default_factory=dict)     # task_type -> [stage, ...]
     pose_workspace: dict | None = None                       # optional VB-POSE envelope, env frame
     view_rig: dict | None = None                             # who looks (view_setup.*_rig); None: DROID itself
-    full_res: bool = False
+    full_res: bool | str = False
     compatibility_matrix: dict = field(default_factory=lambda: dict(COMPATIBILITY_MATRIX))
     verb_phrase: dict = field(default_factory=lambda: dict(VERB_PHRASE))
     unsupported: dict = field(default_factory=lambda: dict(UNSUPPORTED_BY_PERTURBATION))

@@ -4,17 +4,30 @@ from __future__ import annotations
 
 import logging
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
 
-from realm.inference.chunks import ChunkClient, close_connection, hold_chunk
 from realm.common.policy_conventions import OPENPI_IMAGE_SIZE
 
 log = logging.getLogger("realm")
 
 #: (width, height) DreamZero's views are resized to.
 DREAMZERO_IMAGE_WH = (320, 180)
+
+
+def hold_chunk(action, rows):
+    "A debug chunk: ``rows`` copies of the hold ``action``."
+    return np.tile(np.asarray(action, float), (int(rows), 1))
+
+
+def close_connection(client):
+    "Close a policy connection: its own ``close``, else the websocket of an openpi client that has none."
+    if hasattr(client, "close"):
+        client.close()
+    elif getattr(client, "_ws", None) is not None:
+        client._ws.close()
 
 
 class _DebugAdapter:
@@ -83,7 +96,7 @@ class _DreamZeroAdapter:
         })
 
 
-# Keep these keys aligned with the gripper conventions in realm.run.rollout.
+# Keep these keys aligned with the gripper conventions in realm.common.policy_conventions.
 ADAPTERS = {
     "debug": _DebugAdapter,
     "openpi": _OpenPIAdapter,
@@ -123,16 +136,57 @@ class InferenceClient:
         close_connection(self.client)
 
 
-class PolicyChunks(ChunkClient):
-    "DROID's chunk queues: one ``InferenceClient`` per env; first ``horizon`` rows, 1-D is one action."
-    single_action = True
+class PolicyChunks:
+    """DROID's per-env action-chunk queues: one ``InferenceClient`` per env, the first ``horizon`` rows of each
+    answer (a 1-D answer is one action), queried serially or on a worker pool (``parallel``)."""
 
     def __init__(self, clients, num_envs, horizon, *, parallel=False):
         if horizon < 1:
             raise ValueError(f"horizon must be positive, not {horizon}")
-        self.clients, self.parallel, self.keep_rows = clients, parallel, horizon
+        self.clients, self.parallel, self.horizon = clients, parallel, horizon
         self.queues = [deque() for _ in range(num_envs)]
+        self._pool = None
 
     def infer_one(self, i, request):
         return self.clients[i].infer(**request)
+
+    def needs(self, active=None):
+        "Envs whose queue is empty and that still act (``active`` None: every env)."
+        return [i for i, q in enumerate(self.queues) if not q and (active is None or active[i])]
+
+    def steps_to_query(self, active=None):
+        "Actions left in the shortest active queue plus one (``active`` None: every queue)."
+        return min((len(q) for i, q in enumerate(self.queues) if active is None or active[i]), default=0) + 1
+
+    def push(self, i, chunk):
+        "Validate one answer and queue its first ``horizon`` rows (a 1-D answer: one action) for env ``i``."
+        chunk = np.asarray(chunk)
+        if chunk.ndim not in (1, 2) or not chunk.size or not np.isfinite(chunk).all():
+            raise ValueError(f"policy returned an invalid action chunk: {chunk.shape}")
+        if chunk.ndim == 1:
+            self.queues[i].append(chunk.copy())
+        else:
+            self.queues[i].extend(chunk[:self.horizon].copy())
+
+    def pop(self, i):
+        return self.queues[i].popleft()
+
+    def refill(self, need, request):
+        "Query the policy for every env in ``need`` and queue the answers in ``need`` order, whatever the fan-out."
+        if not need:
+            return
+        if self.parallel and len(need) > 1:
+            if self._pool is None:
+                self._pool = ThreadPoolExecutor(len(self.queues), thread_name_prefix="policy")
+            results = list(self._pool.map(lambda i: self.infer_one(i, request(i)), need))
+        else:
+            results = [self.infer_one(i, request(i)) for i in need]
+        for i, result in zip(need, results):
+            self.push(i, result)
+
+    def shutdown(self):
+        "Stop the worker threads; the connections stay open."
+        if self._pool is not None:
+            self._pool.shutdown(wait=True)
+            self._pool = None
 

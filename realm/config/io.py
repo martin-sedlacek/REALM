@@ -21,6 +21,7 @@ _POSE_LINE = re.compile(r"\s+(pos|rot):\s*(\[[^\]]+\])")
 
 @functools.lru_cache(maxsize=4)
 def _pose_table(path: str, mtime_ns: int) -> dict:
+    "The parsed table; ``mtime_ns`` is only the cache key, so an edited file is read again."
     poses, current = {}, None
     with open(path, encoding="utf-8") as source:
         for line in source:

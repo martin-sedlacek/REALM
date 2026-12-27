@@ -220,10 +220,10 @@ def report_normalized(prim, engine: str) -> dict:
 
 
 def newton_decomposition_filter() -> None:
-    "Newton's importer on REALM's CoACD route (:mod:`realm.sim.newton.coacd_import`); Newton processes only."
-    from realm.sim.newton.coacd_import import install
+    "Newton's importer on REALM's CoACD route (``install_importer``); Newton processes only."
+    from realm.sim.colliders.newton_coacd import install_importer
 
-    install()
+    install_importer()
 
 
 def thin_floor_triangles(prim) -> np.ndarray:

@@ -2,7 +2,7 @@
 
 The safety net for pure restructurings: a refactor that changes no plan leaves every cell's hash alone.
 Cells are exactly the twin matrix's (``tooling.physics.twin_matrix.prepare``): every robot (``twin_matrix.ROBOTS``) x
-the DROID twins it plans (``tooling.common.twin_tasks``: all ten) x
+the DROID twins (all ten) x
 every perturbation kind (``cells.kinds``) x seed, planned by ``twin_matrix.plan_cell`` -- the function ``prepare`` calls, without its
 clean-tree / manifest guards -- and hashed the same way (``twin_matrix.digest`` of the plan dict).
 
@@ -40,12 +40,11 @@ JOBS_ENV = "REALM_PLAN_GOLDEN_JOBS"
 
 def universe():
     "(robots, {robot: tasks}, kinds, seeds) of the twin matrix, as ``prepare`` takes them by default."
-    from tooling.common import twin_tasks
     from tooling.gallery.cells import kinds, tasks
     from tooling.physics.twin_matrix import ROBOTS, SEEDS
 
     robots = list(ROBOTS)
-    return robots, {r: twin_tasks(r, tasks(parked=())[0]) for r in robots}, list(kinds()), list(SEEDS)
+    return robots, {r: list(tasks(parked=())[0]) for r in robots}, list(kinds()), list(SEEDS)
 
 
 def _entry(row: dict) -> dict:

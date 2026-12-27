@@ -9,7 +9,6 @@ after changing a support rule, asset or base height. Container (pxr, coacd and t
 from __future__ import annotations
 
 import glob
-import hashlib
 import json
 import os
 import sys
@@ -17,6 +16,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from realm.common.version import file_sha256
 from realm.robots.definition import list_definitions, load_definition
 from realm.sim.colliders.ladder import precise_min_depth
 from realm.sim.colliders.newton_coacd import (SUPPORT_DERIVED_DIR, geometry_digest, save_support, support_decomposition,
@@ -65,11 +65,6 @@ def compose_support(package: str, base_height: float, catalog, engine: str):
         np.asarray(UsdGeom.XformCache().GetLocalToWorldTransform(part))[:3, :3], axis=1))
     mesh = SimpleNamespace(vertices=points, indices=np.asarray(faces, int).reshape(-1))
     return mesh, scale, [float(s) for s in spec.scale]
-
-
-def file_sha256(path: str) -> str:
-    with open(path, "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
 
 
 def main() -> int:

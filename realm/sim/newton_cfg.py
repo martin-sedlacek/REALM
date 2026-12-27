@@ -6,11 +6,10 @@ Isaac Lab 3.0.0 references (SCRATCH/refs/IsaacLab/source):
 """
 from __future__ import annotations
 
-from realm.sim.newton import access as newton_access
+from realm.sim import newton_access
 import numpy as np
 
 from realm.config.engine import NEWTON_SUBSTEPS, EngineSettings, settings_or_env
-from realm.sim.newton.pad_friction import apply_pad_impedance
 
 #: Contact / constraint capacities per world (MuJoCo-Warp 3.12.0 io.py put_data): overflow drops rows and can NaN the state.
 MJWARP_NJMAX = 4096
@@ -46,15 +45,9 @@ def set_mjwarp_model_rows(**values) -> dict:
 #: MuJoCo contact impedance (solimp) of every geom on Newton.
 NEWTON_GEOM_SOLIMP = (0.95, 0.99, 0.001, 0.5, 2.0)
 
-#: (timeconst s, dampratio) and solimp of task-object joint limits on Newton; ``REALM_NEWTON_LIMIT_SOLREF`` overrides.
-NEWTON_LIMIT_SOLREF = (EngineSettings.newton_limit_solref, 1.0)
+#: (timeconst s, dampratio) and solimp of task-object joint limits on Newton (Newton's own mapping is too soft).
+NEWTON_LIMIT_SOLREF = (0.004, 1.0)
 NEWTON_LIMIT_SOLIMP = NEWTON_GEOM_SOLIMP
-
-
-def newton_limit_solref_values(settings: EngineSettings) -> tuple | None:
-    "(timeconst, dampratio) the task-object joint limits get on Newton, or None to keep Newton's own mapping."
-    timeconst = settings.newton_limit_solref
-    return None if timeconst is None else (float(timeconst), NEWTON_LIMIT_SOLREF[1])
 
 
 def asset_contact_rows(solmix) -> np.ndarray:
@@ -80,7 +73,6 @@ def tune_newton_contacts(geom_timeconst: float, eq_timeconst: float | None = Non
         written[name] = current
     if own:
         print(f"newton: {int(keep[0].sum())} geoms keep their asset's contact (mjc:solmix)", flush=True)
-    apply_pad_impedance()      # the finger pads' own impedance on top (realm/sim/newton/pad_friction.py)
     return written
 
 

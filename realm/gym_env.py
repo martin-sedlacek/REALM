@@ -47,7 +47,7 @@ class RealmGymEnv(_BASE_ENV):
     """Gymnasium-style interface over a built REALM ``Env``.
 
     Actions have shape ``(N, action_dim)`` (or ``(action_dim,)`` when ``N == 1``) in the active
-    control mode's layout (:doc:`wiki/Evaluating-Policies`). Rewards are sparse binary success
+    control mode's layout (:doc:`wiki/Control-Modes`). Rewards are sparse binary success
     (``1.0`` when all ladder stages hold, else ``0.0``).
     """
 

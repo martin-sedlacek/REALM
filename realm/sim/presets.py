@@ -10,12 +10,11 @@ from dataclasses import dataclass
 from realm.config.engine import EngineSettings, settings_or_env
 from realm.config.shared import CONTROL_HZ
 from realm.robots import registry
-from realm.sim import solvers
-from realm.sim.newton.setup import reset_hooks
+from realm.sim.newton_setup import reset_hooks
 
 # Re-exported: callers and tests import the Newton and renderer builders from here (``presets.newton_mjwarp_cfg``
 # is looked up here by build_physics_cfg, so a test may replace it on this module).
-from realm.sim.newton.cfg import (  # noqa: F401
+from realm.sim.newton_cfg import (  # noqa: F401
     DROID_TRIANGLE_PAIRS_PER_WORLD,
     MJWARP_NCONMAX,
     MJWARP_NJMAX,
@@ -46,10 +45,8 @@ from realm.sim.render_cfg import (  # noqa: F401
     ovrtx_product_settings,
 )
 
-#: Isaac Lab physics selectors (sim_launcher._make_physics_cfg) by family; Newton's include the solvers the engine
-#: registry's presets add (``realm.sim.solvers``).
-SOLVER_PHYSICS = solvers.physics()
-NEWTON_PHYSICS = ("newton_mjwarp", "newton_vbd", *SOLVER_PHYSICS)
+#: Isaac Lab physics selectors (sim_launcher._make_physics_cfg) by family.
+NEWTON_PHYSICS = ("newton_mjwarp", "newton_vbd")
 PHYSX_PHYSICS = ("physx", "isaacsim_physx", "ovphysx")
 PHYSICS_BACKENDS = NEWTON_PHYSICS + PHYSX_PHYSICS
 RENDERERS = ("ovrtx", "isaacsim_rtx", "newton_warp")
@@ -94,7 +91,7 @@ class SimPreset:
 
     @property
     def reset_hooks(self):
-        "What this preset's physics needs around ``sim.reset()`` (:func:`realm.sim.newton.setup.reset_hooks`)."
+        "What this preset's physics needs around ``sim.reset()`` (:func:`realm.sim.newton_setup.reset_hooks`)."
         return reset_hooks(self.physics_family)
 
     @property
@@ -138,7 +135,7 @@ def validate_combination(physics: str, renderer: str, name: str = "") -> None:
         raise ValueError(f"{where}OvPhysX is kitless and cannot run with the Kit renderer")
 
 
-#: The presets whose physics Isaac Lab builds; :data:`DEFINED_PRESETS` adds the registry's solver presets.
+#: The presets this code defines; :data:`PRESETS` holds the ones the engine registry carries.
 BUILT_IN_PRESETS = {
     # light_in_place: on OVRTX the in-place frames equal a fresh build's (measured on GPU).
     "newton": SimPreset("newton", "newton_mjwarp", "ovrtx", DROID_PHYSICS_DT, DROID_DECIMATION, light_in_place=True),
@@ -149,18 +146,7 @@ BUILT_IN_PRESETS = {
     # light_in_place False: the Warp renderer was not measured in place.
     "smoke": SimPreset("smoke", "newton_mjwarp", "newton_warp", DROID_PHYSICS_DT, DROID_DECIMATION),
 }
-#: The built-in presets plus each registry solver preset (at DROID's tick); :data:`PRESETS` holds the ones carried.
-DEFINED_PRESETS = {**BUILT_IN_PRESETS, **{
-    name: SimPreset(name, entry["physics"], entry["renderer"], DROID_PHYSICS_DT, DROID_DECIMATION)
-    for name, entry in registry.solver_presets().items()}}
-
-
-def carried(listed) -> dict:
-    "The defined presets ``listed`` names (the engine registry's ``presets``), in definition order."
-    return {name: preset for name, preset in DEFINED_PRESETS.items() if name in listed}
-
-
-PRESETS = carried(registry.presets())
+PRESETS = {name: preset for name, preset in BUILT_IN_PRESETS.items() if name in registry.presets()}
 PRESET_NAMES = tuple(PRESETS)
 
 #: The default preset of every entry point (PhysX + Kit RTX), named only here; tests/test_cluster_launchers.py pins it.
@@ -233,10 +219,6 @@ def build_physics_cfg(preset: SimPreset, deterministic: bool = False, num_envs: 
         settings = settings_or_env(settings)
         return newton_mjwarp_cfg(deterministic, **droid_newton_fields(preset.physics_dt, num_envs, settings),
                                  settings=settings)
-    if preset.physics in SOLVER_PHYSICS:
-        # A solver the registry adds: its builder module (container only) builds the config, on DROID's fields.
-        return solvers.builder(preset.physics).droid_physics_cfg(preset, deterministic, num_envs,
-                                                                 settings_or_env(settings))
     if preset.physics == "newton_vbd":
         from isaaclab_newton.physics import NewtonCfg, VBDSolverCfg
 

@@ -19,7 +19,7 @@ import yaml
 
 from realm.config.io import load_yaml
 from realm.config.shared import DISTRACTOR_MAX_DIM, RECEIVER_MAX_DIM
-from realm.common.paths import SIMREADY_SUBDIR, Paths, asset_root_of
+from realm.common.paths import REPO_ROOT, SIMREADY_SUBDIR, Paths, asset_root_of
 
 log = logging.getLogger(__name__)
 
@@ -27,11 +27,7 @@ REPO_ID = "nvidia/simready-assets"
 LICENSE = "CC-BY-4.0"
 SCHEMA_VERSION = 1
 
-ASSET_ROOT_ENV = "REALM_ASSET_ROOT"
-DEFAULT_ASSET_ROOT = "/data/realm_assets"
-REPO_ENV = "REALM_REPO"
-
-_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+_REPO_ROOT = str(REPO_ROOT)
 DEFAULT_CATALOG_PATH = os.path.join(_REPO_ROOT, "realm", "config", "objects", "simready_catalog.yaml")
 
 # `distractor` / `receiver` tags only where the planner's rescale to DISTRACTOR_MAX_DIM / RECEIVER_MAX_DIM
@@ -57,7 +53,7 @@ TAGS = (
 )
 
 # The catalogue's broad receiver tags. SB-VRB additionally checks shipped semantic identities,
-# measured openings and the new task's relation (environments/perturbations/receivers.py).
+# measured openings and the new task's relation (environments/perturbations/sb_vrb.py).
 RECEIVER_TAG_CATEGORIES = ("bowl", "box", "tray", "plate", "cup", "mug", "glass", "wineglass", "jug", "basket", "bin")
 SURFACE_CATEGORIES = ("desk", "table", "workbench", "counter")
 
@@ -194,7 +190,6 @@ class Catalog:
         self.custom: dict[str, dict] = dict(custom or {})
         self.meta: dict = dict(meta or {})
 
-
     @classmethod
     def load(cls, path: Optional[str] = None) -> Catalog:
         path = path or DEFAULT_CATALOG_PATH
@@ -206,17 +201,12 @@ class Catalog:
         meta["path"] = path
         return cls(entries, custom=data.get("custom") or {}, meta=meta)
 
-    @classmethod
-    def from_entries(cls, entries: Iterable[CatalogEntry], custom: Optional[dict] = None) -> Catalog:
-        return cls(entries, custom=custom)
-
-
     def get(self, package: str) -> CatalogEntry:
         try:
             return self._entries[package]
         except KeyError:
             raise KeyError(f"package {package!r} is not in the catalogue "
-                           f"({len(self._entries)} entries; see {self.meta.get('path', 'from_entries')})") from None
+                           f"({len(self._entries)} entries; see {self.meta.get('path', 'no catalogue file')})") from None
 
     def __contains__(self, package: str) -> bool:
         return package in self._entries
@@ -281,7 +271,6 @@ filters leave too few, and ``n <= 0`` draws nothing."""
         idx = rng.choice(len(cands), size=k, replace=False)
         return [cands[int(i)] for i in idx]
 
-
     def package_dir(self, package: str) -> str:
         """``$REALM_ASSET_ROOT/simready/<package>`` (the package must be in the catalogue)."""
         self.get(package)
@@ -293,17 +282,6 @@ filters leave too few, and ``n <= 0`` draws nothing."""
         if not entry.root_usd:
             raise ValueError(f"package {package!r} has no root_usd recorded")
         return os.path.join(self.package_dir(package), entry.root_usd)
-
-
-    def custom_asset(self, name: str) -> dict:
-        try:
-            return self.custom[name]
-        except KeyError:
-            raise KeyError(f"custom asset {name!r} not in catalogue; have {sorted(self.custom)}") from None
-
-    def resolve_custom_path(self, name: str) -> str:
-        return expand_path(self.custom_asset(name)["path"])
-
 
     def to_dict(self) -> dict:
         data = {k: v for k, v in self.meta.items() if k != "path"}

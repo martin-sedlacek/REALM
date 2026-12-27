@@ -17,6 +17,7 @@ from realm.config.shared import (
     SWITCH_TOGGLE_FRACTION,
 )
 from realm.environments import predicates as P
+from tests.fakes import snapshot_predicates as SP
 from realm.environments.spec import EnvState, ObjectState
 from tests.fakes.droid_progression import TaskProgression
 from tests.test_scoring_equivalence import droid_checks_only
@@ -55,19 +56,19 @@ BOWL = [0.2, 0.2, 0.07]
 # ------------------------------------------------------------------------------------------------
 def test_touching_uses_contact_force_eps():
     s = state([box("m", [0, 0, 0], CUBE)], robot_force={"m": CONTACT_FORCE_EPS * 2})
-    assert P.is_touching(s, "m")
+    assert SP.is_touching(s, "m")
     s = state([box("m", [0, 0, 0], CUBE)], robot_force={"m": CONTACT_FORCE_EPS / 2})
-    assert not P.is_touching(s, "m")
-    assert not P.is_touching(s, "absent")
+    assert not SP.is_touching(s, "m")
+    assert not SP.is_touching(s, "absent")
 
 
 def test_grasping_needs_both_fingers_and_touch_and_closing():
     m = box("m", [0, 0, 0], CUBE)
-    assert P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.0), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.19), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 0.0)}, robot_force={"m": 1.0}), "m")
-    assert not P.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={}), "m")
+    assert SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.0), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={"m": 2.0}, gripper=0.19), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 0.0)}, robot_force={"m": 1.0}), "m")
+    assert not SP.is_grasping(state([m], finger_force={"m": (1.0, 1.0)}, robot_force={}), "m")
 
 
 @pytest.mark.parametrize("opened,closed", [(0.0, 0.8), (0.0245, -0.02)])
@@ -76,7 +77,7 @@ def test_closure_is_measured_in_the_closing_direction(opened, closed):
     for fraction, expected in [(0.0, False), (0.24, False), (0.26, True), (1.0, True)]:
         q = opened + fraction * (closed - opened)
         s = state([obj], finger_force={"m": (1, 1)}, robot_force={"m": 2}, gripper=q)
-        assert P.is_grasping(s, "m", gripper_open=opened, gripper_closed=closed) is expected
+        assert SP.is_grasping(s, "m", gripper_open=opened, gripper_closed=closed) is expected
 
 
 # ------------------------------------------------------------------------------------------------
@@ -86,12 +87,12 @@ def test_reach_by_finger_distance_or_touch_and_drawer_rule():
     m = box("m", [0.5, 0, 0], CUBE)
     near = state([m], fingers=((0.5 + REACH_DISTANCE * 0.5, 0, 0), (1, 1, 1)))
     far = state([m], fingers=((1, 1, 1), (1, 1, 1)))
-    assert P.reached(near, "m", "pick")
-    assert not P.reached(far, "m", "pick")
-    assert P.reached(state([m], robot_force={"m": 1.0}), "m", "pick")
+    assert SP.reached(near, "m", "pick")
+    assert not SP.reached(far, "m", "pick")
+    assert SP.reached(state([m], robot_force={"m": 1.0}), "m", "pick")
     # drawers: distance never counts, only touch
-    assert not P.reached(near, "m", "open_drawer")
-    assert P.reached(state([m], fingers=((1, 1, 1),) * 2, robot_force={"m": 1.0}), "m", "close_drawer")
+    assert not SP.reached(near, "m", "open_drawer")
+    assert SP.reached(state([m], fingers=((1, 1, 1),) * 2, robot_force={"m": 1.0}), "m", "close_drawer")
 
 
 def test_lift_and_distance_and_rotated():
@@ -104,7 +105,7 @@ def test_lift_and_distance_and_rotated():
     q_roll = Rotation.from_euler("x", 1.3).as_quat()
     assert P.rotated(q_yaw, q0)
     assert not P.rotated(q_roll, q0)              # a roll is not a turn
-    assert P.yaw_delta(q0, q_yaw) == pytest.approx(1.3)
+    assert _yaw_delta(q0, q_yaw) == pytest.approx(1.3)
     assert P.heading_delta(q0, q_yaw) == pytest.approx(1.3)
 
 
@@ -118,9 +119,14 @@ def test_heading_ignores_roll_about_the_long_axis(roll, start_yaw):
     assert P.rotated(q1.as_quat(), q0.as_quat())
 
 
+def _yaw_delta(initial_quat, final_quat) -> float:
+    "1.x's yaw: the z component of the rotation vector taking ``initial_quat`` to ``final_quat``."
+    return float((Rotation.from_quat(final_quat) * Rotation.from_quat(initial_quat).inv()).as_rotvec()[2])
+
+
 def test_1x_yaw_misses_a_turn_with_a_half_roll():
     q1 = (Rotation.from_euler("z", np.pi / 2) * Rotation.from_euler("x", np.pi)).as_quat()
-    assert abs(P.yaw_delta([0, 0, 0, 1], q1)) == pytest.approx(0.0, abs=1e-9)
+    assert abs(_yaw_delta([0, 0, 0, 1], q1)) == pytest.approx(0.0, abs=1e-9)
     assert P.heading_delta([0, 0, 0, 1], q1) == pytest.approx(np.pi / 2)
 
 
@@ -137,9 +143,9 @@ def test_heading_of_an_upright_object_and_a_tipped_one():
 
 def test_move_close():
     s = state([box("m", [0, 0, 0], CUBE), box("t", [MOVE_CLOSE_DISTANCE * 0.9, 0, 0], BOWL)])
-    assert P.move_close(s, "m", "t")
+    assert SP.move_close(s, "m", "t")
     s = state([box("m", [0, 0, 0], CUBE), box("t", [MOVE_CLOSE_DISTANCE * 1.1, 0, 0], BOWL)])
-    assert not P.move_close(s, "m", "t")
+    assert not SP.move_close(s, "m", "t")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -164,12 +170,12 @@ def test_inside_shrinks_footprint_and_checks_height():
 
 def test_joint_openness_and_toggled_on():
     sw = box("s", [0, 0, 1], [0.03, 0.06, 0.12], joint_pos=0.2, joint_limits=(-0.3, 0.3))
-    assert P.joint_openness(sw) == pytest.approx(5 / 6)
-    assert P.toggled_on(sw)
+    assert SP.joint_openness(sw) == pytest.approx(5 / 6)
+    assert SP.toggled_on(sw)
     sw.joint_pos = -0.3 + SWITCH_TOGGLE_FRACTION * 0.6 * 0.9
-    assert not P.toggled_on(sw)
+    assert not SP.toggled_on(sw)
     with pytest.raises(ValueError):
-        P.joint_openness(box("x", [0, 0, 0], CUBE))
+        SP.joint_openness(box("x", [0, 0, 0], CUBE))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -305,7 +311,7 @@ def test_primitives_broadcast_over_envs_and_match_the_scalar_calls():
     t_lo, t_hi = rng.uniform(-.1, 0, (n, 3)), rng.uniform(0, .1, (n, 3))
     centre = rng.uniform(-.12, .12, (n, 3))
     m_lo = centre - .01
-    for fn in (P.on_top_aabb, P.inside_aabb, P.sunk_into, P.seated_in):
+    for fn in (P.on_top_aabb, P.inside_aabb):
         np.testing.assert_array_equal(fn(m_lo, centre, t_lo, t_hi),
                                       [fn(*row) for row in zip(m_lo, centre, t_lo, t_hi)])
     fingers = rng.uniform(-.2, .2, (n, 2, 3))
@@ -331,23 +337,6 @@ def test_grasp_closure_gate_is_optional():
     assert not P.grasping([True, True], True, closure=0.2)           # DROID: closure above 0.25
     assert P.grasping([True, True], True, closure=0.3)
     assert not P.grasping([True, True], False, closure=0.3)
-
-
-def test_container_variants_are_stricter_than_inside():
-    t_lo, t_hi = np.array([-.1, -.1, 0.]), np.array([.1, .1, .1])
-    deep = np.array([0., 0, .03])                                   # centre low in the container
-    high = np.array([0., 0, .09])                                   # centre 1 cm under the rim
-    for centre, sunk in ((deep, True), (high, False)):
-        m_lo = centre - [.01, .01, .02]
-        assert P.inside_aabb(m_lo, centre, t_lo, t_hi)
-        assert P.sunk_into(m_lo, centre, t_lo, t_hi) is sunk
-    # seated_strict: the bottom between the floor and the rim; rim 0 relaxes it to the top
-    assert P.seated_in(np.array([0, 0, .07]), high, t_lo, t_hi)
-    assert not P.seated_in(np.array([0, 0, .085]), high, t_lo, t_hi)
-    assert P.seated_in(np.array([0, 0, .085]), high, t_lo, t_hi, rim=0.0)
-    # 1 cm from the wall: inside the AABB, outside the wall margin
-    edge = np.array([.095, 0, .03])
-    assert not P.sunk_into(edge - .01, edge, t_lo, t_hi)
 
 
 def test_touch_and_moved_joint_keeps_the_1x_asymmetry():

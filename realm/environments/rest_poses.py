@@ -193,7 +193,7 @@ def _tip_deg(margin, height) -> float:
     return math.degrees(math.atan2(margin, max(height, _MIN_HEIGHT_M)))
 
 
-def rests(points, coms) -> list:
+def hull_rests(points, coms) -> list:
     """Every face of the hull of ``points`` as a ``Rest`` (the worst over ``coms``), in the hull's face order."""
     points = np.asarray(points, float)
     normals, offsets, triangles, edges = _faces(points)
@@ -276,7 +276,7 @@ def rest_authored(spec) -> list:
 def _rests_cached(points_key, coms_key):
     points = np.frombuffer(points_key, float).reshape(-1, 3)
     coms = np.frombuffer(coms_key, float).reshape(-1, 3)
-    return tuple(rests(points, coms))
+    return tuple(hull_rests(points, coms))
 
 
 def object_rests(obj, data=None):

@@ -1,6 +1,7 @@
 """The DROID scene builder's decisions on plain values (:mod:`realm.sim.scene_builder` applies them)."""
 from __future__ import annotations
 
+import importlib
 import re
 
 import numpy as np
@@ -49,8 +50,8 @@ def instance_env_map(asset, env_origins, expected_env_ids) -> list:
     return nearest_env_ids(N(asset.data.root_pos_w), N(env_origins), expected_env_ids, asset.cfg.prim_path)
 
 #: Runtime patch that gives a heterogeneous wave's worlds what each engine's views need (``world_strategy``).
-WORLD_PATCHES = {"newton": ("realm.sim.newton.worlds", "newton_uniform_worlds"),
-                 "physx": ("realm.sim.physx_worlds", "physx_single_env_sources")}
+WORLD_PATCHES = {"newton": ("realm.sim.newton_worlds", "newton_uniform_worlds"),
+                 "physx": ("realm.sim.scene_plan", "physx_single_env_sources")}
 
 
 def world_strategy(plan, family: str) -> tuple:
@@ -95,6 +96,42 @@ def split_self_copies(copies, env_ids) -> tuple:
     return copied, own
 
 
+def physx_replicate_module():
+    "Isaac Lab's PhysX cloner module: isaaclab_physx's (3.0.0), else isaaclab_isaacsim's (Isaac Lab main, no alias)."
+    for name in ("isaaclab_physx.cloner.replicate", "isaaclab_isaacsim.cloner.replicate"):
+        try:
+            return importlib.import_module(name)
+        except ImportError:
+            continue
+    raise ImportError("no Isaac Lab PhysX cloner (isaaclab_isaacsim / isaaclab_physx)")
+
+
+def physx_single_env_sources():
+    """Wrap Isaac Lab's PhysX ``_replicate_instances`` once per process: a source whose only target is its own env is
+    parsed from USD, not replicated onto itself (which would make a twin body); a mixed wave is refused."""
+    replicate = physx_replicate_module()
+    original = replicate._replicate_instances
+    if getattr(original, "_realm_single_env", False):
+        return
+
+    def replicate_instances(stage, copies, env_ids, has_usd_only_sources, exclude_self_replication):
+        copies = list(copies)
+        partial = partial_variant_copies(copies, env_ids)
+        if partial:
+            raise ValueError(f"mixed PhysX wave: Isaac Lab's PhysX replication copies {partial} to several but not all "
+                             f"envs; refusing the wave (the robot's contact would be lost in some envs)")
+        copied, own = split_self_copies(copies, env_ids)
+        if not own:
+            return original(stage, copies, env_ids, has_usd_only_sources, exclude_self_replication)
+        print(f"[realm.sim.scene_plan] {len(own)} single-env source(s) parsed from USD, not replicated "
+              f"onto themselves; {len(copied)} replicated", flush=True)
+        # has_usd_only_sources: exclude exactly the replicated sources and destinations from the USD parse
+        return original(stage, copied, env_ids, True, exclude_self_replication)
+
+    replicate_instances._realm_single_env = True
+    replicate._replicate_instances = replicate_instances
+
+
 #: Newton selection errors (newton/_src/utils/selection.py) for structurally different worlds.
 NEWTON_WORLD_ERRORS = ("Varying articulation counts per world", "Non-uniform strides between worlds",
                        "Articulations are not identical")
@@ -111,15 +148,10 @@ def newton_world_error(exc: ValueError, layout: SceneLayout, preset: SimPreset) 
         f"--num_envs 1 on Newton, or on PhysX (--sim_preset physx).")
 
 
-def planned_aabb(spec: ObjectSpec):
-    """(lo, hi) of an object's planned env-frame AABB (the planners' own: ``view_setup.planned_aabb``)."""
-    return view_setup.planned_aabb(spec)
-
-
 def spawn_lifts(objects, drop: float) -> dict:
     """{name: lift (m)} per movable object; one resting on another takes its support's lift so they fall together."""
     movable = [o for o in objects if not o.fixed_base and not o.is_articulated and o.extent is not None]
-    boxes = {o.name: planned_aabb(o) for o in movable}
+    boxes = {o.name: view_setup.planned_aabb(o) for o in movable}
     lifts = {}
     for o in sorted(movable, key=lambda o: boxes[o.name][0][2]):          # bottom first
         lo, hi = boxes[o.name]

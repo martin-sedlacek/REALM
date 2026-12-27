@@ -11,17 +11,22 @@ from tooling.physics.twin_engines import under
 
 SEMANTIC = ("S-PROP", "S-LANG", "S-MO", "S-AFF", "S-INT")
 #: Roles whose planned pose defines the task; a displaced one is reviewed, never passed.
-TASK_ROLES = ("main", "target")
+TASK_ROLES = view_rules.TASK_ROLES
 #: Checks every cell needs, and the ones a setting adds. validate_result requires all of them.
 COMMON_CHECKS = ("saved_plan", "finite_images", "plan_effect", "instruction", "task_binding",
                  "scene_objects", "task_visible")
 KIND_CHECKS = {"V-VIEW": "view_pose", "B-HOBJ": "native_mass", "V-LIGHT": "light_draw",
                "V-BG": "room", "V-AUG": "image_aug"}
 #: Settle tolerance of a task object against its planned AABB centre (5 cm reset drop included).
-DISPLACED_XY_M, DISPLACED_Z_M = 0.05, 0.03
+DISPLACED_XY_M = 0.05
+DISPLACED_Z_M = 0.03
 #: Base width over height below which a standing shape tips within 15 degrees of upright (tan 15).
-SLENDER_RATIO, SLENDER_TIP_DEG = 0.268, 15.0
-AUTHORED_POSE_M, AUTHORED_ORIENTATION, SCALE_RTOL, PRIMITIVE_EXTENT_M = 1e-4, 1e-5, 1e-4, 1e-3
+SLENDER_RATIO = 0.268
+#: Tolerances of a delivered object against its authored pose, its planned scale and a primitive's extent.
+AUTHORED_POSE_M = 1e-4
+AUTHORED_ORIENTATION = 1e-5
+SCALE_RTOL = 1e-4
+PRIMITIVE_EXTENT_M = 1e-3
 #: A tipped slender object rests below this share of its planned height.
 TIPPED_HEIGHT_FRACTION = 0.75
 #: Plans round poses: two planned poses within this differ only by serialisation.
@@ -109,29 +114,27 @@ def plan_effect(kind, base, cell):
 camera_pixels, box_visibility = view_rules.camera_pixels, view_rules.box_visibility
 
 
-def task_visibility(boxes, cameras, depths=None, own=()):
-    """Per task object and policy camera coverage; the cell passes when some policy camera shows the main object.
+def depth_task_visibility(boxes, cameras, depths=None, own=()):
+    """``view_rules.task_visibility`` (frustum coverage per task object and policy camera), each row also judged on
+    depth when that camera rendered one; the cell passes when some policy camera shows the main object.
 
     ``boxes``: {name: dict(role, lower, upper)}; ``depths``: {camera: depth image (m)} when rendered; ``own``: the robot's
     world boxes. With depth, ``view_rules.depth_visibility`` must also agree; what the robot hides counts as shown.
     """
     depths = depths or {}
-    rows = []
-    for name, box in boxes.items():
-        for camera_name, camera in cameras.items():
-            row = dict(object=name, role=box["role"], camera=camera_name,
-                       **box_visibility(box["lower"], box["upper"], camera))
-            row["shown"] = row["centre_in_view"]
-            if depths.get(camera_name) is not None:
-                row.update(view_rules.depth_visibility(box["lower"], box["upper"], camera, depths[camera_name],
-                                                       own=own))
-                clear = bool(row["centre_in_view"] and row["centre_unoccluded"]
-                             and row["unoccluded_fraction"] >= view_rules.MIN_VISIBLE_FRACTION)
-                row["behind_robot"] = bool(
-                    not clear and row["centre_in_view"] and (row["centre_unoccluded"] or row["centre_behind_own"])
-                    and row["unoccluded_fraction"] + row["own_fraction"] >= view_rules.MIN_VISIBLE_FRACTION)
-                row["shown"] = clear or row["behind_robot"]
-            rows.append(row)
+    rows = view_rules.task_visibility(boxes, cameras)["rows"]
+    for row in rows:
+        row["shown"] = row["centre_in_view"]
+        depth = depths.get(row["camera"])
+        if depth is not None:
+            box = boxes[row["object"]]
+            row.update(view_rules.depth_visibility(box["lower"], box["upper"], cameras[row["camera"]], depth, own=own))
+            clear = bool(row["centre_in_view"] and row["centre_unoccluded"]
+                         and row["unoccluded_fraction"] >= view_rules.MIN_VISIBLE_FRACTION)
+            row["behind_robot"] = bool(
+                not clear and row["centre_in_view"] and (row["centre_unoccluded"] or row["centre_behind_own"])
+                and row["unoccluded_fraction"] + row["own_fraction"] >= view_rules.MIN_VISIBLE_FRACTION)
+            row["shown"] = clear or row["behind_robot"]
     roles = [role for role in TASK_ROLES if any(r["role"] == role for r in rows)]
     seen = {role: sorted({r["camera"] for r in rows if r["role"] == role and r["shown"]}) for role in roles}
     behind = {role: sorted({r["camera"] for r in rows if r["role"] == role and r.get("behind_robot")}) for role in roles}
@@ -210,7 +213,7 @@ def light_image_effect(draw, default_rgb, cell_rgb):
 def velocity_limit_limitations(joint_names, authored):
     """Limitations of an articulated B-HOBJ cell on an engine that ignores the task joint's velocity limit.
 
-    Newton's SolverMuJoCo ignores it (Newton 1.6.1 solver_mujoco.py:396) unless realm.sim.newton.velocity_limit is
+    Newton's SolverMuJoCo ignores it (Newton 1.6.1 solver_mujoco.py:396) unless realm.sim.newton_patches is
     installed. A joint with no authored cap is not a limitation (nothing reaches the bound on either engine); an authored
     cap (the drawer cabinet's 0.1 m/s) is, and the cell stays partial. ``authored``: {joint: cap or None}.
     """

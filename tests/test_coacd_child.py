@@ -59,7 +59,7 @@ def test_newton_importer_reads_every_predicted_component(route, tmp_path, capsys
     newton = pytest.importorskip("newton")
     from pxr import Usd, UsdGeom, UsdPhysics
 
-    from realm.sim.newton.coacd_import import install
+    from realm.sim.colliders.newton_coacd import install_importer as install
 
     stage = Usd.Stage.CreateNew(str(tmp_path / "u.usda"))
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)

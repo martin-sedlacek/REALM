@@ -27,11 +27,10 @@ def _stage():
     return stage, root
 
 
-def test_limit_solref_on_limited_joints_only(monkeypatch):
+def test_limit_solref_on_limited_joints_only():
     from realm.sim.articulation_usd import newton_limit_solref
-    from realm.sim.newton.cfg import NEWTON_LIMIT_SOLIMP, NEWTON_LIMIT_SOLREF
+    from realm.sim.newton_cfg import NEWTON_LIMIT_SOLIMP, NEWTON_LIMIT_SOLREF
 
-    monkeypatch.delenv("REALM_NEWTON_LIMIT_SOLREF", raising=False)
     stage, root = _stage()
     assert newton_limit_solref(root) == ["rocker_joint"]
     prim = stage.GetPrimAtPath("/obj/rocker_joint")
@@ -40,14 +39,3 @@ def test_limit_solref_on_limited_joints_only(monkeypatch):
     assert str(prim.GetAttribute("mjc:solreflimit").GetTypeName()) == "double[]"
     assert not stage.GetPrimAtPath("/obj/free_joint").HasAttribute("mjc:solreflimit")
     assert not stage.GetPrimAtPath("/obj/locked_joint").HasAttribute("mjc:solreflimit")
-
-
-def test_limit_solref_knob(monkeypatch):
-    from realm.sim.articulation_usd import newton_limit_solref
-
-    stage, root = _stage()
-    monkeypatch.setenv("REALM_NEWTON_LIMIT_SOLREF", "off")
-    assert newton_limit_solref(root) == []
-    monkeypatch.setenv("REALM_NEWTON_LIMIT_SOLREF", "0.01")
-    newton_limit_solref(root)
-    assert list(stage.GetPrimAtPath("/obj/rocker_joint").GetAttribute("mjc:solreflimit").Get()) == [0.01, 1.0]

@@ -32,7 +32,7 @@ See [Task catalogue](Tasks.md) for the 10 tasks.
 ### Key sampling rules
 
 - **Deterministic streams:** `--seed` seeds one generator; each `(task, rollout)` derives its own stream
-  (`realm/environments/seeding.py`), so rollout *k* is identical regardless of `--num_envs`.
+  (`realm/environments/planner.py`), so rollout *k* is identical regardless of `--num_envs`.
 - **Noun disambiguation:** `SB-NOUN`, `SB-VRB`, and `VSB-NOBJ` avoid promoting or sampling objects whose
   rendered noun clashes with another object in the scene (`realm/assets/nouns.py`).
 - **Single-variant & `not_applicable` cells (kept from 1.x):** `SB-NOUN` on `put_banana_into_box` and

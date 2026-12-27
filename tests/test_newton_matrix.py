@@ -279,7 +279,7 @@ def test_droid_views_take_external_1_when_built():
     from tooling.physics import twin_cell
 
     a, b, w = (np.full((1, 2, 2, 3), v, np.uint8) for v in (1, 2, 3))
-    assert list(twin_cell.droid_views(SimpleNamespace(base_im=a, base_im_second=None, wrist_im=w))) == \
+    assert list(twin_cell.policy_views(SimpleNamespace(base_im=a, base_im_second=None, wrist_im=w))) == \
         ["external_0", "wrist"]
-    views = twin_cell.droid_views(SimpleNamespace(base_im=a, base_im_second=b, wrist_im=w))
+    views = twin_cell.policy_views(SimpleNamespace(base_im=a, base_im_second=b, wrist_im=w))
     assert list(views) == ["external_0", "external_1", "wrist"] and views["external_1"][0, 0, 0] == 2

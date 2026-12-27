@@ -119,7 +119,7 @@ def test_every_twin_stage_asset_is_in_the_recipe_and_nothing_else_is():
 
 
 def test_every_recipe_source_is_pinned_and_every_output_has_a_digest():
-    recipe, sources, digests = P.load_recipe(), P.load_sources(), P.load_digests()
+    recipe, sources, digests = P.load_recipe(), P.load_sources(), P.load_file_digests()
     assert {e["panorama"]["name"] for e in recipe.values()} <= set(sources["panoramas"])
     assert set(P.recipe_tiles(recipe.values())) <= set(sources["tiles"])
     for task, entry in recipe.items():
@@ -208,7 +208,7 @@ def test_record_writes_the_reference_digests_and_usd_content(tmp_path):
     P.record(tmp_path, ["x"], recipe, out, content_hash=lambda path: "content")
     assert json.loads(out.read_text()) == {"files": {"twins/x/table.usda": sha(b"no textures\n")},
                                            "content": {"twins/x/table.usda": "content"}}
-    assert P.load_digests(out) == {"twins/x/table.usda": sha(b"no textures\n")}
+    assert P.load_file_digests(out) == {"twins/x/table.usda": sha(b"no textures\n")}
 
 
 def test_a_piece_whose_size_is_not_the_recipes_is_reported_with_both_sizes(tmp_path):

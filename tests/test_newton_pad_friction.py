@@ -1,11 +1,11 @@
-"""Finger pads on Newton (realm.sim.newton.pad_friction): which shapes are pads, and what is written on them.
+"""Finger pads on Newton (realm.sim.newton_setup): which shapes are pads, and what is written on them.
 
 Host only: a stand-in model with numpy-backed arrays, no Warp or Newton import."""
 from __future__ import annotations
 
 import numpy as np
 
-from realm.sim.newton import pad_friction as pads
+from realm.sim import newton_setup as pads
 
 
 class _Array:
@@ -66,24 +66,3 @@ def test_no_links_or_no_attribute_is_a_no_op():
     assert model.mujoco.condim.values.tolist() == CONDIM
     del model.mujoco.condim
     assert pads.apply_pad_friction(model, ("left_inner_finger",)) == 0
-
-
-def test_pad_impedance_on_the_pad_geoms_only(monkeypatch):
-    monkeypatch.setenv(pads.IMPEDANCE_ENV, "on")
-    solver = type("Solver", (), {})()
-    solver._realm_pad_shapes = [0, 1, 7]
-    # geoms 2 and 3 carry pad shapes (0 in world 0, 7 = the same pad in world 1 on geom 3); 1 sits on geom 3 too
-    solver.mjc_geom_to_newton_shape = _Array(np.array([[-1, 5, 0, 1, 4, 5, 6, 2, 3],
-                                                        [-1, 5, 9, 7, 4, 5, 6, 2, 3]], np.int32))
-    model = type("MjModel", (), {})()
-    model.geom_solimp = _Array(np.tile(np.array([0.95, 0.99, 0.001, 0.5, 2.0], np.float32), (2, 9, 1)))
-    model.geom_solmix = _Array(np.ones((2, 9), np.float32))
-    solver.mjw_model = model
-    assert pads.apply_pad_impedance(solver) == 2
-    solimp, solmix = model.geom_solimp.values, model.geom_solmix.values
-    for g in range(9):
-        expected = pads.PAD_SOLIMP if g in (2, 3) else (0.95, 0.99, 0.001, 0.5, 2.0)
-        np.testing.assert_allclose(solimp[:, g], np.tile(np.asarray(expected, np.float32), (2, 1)))
-        assert np.all(solmix[:, g] == (pads.PAD_SOLMIX if g in (2, 3) else 1.0))
-    monkeypatch.delenv(pads.IMPEDANCE_ENV)
-    assert pads.apply_pad_impedance(solver) == 0          # off by default

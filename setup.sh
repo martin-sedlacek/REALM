@@ -1,12 +1,13 @@
 #!/bin/bash
-# Build the REALM 2.0 container and fetch its assets.
+# Build the REALM 1.5 container and fetch its assets.
 #
 #   ./setup.sh --docker                     build realm:latest from .docker/realm.Dockerfile
 #   ./setup.sh --apptainer [--sif-path P]   build realm.sif from .docker/realm.def (exports REALM_SIF)
 #   ./setup.sh --assets [--data-path D]     download the SimReady packages the catalogue references into
 #                                           D/realm_assets (default ./data), then the object list's other sources,
 #                                           rooms and HDRIs (realm.assets.registry_fetch) into D/realm_assets/realm,
-#                                           and export REALM_DATA_PATH
+#                                           build the ten DROID twins (tooling.twins.prepare), and export
+#                                           REALM_DATA_PATH
 #   --force-build                           rebuild even if the image exists
 #
 # The asset fetch runs on the HOST through the uv environment (`uv sync --locked` first): it needs
@@ -139,6 +140,10 @@ fetch_assets() {
     cp -R -n "$SCRIPT_DIR/custom_assets/realm/." "$ASSET_ROOT/realm/"
     REALM_ASSET_ROOT="$ASSET_ROOT" REALM_ASSET_DIR="$ASSET_ROOT/realm" \
       uv run python -m realm.assets.registry_fetch
+    # The twins' panoramas, room proxies and furniture are built from sources pinned by SHA-256; usd-core 26.11 writes
+    # the bytes realm/config/twins/derived_assets.json records, and a DROID run refuses assets that differ.
+    echo "Building the DROID twins into $ASSET_ROOT ..."
+    REALM_ASSET_ROOT="$ASSET_ROOT" uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare
     export REALM_DATA_PATH="$DATA_PATH"
     add_to_bashrc "REALM_DATA_PATH" "$DATA_PATH"
     echo "Assets ready under $ASSET_ROOT (bound to /data/realm_assets by the launchers)."

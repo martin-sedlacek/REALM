@@ -16,7 +16,6 @@ from realm.config.shared import (
     DISTRACTOR_MAX_DIM,
     PLACEMENT_FALLBACK_SEPARATION,
     PLACEMENT_MIN_SEPARATION,
-    SUPPORT_AXIS_TOLERANCE_DEG,
     SUPPORT_EDGE_MARGIN,
 )
 
@@ -124,11 +123,6 @@ A round top (``radius``) or one turned off the env axes (``half``, ``yaw`` rad) 
         return "Top(" + shape + "x {:.3f}..{:.3f}, y {:.3f}..{:.3f})".format(*self.bounds)
 
 
-def off_axes(yaw_deg, tolerance_deg=SUPPORT_AXIS_TOLERANCE_DEG) -> bool:
-    """Whether ``yaw_deg`` is more than ``tolerance_deg`` from 0 / 90 / 180 / 270 deg (a turned top)."""
-    return abs((float(yaw_deg) + 45.0) % 90.0 - 45.0) > tolerance_deg
-
-
 def support_top(surface_centre, top_extent, margin=0.0, disc=False, yaw=None) -> Top:
     """The top inset by ``margin``: ``disc`` the inscribed disc; with ``yaw`` [rad] ``top_extent`` is in the
 table's own frame and the inset is taken there."""
@@ -164,7 +158,7 @@ region; an empty usable top gives ``(None, None)``."""
     return region, support
 
 
-def _half_footprint(cfg):
+def _half_box(cfg):
     return cfg["bounding_box"][0] / 2.0, cfg["bounding_box"][1] / 2.0
 
 
@@ -178,7 +172,7 @@ def _partition_configs(obj_cfg, main_object_names, objects_to_skip, maximum_dim)
             if cfg.get("bounding_box") is None or cfg.get("position") is None:
                 raise KeyError(
                     f"main object '{cfg['name']}' needs 'position' and 'bounding_box' before placement")
-            placed_objects_info.append((cfg["position"][0], cfg["position"][1], *_half_footprint(cfg)))
+            placed_objects_info.append((cfg["position"][0], cfg["position"][1], *_half_box(cfg)))
         elif cfg["name"] in objects_to_skip:
             extent = np.array(cfg["bounding_box"] if cfg.get("bounding_box") is not None
                               else DEFAULT_BBOX_EXTENT, dtype=float)
@@ -277,7 +271,7 @@ draws are spent). Marks ``"overflow"`` / ``"tight"``; raises ``PlacementError`` 
     for cfg, original_idx in objects_to_randomly_place:
         if cfg.get("bounding_box") is None:
             cfg["bounding_box"] = list(DEFAULT_BBOX_EXTENT)
-        half_width, half_depth = _half_footprint(cfg)
+        half_width, half_depth = _half_box(cfg)
         z_center = z + cfg["bounding_box"][2] / 2.0
 
         position = None

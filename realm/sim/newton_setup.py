@@ -1,17 +1,18 @@
-"""Newton (MuJoCo-Warp) model setup around ``sim.reset()``: one sequence for both builders."""
+"""Newton (MuJoCo-Warp) model setup around ``sim.reset()``: one sequence for both builders.
+
+The finger pads become contact patches (condim 6: torsional and rolling friction) as the solver converts the model
+(``realm.sim.newton_patches``); the rest is written on the built model by :func:`after_reset`."""
 from __future__ import annotations
 
-from realm.sim.newton import access as newton_access
 from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
 
 from realm.config.engine import NEWTON_EQ_SOLREF, EngineSettings
-from realm.sim import solvers
-from realm.sim.newton.dense_limit import set_cell
-from realm.sim.newton.pad_friction import set_pad_links
-from realm.sim.newton.cfg import (NEWTON_GEOM_SOLIMP, set_mjwarp_model_rows, set_newton_contact_gap,
+from realm.sim import newton_access
+from realm.sim.newton_dense_limit import set_cell
+from realm.sim.newton_cfg import (NEWTON_GEOM_SOLIMP, set_mjwarp_model_rows, set_newton_contact_gap,
                                   tune_newton_contacts)
 
 #: Contact time constant (s) of every geom on Newton (softer pads squeeze held objects out); needs >= 2 solver steps.
@@ -29,6 +30,69 @@ def timeconst(value) -> float | None:
     if value is None or str(value).lower() in ("off", "none", ""):
         return None
     return float(value)
+
+
+#: Torsional and rolling friction coefficients of a pad contact [m]: the patch radius they stand for.
+PAD_TORSION_M = 0.005
+PAD_ROLLING_M = 0.005
+#: MuJoCo contact dimensionality with sliding, torsional and rolling friction.
+PAD_CONDIM = 6
+
+_pad_links: tuple = ()
+
+
+def set_pad_links(links) -> None:
+    """Name the finger links whose colliders are pads in the next Newton model (before ``sim.reset()``)."""
+    global _pad_links
+    _pad_links = tuple(str(link) for link in links)
+
+
+def pad_shapes(body_labels, shape_body, links) -> list:
+    """Indices of the shapes on a robot body (``/Robot`` in its path) whose last path element is in ``links``."""
+    names = set(links)
+    picked = []
+    for shape, body in enumerate(shape_body):
+        if body < 0:
+            continue
+        label = str(body_labels[body])
+        if "/Robot" in label and label.rsplit("/", 1)[-1] in names:
+            picked.append(shape)
+    return picked
+
+
+def pad_rows(condim, torsional, rolling, shapes) -> tuple:
+    """Per-shape condim / torsional / rolling rows with the pad ``shapes`` raised to the pad values (new arrays)."""
+    shapes = np.asarray(shapes, dtype=np.int64)
+    out = []
+    for rows, floor in ((condim, PAD_CONDIM), (torsional, PAD_TORSION_M), (rolling, PAD_ROLLING_M)):
+        rows = np.array(rows, copy=True)
+        rows[shapes] = np.maximum(rows[shapes], floor)
+        out.append(rows)
+    return tuple(out)
+
+
+def apply_pad_friction(model, links) -> int:
+    """Author condim 6 and the pad coefficients on ``links``' shapes of a finalized Newton model; their count."""
+    attrs = getattr(model, "mujoco", None)
+    condim = getattr(attrs, "condim", None) if attrs is not None else None
+    if condim is None or not links:
+        return 0
+    shapes = pad_shapes(list(model.body_label), model.shape_body.numpy(), links)
+    if not shapes:
+        return 0
+    torsional, rolling = model.shape_material_mu_torsional, model.shape_material_mu_rolling
+    for array, rows in zip((condim, torsional, rolling), pad_rows(condim.numpy(), torsional.numpy(), rolling.numpy(), shapes)):
+        array.assign(rows)
+    return len(shapes)
+
+
+def author_pads(model) -> int:
+    """Author the pads :func:`before_reset` named on ``model`` (in ``SolverMuJoCo.__init__``: condim must be set before
+    put_model sizes rows, io.py:471-481) and log them; their shape count."""
+    count = apply_pad_friction(model, _pad_links)
+    print(f"newton: finger pads {list(_pad_links)}: condim {PAD_CONDIM}, torsional {PAD_TORSION_M} m, "
+          f"rolling {PAD_ROLLING_M} m on {count} shapes", flush=True)
+    return count
 
 
 @dataclass(frozen=True)
@@ -91,16 +155,7 @@ def before_reset(pad_links, cell: str = "") -> None:
 
 
 def after_reset(tuning: NewtonTuning) -> None:
-    """Write ``tuning`` on the built solver: equality rows, geom contacts, gripper pads, then the detection gap.
-
-    The impedance rows exist only in MuJoCo-Warp; on a registry solver only the detection gap is written."""
-    solver = solvers.active()
-    if solver is not None:
-        if tuning.log:
-            print(f"newton: solver has no MuJoCo-Warp model ({solver.SOLVER_NAME}): impedance / pad tuning not "
-                  "applicable", flush=True)
-        set_newton_contact_gap()
-        return
+    "Write ``tuning`` on the built solver: equality rows, geom contacts, gripper pads, then the detection gap."
     if tuning.eq_timeconst is not None:
         values = set_mjwarp_model_rows(eq_solref=(tuning.eq_timeconst, 1.0)).get("eq_solref")
         if tuning.log and values is not None:

@@ -63,9 +63,9 @@ def test_one_contact_gap_covers_the_reset_drop_between_two_collision_passes(monk
     with pytest.raises(ValueError):
         presets.set_newton_contact_gap()
     sim = Path(presets.__file__).parent
-    assert "set_newton_contact_gap()" in (sim / "newton" / "setup.py").read_text()
+    assert "set_newton_contact_gap()" in (sim / "newton_setup.py").read_text()
     # The one builder writes it after sim.reset(), through the Newton preset's hooks.
-    from realm.sim.newton import setup as newton_setup
+    from realm.sim import newton_setup
 
     assert presets.PRESETS["newton"].reset_hooks.after is newton_setup.after_reset
     assert "hooks.after(" in (sim / "scene_builder.py").read_text()
@@ -95,12 +95,12 @@ def test_one_default_seed_everywhere():
     import inspect
 
     from realm.environments.planner import PlanRequest
-    from realm.run.run_config import DEFAULT_ROBOT, ENTRY_DEFAULTS, RunConfig, entry_defaults
+    from realm.run.run_config import ENTRY_DEFAULTS, RunConfig, entry_defaults
     from realm.sim import launcher
 
     assert DEFAULT_SEED == 1234 and RunConfig().seed == DEFAULT_SEED
     assert not any("seed" in row for row in ENTRY_DEFAULTS.values())
-    assert {entry_defaults(entry, "DROID")["seed"] for entry in DEFAULT_ROBOT} == {DEFAULT_SEED}
+    assert {entry_defaults(entry, "DROID")["seed"] for entry in ENTRY_DEFAULTS} == {DEFAULT_SEED}
     assert PlanRequest.__dataclass_fields__["seed"].default == DEFAULT_SEED
     assert inspect.signature(launcher.seed_from_args).parameters["default"].default == DEFAULT_SEED
     assert not hasattr(launcher, "LAUNCH_SEED")

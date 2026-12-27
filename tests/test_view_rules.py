@@ -9,7 +9,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from realm.environments import view_rules, view_setup
-from realm.environments.capabilities import UnsupportedCell
+from realm.environments.stream_preflight import UnsupportedCell
 from realm.environments.perturbations import v_view
 from realm.environments.planner import build_plan as droid_plan
 
@@ -63,7 +63,7 @@ def test_view_problems_name_what_is_wrong():
     assert view_rules.view_problems(view_rules.view_report(mounted, task(), robot=arm)) == []
     # Only the main object is required; a hidden target is reported, not a problem.
     target = view_rules.view_report(view, task(role="target"), scene=wall)
-    assert view_rules.view_problems(target) == [] and not view_rules.visible_in_any({"head": target})
+    assert view_rules.view_problems(target) == []
 
 
 def test_rendered_depth_decides_occlusion():

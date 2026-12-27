@@ -66,7 +66,7 @@ test-static: ## The container-free tests (no GPU, no allocation, no container)
 test-fast: ## The host tests in ONE pytest process, `slow` ones left out (edit loop; make check runs them all)
 	$(PYTHON) -m pytest -q -p no:cacheprovider -m "not slow" tests/
 
-coverage: ## Host-test line coverage of realm/ (pyproject omit: assets, robots), per module (baseline: tests/golden/coverage_baseline.txt)
+coverage: ## Host-test line coverage of realm/, per module (baseline: tests/golden/coverage_baseline.txt)
 	@mkdir -p $(dir $(COVERAGE_DATA)) $(dir $(COVERAGE_OUT))
 	COVERAGE_FILE=$(COVERAGE_DATA) $(PYTHON) -m coverage run --source=realm -m pytest -q -p no:cacheprovider tests/
 	COVERAGE_FILE=$(COVERAGE_DATA) $(PYTHON) -m coverage report --sort=name | tee $(COVERAGE_OUT)

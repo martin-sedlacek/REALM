@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from realm.environments.capabilities import UnsupportedCell
+from realm.environments.stream_preflight import UnsupportedCell
 from realm.environments.stream_preflight import UnplannableCell, plan_stream, waves
 from realm.common.placement import PlacementError
 

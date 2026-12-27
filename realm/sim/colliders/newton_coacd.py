@@ -47,7 +47,7 @@ NEWTON_COACD_SETTINGS = dict(mcts_nodes=20, mcts_iterations=5, mcts_max_depth=1,
 _PIECES: dict = {}
 
 #: Metres per mesh unit of the components the importer is decomposing now, by :func:`geometry_key` (set around each
-#: ``approximate_meshes`` call by :mod:`realm.sim.newton.coacd_import`; Newton passes the mesh in its own units).
+#: ``approximate_meshes`` call by :func:`install_importer`; Newton passes the mesh in its own units).
 _SCALES: dict = {}
 
 
@@ -109,7 +109,7 @@ def cache_key(mesh, args, kwargs) -> str | None:
 
 
 def run_filtered(mesh, *args, **kwargs) -> list:
-    """``coacd.run_coacd`` as Newton's importer sees it under REALM (:mod:`realm.sim.newton.coacd_import`)."""
+    """``coacd.run_coacd`` as Newton's importer sees it under REALM (:func:`install_importer`)."""
     if args:
         raise TypeError("Newton's importer passes CoACD settings as keywords only")
     key, compute = filtered_request(mesh, kwargs)
@@ -393,3 +393,41 @@ def support_hulls(run, mesh, rule: dict, depth: float | None = None, frame_scale
         with contextlib.suppress(OSError):
             save_support(os.path.join(root, name), groups)
     return [piece for _, pieces in groups for piece in pieces], "built"
+
+
+def install_importer() -> None:
+    """Route Newton's importer through REALM's CoACD (once per Newton process): ``coacd.run_coacd`` becomes
+    :func:`run_filtered`, and ``ModelBuilder.approximate_meshes(method="coacd")`` first prebuilds the batch's
+    components in the pool (:func:`prefetch`). Hull tests are in metres at each shape's scale; a batch is split by scale
+    only when a component's test differs between scales (:func:`scale_groups`)."""
+    import coacd
+    import newton
+    from newton._src.utils.mesh import split_mesh_components
+
+    if not getattr(coacd.run_coacd, "_realm_filtered", False):
+        run_filtered._realm_filtered = True
+        coacd.run_coacd = run_filtered
+    approximate = newton.ModelBuilder.approximate_meshes
+    if getattr(approximate, "_realm_prefetch", False):
+        return
+
+    # Newton's signature (builder.py:8248): the named options are not CoACD settings, the rest (remeshing_kwargs) are.
+    def approximate_meshes(self, method="convex_hull", shape_indices=None, raise_on_failure=False,
+                           keep_visual_shapes=False, **remeshing_kwargs):
+        options = dict(raise_on_failure=raise_on_failure, keep_visual_shapes=keep_visual_shapes, **remeshing_kwargs)
+        if method != "coacd" or shape_indices is None or collider_rules_mode() != "auto":
+            return approximate(self, method, shape_indices, **options)
+        requests = importer_requests(self, shape_indices, remeshing_kwargs, split_mesh_components)
+        prefetch(requests)
+        done = set()
+        for shapes, scales in scale_groups(requests):
+            _SCALES.clear()
+            _SCALES.update(scales)
+            try:
+                done |= set(approximate(self, method, shapes, **options) or ())
+            finally:
+                _SCALES.clear()
+        return done
+
+    approximate_meshes._realm_prefetch = True
+    newton.ModelBuilder.approximate_meshes = approximate_meshes

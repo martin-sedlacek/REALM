@@ -14,15 +14,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from realm.config.engine import (
-    DEPTH_CAP,
-    MIMIC_MODE,
-    NEWTON_SUBSTEPS,
-    EngineSettings,
-    parse_overrides,
-)
-from realm.sim import presets, render_cfg
-from realm.sim.newton import cfg as newton_cfg
+from realm.config.engine import NEWTON_SUBSTEPS, EngineSettings, parse_overrides
+from realm.sim import newton_cfg, presets, render_cfg
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,20 +30,6 @@ CASES = [
     ("REALM_NEWTON_CONTACT_GAP", "", "newton_contact_gap", None),
     ("REALM_NEWTON_CONTACT_GAP", "0.01", "newton_contact_gap", 0.01),
     ("REALM_NEWTON_SUBSTEPS", "8", "newton_substeps", 8),
-    ("REALM_NEWTON_DEPTH_CAP", "", "newton_depth_cap", DEPTH_CAP),
-    ("REALM_NEWTON_DEPTH_CAP", " Off ", "newton_depth_cap", None),
-    ("REALM_NEWTON_DEPTH_CAP", "0.0", "newton_depth_cap", 0.0),          # only "0" itself means off
-    ("REALM_NEWTON_PAD_FRICTION", "None", "newton_pad_friction", False),
-    ("REALM_NEWTON_PAD_SOLIMP", "on", "newton_pad_solimp", True),
-    ("REALM_NEWTON_PAD_SOLIMP", "0", "newton_pad_solimp", False),
-    ("REALM_NEWTON_VLIMIT_MIMIC", " Exempt", "newton_vlimit_mimic", "exempt"),
-    ("REALM_NEWTON_UNIFORM_WORLDS", "0", "newton_uniform_worlds", False),
-    ("REALM_NEWTON_UNIFORM_WORLDS", "off", "newton_uniform_worlds", True),  # "0" only
-    ("REALM_NEWTON_LIMIT_SOLREF", "off", "newton_limit_solref", None),
-    ("REALM_NEWTON_LIMIT_SOLREF", "", "newton_limit_solref", None),
-    ("REALM_NEWTON_LIMIT_SOLREF", "0.01", "newton_limit_solref", 0.01),
-    ("REALM_PHYSX_SELF_COPY", "1", "physx_self_copy", True),
-    ("REALM_PHYSX_SELF_COPY", "true", "physx_self_copy", False),          # "1" only
     ("REALM_SHIPPED_ASSETS", " OFF ", "shipped_assets", "off"),
     ("REALM_OVRTX_SETTINGS", "uint a:b=4", "ovrtx_settings", "uint a:b=4"),
 ]
@@ -60,22 +39,14 @@ def test_unset_environment_is_the_defaults():
     settings = EngineSettings.from_env({"PATH": "/bin", "OTHER_NEWTON_SUBSTEPS": "8"})
     assert settings == EngineSettings()
     assert settings.non_defaults() == {} and settings.record({}) == dict(non_default={}, other={})
-    settings.require_defaults(diagnostic=False, env={})
 
 
 def test_defaults_are_the_documented_constants():
-    from realm.sim.newton import pad_friction as newton_pad_friction
-
     s = EngineSettings()
     assert s.newton_collide_hz == newton_cfg.NEWTON_COLLIDE_HZ == 240
     assert s.newton_contact_gap == newton_cfg.NEWTON_CONTACT_GAP == 0.002
     assert s.newton_substeps == NEWTON_SUBSTEPS == 4
-    assert s.newton_depth_cap == DEPTH_CAP == 0.002
-    assert s.newton_vlimit_mimic == MIMIC_MODE == "leader"
-    assert (s.newton_pad_friction, s.newton_pad_solimp) == (True, False)
-    assert newton_pad_friction.PAD_IMPEDANCE_DEFAULT == "off"
     assert newton_cfg.NEWTON_LIMIT_SOLREF == (0.004, 1.0)
-    assert (s.newton_uniform_worlds, s.physx_self_copy) == (True, False)
     assert (s.ovrtx_settings, s.shipped_assets, s.mjwarp_overrides) == ("", "auto", ())
 
 
@@ -89,9 +60,8 @@ def test_each_knob_parses_as_its_consumer_did(env, raw, name, parsed):
 
 @pytest.mark.parametrize("env,raw,match", [
     ("REALM_NEWTON_CONTACT_GAP", "-0.001", "contact gap must be >= 0"),
-    ("REALM_NEWTON_VLIMIT_MIMIC", "both", "REALM_NEWTON_VLIMIT_MIMIC must be one of"),
     ("REALM_NEWTON_SUBSTEPS", "two", "invalid literal"),
-    ("REALM_NEWTON_DEPTH_CAP", "2 mm", "could not convert"),
+    ("REALM_NEWTON_COLLIDE_HZ", "2 kHz", "could not convert"),
 ])
 def test_invalid_values_are_refused(env, raw, match):
     with pytest.raises(ValueError, match=match):
@@ -107,16 +77,11 @@ def test_every_field_names_its_own_variable():
 
 
 def test_record_names_non_defaults_and_unowned_engine_variables():
-    env = {"REALM_NEWTON_SUBSTEPS": "4", "REALM_NEWTON_DEPTH_CAP": "off", "REALM_COLLIDER_RULES": "legacy",
+    env = {"REALM_NEWTON_SUBSTEPS": "4", "REALM_NEWTON_COLLIDE_HZ": "480", "REALM_COLLIDER_RULES": "legacy",
            "REALM_NEWTON_EQ_SOLREF": "0.01", "REALM_SEED": "3"}
     settings = EngineSettings.from_env(env)
-    assert settings.record(env) == dict(non_default={"REALM_NEWTON_DEPTH_CAP": None, "REALM_NEWTON_EQ_SOLREF": "0.01"},
+    assert settings.record(env) == dict(non_default={"REALM_NEWTON_COLLIDE_HZ": 480.0, "REALM_NEWTON_EQ_SOLREF": "0.01"},
                                         other={"REALM_COLLIDER_RULES": "legacy"})
-    with pytest.raises(ValueError, match="outside a diagnostic run"):
-        settings.require_defaults(diagnostic=False, env=env)
-    settings.require_defaults(diagnostic=True, env=env)
-    with pytest.raises(ValueError):                         # an unowned knob alone also counts
-        EngineSettings().require_defaults(diagnostic=False, env={"REALM_COLLIDER_RULES": "off"})
 
 
 def test_parse_overrides():
@@ -127,8 +92,8 @@ def test_parse_overrides():
 def test_engine_modules_read_no_environment_themselves():
     """Every engine knob of these modules goes through EngineSettings (the grippers' module:
     tests/test_engine_knobs_grippers.py)."""
-    files = ["realm/sim/presets.py", "realm/sim/newton/cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
-             "realm/sim/articulation_usd.py", "realm/sim/physx_worlds.py", "realm/robots/manipulator.py",
+    files = ["realm/sim/presets.py", "realm/sim/newton_cfg.py", "realm/sim/render_cfg.py", "realm/sim/articulation.py",
+             "realm/sim/articulation_usd.py", "realm/sim/scene_plan.py", "realm/robots/droid_franka.py",
              *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "realm/sim").glob("newton_*.py"))]
     for path in files:
         tree = ast.parse((ROOT / path).read_text())
@@ -225,12 +190,6 @@ def test_presets_reexport_the_split_modules():
 # ------------------------------------------------------------------------------------------------
 # grippers, articulation, PhysX worlds, launcher record
 # ------------------------------------------------------------------------------------------------
-def test_task_object_limit_solref():
-    assert newton_cfg.newton_limit_solref_values(EngineSettings()) == (0.004, 1.0)
-    assert newton_cfg.newton_limit_solref_values(EngineSettings(newton_limit_solref=0.01)) == (0.01, 1.0)
-    assert newton_cfg.newton_limit_solref_values(EngineSettings(newton_limit_solref=None)) is None
-
-
 def _stub(monkeypatch, name, **attrs):
     module = types.ModuleType(name)
     module.__dict__.update(attrs)
@@ -238,20 +197,16 @@ def _stub(monkeypatch, name, **attrs):
     return module
 
 
-@pytest.mark.parametrize("self_copy,expected", [(False, "split"), (True, "original")])
-def test_physx_self_copy_switch(simulator, self_copy, expected):
+def test_physx_single_env_sources_are_split(simulator):
     calls = []
     original = lambda stage, copies, env_ids, usd_only, exclude: calls.append((copies, usd_only))
     replicate = simulator("isaaclab_physx.cloner.replicate", _replicate_instances=original)
-    from realm.sim.physx_worlds import physx_single_env_sources
+    from realm.sim.scene_plan import physx_single_env_sources
 
-    physx_single_env_sources(EngineSettings(physx_self_copy=self_copy))
+    physx_single_env_sources()
     copies = [(("/World/envs/env_3/a", "/World/envs/env_{}/a"), [3]), (("/World/envs/env_0/r", "/World/envs/env_{}/r"), [0, 1, 2, 3])]
     replicate._replicate_instances(None, copies, [0, 1, 2, 3], False, True)
-    if expected == "original":
-        assert calls == [(copies, False)]
-    else:
-        assert calls == [([copies[1]], True)]
+    assert calls == [([copies[1]], True)]
 
 
 def test_launcher_records_the_engine_settings(monkeypatch, capsys):
@@ -262,16 +217,16 @@ def test_launcher_records_the_engine_settings(monkeypatch, capsys):
     line = launcher.engine_settings_line(EngineSettings(newton_substeps=8), {"REALM_COLLIDER_RULES": "off"})
     assert line == ("[realm.sim] engine settings: NON-DEFAULT {'REALM_NEWTON_SUBSTEPS': 8} "
                     "other {'REALM_COLLIDER_RULES': 'off'}")
-    monkeypatch.setenv("REALM_NEWTON_DEPTH_CAP", "off")
-    assert launcher.report_engine_settings().newton_depth_cap is None
-    assert "NON-DEFAULT {'REALM_NEWTON_DEPTH_CAP': None}" in capsys.readouterr().out
+    monkeypatch.setenv("REALM_NEWTON_SUBSTEPS", "8")
+    assert launcher.report_engine_settings().newton_substeps == 8
+    assert "NON-DEFAULT {'REALM_NEWTON_SUBSTEPS': 8}" in capsys.readouterr().out
 
 
 # ------------------------------------------------------------------------------------------------
 # Newton pads and worlds: the decisions on plain arrays
 # ------------------------------------------------------------------------------------------------
 def test_pad_rows_raise_only_the_pads():
-    from realm.sim.newton import pad_friction as pads
+    from realm.sim import newton_setup as pads
 
     condim, torsion, rolling = np.array([3, 4, 3, 6]), np.full(4, 0.001, np.float32), np.array([0, 0, 0.01, 0], np.float32)
     c, t, r = pads.pad_rows(condim, torsion, rolling, [1, 2, 3])
@@ -281,15 +236,8 @@ def test_pad_rows_raise_only_the_pads():
     assert condim.tolist() == [3, 4, 3, 6]                  # inputs untouched
 
 
-def test_pad_geoms_across_worlds():
-    from realm.sim.newton.pad_friction import pad_geoms
-
-    assert pad_geoms(np.array([[-1, 5, 0, 1], [-1, 5, 9, 7]]), [0, 7]) == [2, 3]
-    assert pad_geoms(np.array([[-1, 5]]), [0]) == []
-
-
 def test_variant_plan():
-    from realm.sim.newton.world_layout import variant_plan
+    from realm.sim.newton_world_layout import variant_plan
 
     a, b = ("mesh", True, False), ("box", True, False)
     plan = variant_plan({"v0": [a, a, b], "v1": [b, a], "v2": [a, a, b]})

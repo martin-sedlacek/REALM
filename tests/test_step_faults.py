@@ -40,20 +40,20 @@ def _droid_env(monkeypatch, simulator):
     env, step, _ = fake_env("put", N, rng, monkeypatch)
     env.__class__ = DroidReader
     env.definition = load_definition("droid")          # finger offsets and EE offset: both go through scipy
-    env.h.cameras = {}
+    env.handles.cameras = {}
     env._images = {name: np.zeros((N, 2, 2, 3), np.uint8) for name in ("external_0", "wrist")}
     env._depth, env._masks, env.mask_labels = {}, {}, None
     step(rng)
-    env.h.robot.data.body_link_quat_w.torch[:] = Rotation.random(N * 4, random_state=6).as_quat().reshape(N, 4, 4)
+    env.handles.robot.data.body_link_quat_w.torch[:] = Rotation.random(N * 4, random_state=6).as_quat().reshape(N, 4, 4)
     return env
 
 
 def _corrupt(env, where, value):
     if where == "object":
-        env.h.objects["cube"].data.root_pose_w.torch[FAULTY, 3:7] = value
+        env.handles.objects["cube"].data.root_pose_w.torch[FAULTY, 3:7] = value
     else:
-        link = env.h.finger_link_ids[1] if where == "finger" else env.h.ee_body_id
-        env.h.robot.data.body_link_quat_w.torch[FAULTY, link] = value
+        link = env.handles.finger_link_ids[1] if where == "finger" else env.handles.ee_body_id
+        env.handles.robot.data.body_link_quat_w.torch[FAULTY, link] = value
 
 
 def _env_of(reader, drive=None, dt=1 / 15):
@@ -61,8 +61,8 @@ def _env_of(reader, drive=None, dt=1 / 15):
     from realm.config.shared import CONTROL_HZ
     from realm.environments.env import Env
 
-    reader.h.num_envs, reader.h.control_dt = reader.num_envs, dt
-    return Env(reader.h, drive, reader, reader.timings, CONTROL_HZ, reader._origins,
+    reader.handles.num_envs, reader.handles.control_dt = reader.num_envs, dt
+    return Env(reader.handles, drive, reader, reader.timings, CONTROL_HZ, reader._origins,
                reader._joint_vel_limits)
 
 
@@ -135,7 +135,7 @@ def _ee_env(monkeypatch, simulator, mode, corrupt=None, joint_state=None):
 
     simulator("isaaclab.utils.math", subtract_frame_transforms=_subtract_frame_transforms)
     reader = _droid_env(monkeypatch, simulator)
-    data, h = reader.h.robot.data, reader.h
+    data, handles = reader.handles.robot.data, reader.handles
     rng = np.random.default_rng(7)
     root = np.c_[rng.normal(0, .1, (N, 3)), Rotation.random(N, random_state=8).as_quat()]
     body = np.c_[rng.normal(0, .5, (N, 4, 3)), Rotation.random(N * 4, random_state=9).as_quat().reshape(N, 4, 4)]
@@ -150,12 +150,12 @@ def _ee_env(monkeypatch, simulator, mode, corrupt=None, joint_state=None):
         spec.robot.control = mode
     calls, inputs = [], []
     ee = EEControl.__new__(EEControl)
-    ee.robot, ee.arm_joint_ids, ee.ee_body_id, ee.mode = h.robot, h.arm_joint_ids, h.ee_body_id, mode
+    ee.robot, ee.arm_joint_ids, ee.ee_body_id, ee.mode = handles.robot, handles.arm_joint_ids, handles.ee_body_id, mode
     ee.device, ee.height_offset, ee.ee_quat = "cpu", 0.02, reader.definition.ee_quat
     ee.worker = SimpleNamespace(solve=lambda q, qd, velocity: inputs.append((q.copy(), qd.copy()))
                                 or calls.append(velocity.copy()) or np.zeros_like(q))
     robot = DroidFranka.__new__(DroidFranka)
-    robot.h, robot.definition, robot.num_envs, robot.timings = h, reader.definition, N, Timings()
+    robot.handles, robot.definition, robot.num_envs, robot.timings = handles, reader.definition, N, Timings()
     robot.control, robot.ee_control, robot.warmup_steps = mode, True, reader.definition.warmup_steps
     robot._ee, robot._ee_command, robot._ee_faults, robot.parked_arm = ee, None, np.zeros(N, bool), None
     robot._torch = SimpleNamespace(as_tensor=lambda x, **_: np.asarray(x), tensor=lambda x, **_: np.asarray(x),
@@ -170,11 +170,11 @@ def _ee_env(monkeypatch, simulator, mode, corrupt=None, joint_state=None):
     robot._held = lambda targets: targets
     robot._controller = SimpleNamespace(apply=lambda target: None)
     reader._read_states = lambda: refresh(reader)
-    h.dt, h.decimation, h.device = 1 / 120, 8, "cpu"
-    h.preset = SimpleNamespace(slews_targets=False)
-    h.scene = SimpleNamespace(write_data_to_sim=lambda: None, update=lambda dt: None)
-    h.sim = SimpleNamespace(step=lambda render: None, render=lambda: None)
-    h.robot.set_joint_position_target_index = lambda **_: None
+    handles.dt, handles.decimation, handles.device = 1 / 120, 8, "cpu"
+    handles.preset = SimpleNamespace(slews_targets=False)
+    handles.scene = SimpleNamespace(write_data_to_sim=lambda: None, update=lambda dt: None)
+    handles.sim = SimpleNamespace(step=lambda render: None, render=lambda: None)
+    handles.robot.set_joint_position_target_index = lambda **_: None
     env = _env_of(reader, robot)
     env._hold_q = data.joint_pos.torch.copy()   # reset's start joints
     env._judge(refresh(reader))
@@ -353,7 +353,7 @@ def test_an_env_that_never_stepped_has_empty_trajectories_of_the_channel_s_width
     buffer = TrajectoryBuffer(4, 2)
     buffer.append("qpos", np.ones((2, 8), np.float32))
     run = WaveRun(None, None, buffer, done=np.zeros(2, bool), blown=np.array([False, True]),
-                  lengths=np.array([1, 0]), placed_at_end=np.zeros(2))
+                  lengths=np.array([1, 0]))
     empty = run.trajectory("qpos", 1)
     assert empty.shape == (0, 8) and empty.dtype == np.float32
     assert run.trajectory("qpos", 0).shape == (1, 8)
@@ -412,13 +412,13 @@ def test_the_droid_render_hands_the_ended_envs_to_the_blank_check(monkeypatch, s
     from realm.sim.camera_rules import BlankFrameError
 
     reader = _droid_env(monkeypatch, simulator)
-    reader.h.sim = SimpleNamespace(render=lambda: None)
+    reader.handles.sim = SimpleNamespace(render=lambda: None)
     reader.definition = SimpleNamespace(wrist_camera=None)
     reader._stream, reader.preset = None, SimpleNamespace(renderer="fake")
     for spec in reader.plan.env_specs:
         spec.image_aug = None
     outputs = {name: {} for name in ("external_0", "wrist")}
-    reader.h.cameras = {name: SimpleNamespace(data=SimpleNamespace(output=out), update=lambda dt, force_recompute: None)
+    reader.handles.cameras = {name: SimpleNamespace(data=SimpleNamespace(output=out), update=lambda dt, force_recompute: None)
                         for name, out in outputs.items()}
     env = _env_of(reader)
     ended = np.arange(N) == FAULTY

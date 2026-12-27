@@ -12,7 +12,7 @@ import numpy as np
 
 from realm.common import plan_math as pm
 from realm.config.io import load_yaml
-from realm.common.paths import DEFAULT_ASSET_ROOT, Paths
+from realm.common.paths import DEFAULT_ASSET_ROOT, REPO_ROOT, Paths
 
 DEFINITIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "definitions")
 #: ``realm/config/robots`` relative to the repo (overridable per call with ``config_root``).
@@ -187,7 +187,7 @@ def _linkage_limits(raw: dict, name: str) -> dict:
     return out
 
 
-def _joint_frames(overrides, name) -> dict:
+def _parse_joint_frames(overrides, name) -> dict:
     frames = {}
     for joint, frame in overrides.items():
         pos = [float(v) for v in frame["pos"]]
@@ -233,7 +233,7 @@ def expand_asset_path(path: str) -> str:
 
     Isaac Lab 3.0.0: utils/assets.py:210 (ISAAC_NUCLEUS_DIR)."""
     paths = Paths.from_environ(os.environ)
-    repo = paths.repo or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    repo = paths.repo or str(REPO_ROOT)
     asset_root = DEFAULT_ASSET_ROOT if paths.asset_root is None else paths.asset_root
     path = path.replace("${REALM_REPO}", repo).replace("${REALM_ASSET_ROOT}", asset_root)
     if "${ISAAC_NUCLEUS_DIR}" in path:
@@ -337,7 +337,7 @@ def parse_definition(data: dict, source_path: Optional[str] = None) -> RobotDefi
         ee_link=str(data["ee_link"]),
         self_contact_unit=[str(link) for link in (data.get("self_contact_unit") or [])],
         ee_offset_rot=_quat_list(data.get("ee_offset_rot", IDENTITY_QUAT_XYZW), data["name"]),
-        joint_frame_overrides=_joint_frames(data.get("joint_frame_overrides") or {}, data["name"]),
+        joint_frame_overrides=_parse_joint_frames(data.get("joint_frame_overrides") or {}, data["name"]),
         finger_links=fingers,
         finger_offsets=finger_offsets,
         gripper_joint=str(data["gripper_joint"]),

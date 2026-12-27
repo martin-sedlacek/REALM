@@ -10,7 +10,7 @@ cell file is a crash). Prints one ``GALLERY_CELL {...}`` line, since Kit's exit 
 """
 from __future__ import annotations
 
-from realm.sim.newton import access as newton_access
+from realm.sim import newton_access
 import argparse
 import json
 import os
@@ -101,9 +101,9 @@ def render_scene(plan, preset, args):
     env = droid_env(plan, preset, CameraSetup(multi_view=args.multi_view, render=True, record=False), args.device)
     monitor = None
     if preset.physics_family == "newton":
-        # Read-only in-graph check of every solver integration (realm/sim/newton/monitor.py): nonfinite
+        # Read-only in-graph check of every solver integration (realm/sim/newton_monitor.py): nonfinite
         # states and near-spawn object speeds, attached before the reset as the twin verifier does.
-        from realm.sim.newton.monitor import NewtonMonitor
+        from realm.sim.newton_monitor import NewtonMonitor
 
         monitor = NewtonMonitor(newton_access.model(), newton_access.solver())
     try:

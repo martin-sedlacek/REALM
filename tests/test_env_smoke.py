@@ -127,12 +127,12 @@ def run_cell(label, task_cfg, args, problems):
                           depth=args.depth, segmentation=args.segmentation)
     env = droid_env(plan, preset, cameras, args.device)
     try:
-        h = env.h
+        handles = env.handles
         if args.print_robot:
-            print("    joint_names:", h.robot.joint_names)
-            print("    body_names :", h.robot.body_names)
-        print(f"    layouts={len(h.layout.combinations)} objects={[p.key for p in h.layout.objects]} "
-              f"cameras={sorted(h.cameras)} sensors={sorted(h.sensors)}")
+            print("    joint_names:", handles.robot.joint_names)
+            print("    body_names :", handles.robot.body_names)
+        print(f"    layouts={len(handles.layout.combinations)} objects={[p.key for p in handles.layout.objects]} "
+              f"cameras={sorted(handles.cameras)} sensors={sorted(handles.sensors)}")
         obs = env.reset()
         obs = env.warmup()
         if args.scene_report_dir:
@@ -142,9 +142,9 @@ def run_cell(label, task_cfg, args, problems):
             from pxr import Usd, UsdGeom, UsdPhysics
 
             bounds = UsdGeom.BBoxCache(0, ["default", "render"])
-            origins = np.asarray(h.scene.env_origins.cpu())
-            for i, env_path in enumerate(h.scene.env_prim_paths):
-                desk = h.scene.stage.GetPrimAtPath(env_path + "/DroidMountingDesk")
+            origins = np.asarray(handles.scene.env_origins.cpu())
+            for i, env_path in enumerate(handles.scene.env_prim_paths):
+                desk = handles.scene.stage.GetPrimAtPath(env_path + "/DroidMountingDesk")
                 check(problems, bool(desk), f"{label} env {i}: DROID mounting desk missing")
                 if desk:
                     for part in Usd.PrimRange(desk, Usd.TraverseInstanceProxies()):
@@ -153,7 +153,7 @@ def run_cell(label, task_cfg, args, problems):
                                   f"{label} env {i}: mounting desk body is not static: {part.GetPath()}")
                     top = bounds.ComputeWorldBound(desk).ComputeAlignedRange().GetMax()[2]
                     robot = plan.env_specs[i].robot
-                    mount = robot.position[2] + (robot.base_height or h.definition.base_height) + origins[i, 2]
+                    mount = robot.position[2] + (robot.base_height or handles.definition.base_height) + origins[i, 2]
                     check(problems, abs(top - mount) < .002,
                           f"{label} env {i}: desk top {top} does not meet mount {mount}")
         check(problems, obs.joint_pos.shape == (n, 7), f"{label}: joint_pos shape {obs.joint_pos.shape}")
@@ -179,7 +179,7 @@ def run_cell(label, task_cfg, args, problems):
             main = state.obj(spec.main_object().name)
             check(problems, np.all(np.isfinite(main.position)) and np.all(main.aabb_max >= main.aabb_min),
                   f"{label} env {i}: main AABB invalid {main.aabb_min} {main.aabb_max}")
-            check(problems, np.linalg.norm(main.position[:2]) < h.layout.env_spacing,
+            check(problems, np.linalg.norm(main.position[:2]) < handles.layout.env_spacing,
                   f"{label} env {i}: main object {main.position} outside its env frame")
             check(problems, state.finger_positions.shape == (2, 3), f"{label} env {i}: finger_positions shape")
             check(problems, set(state.finger_contact_force) == {spec.main_object().name}, f"{label} env {i}: finger forces keys")

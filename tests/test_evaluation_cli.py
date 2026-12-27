@@ -283,17 +283,17 @@ def test_evaluate_takes_none_of_the_shared_engines_arguments(name):
 
 
 def _no_ffmpeg(monkeypatch):
-    "Neither lookup of realm.results.video.ffmpeg_executable finds a binary: no ffmpeg on PATH, no imageio_ffmpeg."
+    "Neither lookup of realm.results.realm_logging.ffmpeg_executable finds a binary: no ffmpeg on PATH, no imageio_ffmpeg."
     import sys
 
-    import realm.results.video as video
+    import realm.results.realm_logging as video
 
     monkeypatch.setattr(video, "which", lambda name: None)
     monkeypatch.setitem(sys.modules, "imageio_ffmpeg", None)     # `import imageio_ffmpeg` raises ImportError
 
 
 def test_ffmpeg_lookup_without_any_binary_names_the_install(monkeypatch):
-    from realm.results.video import ffmpeg_executable
+    from realm.results.realm_logging import ffmpeg_executable
 
     _no_ffmpeg(monkeypatch)
     with pytest.raises(RuntimeError, match="needs an ffmpeg binary.*imageio-ffmpeg.*--no_record"):

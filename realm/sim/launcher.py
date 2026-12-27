@@ -115,13 +115,11 @@ def prepare_renderer(renderer: str, cameras: bool) -> None:
 def install_newton_patches() -> None:
     """REALM's Newton runtime patches (depenetration bound, joint velocity caps, pad contacts), installed by
     :func:`launch` once the app is up; order pinned by tests/test_step_order.py."""
-    from realm.sim.newton.depth_cap import install_newton_depth_cap
-    from realm.sim.newton.pad_friction import install_newton_pad_friction
-    from realm.sim.newton.velocity_limit import install_newton_velocity_limits
+    from realm.sim.newton_access import install_newton_compat
+    from realm.sim.newton_patches import (install_newton_depth_cap, install_newton_pad_friction,
+                                          install_newton_velocity_limits)
 
-    from realm.sim.newton.compat import install_newton_compat
-
-    install_newton_compat()   # Isaac Lab 3.0.0's Newton names on a newer Newton (realm.sim.newton.compat); missing-only
+    install_newton_compat()
     install_newton_depth_cap()
     install_newton_velocity_limits()
     install_newton_pad_friction()
@@ -129,9 +127,7 @@ def install_newton_patches() -> None:
 
 def engine_settings_line(settings: EngineSettings, env=None) -> str:
     """Run-log line of the engine probe knobs in effect: non-default fields and other set engine variables, or ``defaults``."""
-    from realm.sim import solvers
-
-    record = settings.record(env, solvers.settings(env))
+    record = settings.record(env)
     if not (record["non_default"] or record["other"]):
         return "[realm.sim] engine settings: defaults"
     return f"[realm.sim] engine settings: NON-DEFAULT {record['non_default']} other {record['other']}"

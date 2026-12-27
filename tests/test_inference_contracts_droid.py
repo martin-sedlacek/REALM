@@ -75,7 +75,7 @@ def test_openpi_droid_request_keeps_selected_images_and_state(connections):
 @pytest.mark.parametrize("kind", ["missing", "rgb", "rgba", "strided", "cpu"])
 @pytest.mark.parametrize("closure", [-.5, .25, 1.5])
 def test_observation_extraction_keeps_legacy_tuple_pixels_and_units(kind, closure):
-    from realm.inference.utils import extract_from_obs
+    from realm.run.rollout import extract_from_obs
 
     rgba = np.arange(96, dtype=np.uint8).reshape(4, 6, 4)
 
@@ -90,7 +90,7 @@ def test_observation_extraction_keeps_legacy_tuple_pixels_and_units(kind, closur
                   strided=rgba[::2, ::2], cpu=CPUImage())
     obs = SimpleNamespace(base_im=images[kind], base_im_second=None, wrist_im=None,
                           joint_pos=np.arange(10, dtype=np.float32), gripper=np.array([[closure]]))
-    result = extract_from_obs(obs, robot_name="DROID", enable_depth=True)
+    result = extract_from_obs(obs)
     assert len(result) == 7 and result[1:4] == (None, None, None)
     expected = np.zeros((128, 128, 3), np.uint8) if kind == "missing" else (
         rgba[::2, ::2, :3] if kind == "strided" else rgba[..., :3])

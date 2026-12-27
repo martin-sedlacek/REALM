@@ -1,6 +1,8 @@
 """S-PROP / S-MO / S-AFF / S-INT / S-LANG: instruction rewrites from the task's cached lists or synonyms."""
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
 
@@ -11,20 +13,10 @@ def apply_cached_semantic_perturbation(spec, rng, ctx, perturbation: str) -> Non
     spec.notes.append(f"{perturbation}: cached[{idx}]")
 
 
-def s_prop(spec, rng, ctx) -> None:
-    apply_cached_semantic_perturbation(spec, rng, ctx, "S-PROP")
-
-
-def s_mo(spec, rng, ctx) -> None:
-    apply_cached_semantic_perturbation(spec, rng, ctx, "S-MO")
-
-
-def s_aff(spec, rng, ctx) -> None:
-    apply_cached_semantic_perturbation(spec, rng, ctx, "S-AFF")
-
-
-def s_int(spec, rng, ctx) -> None:
-    apply_cached_semantic_perturbation(spec, rng, ctx, "S-INT")
+s_prop = partial(apply_cached_semantic_perturbation, perturbation="S-PROP")
+s_mo = partial(apply_cached_semantic_perturbation, perturbation="S-MO")
+s_aff = partial(apply_cached_semantic_perturbation, perturbation="S-AFF")
+s_int = partial(apply_cached_semantic_perturbation, perturbation="S-INT")
 
 
 def s_lang(spec, rng, ctx) -> None:

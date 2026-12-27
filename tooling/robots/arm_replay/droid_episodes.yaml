@@ -1,4 +1,4 @@
-# DROID 1.0.1 episodes the R3.2 real-episode replay and the R3.7 controller-model comparison use (frozen 2026-11-27).
+# DROID 1.0.1 episodes the real-episode replay and the controller-model comparison use (frozen 2026-11-27).
 # Rule: the four episodes replayed since 2026-11-05 (0, 1, 3, 7) plus every 50th index of chunk 000 (50..950).
 # Read by tooling/robots/arm_replay/droid_replay.py and sysid.py; only indices live here,
 # the episodes stay in the dataset (/mnt/datasets/lerobot/droid_1.0.1 on Clara).

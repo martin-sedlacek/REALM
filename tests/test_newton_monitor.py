@@ -8,7 +8,7 @@ import pytest
 def test_monitor_preserves_state_and_accumulates_integration_failures():
     wp = pytest.importorskip('warp')
     pytest.importorskip('newton')
-    from realm.sim.newton.monitor import _sample
+    from realm.sim.newton_monitor import _sample
 
     poses = np.array([[0,0,1,0,0,0,1],[0,0,.7,0,0,0,1],[0,0,1,0,0,0,1]],np.float32)
     velocity = np.array([[2,0,0,0,0,0],[10,0,0,0,0,0],[99,0,0,0,0,0]],np.float32)
@@ -38,7 +38,7 @@ def test_monitor_reports_bodies_written_into_contact_at_the_first_step_only():
     # 1.59 m/s; the speed gate named an "ejection", the cause was the placement.
     wp = pytest.importorskip('warp')
     pytest.importorskip('newton')
-    from realm.sim.newton.monitor import _spawn_contacts
+    from realm.sim.newton_monitor import _spawn_contacts
 
     pose = wp.array(np.array([[0,0,1,0,0,0,1],[1,0,0,0,0,0,1],[5,5,5,0,0,0,1]],np.float32),dtype=wp.transform,device='cpu')
     shape_body = wp.array([0,1,2,-1],dtype=int,device='cpu')

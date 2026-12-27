@@ -129,10 +129,10 @@ def _fake_newton_manager(monkeypatch, n_eq=2):
 
 def test_newton_contact_tuning_writes_the_same_rows_as_before(monkeypatch):
     """One MJWarp row writer (presets.set_mjwarp_model_rows) with DROID's values
-    (realm.sim.newton.setup.after_reset; the contact gap is stubbed here, tests/test_newton_setup.py pins it)."""
+    (realm.sim.newton_setup.after_reset; the contact gap is stubbed here, tests/test_newton_setup.py pins it)."""
     import numpy as np
 
-    from realm.sim.newton import setup as newton_setup
+    from realm.sim import newton_setup
 
     monkeypatch.setattr(newton_setup, "set_newton_contact_gap", lambda: None)
     model = _fake_newton_manager(monkeypatch)

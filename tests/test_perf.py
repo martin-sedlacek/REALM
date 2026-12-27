@@ -20,7 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 from tests.fakes.catalog import FakeCatalog
 from realm.results import realm_logging
 from realm.sim.render_schedule import RenderSchedule
-from realm.config.perf import PERF_FLAGS, parse_perf
+from realm.common.performance import PERF_FLAGS, parse_perf
 from realm.environments.planner import build_plan
 from realm.environments.planner import PlanRequest
 from realm.run.eval import _replay_completed_waves
@@ -161,96 +161,54 @@ def test_sync_profile_synchronizes_around_every_phase_and_records_it(tmp_path):
     assert "sync_profile" in PERF_FLAGS
 
 
-@pytest.mark.parametrize("stop", [None, [.2,.1]])
-def test_vectorized_conveyor_mask_preserves_scalar_contact_and_stop_tests(stop):
-    from realm.common.geometry import conveyor_mask
-
-    rng = np.random.default_rng(14)
-    origins = np.c_[rng.uniform(-10,10,(1024,2)), np.zeros(1024)]
-    centre = rng.uniform(-.4,.4,(1024,3)) + origins
-    centre[:, 2] = .71 + rng.uniform(-.02,.02,1024)
-    boxes = np.stack((centre-.01, centre+.01), axis=1)
-    belt = dict(top=.7, cx=.1, cy=.05, hw=.3, hl=.3, stop=stop, v=np.array([.01,.05]))
-    expected = []
-    for box, origin in zip(boxes, origins):
-        lo, hi = box
-        point = (lo+hi)/2-origin
-        expected.append(abs(lo[2]-.7) < .015 and abs(point[0]-.1) < .3 and abs(point[1]-.05) < .3
-                        and (stop is None or float(np.dot(point[:2]-stop, belt["v"])) < 0))
-    np.testing.assert_array_equal(conveyor_mask(boxes, origins, belt), expected)
-
-
 def test_parallel_chunk_queries_reuse_workers_and_preserve_slot_order():
-    from collections import deque
     from threading import Barrier, get_ident
 
-    from realm.inference.chunks import ChunkClient
+    from realm.inference.client import PolicyChunks
 
     barrier, threads = Barrier(2), set()
 
     class Socket:
-        def infer(self, observation):
+        def infer(self, slot):
             threads.add(get_ident())
             barrier.wait(timeout=5)
-            return observation
+            return np.full(3, slot)
 
-    class Policy(ChunkClient):
-        parallel = True
-        clients = [Socket(), Socket()]
-
-        def request(self, i, obs, prompt):
-            return i
-
-        def chunk(self, response):
-            return [np.full(3, response)]
-
-    policy = Policy()
-    policy.queues = [deque(), deque()]
+    chunks = PolicyChunks([Socket(), Socket()], 2, 8, parallel=True)
     try:
         for _ in range(3):
-            np.testing.assert_array_equal(policy.act({"prompt": ["a", "b"]}), [[0]*3, [1]*3])
-            policy.reset()
+            chunks.refill(chunks.needs(), lambda i: {"slot": i})
+            np.testing.assert_array_equal([chunks.pop(0), chunks.pop(1)], [[0]*3, [1]*3])
         assert len(threads) == 2
     finally:
-        policy.close()
-    assert policy._pool is None
+        chunks.shutdown()
+    assert chunks._pool is None
 
 
-def test_shared_queries_and_render_schedule_ignore_finished_slots():
-    from collections import deque
-
-    from realm.inference.chunks import ChunkClient
+def test_shared_queries_and_render_schedule_ignore_finished_slots(monkeypatch):
+    from realm.inference.client import PolicyChunks
 
     calls = []
 
     class Server:
-        def infer(self, request):
-            calls.append(request)
-            return np.full((2, 3), request)
+        def infer(self, slot):
+            calls.append(slot)
+            return np.full((2, 3), slot)
 
-    class Policy(ChunkClient):
-        def request(self, i, obs, prompt):
-            return i
-
-        def chunk(self, response):
-            return response
-
-    policy = Policy()
-    policy.clients = [Server(), Server(), Server()]
-    policy.queues = [deque(), deque(), deque()]
-    obs = dict(prompt=["a", "b", "c"])
+    monkeypatch.setattr(rollout, "inference_request", lambda env, i, extracted, ee: {"slot": extracted})
+    policy = rollout.DroidPolicy(PolicyChunks([Server(), Server(), Server()], 3, 8),
+                                 SimpleNamespace(env=None, count=3, extracted=lambda obs, i: obs.member(i)))
     hold = np.full((3, 3), -1)
-    first = policy.act(obs, active=[True, False, True], hold=hold)
+    first = policy.act(_Obs(), active=[True, False, True], hold=hold)
     np.testing.assert_array_equal(first[:, 0], [0, -1, 2])
     assert calls == [0, 2] and policy.steps_to_query() == 2
-    second = policy.act(obs, active=[True, False, False], hold=first)
+    second = policy.act(_Obs(), active=[True, False, False], hold=first)
     np.testing.assert_array_equal(second, first)
     assert calls == [0, 2] and policy.steps_to_query() == 1
-    policy.act(obs, active=[True, False, False], hold=first)
+    policy.act(_Obs(), active=[True, False, False], hold=first)
     assert calls == [0, 2, 0]
-    policy.reset()
-    policy.act(obs)
-    assert calls[-3:] == [0, 1, 2]
+    policy.act(_Obs(), active=[True, True, True], hold=first)
+    assert calls == [0, 2, 0, 1]
 
 
 class _Client:

@@ -1,6 +1,6 @@
 """The Isaac Lab 3.0 environment (container only): :class:`Env` on PhysX or Newton, driven by episode plans.
 
-The env drives a ``Manipulator`` (``DroidFranka``) and reads through :class:`DroidReader`; :func:`droid_env` builds it."""
+The env drives a ``DroidFranka`` and reads through :class:`DroidReader`; :func:`droid_env` builds it."""
 # Per step: joint targets, write_data_to_sim(), decimation x sim.step(render=False), scene.update(dt).
 # Contact sensors: net_normal_forces_w (E, S, 3), normal_force_matrix_w (E, S, F, 3); camera rgb (N, H, W, 3|4) uint8.
 
@@ -14,20 +14,18 @@ import torch
 
 from realm.assets.shipped import engine_plan
 from realm.assets.twin_assets import require_current_twin_assets
-from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, SETTLE_S, WARMUP_RENDERS,
+from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, FALLBACK_IMAGE_HW, SETTLE_S, WARMUP_RENDERS,
                                  settle_steps)
 from realm.environments.availability import require_droid_plan_execution
-from realm.environments.env_logic import FALLBACK_IMAGE_HW, DroidWaveLogic, contact_columns, own_columns
+from realm.environments.env_logic import DroidWaveLogic, contact_columns, own_columns
 from realm.environments.spec import Observation, ScenePlan
 from realm.common.performance import Timings
 from realm.robots.droid_franka import DroidFranka
-from realm.sim import solvers
 from realm.sim.arrays import N, snapshot_tensors
 from realm.sim.camera_rules import (DEPTH, SEGMENTATION, blank_envs, check_blank, mask_labels,
-                                    object_masks)
+                                    object_masks, post_process, to_uint8)
 from realm.sim.contact_topology import partner_order, self_mask
-from realm.sim.divergence import ROWS_DROPPED, Parking, Watch, describe, divergence
-from realm.sim.image_post import post_process, to_uint8
+from realm.sim.divergence import Parking, Watch, describe, divergence
 from realm.sim.object_usd import content_sha256
 from realm.sim.layout import reusable, scene_light_draw
 from realm.sim.object_poses import geometry_points
@@ -44,7 +42,6 @@ from realm.sim.scene_builder import (
     build_scene,
     close_scene,
     lit_entities,
-    restore_built_state,
     snapshot_built_state,
     zero_object_velocities,
 )
@@ -53,17 +50,24 @@ log = logging.getLogger("realm.env")
 
 
 class Env:
-    """One wave of N envs on a built scene ``h``, stepped at the control rate: ``drive`` maps commands to targets and
-    runs the substep control, ``reader`` reads the scene for the scorer and the policy."""
+    """One wave of N envs on a built scene (``handles``), stepped at the control rate: ``drive`` maps commands to
+    targets and runs the substep control, ``reader`` reads the scene for the scorer and the policy."""
 
-    def __init__(self, h: SceneHandles, drive, reader, timings, control_hz, origins, limits):
-        self.h, self.drive, self.reader, self.timings = h, drive, reader, timings
-        self.num_envs, self.control_hz, self.dt = h.num_envs, control_hz, h.control_dt
+    def __init__(self, handles: SceneHandles, drive, reader, timings, control_hz, origins, limits):
+        self.handles = handles
+        self.drive = drive
+        self.reader = reader
+        self.timings = timings
+        self.num_envs = handles.num_envs
+        self.control_hz = control_hz
+        self.dt = handles.control_dt
         #: Env origins (N, 3) and the joint speed divergence bound (N, J), read once (realm.sim.divergence).
-        self._origins, self._joint_vel_limits = origins, limits
+        self._origins = origins
+        self._joint_vel_limits = limits
         self._parking = Parking(self.num_envs)
         self._blank_streaks: dict = {}
-        self._ended = self._hold_q = None
+        self._ended = None
+        self._hold_q = None
         self.t = 0
         self._clear_faults()
         reader.env = self
@@ -75,6 +79,10 @@ class Env:
     @property
     def built_plan(self):
         return self.reader.built_plan
+
+    @property
+    def preset(self):
+        return self.reader.preset
 
     @property
     def definition(self):
@@ -111,8 +119,9 @@ class Env:
     def collision_read(self, active=None):
         return self.reader.collision_read(active)
 
+    @property
     def states(self) -> list:
-        return self.reader.states()
+        return self.reader.states
 
     def ee_pose(self, i: int):
         return self.reader.ee_pose(i)
@@ -147,8 +156,9 @@ class Env:
 
     def reset(self):
         "Start a new episode (initial state, settle, first frame); returns the first observation."
-        h = self.h
-        self._ended, self.t = None, 0
+        handles = self.handles
+        self._ended = None
+        self.t = 0
         self._clear_faults()
         q = self._hold_q = self.reader.initial_state()
         self.drive.reset(q)
@@ -156,22 +166,21 @@ class Env:
         self.reader.after_settle(q)
         self.drive.after_settle()
         self._read()   # the settled state, judged (an env non-finite after the settle is parked at reset)
-        self.reader.start_streams()
-        if h.cameras:
+        if handles.cameras:
             self._capture(RESET_PASSES)   # the scene jumped: converged passes (realm.sim.render_schedule)
-        self.reader.scorer.reset(self.reader.reference())
+        self.reader.scorer.reset()
         return self.reader.observe(True)
 
     def warmup(self, renders: int = WARMUP_RENDERS, obs=None):
         """``renders`` renders and the robot's warm-up steps (unscored: the scorer restarts after them); ``obs`` is
         returned when there is no warm-up."""
-        h = self.h
-        if h.cameras:
+        handles = self.handles
+        if handles.cameras:
             for _ in range(renders):
-                h.sim.render()
+                handles.sim.render()
         commands = self.drive.warmup_actions(self._hold_q)
         for k, actions in enumerate(commands):
-            obs = self.step(actions, render=bool(h.cameras) and k == len(commands) - 1, passes=RESET_PASSES).obs
+            obs = self.step(actions, render=bool(handles.cameras) and k == len(commands) - 1, passes=RESET_PASSES).obs
         if commands:
             self.reader.scorer.reset(self.reader.scorer.snapshot)
         return obs if obs is not None else self.reader.observe(False)
@@ -180,7 +189,7 @@ class Env:
         """Step with (N, A) ``actions``; ``ended``: (N,) envs already finished, whose frames are not checked.
 
         Returns (observation or None, (N, K) stages passed, success)."""
-        h, drive = self.h, self.drive
+        handles, drive = self.handles, self.drive
         self._ended = ended
         targets = drive.action_targets(actions)
         if self._parking.parked.any():
@@ -194,8 +203,8 @@ class Env:
         # Park envs the read found diverged or non-finite, and forward their poses before any capture.
         if self._parked_now.any():
             self._park()
-            h.sim.forward()   # simulation_context.py:684: kinematics and transforms for rendering, no physics step
-        if render and h.cameras:   # after the read and the park: no physics substep renders
+            handles.sim.forward()   # simulation_context.py:684: kinematics and transforms for rendering, no physics step
+        if render and handles.cameras:   # after the read and the park: no physics substep renders
             self._capture(passes)
         with self.timings.measure("observe"):
             obs = self.reader.observe(render)
@@ -203,12 +212,12 @@ class Env:
 
     def close(self):
         "The robot's workers, the reader's references, then DROID's teardown for both: ``close_scene``."
-        if self.h is None:
+        if self.handles is None:
             return
         self.drive.close()
         self.reader.close()
-        close_scene(self.h.sim)
-        self.h = self._hold_q = None
+        close_scene(self.handles.sim)
+        self.handles = self._hold_q = None
 
     def _settle(self, q, seconds):
         "``seconds`` of control steps holding the joint positions ``q``."
@@ -218,18 +227,17 @@ class Env:
 
     def _physics(self):
         "One control step's physics substeps with the drive's control at each; none renders."
-        h = self.h
-        run_substeps(h.scene, h.sim, substep_plan(h.decimation, h.dt, False), self.drive.substep_control,
-                     before=self.reader.before_substep, timings=self.timings)
-        self.reader.after_physics()
+        handles = self.handles
+        run_substeps(handles.scene, handles.sim, substep_plan(handles.decimation, handles.dt, False),
+                     self.drive.substep_control, timings=self.timings)
 
     def _capture(self, passes):
         "Render ``passes`` deep, advance the cameras by one control step and take the reader's frames."
-        h = self.h
+        handles = self.handles
         # Isaac Lab 3.0.0: sensors/sensor_base.py:214 update_batch(dt) advances the cameras' timestamps by dt; at update
         # period 0 the data do not depend on it.
         with self.timings.measure("render"):
-            refresh_cameras(h.sim, h.cameras.values(), passes, self.dt)
+            refresh_cameras(handles.sim, handles.cameras.values(), passes, self.dt)
             self.reader.frames(self._ended)
 
     def _read(self):
@@ -242,12 +250,9 @@ class Env:
 
     def _judge(self, watch: Watch):
         "Judge a raw state read for divergence; an env that faulted or diverged is parked from now on."
-        arm = self.h.arm_joint_ids
+        arm = self.handles.arm_joint_ids
         joint_vel, limits = watch.joint_vel[:, arm], self._joint_vel_limits[:, arm]
         reason = divergence(watch.links, self._origins, watch.objects, joint_vel, limits)
-        dropped = solvers.world_overflow(len(reason))
-        if dropped is not None:
-            reason[(reason == 0) & dropped] = ROWS_DROPPED
         nonfinite = self.pose_faults | ~np.isfinite(watch.joints).all(axis=1)
         self._parked_now = self._parking.observe(watch.arrays, nonfinite | (reason > 0), watch.owners)
         for i in np.flatnonzero(self._parked_now & ~nonfinite):
@@ -260,11 +265,11 @@ class Env:
 at rest. Returns (env ids, held joint positions)."""
         # Isaac Lab 3.0.0: base_articulation.py:997/1051 joint writes with env_ids. VERIFY-IN-CONTAINER: other envs
         # untouched.
-        h = self.h
-        ids = torch.as_tensor(np.flatnonzero(self._parking.parked), device=h.device)
+        handles = self.handles
+        ids = torch.as_tensor(np.flatnonzero(self._parking.parked), device=handles.device)
         q = self._hold_q[ids]
-        h.robot.write_joint_position_to_sim_index(position=q, env_ids=ids)
-        h.robot.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(q), env_ids=ids)
+        handles.robot.write_joint_position_to_sim_index(position=q, env_ids=ids)
+        handles.robot.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(q), env_ids=ids)
         self.reader.park_objects(self._parking, ids, q)
         return ids, q
 
@@ -274,42 +279,29 @@ at rest. Returns (env ids, held joint positions)."""
         return self.drive.park(targets, ids, q)
 
 
-def joint_speed_limits(h: SceneHandles) -> np.ndarray:
+def joint_speed_limits(handles: SceneHandles) -> np.ndarray:
     "(N, J) the robot's joint velocity limits, read once: the joint_speed divergence bound (realm.sim.divergence)."
-    return N(h.robot.data.joint_vel_limits).astype(np.float64)
+    return N(handles.robot.data.joint_vel_limits).astype(np.float64)
 
 
-class Reader:
-    "The reader hooks the env calls besides its reads; the defaults are no-ops."
-
-    env: Env = None
-    #: The provider's work before each substep's control (None: none).
-    before_substep = None
-
-    def after_physics(self):
-        "After a control step's physics substeps (settle steps included)."
-
-    def reference(self):
-        "What the scorer keeps at reset; None: captured at the episode's start (the warm-up's end)."
-        return
-
-    def start_streams(self):
-        "At the first observation, after the reset settle: start the camera streams' clocks (none by default)."
-
-
-class DroidReader(DroidWaveLogic, Reader):
-    """DROID's reads of a wave over the scene handles ``h``: initial state, one packed read of robot links, movable
+class DroidReader(DroidWaveLogic):
+    """DROID's reads of a wave over the scene ``handles``: initial state, one packed read of robot links, movable
     objects and four contact sensors, the frames, the batched ``Observation``, and rebinding to the next wave's plan."""
 
     settle_s = SETTLE_S
+    env: Env = None
 
-    def __init__(self, h: SceneHandles, plan: ScenePlan, preset, timings):
-        self.h, self.plan, self.built_plan, self.preset, self.timings = h, plan, plan, preset, timings
-        self.device = h.device
-        self._built_state = snapshot_built_state(h)
+    def __init__(self, handles: SceneHandles, plan: ScenePlan, preset, timings):
+        self.handles = handles
+        self.plan = plan
+        self.built_plan = plan
+        self.preset = preset
+        self.timings = timings
+        self.device = handles.device
+        self._built_state = snapshot_built_state(handles)
         self.num_envs = plan.num_envs
-        self.definition = h.definition
-        self._origins = h.env_origins.cpu().numpy().astype(np.float64)
+        self.definition = handles.definition
+        self._origins = handles.env_origins.cpu().numpy().astype(np.float64)
         self._robot_snapshot = None   # (body_pos, body_quat, joint_pos) host copies of the last read
         self._geometry_cache: dict = {}   # prim path -> its geometry points (_scored_geometry)
         self._images: dict = {}
@@ -323,7 +315,7 @@ class DroidReader(DroidWaveLogic, Reader):
         self.ee_control = ee_control
         self._contact_columns = self._main_contact_columns()
         self._bind(plan)
-        self._sensor_body_names = list(self.h.sensors[self.h.contacts.robot_main_key].body_names or [])
+        self._sensor_body_names = list(self.handles.sensors[self.handles.contacts.robot_main_key].body_names or [])
         self._root_sensor_idx = (self._sensor_body_names.index(self.definition.base_link)
                                  if self.definition.base_link in self._sensor_body_names else None)
         self._self_mask = self._build_self_mask()
@@ -334,30 +326,30 @@ class DroidReader(DroidWaveLogic, Reader):
         cache, out = self._geometry_cache, {}
         for env_id, spec in enumerate(plan.env_specs):
             for obj in (spec.main_object(), spec.target_object()):
-                handle = None if obj is None else self.h.env_objects[env_id].get(obj.name)
+                handle = None if obj is None else self.handles.env_objects[env_id].get(obj.name)
                 if handle is None or handle.articulated:
                     continue
-                path = f"{self.h.scene.env_prim_paths[env_id]}/{handle.key}"
+                path = f"{self.handles.scene.env_prim_paths[env_id]}/{handle.key}"
                 if path not in cache:
                     # Isaac Lab 3.0.0: interactive_scene.py env_prim_paths / stage. VERIFY-IN-CONTAINER: every env's
                     # object prim (Newton slots included) carries its own prototype's geometry and spawn scale.
-                    cache[path] = geometry_points(self.h.scene.stage, path)
+                    cache[path] = geometry_points(self.handles.scene.stage, path)
                 out[env_id, obj.name] = cache[path]
         return out
 
     def _bind(self, plan: ScenePlan):
         super()._bind(plan)
         self._own_columns_t = (None if self._own_columns is None
-                               else torch.as_tensor(self._own_columns, device=self.h.device))
+                               else torch.as_tensor(self._own_columns, device=self.handles.device))
 
     def _main_contact_columns(self):
         """Object name per force column of the main and finger sensors (:func:`contact_columns`)."""
-        c = self.h.contacts
+        c = self.handles.contacts
         if len(c.main_names) == 1 or self.preset.physics_family != "newton":
             return contact_columns(c.main_names, c.main_filter_names)
         # Newton orders a world's counterparts by body index (newton sensor_contact.py:241; isaaclab_newton
         # contact_sensor.py:377); the finger sensors filter the same bodies. VERIFY-IN-CONTAINER.
-        order = partner_order(self.h.sensors[c.robot_main_key], c.main_filters)
+        order = partner_order(self.handles.sensors[c.robot_main_key], c.main_filters)
         return contact_columns(c.main_names, c.main_filter_names, order)
 
     def rebind(self, plan: ScenePlan):
@@ -366,13 +358,14 @@ class DroidReader(DroidWaveLogic, Reader):
         plan = engine_plan(plan, self.preset.physics_family)
         if not reusable(self.built_plan, plan, light_in_place=self.preset.light_in_place):
             raise ValueError("the new plan needs a different scene; close() and build a new env")
-        if scene_light_draw(plan) != scene_light_draw(self.h.plan):
+        if scene_light_draw(plan) != scene_light_draw(self.handles.plan):
             self.relight(plan)
-        reset_render_history(self.h.sim, self.h.cameras, self.preset.renderer, installed_versions())
-        self.h.plan = plan
-        restore_built_state(self.h, self._built_state)
-        for env_id, handles in enumerate(self.h.env_objects):
-            for handle in handles.values():
+        reset_render_history(self.handles.sim, self.handles.cameras, self.preset.renderer, installed_versions())
+        self.handles.plan = plan
+        if self._built_state is not None:
+            self._built_state.restore()
+        for env_id, objects in enumerate(self.handles.env_objects):
+            for handle in objects.values():
                 handle.spec = plan.env_specs[env_id].object(handle.name)
         self._images.clear()
         self._depth.clear()
@@ -381,27 +374,27 @@ class DroidReader(DroidWaveLogic, Reader):
 
     def relight(self, plan: ScenePlan):
         "Apply ``plan``'s V-LIGHT draw to the kept scene; raises ``LightRefused`` when a built scene cannot take it."
-        h, light = self.h, scene_light_draw(plan)
-        if not light_rebinds(scene_light_draw(h.plan), light, self.preset.light_in_place):
-            raise LightRefused(f"light draw {scene_light_draw(h.plan)} -> {light} is not one a built scene takes "
+        handles, light = self.handles, scene_light_draw(plan)
+        if not light_rebinds(scene_light_draw(handles.plan), light, self.preset.light_in_place):
+            raise LightRefused(f"light draw {scene_light_draw(handles.plan)} -> {light} is not one a built scene takes "
                                f"(preset {self.preset.name}: light_in_place={self.preset.light_in_place})")
-        writes = light_writes(*(lit_entities(p, self.definition, self.preset) for p in (h.plan, plan)), plan.num_envs)
-        kit = partial(apply_ambient_light, renderer=self.preset.renderer) if h.cameras else None
-        relight(h.sim, h.scene.stage, h.cameras, self.preset.renderer, writes, light, kit_ambient=kit)
+        writes = light_writes(*(lit_entities(p, self.definition, self.preset) for p in (handles.plan, plan)), plan.num_envs)
+        kit = partial(apply_ambient_light, renderer=self.preset.renderer) if handles.cameras else None
+        relight(handles.sim, handles.scene.stage, handles.cameras, self.preset.renderer, writes, light, kit_ambient=kit)
 
     def initial_state(self):
         "Poses and joints from the plan, then the scene's reset; the robot's joint positions."
-        q = apply_initial_state(self.h)
-        self.h.scene.reset()
-        self.applied_physics = applied_physics(self.h)     # the engine's B-HOBJ values (the scene journal's)
+        q = apply_initial_state(self.handles)
+        self.handles.scene.reset()
+        self.applied_physics = applied_physics(self.handles)     # the engine's B-HOBJ values (the scene journal's)
         return q
 
     def after_settle(self, q):
         "Zero velocities after the settle, the buffers written and updated."
-        h = self.h
-        zero_object_velocities(h)
-        h.scene.write_data_to_sim()
-        h.scene.update(h.control_dt)
+        handles = self.handles
+        zero_object_velocities(handles)
+        handles.scene.write_data_to_sim()
+        handles.scene.update(handles.control_dt)
 
     def read(self):
         "The packed state read, assembled into the states and the scorer's snapshot, and judged."
@@ -411,19 +404,19 @@ class DroidReader(DroidWaveLogic, Reader):
 
     def observe(self, render: bool = False) -> Observation:
         """The batched Observation from the current buffers (images from the last capture)."""
-        h = self.h
-        render = render and bool(h.cameras)
+        handles = self.handles
+        render = render and bool(handles.cameras)
         body_pos, body_quat, joint_pos = self._robot_snapshot   # host copies from the last read
-        gripper = np.array([self.definition.gripper_fraction(q) for q in joint_pos[:, h.gripper_joint_id]],
+        gripper = np.array([self.definition.gripper_fraction(q) for q in joint_pos[:, handles.gripper_joint_id]],
                            dtype=np.float64)
         return Observation(
             base_im=self._image("external_0"),
             base_im_second=self._image("external_1") if self._has_camera("external_1") else None,
             wrist_im=self._image("wrist"),
-            joint_pos=joint_pos[:, h.arm_joint_ids],
+            joint_pos=joint_pos[:, handles.arm_joint_ids],
             gripper=gripper,
-            ee_pos=body_pos[:, h.ee_body_id] - self._origins,
-            ee_quat=self.definition.ee_quat(body_quat[:, h.ee_body_id]),
+            ee_pos=body_pos[:, handles.ee_body_id] - self._origins,
+            ee_quat=self.definition.ee_quat(body_quat[:, handles.ee_body_id]),
             images_fresh=render,
             depth=self._depth or None,
             masks=self._masks or None,
@@ -438,26 +431,26 @@ class DroidReader(DroidWaveLogic, Reader):
         "The parked envs' movable objects at their last good root poses (and joints) at rest."
         # Isaac Lab 3.0.0: base_rigid_object.py:185/355 root writes, selected env_ids (as
         # scene_builder.write_object_joints). VERIFY-IN-CONTAINER: other envs untouched.
-        h = self.h
+        handles = self.handles
         for key, (instances, _) in self._park_rows.items():
             rows, pose = parking.held(("pose", key))
             if not len(rows):
                 continue
-            asset, inst = h.objects[key], torch.as_tensor(instances[rows], device=h.device)
-            asset.write_root_pose_to_sim_index(root_pose=torch.as_tensor(pose, dtype=torch.float32, device=h.device),
+            asset, inst = handles.objects[key], torch.as_tensor(instances[rows], device=handles.device)
+            asset.write_root_pose_to_sim_index(root_pose=torch.as_tensor(pose, dtype=torch.float32, device=handles.device),
                                                env_ids=inst)
-            asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(len(rows), 6, device=h.device),
+            asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(len(rows), 6, device=handles.device),
                                                    env_ids=inst)
             if ("joints", key) in parking.good:
-                joints = torch.as_tensor(parking.held(("joints", key))[1], dtype=torch.float32, device=h.device)
+                joints = torch.as_tensor(parking.held(("joints", key))[1], dtype=torch.float32, device=handles.device)
                 asset.write_joint_position_to_sim_index(position=joints, env_ids=inst)
                 asset.write_joint_velocity_to_sim_index(velocity=torch.zeros_like(joints), env_ids=inst)
 
     def _has_camera(self, name) -> bool:
-        return name in self.h.cameras or name in self._images
+        return name in self.handles.cameras or name in self._images
 
     def _image_hw(self, name):
-        spec = self.h.camera_specs.get(name)
+        spec = self.handles.camera_specs.get(name)
         return (int(spec.height), int(spec.width)) if spec is not None else FALLBACK_IMAGE_HW
 
     def _image(self, name):
@@ -468,9 +461,9 @@ class DroidReader(DroidWaveLogic, Reader):
 
     def frames(self, ended=None):
         "Every camera's frame of the capture just made: post-processed, depth / segmentation."
-        h, env = self.h, self.env
+        handles, env = self.handles, self.env
         blank = {}
-        for name, camera in h.cameras.items():
+        for name, camera in handles.cameras.items():
             rgb = camera.data.output["rgb"].torch[..., :3]
             images = np.ascontiguousarray(to_uint8(rgb.detach().cpu().numpy()))
             self._images[name], raw = post_process(images, augs=[spec.image_aug for spec in self.plan.env_specs])
@@ -486,37 +479,37 @@ class DroidReader(DroidWaveLogic, Reader):
     def _build_self_mask(self):
         """Mask the diagonal and joint neighbours by explicit sensing/filter names."""
         # Newton reports its own counterpart order (isaaclab_newton contact_sensor.py:377).
-        sensor = self.h.sensors[self.h.contacts.robot_self_key]
-        filters = list(getattr(sensor, "filter_object_names", None) or self.h.self_filter_names)
-        if sorted(filters) != sorted(self.h.self_filter_names):
+        sensor = self.handles.sensors[self.handles.contacts.robot_self_key]
+        filters = list(getattr(sensor, "filter_object_names", None) or self.handles.self_filter_names)
+        if sorted(filters) != sorted(self.handles.self_filter_names):
             raise RuntimeError(f"self-contact counterparts {filters} differ from the robot bodies "
-                               f"{self.h.self_filter_names}")
+                               f"{self.handles.self_filter_names}")
         unit = self.definition.self_contact_unit
-        edges = set(self.h.adjacent_link_pairs) | {frozenset((a, b)) for a in unit for b in unit if a != b}
+        edges = set(self.handles.adjacent_link_pairs) | {frozenset((a, b)) for a in unit for b in unit if a != b}
         mask = self_mask(self._sensor_body_names, filters, edges)
-        return torch.as_tensor(mask, device=self.h.device)
+        return torch.as_tensor(mask, device=self.handles.device)
 
     def _contact_tensors(self):
         """Per-env contact scalars from the four sensors, as host numpy arrays."""
-        h = self.h
-        c = h.contacts
+        handles = self.handles
+        c = handles.contacts
         finger = []
         own = self._own_columns_t                                          # (N, F): each env's own main
         for key in c.finger_keys:
-            m = h.sensors[key].data.normal_force_matrix_w.torch          # (N, 1, F, 3)
+            m = handles.sensors[key].data.normal_force_matrix_w.torch          # (N, 1, F, 3)
             finger.append(own_columns(torch.linalg.norm(m, dim=-1), own).sum(dim=(1, 2)))  # (N,)
         finger = torch.stack(finger, dim=1)                                # (N, 2)
 
-        main_s = h.sensors[c.robot_main_key]
+        main_s = handles.sensors[c.robot_main_key]
         main_m = own_columns(torch.linalg.norm(main_s.data.normal_force_matrix_w.torch, dim=-1), own).sum(dim=2)
         net = torch.linalg.norm(main_s.data.net_normal_forces_w.torch, dim=-1)                   # (N, S)
         explained = main_m.clone()
         target_m = None
         if c.robot_target_key is not None:
-            target_m = torch.linalg.norm(h.sensors[c.robot_target_key].data.normal_force_matrix_w.torch,
+            target_m = torch.linalg.norm(handles.sensors[c.robot_target_key].data.normal_force_matrix_w.torch,
                                          dim=-1).sum(dim=2)
             explained = explained + target_m
-        self_m = torch.linalg.norm(h.sensors[c.robot_self_key].data.normal_force_matrix_w.torch, dim=-1)  # (N, S, F)
+        self_m = torch.linalg.norm(handles.sensors[c.robot_self_key].data.normal_force_matrix_w.torch, dim=-1)  # (N, S, F)
         explained = explained + self_m.sum(dim=2)
         if tuple(self_m.shape[1:]) != tuple(self._self_mask.shape):
             raise RuntimeError(f"self-contact shape {self_m.shape} does not match declared body pairs {self._self_mask.shape}")
@@ -537,14 +530,14 @@ class DroidReader(DroidWaveLogic, Reader):
                 packed[:, 4], packed[:, 5] > 0.5)
 
     def _read_states(self) -> Watch:
-        h = self.h
-        positions = h.robot.data.body_link_pos_w.torch
-        quaternions = h.robot.data.body_link_quat_w.torch
+        handles = self.handles
+        positions = handles.robot.data.body_link_pos_w.torch
+        quaternions = handles.robot.data.body_link_quat_w.torch
         # joint_vel costs no extra simulator query: Isaac Lab refreshes it at every scene.update.
-        fields = dict(body_pos=positions, body_quat=quaternions, joint_pos=h.robot.data.joint_pos.torch,
-                      joint_vel=h.robot.data.joint_vel.torch)
-        for key, asset in h.objects.items():
-            spec = h.layout.prototype(key).spec
+        fields = dict(body_pos=positions, body_quat=quaternions, joint_pos=handles.robot.data.joint_pos.torch,
+                      joint_vel=handles.robot.data.joint_vel.torch)
+        for key, asset in handles.objects.items():
+            spec = handles.layout.prototype(key).spec
             if not spec.fixed_base:
                 # Isaac Lab 3.0.0: base_rigid_object_data.py:679; base_articulation_data.py:1358.
                 # VERIFY-IN-CONTAINER: same root frame/quaternion order in the packed snapshot.
@@ -566,9 +559,9 @@ def droid_env(plan: ScenePlan, preset, cameras, device: str = "cuda:0", perf=(),
     # On PhysX registry stand-ins spawn as their shipped SimReady packages, with the same world geometry.
     plan = engine_plan(plan, preset.physics_family)
     timings = Timings.from_perf(perf) if timings is None else timings
-    h = build_scene(plan, preset, cameras, device, full_res=full_res)
-    reader = DroidReader(h, plan, preset, timings)
-    drive = DroidFranka(h, plan.env_specs[0].robot, plan.num_envs, timings, torch)
-    env = Env(h, drive, reader, timings, CONTROL_HZ, reader._origins, joint_speed_limits(h))
+    handles = build_scene(plan, preset, cameras, device, full_res=full_res)
+    reader = DroidReader(handles, plan, preset, timings)
+    drive = DroidFranka(handles, plan.env_specs[0].robot, plan.num_envs, timings, torch)
+    env = Env(handles, drive, reader, timings, CONTROL_HZ, reader._origins, joint_speed_limits(handles))
     reader.attach(plan, drive.ee_control)
     return env

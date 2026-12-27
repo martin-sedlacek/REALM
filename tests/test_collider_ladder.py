@@ -85,14 +85,13 @@ def test_ladder_rows_in_order_and_every_rule_reachable():
     assert choose_collider("convexHull", dict(m, concavity_depth=0.001), engine="newton") == (None, "hull")
 
 
-def test_injected_depth_replaces_the_engine_switch(monkeypatch):
-    monkeypatch.setenv("REALM_NEWTON_PRECISE_MIN_DEPTH_M", "0.5")
+def test_injected_depth_replaces_the_engine_switch():
     m = dict(concavity_depth=0.012)
-    assert choose_collider("none", m, engine="newton") == ("convexHull", "hull")               # env: 0.5 m
+    assert choose_collider("none", m, engine="newton", depth=0.5) == ("convexHull", "hull")
     assert choose_collider("none", m, engine="newton", depth=0.010)[1] == "decomposition"
     assert ColliderCase("none", m, "newton", depth=0.02).hull_fits
     assert not ColliderCase("none", m, "physx", depth=0.01).hull_fits
-    assert precise_min_depth("newton") == 0.5 and precise_min_depth("physx") == 0.015
+    assert precise_min_depth("newton") == 0.010 and precise_min_depth("physx") == 0.015
 
 
 def test_thin_is_physx_grasped_and_finite_only():

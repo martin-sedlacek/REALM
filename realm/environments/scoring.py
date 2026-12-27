@@ -99,83 +99,78 @@ class DroidInputs(Inputs):
     PROVIDES = frozenset({"contact", "fingers", "main", "target", "boxes", "openness", "switch", "closure", "frame"})
 
     def __init__(self, snapshot: Snapshot, options: DroidOptions, rows=None):
-        self.s, self.options, self.rows = snapshot, options, rows
+        self.snapshot = snapshot
+        self.options = options
+        self.rows = rows
         self.num_envs = snapshot.num_envs
         self.main_name = snapshot.main.name
         self.target_name = None if snapshot.target is None else snapshot.target.name
 
-    def _main(self, name):
-        if name not in (None, self.main_name):
-            raise KeyError(f"DROID reads contacts of its main object only, not {name!r}")
+    def touching(self):
+        return P.contact(self.snapshot.main_force)
 
-    def touching(self, name=None):
-        self._main(name)
-        return P.contact(self.s.main_force)
-
-    def grasped(self, name=None):
-        self._main(name)
-        return P.grasping(P.contact(self.s.finger_force), self.touching(), self.closure())
+    def grasped(self):
+        return P.grasping(P.contact(self.snapshot.finger_force), self.touching(), self.closure())
 
     def closure(self):
         o = self.options
-        return P.finger_closure(self.s.gripper_q, o.gripper_open, o.gripper_closed)
+        return P.finger_closure(self.snapshot.gripper_q, o.gripper_open, o.gripper_closed)
 
     def target_frame(self):
-        if self.s.target is None:
+        if self.snapshot.target is None:
             raise KeyError("target")
-        return self.s.target.position, self.s.target.orientation
+        return self.snapshot.target.position, self.snapshot.target.orientation
+
+    def _interiors(self) -> list:
+        interiors = self.options.interiors
+        if interiors is None:
+            raise NotImplementedError("DroidInputs: no target interiors (droid_scorer target_interiors=)")
+        rows = range(len(interiors)) if self.rows is None else self.rows
+        return [interiors[i] for i in rows]
 
     def target_interior(self):
-        interiors = self.options.interiors
-        if interiors is None:
-            raise NotImplementedError("DroidInputs: no target interiors (droid_scorer target_interiors=)")
-        rows = range(len(interiors)) if self.rows is None else self.rows
-        return I.stack([interiors[i] for i in rows])
+        return I.stack(self._interiors())
 
     def target_rest(self):
-        interiors = self.options.interiors
-        if interiors is None:
-            raise NotImplementedError("DroidInputs: no target interiors (droid_scorer target_interiors=)")
-        rows = range(len(interiors)) if self.rows is None else self.rows
-        return I.rests([interiors[i] for i in rows])
+        return I.rests(self._interiors())
 
     def finger_points(self):
-        return self.s.finger_points
+        return self.snapshot.finger_points
 
     def main_position(self):
-        return self.s.main.position
+        return self.snapshot.main.position
 
     def main_quat(self):
-        return self.s.main.orientation
+        return self.snapshot.main.orientation
 
     def target_position(self):
-        return None if self.s.target is None else self.s.target.position
+        return None if self.snapshot.target is None else self.snapshot.target.position
 
     def main_box(self):
-        return np.stack((self.s.main.aabb_min, self.s.main.aabb_max), axis=-2)
+        return np.stack((self.snapshot.main.aabb_min, self.snapshot.main.aabb_max), axis=-2)
 
     def main_bottom(self):
-        return self.s.main.aabb_min[..., 2]
+        return self.snapshot.main.aabb_min[..., 2]
 
     def target_box(self):
-        if self.s.target is None:
+        if self.snapshot.target is None:
             raise KeyError("target")
-        return np.stack((self.s.target.aabb_min, self.s.target.aabb_max), axis=-2)
+        return np.stack((self.snapshot.target.aabb_min, self.snapshot.target.aabb_max), axis=-2)
 
     def openness(self):
-        return self.s.main.openness()
+        return self.snapshot.main.openness()
 
     def reads_openness(self):
-        return self.s.main.joint_pos is not None and self.s.main.joint_limits is not None
+        return self.snapshot.main.joint_pos is not None and self.snapshot.main.joint_limits is not None
 
     def switch(self):
-        return self.s.main.openness(), SWITCH_TOGGLE_FRACTION, False
+        return self.snapshot.main.openness(), SWITCH_TOGGLE_FRACTION, False
 
 
 #: The task types the DROID ladder scores. Listed, not derived: open_lid, close_lid, put_into_open, pick_from_open
 #: name only stages DroidInputs can feed.
 DROID_TASK_TYPES = frozenset(
-    {"put", "pick", "rotate", "push", "stack", "open_drawer", "close_drawer", "pour", "turn_faucet"})
+    {"put", "pick", "rotate", "push", "stack", "open_drawer", "close_drawer"})
 
 
 def droid_ladders(table: Mapping) -> dict:
@@ -184,9 +179,8 @@ def droid_ladders(table: Mapping) -> dict:
 
 
 def droid_rules(task_type: str, stages: Sequence[str]) -> Rules:
-    """A DROID task's rules, as every robot's: the one hold table at CONTROL_HZ and the LIFT grasp gate (DROID specs
-    carry no ``rubric:``)."""
-    return task_rules(task_type, stages, None, CONTROL_HZ)
+    "A DROID task's rules, as every robot's: the one hold table at CONTROL_HZ and the LIFT grasp gate."
+    return task_rules(task_type, stages, CONTROL_HZ)
 
 
 def droid_scorer(task_types: Sequence[str], ladders: Mapping[str, Sequence[str]], has_target: Sequence[bool], *,

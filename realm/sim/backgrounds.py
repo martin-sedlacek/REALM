@@ -20,9 +20,14 @@ from realm.sim.background_plan import (
     KEY_LIGHT_PATH,
     PANORAMA_PRIM_PATH,
     ROOM_PREFIX,
+    STUDIO_DOME,
+    STUDIO_FLOOR,
     STUDIO_FLOOR_SIZE,
     STUDIO_FLOOR_Z,
+    STUDIO_KEY,
+    STUDIO_KEY_QUAT_WXYZ,
     STUDIO_LOOK,
+    STUDIO_TABLE,
     WORK_LIGHT,
     WORK_LIGHT_KEY,
     WORK_LIGHT_LEAF,
@@ -35,8 +40,6 @@ from realm.sim.background_plan import (
     wall_layout,
 )
 from realm.sim.background_usd import panorama_sphere_usd, room_local_lights
-from realm.sim.scene_constants import (STUDIO_DOME, STUDIO_FLOOR, STUDIO_KEY,
-                                        STUDIO_KEY_QUAT_WXYZ, STUDIO_TABLE)
 from realm.sim.rooms import ROOMS
 from realm.sim.lights import WHITE, light_draw
 

@@ -1,5 +1,5 @@
 """Constraint-row overflow of the MuJoCo-Warp solver, per episode (numpy; the device side is
-``realm.sim.newton.velocity_limit``).
+``realm.sim.newton_patches``).
 
 MuJoCo-Warp sizes constraint rows per world (``njmax``) and contacts across worlds (``naconmax``); a substep that needs
 more silently drops the rest, which can throw bodies. The step counts the peaks and overflowing substeps on the device;

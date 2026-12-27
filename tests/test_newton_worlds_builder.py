@@ -10,8 +10,8 @@ import pytest
 newton = pytest.importorskip("newton")
 wp = pytest.importorskip("warp")
 
-from realm.sim.newton.world_layout import PAD_LABEL, SHAPE_LISTS
-from realm.sim.newton.world_shapes import builder_shape_fields, uniform_variant_shapes
+from realm.sim.newton_world_layout import PAD_LABEL, SHAPE_LISTS
+from realm.sim.newton_worlds import builder_shape_fields, uniform_variant_shapes
 
 
 def hull(builder, body, offset, label):

@@ -170,7 +170,7 @@ def twin_cells(seeds=SEEDS, tasks=None, kinds=None):
 def spawn_items(seeds=SEEDS) -> tuple:
     """({(usd, scale, static): label}, refused cells, failures) of every object the plans spawn, plus every built object-list row."""
     from realm.assets.catalog import Catalog
-    from realm.assets.registry import registry
+    from realm.assets.wrappers import registry
     from realm.assets.wrappers import is_built
     from realm.sim.object_usd import usd_path_of
     from realm.sim.wrapper_usd import wrapper_file

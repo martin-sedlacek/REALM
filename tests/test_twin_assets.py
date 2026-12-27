@@ -42,9 +42,9 @@ def digests(monkeypatch):
 
 def test_a_twin_plan_loads_its_furniture_and_its_room_proxy():
     plan = twin_plan("put_green_block_into_bowl")
-    assert TA.plan_twin_files(plan) == ["twins/put_green_block_into_bowl/breakfast_table_uhrsex_0.usda",
+    assert TA.plan_twin_files(plan) == ["twins/put_green_block_into_bowl/breakfast_table_twin_0.usda",
                                         "twins/put_green_block_into_bowl/room_proxy.usda",
-                                        "twins/put_green_block_into_bowl/straight_chair_pmpwwi_1.usda"]
+                                        "twins/put_green_block_into_bowl/straight_chair_twin_1.usda"]
     plan.env_specs[0].extras["background"] = "studio"            # another background: the proxy is not loaded
     assert "twins/put_green_block_into_bowl/room_proxy.usda" not in TA.plan_twin_files(plan)
 

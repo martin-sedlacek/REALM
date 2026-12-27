@@ -355,15 +355,6 @@ def _top_part(piece: Piece) -> Part:
     return max((p for p in piece.parts if p.collide), key=lambda p: p.centre[2] + p.size[2] / 2)
 
 
-def top_extent(piece: Piece) -> list:
-    """The ``[x, y]`` extent of the piece's top (its highest colliding part), for a support turned off the env axes;
-    an off-centre top is refused."""
-    top = _top_part(piece)
-    if max(abs(top.centre[0]), abs(top.centre[1])) > 1e-3:
-        raise ValueError(f"{piece.kind}: the top {top.name!r} (centre {top.centre[:2]}) is not centred on the piece")
-    return [round(float(top.size[0]), 4), round(float(top.size[1]), 4)]
-
-
 def top_shape(piece: Piece) -> str:
     """``"disc"`` when the piece's highest colliding part is a cylinder, else ``"box"``; an off-centre or narrower
     round top is refused."""

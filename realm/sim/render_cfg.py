@@ -82,7 +82,7 @@ def with_product_settings(text: str, lines) -> str:
     return text.replace(anchor, "".join(f"        {line}\n" for line in lines) + anchor, 1)
 
 
-def install_ovrtx_product_settings(full_res: bool, light=None, settings: EngineSettings | None = None):
+def install_ovrtx_product_settings(full_res: bool | str, light=None, settings: EngineSettings | None = None):
     """Hook isaaclab_ov's per-camera RenderProduct: append ``REALM_OVRTX_SETTINGS``, follow the light draw; see ``full_res``.
 
     isaaclab_ov 3.0.0 builds it in ``ovrtx_usd.build_render_scope_usd``; Isaac Lab main in
@@ -90,7 +90,7 @@ def install_ovrtx_product_settings(full_res: bool, light=None, settings: EngineS
     global _ovrtx_draw
     _ovrtx_draw = light or None
     lines = ovrtx_product_settings(settings=settings)
-    if not full_res and not any("dlss:execMode" in line for line in lines):
+    if full_res is not True and not any("dlss:execMode" in line for line in lines):
         # DLSS auto upscales from a fraction of the output, losing detail twice at reduced size; native AA stays in noise.
         lines.append('token omni:rtx:post:dlss:execMode = "rtxaa"')
     import sys
@@ -169,7 +169,7 @@ def render_preset(name):
     )
 
 
-def build_renderer_cfg(preset, full_res: bool, light=None):
+def build_renderer_cfg(preset, full_res: bool | str, light=None):
     """The camera ``RendererCfg`` for the preset (every REALM camera); OVRTX's ambient term follows the light draw ``light``."""
     if preset.renderer == "ovrtx":
         from isaaclab_ov.renderers import OVRTXRendererCfg

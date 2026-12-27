@@ -13,7 +13,7 @@ from realm.assets import semantics
 from realm.assets.catalog import Catalog
 from realm.assets.nouns import head
 from realm.config.io import load_yaml
-from realm.environments.perturbations import receivers
+from realm.environments.perturbations import sb_vrb as receivers
 from realm.environments.perturbations.sb_vrb import _sample_receiver
 from realm.environments.planner import build_plan
 from tests._paths import droid_task_cfg
@@ -42,7 +42,7 @@ def test_bad_receivers_never_trigger_an_unrestricted_fallback():
     from types import SimpleNamespace
 
     entries = [CATALOG.get("food_produce_tomato_a01"), CATALOG.get("kitchenware_fork_a01")]
-    ctx = SimpleNamespace(catalog=Catalog.from_entries(entries))
+    ctx = SimpleNamespace(catalog=Catalog(entries))
     for relation in ("inside", "on"):
         with pytest.raises(NotImplementedError, match="no unambiguous"):
             _sample_receiver(np.random.default_rng(0), ctx, relation)

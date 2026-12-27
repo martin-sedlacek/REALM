@@ -1,9 +1,9 @@
-"""Render the README and comparison throughput figures (light and dark variants) into images/.
+"""Render the README throughput figures (light and dark variants) into images/.
 
-readme_table1*.png      REALM versions at stock settings (README: v0.1, v1.0, v1.5).
-readme_table1_full*.png REALM versions at stock settings (full 5-bar breakdown).
-readme_table2*.png      Three simulators at 32 envs with equalized cameras (README).
-readme_table2_full*.png Four simulators at 32 envs with equalized cameras (full comparison).
+readme_throughput*.png  REALM version-over-version speed-up.
+readme_benchmarks*.png  REALM v1.5 against other benchmarks under one shared setup.
+readme_table1*.png      REALM versions at stock settings.
+readme_table2*.png      Four simulators at 32 envs with equalized cameras.
 readme_table3*.png      Best throughput of each simulator at stock settings.
 """
 
@@ -16,22 +16,26 @@ import matplotlib.pyplot as plt
 
 OUT = Path(__file__).resolve().parents[1] / "images"
 
+# (label, env-steps/s, colour key)
+# REALM versions, each at its fastest setting (1.x: 4 envs, 1.5: 32 envs), wall clock launch to exit,
+# zero-action policy. v0.1 is a ballpark (~4x slower than v1.0).
+VERSIONS = [("REALM v0.1", 2.9, "oldest"), ("REALM v1.0", 11.5, "old"), ("REALM v1.5", 71.5, "new")]
+
+# Benchmarks: 32 parallel envs on one L40S, rendering every step, random actions.
+# Append new comparisons here.
+BENCHMARKS = [("REALM v1.5", 180.0, "new"), ("RoboLab", 102.0, "other"), ("RoboDojo", 16.8, "other")]
+
 # Tables I to III (2026-12-26): one L40S, Gaussian noise (0.05 rad) on the current arm joints, every camera rendered
 # every step, simulation loop only (no loading). A 4th field marks a bar whose runs are not finished: it is drawn
 # hollow at the best result so far. Drop the field and set the value once the runs are in.
-# Table I (README): one bar per version — v0.1 (1 env), v1.0 (4 envs), v1.5 (max).
-TABLE1 = [("v0.1", 4.98, "oldest"), ("v1.0", 23.3, "old"), ("v1.5", 391.3, "new")]
-# Table I (full): detailed breakdown including 32-env and pending v1.1 max.
-TABLE1_FULL = [("REALM v0.1 (1 env)", 4.98, "oldest"), ("REALM v1.1 (4 envs)", 23.3, "old"),
-               ("REALM v1.1 (max)", 26.4, "old", "pending"), ("REALM v1.5 (32 envs)", 180.4, "new"),
-               ("REALM v1.5 (max)", 391.3, "new")]
-# Table II (README): three simulators at 32 envs with equalized cameras (YAMLab excluded).
-TABLE2 = [("REALM v1.5", 159.7, "new"), ("RoboLab", 151.9, "other"), ("RoboDojo", 22.5, "other")]
-# Table II (full): includes YAMLab at 8 physics ticks per step (15 Hz control); at its own 4 ticks it reaches 454.
-TABLE2_FULL = [("REALM v1.5", 159.7, "new"), ("YAMLab", 300.6, "other"), ("RoboLab", 151.9, "other"),
-               ("RoboDojo", 22.5, "other")]
+TABLE1 = [("REALM v0.1 (1 env)", 4.98, "oldest"), ("REALM v1.1 (4 envs)", 23.3, "old"),
+          ("REALM v1.1 (max)", 27.7, "old"), ("REALM v1.5 (32 envs)", 160.7, "new"),
+          ("REALM v1.5 (max)", 401.9, "new")]
+# YAMLab at 8 physics ticks per step (15 Hz control), as REALM and RoboLab; at its own 4 ticks it reaches 454.
+TABLE2 = [("REALM v1.5", 153.8, "new"), ("YAMLab", 300.6, "other"), ("RoboLab", 151.9, "other"),
+          ("RoboDojo", 22.5, "other")]
 # RoboDojo: 4 processes x 6 envs on the one GPU (one process peaks at 17.1 with 24 envs).
-TABLE3 = [("REALM v1.5", 391.3, "new"), ("YAMLab", 413.9, "other"),
+TABLE3 = [("REALM v1.5", 401.9, "new"), ("YAMLab", 413.9, "other"),
           ("RoboLab", 121.6, "other"), ("RoboDojo", 37.8, "other")]
 
 THEMES = {
@@ -91,8 +95,8 @@ def render(name: str, data: list, suffix: str, c: dict, speedup: bool, sep_after
 
 if __name__ == "__main__":
     for s, t in THEMES.items():
-        render("readme_table1", TABLE1, s, t, speedup=True, sep_after=None)
-        render("readme_table1_full", TABLE1_FULL, s, t, speedup=False, sep_after=None)
+        render("readme_throughput", VERSIONS, s, t, speedup=True, sep_after=None)
+        render("readme_benchmarks", BENCHMARKS, s, t, speedup=False, sep_after=0)
+        render("readme_table1", TABLE1, s, t, speedup=False, sep_after=None)
         render("readme_table2", TABLE2, s, t, speedup=False, sep_after=0)
-        render("readme_table2_full", TABLE2_FULL, s, t, speedup=False, sep_after=0)
         render("readme_table3", TABLE3, s, t, speedup=False, sep_after=0)

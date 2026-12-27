@@ -19,9 +19,8 @@ except ImportError:
     snapshot_download = None
 
 from realm.common.paths import DATA_ROOT as ROOT
-from realm.assets.registry import registry
-from realm.assets.wrappers import is_built, source_usd
-from realm.assets.isaac import BASE, DEFAULT_ASSETS, DEST, KLT_BIN
+from realm.assets.wrappers import is_built, registry, source_usd
+from realm.assets.isaac import BASE, DEST, KLT_BIN
 from realm.assets.isaac import fetch as fetch_isaac
 
 if str(ROOT) not in sys.path:
@@ -83,7 +82,7 @@ def _hf_download_stdlib(repo, folder, dest):
 
 
 def fetch_hf_folder(url):
-    "Download a https://huggingface.co/datasets/<repo>/tree/main/<folder> URL into assets/third_party/hf/. Returns True on success."
+    "Download a ``https://huggingface.co/datasets/<repo>/tree/main/<folder>`` URL into assets/third_party/hf/; True on success."
     rest = url[len("https://huggingface.co/datasets/"):]
     if "/tree/main/" not in rest:
         return False
@@ -135,14 +134,12 @@ def fetch_url_or_path(u):
                 prepare_pen_textures()
             return ok, None if ok else u
         if u.startswith("https://omniverse-content-production.s3"):
-
             fetch_isaac(u[len(BASE):] if u.startswith(BASE) else u.split("/Assets/Isaac/5.1/", 1)[-1])
             return True, None
         src = Path(u) if Path(u).is_absolute() else (ROOT / u)
         if "pen_plastic_capped_loose" in str(src):
             prepare_pen_textures()
         if KLT_BIN in str(src) and not src.exists():
-
             fetch_isaac(KLT_BIN)
         if src.exists():
             if ROOT not in src.resolve().parents:
@@ -197,7 +194,7 @@ def find_hdri(name):
 
 
 def ensure_hdri_asset(name):
-    "Ensure an HDRI named `name` (Poly Haven, with or without _2k/_4k suffix, or an installed panorama) exists under assets/third_party/."
+    "The HDRI ``name`` (Poly Haven, with or without a _2k/_4k suffix, or an installed panorama), fetched if missing."
     hit = find_hdri(name)
     if hit is not None:
         return hit
@@ -244,22 +241,6 @@ def pen_textures_apply(root=None) -> bool:
     return (Path(root or ROOT) / PEN_DIR).exists()
 
 
-def fetch_sources(rows: dict, pen: bool, isaac=DEFAULT_ASSETS, hdri=True, nucleus=None) -> list:
-    """Every download of the documented install as ``{kind, name, url}``: object sources, the pen package (``pen``),
-    the Isaac assets ``isaac``, the default HDRIs and the Nucleus files ``nucleus``. The release licence gate reads
-    this list, so every download has a provenance row."""
-    out = [dict(kind="object", name=key, url=row["source"]) for key, row in sorted(rows.items())
-           if _fetchable(row) and str(row.get("source", "")).startswith("https://")]
-    if pen:
-        out.append(dict(kind="pen", name="stationery_pen_plastic_a01",
-                        url="https://huggingface.co/datasets/nvidia/simready-assets/tree/main/stationery_pen_plastic_a01"))
-    out += [dict(kind="isaac", name=rel, url=BASE + rel) for rel in isaac]
-    if hdri:
-        out += [dict(kind="hdri", name=name, url=POLYHAVEN_HDRIS.get(name) or _polyhaven_url(name)) for name in DEFAULT_HDRIS]
-    out += [dict(kind="nucleus", name=rel, url=f"ISAAC_NUCLEUS_DIR/{rel}") for rel in sorted(nucleus or ())]
-    return out
-
-
 def verify_offline_assets(check_rooms=True, check_hdri=True):
     "Verify that all robot USDs, object wrappers + their referenced source USDs, rooms, and HDRIs exist locally."
     import gzip
@@ -299,8 +280,8 @@ def verify_offline_assets(check_rooms=True, check_hdri=True):
                     missing.append(f"assets/third_party/isaac/{rel}")
     if check_hdri:
         for name in DEFAULT_HDRIS:
-            hits = [p for d in ("polyhaven", "robolab_hdri") for p in (ROOT / "assets/third_party" / d).glob(f"{name}*")
-                    if p.suffix in (".hdr", ".exr")]
+            hits = [p for d in ("polyhaven", "robolab_hdri")
+                    for p in (ROOT / "assets/third_party" / d).glob(f"{name}*") if p.suffix in (".hdr", ".exr")]
             if not hits:
                 missing.append(f"assets/third_party/polyhaven/{name}_2k.hdr")
     return missing

@@ -21,7 +21,8 @@ VARIANTS = {"hdri_robot_base": "base", "hdri_wrist_cam": "wrist"}
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("archive")
-    p.add_argument("--root", default=str(DATA_ROOT), help="REALM asset directory (default: REALM_ASSET_DIR or custom_assets/realm)")
+    p.add_argument("--root", default=str(DATA_ROOT),
+                   help="REALM asset directory (default: REALM_ASSET_DIR or custom_assets/realm)")
     a = p.parse_args(argv)
     out = Path(a.root) / "assets" / "third_party" / "droid_hdri"
     out.mkdir(parents=True, exist_ok=True)
@@ -29,7 +30,9 @@ def main(argv=None):
     with zipfile.ZipFile(a.archive) as z:
         for info in z.infolist():
             parts = Path(info.filename).parts
-            if info.is_dir() or len(parts) < 4 or parts[1] not in VARIANTS or not parts[-1].lower().endswith((".png", ".jpg", ".hdr", ".exr")):
+            if info.is_dir() or len(parts) < 4 or parts[1] not in VARIANTS:
+                continue
+            if not parts[-1].lower().endswith((".png", ".jpg", ".hdr", ".exr")):
                 continue
             target = out / f"{VARIANTS[parts[1]]}__{parts[2]}{Path(parts[-1]).suffix.lower()}"
             with z.open(info) as src, open(target, "wb") as dst:

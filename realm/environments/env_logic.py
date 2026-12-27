@@ -14,12 +14,10 @@ from realm.environments.interior import interior_of
 from realm.environments.object_snapshot import ObjectStateReader
 from realm.environments.scoring import Snapshot, droid_ladders, droid_scorer
 from realm.environments.spec import EnvState, ScenePlan
-from realm.environments.utils import load_task_progressions
+from realm.environments.ladder import load_task_progressions
 from realm.common.geometry import POSE_QUAT_MIN_NORM, usable_poses, world_to_robot  # noqa: F401  (re-exported)
 from realm.sim.divergence import Watch
 
-#: Default image size when a run builds no cameras (--no_render) and the plan has no camera spec.
-FALLBACK_IMAGE_HW = (128, 128)
 #: EE command re-solve rate (Hz); 1.x value (OmniGibson's physics rate).
 EE_RESOLVE_HZ = 120
 #: The pose (position, xyzw) a faulted env's poses are replaced with for the conversion; that env ends on this step.
@@ -67,9 +65,9 @@ def _yaw_of(quat_xyzw) -> float:
     return float(Rotation.from_quat(quat_xyzw).as_euler("xyz")[2])
 
 
-def set_gripper_target(h, target) -> None:
+def set_gripper_target(handles, target) -> None:
     "The gripper joint's position target."
-    h.robot.set_joint_position_target_index(target=target, joint_ids=[h.gripper_joint_id])
+    handles.robot.set_joint_position_target_index(target=target, joint_ids=[handles.gripper_joint_id])
 
 
 def wave_main_names(specs) -> list:
@@ -125,18 +123,18 @@ def target_interior(spec):
 
 
 class DroidWaveLogic:
-    """The host half of ``env.DroidReader``; the reader sets ``h``, ``num_envs``, ``definition``, ``_origins``,
+    """The host half of ``env.DroidReader``; the reader sets ``handles``, ``num_envs``, ``definition``, ``_origins``,
     ``timings`` and ``_contact_columns`` (object name per main / finger force column; None when the sensors filter one
     name)."""
 
     def _bind(self, plan: ScenePlan):
         self.plan = plan
-        self._object_reader = ObjectStateReader(self.h.env_objects, self._scored_geometry(plan))
+        self._object_reader = ObjectStateReader(self.handles.env_objects, self._scored_geometry(plan))
         specs = plan.env_specs
         self._main_names = [spec.main_object().name for spec in specs]
         self._target_names = [None if spec.target_object() is None else spec.target_object().name for spec in specs]
         # The main and finger sensors filter c.main_names; an env whose main is not among them reads no main force.
-        c = self.h.contacts
+        c = self.handles.contacts
         self._main_sensed = np.array([name in c.main_names for name in self._main_names])
         self._main_on_target = np.array([name not in c.main_names and name == c.target_name
                                          for name in self._main_names])
@@ -176,11 +174,11 @@ class DroidWaveLogic:
     def _assemble_states(self, snapshot, contacts) -> Watch:
         """One :class:`EnvState` per env and the scorer's :class:`Snapshot` from a host scene snapshot and contacts;
         returns what the divergence judge reads of it."""
-        h = self.h
-        c = h.contacts
+        handles = self.handles
+        c = handles.contacts
         origins = self._origins
         raw = snapshot
-        snapshot, self.pose_faults = checked_read(snapshot, [*h.finger_link_ids, h.ee_body_id],
+        snapshot, self.pose_faults = checked_read(snapshot, [*handles.finger_link_ids, handles.ee_body_id],
                                                   self._object_reader.groups)
         watch = self._watch(raw)
         body_pos, body_quat, joint_pos = (snapshot[k] for k in ("body_pos", "body_quat", "joint_pos"))
@@ -192,8 +190,8 @@ class DroidWaveLogic:
 
         asset_pose = {}
         asset_joints = {}
-        for key in h.objects.keys():
-            spec = h.layout.prototype(key).spec
+        for key in handles.objects.keys():
+            spec = handles.layout.prototype(key).spec
             if not spec.fixed_base:
                 pose = snapshot["pose", key]
                 asset_pose[key] = (pose[:, :3], pose[:, 3:7])
@@ -203,7 +201,7 @@ class DroidWaveLogic:
         with self.timings.measure("snapshot_objects"):
             rows = self._object_reader.read_arrays(asset_pose, asset_joints, origins)
             object_states = self._object_reader.states(rows)
-        fingers = self.definition.finger_points(body_pos[:, h.finger_link_ids], body_quat[:, h.finger_link_ids])
+        fingers = self.definition.finger_points(body_pos[:, handles.finger_link_ids], body_quat[:, handles.finger_link_ids])
         states = []
         for i in range(self.num_envs):
             finger_contact = {self._contact_keys[i]: finger_f[i].copy()}
@@ -213,10 +211,10 @@ class DroidWaveLogic:
             states.append(EnvState(
                 objects=object_states[i],
                 finger_positions=fingers[i] - origins[i],
-                gripper_joint_pos=float(joint_pos[i, h.gripper_joint_id]),
-                ee_position=body_pos[i, h.ee_body_id] - origins[i],
-                ee_orientation=self.definition.ee_quat(body_quat[i, h.ee_body_id]),
-                joint_pos=joint_pos[i, h.arm_joint_ids],
+                gripper_joint_pos=float(joint_pos[i, handles.gripper_joint_id]),
+                ee_position=body_pos[i, handles.ee_body_id] - origins[i],
+                ee_orientation=self.definition.ee_quat(body_quat[i, handles.ee_body_id]),
+                joint_pos=joint_pos[i, handles.arm_joint_ids],
                 finger_contact_force=finger_contact,
                 robot_contact_force=robot_contact,
                 robot_env_contact=bool(env_c[i]),
@@ -234,9 +232,9 @@ class DroidWaveLogic:
             target=None if self._target_rows is None else reader.body(rows, self._target_rows),
             finger_points=fingers - origins[:, None], finger_force=finger_force,
             main_force=main_force, target_force=None if target_f is None else np.asarray(target_f, float),
-            gripper_q=joint_pos[:, h.gripper_joint_id], ee_position=body_pos[:, h.ee_body_id] - origins,
+            gripper_q=joint_pos[:, handles.gripper_joint_id], ee_position=body_pos[:, handles.ee_body_id] - origins,
             ee_orientation=np.array([s.ee_orientation for s in states], float),
-            joint_pos=joint_pos[:, h.arm_joint_ids], env_contact=np.asarray(env_c, bool),
+            joint_pos=joint_pos[:, handles.arm_joint_ids], env_contact=np.asarray(env_c, bool),
             self_contact=np.asarray(self_c, bool))
         self.scorer.observe(self._snapshot)
         return watch

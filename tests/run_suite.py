@@ -210,14 +210,26 @@ SUITE = {
                                           "opt-in link_mass_scale (DROID_sysid28): absent leaves the settings and plans unchanged; the default arm values."),
     "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
                                    "the CLI contract: flags, defaults, evaluate() kwargs."),
-    "test_solver_imports": _pytest("tests/test_solver_imports.py",
-                                   "a registry solver preset is reached by name only: the env and scene builders "
-                                   "import none, its knobs are recorded, the CLIs offer the registry's presets."),
     "test_rollout_camera_selection": _pytest(
         "tests/test_rollout_camera_selection.py",
         "rollout units: second-camera selection, gripper binarisation, RenderSchedule."),
     "test_perturbation_task_types": _pytest("tests/test_perturbation_task_types.py",
                                             "SB-VRB matrix / verb tables agree with the configs."),
+    "test_task_type_literals": _script_local(
+        "tests/test_task_type_literals.py",
+        "every task_type the code compares against (literal or named constant) is declared by a task config."),
+    "test_env_private_reads": _pytest("tests/test_env_private_reads.py",
+                                      "every env._name read in tooling/, tests/, packages/, scripts/ and examples/ names "
+                                      "something the env classes define."),
+    "test_droid_replay": _pytest("tests/test_droid_replay.py",
+                                 "arm replay / sys-id host logic: export, commands, lag, loss, split, settings YAML."),
+    "test_ovrtx_caches": _pytest("tests/test_ovrtx_caches.py",
+                                 "OVRTX shader / datastore caches land on the Kit cache bind before renderer init."),
+    "test_newton_slots": _pytest("tests/test_newton_slots.py",
+                                 "Newton waves with per-env object variants: slot entities give every world the same bodies."),
+    "test_container_launchers": _pytest("tests/test_container_launchers.py",
+                                        "run_docker.sh / run_apptainer.sh with stubbed runtimes: collider and Kit/OVRTX "
+                                        "caches are bound where the code expects them."),
     "test_task_progression_rubrics": _script_local(
         "tests/test_task_progression_rubrics.py",
         "rubric stages vs success_conditions."),
@@ -259,7 +271,7 @@ SUITE = {
     "test_collider_snapshot": _pytest("tests/test_collider_snapshot.py",
                                       "plan masses and stored mass decisions; with pxr + assets, twin collider decisions."),
     "test_newton_depth_cap": _pytest("tests/test_newton_depth_cap.py",
-                                     "Newton depth cap knob; with Warp, the CPU kernel and the solver hook."),
+                                     "Newton depth cap constant; with Warp, the CPU kernel and the solver hook."),
     "test_step_order": _pytest("tests/test_step_order.py",
                                "install_newton_patches and finish_spawn step order, recorded."),
     "test_newton_setup": _pytest("tests/test_newton_setup.py",
@@ -291,7 +303,7 @@ SUITE = {
     "test_scoring_env": _pytest("tests/test_scoring_env.py",
                                 "DROID env scoring on faked sim data equals legacy per env, every ready DROID e2e cell's plan."),
     "test_sim_settings": _pytest("tests/test_sim_settings.py",
-                                 "camera and collider-ladder settings parse as before and reach the readers."),
+                                 "collider-ladder settings parse as before and reach the readers; REALM_RENDER_SCALE refused."),
     "test_planning_layer": _pytest("tests/test_planning_layer.py",
                                    "planning layer on plain inputs: footprints, legalize, object specs, nouns, rotations."),
     "test_paths": _pytest("tests/test_paths.py",

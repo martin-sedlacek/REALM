@@ -19,7 +19,7 @@ import math
 import os
 from pathlib import Path
 
-from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_config, twin_tasks)
+from tooling.common import (ROOT, checkout_dirty, container_command, executes, run_logged, twin_config)
 from tooling.common import write_json as write
 from tooling.physics import twin_checks
 
@@ -55,7 +55,7 @@ def plan_cell(robot, task, kind, seed, multi_view=False):
     import numpy as np
 
     from realm.config.shared import COMPATIBILITY_MATRIX, UNSUPPORTED_BY_PERTURBATION
-    from realm.environments.capabilities import UnsupportedCell
+    from realm.environments.stream_preflight import UnsupportedCell
     from realm.environments.planner import build_plan, default_background, load_task_config
 
     cfg = twin_config(task)
@@ -149,7 +149,7 @@ def prepare(out, robots, seeds, selected_tasks=None, selected_kinds=None, preset
         return defaults[robot, task, seed]
 
     for robot in robots:
-        for task in twin_tasks(robot, active):
+        for task in active:
             for kind in selected_settings:
                 for seed in seeds:
                     row = plan_cell(robot, task, kind, seed, multi_view=multi_view)
@@ -322,8 +322,6 @@ def run(out, jobid, selected=None, limit=None, kinds=None, tasks=None, seeds=Non
 
 
 def main():
-    from realm.robots import registry
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("prepare", "run", "report"))
     parser.add_argument("--out", type=Path, required=True)
@@ -333,7 +331,7 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--kinds", nargs="+")
     parser.add_argument("--tasks", nargs="+")
-    parser.add_argument("--preset", choices=("newton", "physx", *registry.solver_presets()), default="newton")
+    parser.add_argument("--preset", choices=("newton", "physx"), default="newton")
     parser.add_argument("--plans", type=Path, help="prepare: take the plans saved under this matrix output")
     parser.add_argument("--shard", help="run: K/N, this worker's share of the ready cells")
     parser.add_argument("--spawn-drop-m", type=float,
