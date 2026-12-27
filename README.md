@@ -1,3 +1,5 @@
+<p align="center"><img src="images/realm_logo.png" alt="REALM logo" width="120"></p>
+
 # REALM 1.5.0: the DROID release
 
 <p align="center">
@@ -9,6 +11,8 @@
 </p>
 
 <p align="center"><img src="images/readme_tasks.jpg" alt="The ten DROID tasks under Default" width="100%"></p>
+
+<sub>The ten DROID benchmark tasks under `Default` — top: `put_green_block_into_bowl`, `put_banana_into_box`, `rotate_marker`, `rotate_mug`, `pick_spoon`; bottom: `pick_water_bottle`, `stack_cubes`, `push_switch`, `open_drawer`, `close_drawer`.</sub>
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
@@ -23,7 +27,7 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
-  <img src="images/readme_table2.png" alt="Three simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM v1.5 159.7, RoboLab 151.9, RoboDojo 22.5" width="100%">
+  <img src="images/readme_table2.png" alt="Three simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM 159.7, RoboLab 151.9, RoboDojo 22.5" width="100%">
 </picture>
 
 <sub>**Fig. II:** comparison with other benchmarks under equalized settings (e.g., num of parallel envs, rendering resolution and num physics steps) on a single L40S GPU.</sub>
