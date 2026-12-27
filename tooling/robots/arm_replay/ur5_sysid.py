@@ -200,11 +200,11 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
     import torch
 
     from realm.environments.planner import PlanRequest, build_plan
-    from realm.robots.definition import load_definition
+    from realm.run.run_config import CameraSetup
+    from realm.sim.arrays import N
     from realm.sim.launcher import launch
     from realm.sim.presets import resolve_preset
     from realm.sim.scene_builder import build_scene, close_scene
-    from realm.run.run_config import CameraSetup
 
     work_dir, episodes_dir = Path(work_dir), Path(episodes_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -214,6 +214,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
     fps = float(split["fps"])
     horizon = max(min(int(e["free_end"]), WINDOW) for e in eps)
     total_envs = popsize * n_eps
+    env_ids = list(range(total_envs))
 
     preset = resolve_preset(preset_name, device=device)
     substeps = max(1, round(1.0 / (fps * preset.physics_dt)))
@@ -224,12 +225,14 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
         rng=np.random.default_rng(1234),
         robot="UR5",
     ))
-    defn = load_definition("ur5")
 
     with launch(preset, argparse.Namespace(viz="none", device=device, seed=1234)):
         h = build_scene(plan, preset, CameraSetup(render=False, record=False), device=device)
         robot = h.robot
         arm_ids = h.arm_joint_ids
+        built_friction = torch.as_tensor(N(robot.data.joint_friction_coeff)[:, arm_ids],
+                                         dtype=torch.float32, device=device)
+        base_q0 = torch.as_tensor(N(robot.data.default_joint_pos), dtype=torch.float32, device=device)
         gen = 0
         try:
             while True:
@@ -240,34 +243,28 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                     time.sleep(0.25)
                     continue
                 candidates = json.loads(req_path.read_text())["candidates"]
-                # Write per-env armature / viscous_friction / stiffness / damping for each candidate.
                 arm_arr = np.tile(BASELINE["armature"], (total_envs, 1))
                 vf_arr = np.tile(BASELINE["viscous_friction"], (total_envs, 1))
-                kp_arr = np.tile(BASELINE["stiffness"], (total_envs, 1))
-                kd_arr = np.tile(BASELINE["damping"], (total_envs, 1))
                 for c_idx, row in enumerate(candidates):
                     sl = slice(c_idx * n_eps, (c_idx + 1) * n_eps)
                     if "armature" in row:
                         arm_arr[sl] = row["armature"]
                     if "viscous_friction" in row:
                         vf_arr[sl] = row["viscous_friction"]
-                    if "stiffness" in row:
-                        kp_arr[sl] = row["stiffness"]
-                    if "damping" in row:
-                        kd_arr[sl] = row["damping"]
-                robot.write_joint_armature_to_sim(torch.as_tensor(arm_arr, dtype=torch.float32, device=device), joint_ids=arm_ids)
-                robot.write_joint_viscous_friction_coefficient_to_sim(
-                    torch.as_tensor(vf_arr, dtype=torch.float32, device=device), joint_ids=arm_ids)
-                robot.write_joint_stiffness_to_sim(torch.as_tensor(kp_arr, dtype=torch.float32, device=device), joint_ids=arm_ids)
-                robot.write_joint_damping_to_sim(torch.as_tensor(kd_arr, dtype=torch.float32, device=device), joint_ids=arm_ids)
+                robot.write_joint_armature_to_sim_index(
+                    armature=torch.as_tensor(arm_arr, dtype=torch.float32, device=device),
+                    joint_ids=arm_ids, env_ids=env_ids)
+                robot.write_joint_friction_coefficient_to_sim_index(
+                    joint_friction_coeff=built_friction,
+                    joint_viscous_friction_coeff=torch.as_tensor(vf_arr, dtype=torch.float32, device=device),
+                    joint_ids=arm_ids, env_ids=env_ids)
 
-                # Reset each env to its episode's initial joint state.
-                q0 = robot.data.default_joint_pos.clone()
+                q0 = base_q0.clone()
                 v0 = torch.zeros_like(q0)
                 for c_idx in range(popsize):
                     for e_idx, ep in enumerate(eps):
-                        env_i = c_idx * n_eps + e_idx
-                        q0[env_i, arm_ids] = torch.as_tensor(ep["obs_q"][0], dtype=torch.float32, device=device)
+                        q0[c_idx * n_eps + e_idx, arm_ids] = torch.as_tensor(
+                            ep["obs_q"][0], dtype=torch.float32, device=device)
                 robot.write_joint_state_to_sim(q0, v0)
                 h.sim.forward()
 
@@ -284,7 +281,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                         h.scene.write_data_to_sim()
                         h.sim.step(render=False)
                         h.scene.update(preset.physics_dt)
-                    q_now = robot.data.joint_pos[:, arm_ids].cpu().numpy()
+                    q_now = N(robot.data.joint_pos)[:, arm_ids]
                     traj[:, :, t, :] = q_now.reshape(popsize, n_eps, N_JOINTS)
 
                 out_tmp = work_dir / f"res_{gen}.tmp.npz"
@@ -293,7 +290,6 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
                 gen += 1
         finally:
             close_scene(h.sim)
-            _ = defn
 
 
 def fit(work_dir: Path, episodes_dir: Path, stage: str = "arm12", generations: int = 50,
