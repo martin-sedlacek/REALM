@@ -19,7 +19,7 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
   <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.0 23.3 at 4 envs, v1.5 391.3 at its maximum (16.8 times v1.0)" width="100%">
 </picture>
 
-<sub>**Fig. I: maximum throughput comparison with previous REALM versions on a single L40S GPU.</sub>
+<sub>**Fig. I:** maximum throughput comparison with previous REALM versions on a single L40S GPU.</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
