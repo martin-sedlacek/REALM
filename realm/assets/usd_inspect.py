@@ -381,40 +381,6 @@ def _motion(revolute: bool, axis, value):
     return motion
 
 
-def usd_link_poses(path, positions):
-    from pxr import Usd, UsdPhysics
-
-    stage = Usd.Stage.Open(str(path))
-    joints = {}
-    for prim in stage.Traverse():
-        if prim.IsA(UsdPhysics.Joint):
-            joint = UsdPhysics.Joint(prim)
-            children = joint.GetBody1Rel().GetTargets()
-            if children and joint.GetBody0Rel().GetTargets():
-                joints[str(children[0])] = joint
-
-    cache = {}
-
-    def pose(link):
-        if link in cache:
-            return cache[link]
-        if link not in joints:
-            return np.eye(4)
-        joint = joints[link]
-        prim = joint.GetPrim()
-        motion = np.eye(4)
-        if not prim.IsA(UsdPhysics.FixedJoint):
-            motion = _motion(prim.IsA(UsdPhysics.RevoluteJoint), _joint_axis(prim),
-                             positions.get(prim.GetName(), 0.0))
-        before, after = _joint_frames(joint)
-        cache[link] = pose(str(joint.GetBody0Rel().GetTargets()[0])) @ before @ motion @ after
-        return cache[link]
-
-    return {prim.GetName(): pose(str(prim.GetPath()))
-            for prim in stage.Traverse() if prim.HasAPI(UsdPhysics.RigidBodyAPI)}
-
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pkg_dirs", nargs="+", help="downloaded package directories (<root>/simready/<pkg>)")

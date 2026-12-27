@@ -69,7 +69,7 @@ def test_verification_fingerprint_covers_runtime_tests_and_diagnostics(tmp_path,
     test.write_text("second")
     second = suite.suite_revision()
     assert first != second
-    diagnostic = tmp_path/"tooling/policies/check.py"
+    diagnostic = tmp_path/"tooling/twins/prepare.py"
     diagnostic.parent.mkdir(parents=True)
     diagnostic.write_text("probe")
     third = suite.suite_revision()

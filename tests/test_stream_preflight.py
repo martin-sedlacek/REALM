@@ -20,7 +20,7 @@ TASK = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
 
 
 def _digest(plan):
-    from tooling.physics.twin_matrix import digest
+    from tests.support import digest
 
     return digest(plan if isinstance(plan, dict) else plan.to_dict())
 

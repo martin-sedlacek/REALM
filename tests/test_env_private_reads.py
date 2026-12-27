@@ -1,4 +1,4 @@
-"""Reads of an env's private names from outside ``realm/`` must name something the env defines (F5, A49).
+"""Reads of an env's private names from outside ``realm/`` must name something the env defines.
 
 ``tooling/``, ``tests/``, ``packages/``, ``scripts/`` and ``examples/`` reach into the env (``env._origins``, ``env._parking``, ...); when a refactor
 removes or renames the private name, the read fails only on the GPU (``twin_cell`` read ``env._progress`` after commit 6
@@ -175,8 +175,8 @@ def test_the_check_finds_the_preset_read():
 
 
 # ``Env`` forwards each of these to the reader (``return self.reader.<name>...``); a forwarder must have the reader's
-# kind. 4f9a0b3 wrote ``states`` as a method calling the reader's ``states`` property, so ``env.states`` (read by
-# tests/test_env_smoke.py and tooling/placement/support_probe.py) and ``env.states()`` both raised on the GPU.
+# kind. A refactor once wrote ``states`` as a method calling the reader's ``states`` property, so ``env.states`` (read by
+# tests/test_env_smoke.py) and ``env.states()`` both raised on the GPU.
 READER_CLASSES = (("realm/environments/env.py", "DroidReader"), ("realm/environments/env_logic.py", "DroidWaveLogic"))
 
 

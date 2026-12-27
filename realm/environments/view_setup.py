@@ -81,12 +81,6 @@ def droid_rig(spec, full_res):
     return dict(camera=droid_camera(external, full_res), robot=droid_robot_boxes(spec.robot), offset=np.zeros(3))
 
 
-def droid_views(spec, full_res):
-    """{camera name: view_rules camera} for every policy camera of a DROID plan."""
-    poses, model, _ = droid_link_poses(spec.robot)
-    return {cam.name: droid_camera(cam, full_res, poses, model) for cam in spec.cameras}
-
-
 def posed(rig_camera, position, orientation):
     """The rig's optics at another pose, off its mount: the whole robot can now stand in its way."""
     return dict(rig_camera, position=np.asarray(position, float), orientation=np.asarray(orientation, float),

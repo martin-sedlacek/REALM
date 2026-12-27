@@ -97,18 +97,6 @@ def near_field_fraction(camera, depth_image, distance=0.10):
     return float(((image > 0) & (image < distance)).mean())
 
 
-def task_visibility(boxes, cameras):
-    """Per-object frustum coverage, and whether the main object's centre is inside some policy camera."""
-    rows = []
-    for name, box in boxes.items():
-        for camera_name, camera in cameras.items():
-            rows.append(dict(object=name, role=box["role"], camera=camera_name,
-                             **box_visibility(box["lower"], box["upper"], camera)))
-    seen = {role: sorted({r["camera"] for r in rows if r["role"] == role and r["centre_in_view"]})
-            for role in TASK_ROLES if any(r["role"] == role for r in rows)}
-    return dict(rows=rows, cameras_seeing=seen, main_visible=bool(seen.get("main")))
-
-
 def aligned_box(name, lower, upper):
     return dict(name=name, pose=np.eye(4), lower=np.asarray(lower, float), upper=np.asarray(upper, float))
 

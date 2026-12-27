@@ -192,7 +192,7 @@ def _plan(cell):
     _RAN.clear()
     robot, task, kind = cell
     try:
-        from tooling.physics.twin_matrix import plan_cell
+        from tests.support import plan_cell
 
         plan_cell(robot, task, kind, 0)
     except Exception:
@@ -201,8 +201,8 @@ def _plan(cell):
 
 
 def cells() -> list:
-    from tooling.gallery.cells import kinds, tasks
-    from tooling.physics.twin_matrix import ROBOTS
+    from tests.support import kinds, tasks
+    from tests.support import ROBOTS
 
     return [(r, t, k) for r in ROBOTS for t in tasks()[0] for k in kinds()]
 

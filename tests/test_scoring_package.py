@@ -377,7 +377,7 @@ BOARD = _target("kitchenware_cuttingBoard_a01", (0.5584, -0.1532, 0.800556875000
 PLATE = _target("dishware_plastic_smallPlate_a01", (0.5584, -0.1532, 0.82), (0.0, 0.0, -1.0, 0.0), None,
                 [0.0992, 0.0992, 0.0455], [0.0, 0.0, 0.023])
 CUBE_HALF = 0.015
-#: The cube's centre at the end of the GPU reference (q26_split_ref16, PhysX, 76c8efe9), env by receiver.
+#: The cube's centre at the end of the GPU reference run (PhysX), env by receiver.
 ENDS = {0: (TRAY, (0.5579, -0.1487, 0.8138)), 2: (TRAY, (0.5573, -0.1495, 0.8138)), 11: (TRAY, (0.5585, -0.1497, 0.8138)),
         3: (BOARD, (0.5582, -0.1533, 0.8189)), 5: (BOARD, (0.5582, -0.1533, 0.8189)),
         15: (BOARD, (0.5582, -0.1533, 0.8189)), 13: (PLATE, (0.5509, -0.1546, 0.8174))}

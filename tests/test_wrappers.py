@@ -61,20 +61,18 @@ def test_logical_paths_map_to_keys_under_any_root():
     reg = registry()
     for prefix in ("", "/data/realm_assets/realm/", "${REALM_ASSET_ROOT}/realm/"):
         assert w.key_of(prefix + "assets/objects/kitchenware_mug_c01/model.usda", reg) == "kitchenware_mug_c01"
-        assert w.key_of(prefix + "assets/objects/realm_ticket/model.usda", reg) == "realm_ticket"
+        assert w.key_of(prefix + "assets/objects/realm_dry_erase_marker/model.usda", reg) == "realm_dry_erase_marker"
     assert w.key_of("/data/realm_assets/simready/x/simready_usd/sm_x_01.usd", reg) is None
     assert w.key_of("assets/objects/no_such_row/model.usda", reg) is None
 
 
 def test_the_axes_follow_the_size_by_one_rule():
-    row = registry()["palatial_d00820_storage_container_tray"]          # one mesh, two task sizes
+    row = registry()["kitchenware_tray_a01"]                           # one mesh, two sizes
     assert w.axes(row) == w.IDENTITY_AXES
-    assert w.axes(row, [0.1089, 0.1595, 0.0539]) == (0, 1, 2)
-    assert w.axes(row, [0.235, 0.251, 0.057]) == (1, 0, 2)
-    assert w.extent(row, [0.235, 0.251, 0.057]) == [row["native_extent"][1], row["native_extent"][0],
-                                                     row["native_extent"][2]]
-    switch = registry()["forgecad_light_switch_plate"]                  # articulated: its `turn`, never permuted
-    assert w.axes(switch, [0.025, 0.06, 0.12]) == w.IDENTITY_AXES and switch["turn"]
+    assert w.axes(row, [0.26731, 0.44968, 0.07136]) == (0, 1, 2)
+    assert w.axes(row, [0.44968, 0.26731, 0.07136]) == (1, 0, 2)
+    assert w.extent(row, [0.44968, 0.26731, 0.07136]) == [row["native_extent"][1], row["native_extent"][0],
+                                                          row["native_extent"][2]]
 
 
 def test_the_cache_follows_the_inputs_and_the_size():
@@ -83,17 +81,17 @@ def test_the_cache_follows_the_inputs_and_the_size():
     assert w.cache_path("kitchenware_mug_c01", w.build_inputs({**row, "noun": "cup"}, [0.1, 0.1, 0.1]), "/r") == base
     assert w.cache_path("kitchenware_mug_c01", w.build_inputs({**row, "container": False}, [0.1, 0.1, 0.1]), "/r") != base
     assert w.cache_path("kitchenware_mug_c01", w.build_inputs(row, [0.1, 0.1, 0.1], {"rgb": [1, 0, 0]}), "/r") != base
-    tray = registry()["palatial_d00820_storage_container_tray"]
-    flat, turned = w.build_inputs(tray, [0.1089, 0.1595, 0.0539]), w.build_inputs(tray, [0.235, 0.251, 0.057])
+    tray = registry()["kitchenware_tray_a01"]
+    flat, turned = w.build_inputs(tray, [0.26731, 0.44968, 0.07136]), w.build_inputs(tray, [0.44968, 0.26731, 0.07136])
     assert turned["axes"] == [1, 0, 2] and w.input_hash(turned) != w.input_hash(flat)
     assert base.relative_to("/r").parts[:2] == ("tmp", "wrappers")
 
 
 def test_a_missing_source_is_refused_by_name(tmp_path):
-    row = registry()["food_produce_orange_c01"]
+    row = registry()["food_produce_orange_a01"]
     assert w.source_usd(row["source"], tmp_path) is None
-    assert re.search(r"'food_produce_orange_c01'.*food_produce_orange_c01.*setup.sh --assets.*registry_fetch",
-                     w.missing_source("food_produce_orange_c01", row, tmp_path))
+    assert re.search(r"'food_produce_orange_a01'.*food_produce_orange_a01.*setup.sh --assets.*registry_fetch",
+                     w.missing_source("food_produce_orange_a01", row, tmp_path))
 
 
 def test_spawn_builds_the_wrapper_from_its_row_at_its_size():

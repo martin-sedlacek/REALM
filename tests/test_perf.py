@@ -7,7 +7,6 @@ from __future__ import annotations
 import copy
 import json
 import subprocess
-import sys
 from types import SimpleNamespace
 from pathlib import Path
 
@@ -106,7 +105,6 @@ def test_rewrite_mode_appends_without_rereading_and_survives_resume(tmp_path, pa
 
 
 def test_phase_timing_writes_only_when_enabled_and_records_failures(tmp_path):
-    import json
 
     from realm.common.performance import Timings
 
@@ -141,7 +139,6 @@ def test_nvtx_ranges_balance_nested_phases_and_exceptions_without_device_sync():
 
 
 def test_sync_profile_synchronizes_around_every_phase_and_records_it(tmp_path):
-    import json
 
     from realm.common.performance import Timings
 
@@ -342,20 +339,6 @@ def test_render_decision(steps_to_query, passes, film, expected):
         assert schedule.film == film
 
 
-@pytest.mark.parametrize("robot", ["DROID"])
-def test_the_throughput_sweeps_default_switch_sets_name_live_switches(robot):
-    subprocess.run([sys.executable, "tests/test_throughput.py", "--robot", robot, "--envs", "1", "--list"],
-                   cwd=Path(__file__).resolve().parents[1], check=True, capture_output=True)
-
-
-@pytest.mark.parametrize("robot,preset,flag", [("DROID", "newton", False), ("DROID", "physx", True)])
-def test_the_throughput_sweep_runs_droid_on_newton_without_the_dense_deterministic_solver(robot, preset, flag):
-    out = subprocess.run([sys.executable, "tests/test_throughput.py", "--robot", robot, "--envs", "1",
-                          "--sim_preset", preset, "--list"],
-                         cwd=Path(__file__).resolve().parents[1], check=True, capture_output=True, text=True)
-    assert all(("--deterministic" in cmd) == flag for cmd in json.loads(out.stdout))
-
-
 def test_the_remaining_switches_are_diagnostics_or_need_a_policy_server():
     "Every other switch became the default path or was removed."
     assert set(PERF_FLAGS) == {"profile", "sync_profile", "nvtx", "parallel_inference", "skip_finished_inference"}
@@ -363,7 +346,6 @@ def test_the_remaining_switches_are_diagnostics_or_need_a_policy_server():
 
 def test_streaming_video_is_decodable_and_cleans_up(tmp_path):
     import shutil
-    import subprocess
 
     if not shutil.which("ffmpeg"):
         pytest.skip("ffmpeg binary unavailable on this host")

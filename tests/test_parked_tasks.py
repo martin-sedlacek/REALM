@@ -44,7 +44,7 @@ def test_robot_task_lists_are_data_and_park_the_drawers_for_every_robot_but_droi
     "The gate reads robot data (realm/config/robot_tasks.yaml); DROID executes the drawers, no other robot."
     from realm.config.shared import TASK_TYPES
     from realm.environments.availability import accepted_task_types, droid_robot
-    from tooling.physics.twin_matrix import ROBOTS as MATRIX_ROBOTS
+    from tests.support import ROBOTS as MATRIX_ROBOTS
 
     for robot in (*MATRIX_ROBOTS, "UNLISTED_ROBOT"):     # a robot the robot data does not list runs `default`
         accepted = accepted_task_types(robot)

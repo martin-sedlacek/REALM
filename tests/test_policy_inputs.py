@@ -1,4 +1,4 @@
-"""What a DROID policy receives (tooling/policies/policy_inputs.py): a recording policy server per adapter
+"""What a DROID policy receives (tests/policy_inputs.py): a recording policy server per adapter
 (debug, openpi, DreamZero) behind the driver's own request path, on twin plans; the cameras against their
 configuration (host, no simulator)."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ import pytest
 
 from realm.config.shared import DRAWER_TASK_TYPES
 from realm.common.policy_conventions import OPENPI_IMAGE_SIZE, policy_convention
-from tooling.policies import policy_inputs as P
+from tests import policy_inputs as P
 
 TASKS = ("put_green_block_into_bowl", "open_drawer")
 VALUE = dict(P.VIEWS)
@@ -106,7 +106,7 @@ def test_full_resolution_cameras_keep_their_configured_size():
     assert [c.name for c in p.env_specs[0].cameras] == ["external_0", "external_1", "wrist"]
     assert P.camera_problems("rotate_mug", p) == []
     from realm.environments.planner import build_plan
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     full = build_plan(twin_config("rotate_mug"), "Default", 1, np.random.default_rng(P.SEED), seed=P.SEED,
                       run_ids=[0], multi_view=True, full_res=True)

@@ -97,8 +97,8 @@ def test_both_engines_get_zero_implicit_arm_pd_and_the_definitions_gripper_drive
     shoulder, forearm = (actuator_kwargs(groups[g]) for g in ("panda_shoulder", "panda_forearm"))
     assert (shoulder["joint_effort_limit"], forearm["joint_effort_limit"]) == (87.0, 12.0)
     assert (shoulder["joint_velocity_limit"], forearm["joint_velocity_limit"]) == (2.175, 2.61)
-    # The arm's passive dynamics, fitted to real DROID 1.0.1 replays since 1.5.0 (tooling/robots/arm_replay/sysid.py,
-    # stage arm14), one set for both engines; panda_joint7 stays above the 0.03 chatter floor.
+    # The arm's passive dynamics, fitted to real DROID 1.0.1 replays since 1.5.0 (stage
+    # arm14), one set for both engines; panda_joint7 stays above the 0.03 chatter floor.
     assert forearm["armature"] == FITTED_ARMATURE["panda_forearm"]
     assert shoulder["armature"] == FITTED_ARMATURE["panda_shoulder"]
     assert forearm["viscous_friction"] == FITTED_VISCOUS["panda_forearm"]

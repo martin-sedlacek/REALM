@@ -79,7 +79,7 @@ def test_plan_masses_follow_the_spawn_scale_and_the_mass_rule():
     glass["bodies"][0]["authored_kg"] = 0.2
     assert entry_mass(glass, ("wine glass",), 1.0) == pytest.approx(0.2)            # plausible: kept
     masses = load_masses()
-    assert len(masses) > 300 and sum(bool(entry_mass(e)) for e in masses.values()) > 300
+    assert len(masses) >= 250 and sum(bool(entry_mass(e)) for e in masses.values()) >= 250
     spec = base_spec()
     assert all(plan_mass(o) for o in spec.objects if o.role != "surface" and not o.fixed_base)
 

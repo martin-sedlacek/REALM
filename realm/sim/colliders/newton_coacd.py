@@ -291,7 +291,7 @@ def merge_pieces(run, mesh, cap: int, depth: float, min_thickness: float = MIN_P
 #: Salt of the support key; change it when the support pieces' meaning or file format changes.
 SUPPORT_CACHE_VERSION = "support-v2"
 
-#: Shipped derived colliders: ``support_<key>.npz`` per shipped support (``tooling/physics/derive_support_colliders.py``)
+#: Shipped derived colliders: ``support_<key>.npz`` per shipped support (derived by a maintainer tool)
 #: and ``supports.json``, what each was derived from. A build loads a file whose key matches; anything else is built.
 SUPPORT_DERIVED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "derived")
 

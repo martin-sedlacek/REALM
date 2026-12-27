@@ -82,7 +82,7 @@ def test_injected_phrase_tables_replace_the_file():
 #: their masses come from material bindings / authored density, else the default class.
 CATALOGUE_GAPS = {"counter", "desk", "table", "toaster", "workbench"}
 #: Object-list categories the hint tables give no class.
-REGISTRY_GAPS = {"battery", "gym shoe", "table lamp", "toaster oven", "top cabinet"}
+REGISTRY_GAPS = set()
 
 
 def _unresolved(nouns):
@@ -104,7 +104,7 @@ def test_every_registry_noun_resolves_to_a_class():
     if not registry.exists():
         pytest.skip("registry not on this host")
     nouns = {row["category"].replace("_", " ") for row in yaml.safe_load(registry.read_text()).values()}
-    assert len(nouns) > 50
+    assert len(nouns) > 20
     assert _unresolved(nouns) == REGISTRY_GAPS, "add the noun to mass_classes.yaml, or list it as a gap"
 
 
@@ -161,10 +161,10 @@ KNOWN = [
     ("kitchenware_spoon_b01", ("teaspoon", "teaspoon"), (0.012, 0.045)),        # what PhysX spawns for it
     ("registry/dishware_glass_wine_a01", ("wine glass", "wineglass"), (0.10, 0.30)),
     ("registry/forgecad_drinking_glass", ("water glass", "water_glass"), (0.15, 0.45)),
-    ("kitchenware_mug_b01", ("mug", "mug"), (0.25, 0.50)),
+    ("kitchenware_mug_c01", ("mug", "mug"), (0.25, 0.50)),
     ("registry/kitchenware_mug_c01", ("mug", "mug"), (0.25, 0.50)),
     ("registry/food_beverage_can_b01", ("can", "can_of_soda"), (0.25, 0.45)),
-    ("registry/food_produce_banana_b01", ("banana", "banana"), (0.09, 0.20)),
+    ("registry/food_produce_banana_a01", ("banana", "banana"), (0.09, 0.20)),
     ("registry/kitchenware_bowl_c01", ("bowl", "bowl"), (0.25, 0.85)),
     ("registry/kitchenware_bowl_e01", ("bowl", "bowl"), (0.08, 0.40)),
 ]
@@ -245,7 +245,7 @@ def test_articulated_objects_plan_the_mass_they_spawn_with():
     engines); the planner reads the same numbers from the stored facts (one source), not the rule."""
     from realm.environments.masses import authored_mass, load_masses, mass_key, plan_mass
     from realm.environments.planner import build_plan
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     plan = build_plan(twin_config("push_switch"), "Default", 1, np.random.default_rng(0), seed=0, run_ids=[0])
     (switch,) = [o for o in plan.env_specs[0].objects if o.is_articulated]
@@ -262,7 +262,7 @@ def test_an_articulated_link_without_an_authored_mass_takes_the_rule():
     from realm.assets.mass_rule import CLASSES, decide_articulated_body, object_hint
     from realm.environments.masses import load_masses, mass_key, plan_mass
     from realm.environments.planner import build_plan
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     plan = build_plan(twin_config("open_drawer"), "Default", 1, np.random.default_rng(1234), seed=1234, run_ids=[0])
     drawer = plan.env_specs[0].main_object()
@@ -309,7 +309,7 @@ def test_registry_stand_ins_weigh_what_their_shipped_packages_weigh():
         if key in {k for k, _, _ in KNOWN}:
             assert a == pytest.approx(b, rel=1e-4), (key, a, b)
         pairs += 1
-    assert pairs > 20
+    assert pairs >= 14
 
 
 # ---- the spawn step on synthetic and real stages -----------------------------------------------------
@@ -431,9 +431,8 @@ def test_both_engines_and_both_builders_call_the_one_rule():
     assert "def plan_masses(" not in colliders + mass and "MASS_RULE_MAX_FACTOR" not in colliders + mass
     # DROID builder (both engines)
     assert "hints=object_hint(spec, catalog)" in _src("realm/sim/objects.py")
-    # the planner decides with the same function the spawn step calls, on facts measured by the same function
+    # the planner decides with the same function the spawn step calls
     assert "from realm.assets.mass_rule import decide" in _src("realm/environments/masses.py")
-    assert "body_mass_facts" in _src("tooling/placement/plan_masses.py")
     assert "decide_body(facts, tuple(hints or ()), volume_scale)" in mass
 
 

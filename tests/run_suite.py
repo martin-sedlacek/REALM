@@ -75,15 +75,10 @@ def _gpu(argv, note, timeout=1800, tier="medium", cells=CELL_LINES, needs_server
 
 SUITE = {
     "test_solid_overlap": _pytest("tests/test_solid_overlap.py", "no plan writes one solid inside another; an authored overlap moves to the nearest free spot without a draw."),
-    "test_newton_matrix": _pytest("tests/test_newton_matrix.py", "Newton matrix source identities, complete evidence and explicit exclusions."),
     "test_view_rules": _pytest("tests/test_view_rules.py", "Plan-time view rules of DROID's cameras: frustum, measured robot occupancy, line of sight, V-VIEW redraws and the measured visibility refusal."),
-    "test_twin_checks": _pytest("tests/test_twin_checks.py", "Newton matrix application rules: plan effect per setting, spawned-scene verdicts, policy-camera frustum visibility, light response."),
-    "test_twin_engines": _pytest("tests/test_twin_engines.py", "Twin cell engine read-backs: PhysX collider bounds from USD primitives, tilt, the host monitor's near-spawn rule, saved-plan reuse across engines."),
-    "test_newton_monitor": _asset("tests/test_newton_monitor.py", "graph-safe read-only solver reductions accumulate state/speed failures."),
     "test_newton_velocity_limit": _asset("tests/test_newton_velocity_limit.py", "CPU SolverMuJoCo holds a capped joint at its velocity limit as PhysX does; other joints bit-identical."),
     "test_newton_joint_limits": _asset("tests/test_newton_joint_limits.py",
                                        "Newton spawn authoring: task-object joint limits at the contact solref / solimp."),
-    "test_newton_contact_integrity": _gpu(["tests/test_newton_contact_integrity.py", "--out", "/logs/newton_contact_integrity.json"], "seeded shallow cup/table impacts stay finite without contact ejections.", tier="fast"),
     "test_camera_resolution": _pytest("tests/test_camera_resolution.py", "fixed camera presets and calibrated projection across every supported view."),
     "test_viewer": _pytest("tests/test_viewer.py", "viewer filters, legacy report names and dashboard selection across reruns."),
     "test_parallel_smoothness": _pytest("tests/test_parallel_smoothness.py", "bit-identical threaded SPARC columns, NumPy error settings and worker cleanup."),
@@ -105,11 +100,6 @@ SUITE = {
                                     "DROID impedance properties, per-engine actuator cfg, Robotiq command / slew / stroke time."),
     "test_colliders": _pytest("tests/test_colliders.py",
                               "REALM's collider default: sphere / box, else hull, else capped pieces, for every object."),
-    "test_support_hulls": _pytest("tests/test_support_hulls.py",
-                                  "robot-support hull rule: per-component pieces, sub-hulls within the tolerance (CoACD injected)."),
-    "test_coacd_pins": _pytest("tests/test_coacd_pins.py",
-                               "Newton's object CoACD pieces: pinned parameters, the collider cache against the pinned "
-                               "digests (skips without one), the check on a fake cache."),
     "test_collider_ladder": _pytest("tests/test_collider_ladder.py",
                                     "collider ladder table, per-part depth, Newton piece merge (CoACD injected), log lines."),
     "test_sim_mass": _pytest("tests/test_sim_mass.py",
@@ -125,8 +115,6 @@ SUITE = {
     "test_spawn_normalize_usd": _asset(
         "tests/test_spawn_normalize_usd.py",
         "spawn normaliser on synthetic USDs: disabled bodies kinematic, sheared meshes / primitives baked, file layers untouched, Newton's importer before / after."),
-    "test_gallery": _pytest("tests/test_gallery.py",
-                            "perturbation gallery: every cell listed, examples are evaluation rollouts, plan diffs, pages."),
     "test_install_hdri": _pytest("tests/test_install_hdri.py",
                                  "realm.assets.install_hdri: hdri.zip image members renamed into droid_hdri, the rest skipped."),
     "test_video_extract": _pytest("tests/test_video_extract.py",
@@ -171,9 +159,6 @@ SUITE = {
     "test_mass_two_evaluations_usd": _asset(
         "tests/test_mass_two_evaluations_usd.py",
         "the plan's mass-rule decision and the PhysX spawn's on the shipped package agree within 0.2 % per twin object."),
-    "test_drawer_audit_usd": _asset(
-        "tests/test_drawer_audit_usd.py",
-        "the drawer measured from the cabinet USD with pxr; drawer twin sample at 0 violations, nothing credited."),
     "test_body_offset_usd": _asset(
         "tests/test_body_offset_usd.py",
         "rigid body offset from the asset root, measured with pxr: SimReady Geometry/<package>_obj_NN, both variants."),
@@ -219,8 +204,6 @@ SUITE = {
     "test_env_private_reads": _pytest("tests/test_env_private_reads.py",
                                       "every env._name read in tooling/, tests/, packages/, scripts/ and examples/ names "
                                       "something the env classes define."),
-    "test_droid_replay": _pytest("tests/test_droid_replay.py",
-                                 "arm replay / sys-id host logic: export, commands, lag, loss, split, settings YAML."),
     "test_ovrtx_caches": _pytest("tests/test_ovrtx_caches.py",
                                  "OVRTX shader / datastore caches land on the Kit cache bind before renderer init."),
     "test_newton_slots": _pytest("tests/test_newton_slots.py",
@@ -316,26 +299,15 @@ SUITE = {
                                   "15 Hz over 120 Hz on every preset; chunk boundaries at horizons 1 / 8 / 15 / 16 / 32 "
                                   "(no dropped, repeated or reordered row, first horizon rows kept); renders only on "
                                   "query-feeding steps; each query handed the frame of the step before it."),
-    "test_rod_shim": _pytest("tests/test_rod_shim.py",
-                             "GPU fidelity shim for render on demand (tooling/render/rod_shim.py): importing it patches nothing; queries at "
-                             "the horizon (8 / 16 / 32), first horizon rows kept; physics state on rendered steps; the "
-                             "noise-floor and physics comparison."),
     "test_vlight_in_place": _pytest(
         "tests/test_vlight_in_place.py",
         "V-LIGHT in place: a kept scene takes the next draw as light writes (stage, OVRTX, ambient), one build per cell."),
-    "test_reset_geometry": _pytest("tests/test_reset_geometry.py",
-                                   "A51: V-SC/VB-POSE placement rules; reset-geometry audit sample at 0 violations."),
-    "test_drawer_audit": _pytest("tests/test_drawer_audit.py",
-                                 "drawer twins' reset geometry, start-pose clearance and stage margins on a "
-                                 "stand-in drawer; nothing credited at reset."),
     "test_thin_floor": _pytest("tests/test_thin_floor.py",
                                "the thin-floor receiver contact offset and its thickness reading, pure."),
     "test_scoring_cases": _pytest("tests/test_scoring_cases.py",
                                   "the cheapest state satisfying each twin stage, one synthetic snapshot per row."),
     "test_scoring_package": _pytest("tests/test_scoring_package.py",
                                     "S1-S4, S8: each scoring-package rule refuses its cheat and keeps an honest state."),
-    "test_layout_diversity": _pytest("tests/test_layout_diversity.py",
-                                     "layout hashes and main poses per cell; one env per call equals a wave."),
     "test_policy_inputs": _pytest("tests/test_policy_inputs.py",
                                   "a recording policy server per DROID adapter (debug, openpi, DreamZero): views, "
                                   "order, cameras vs their config, proprioception, the instruction per S-* setting."),
@@ -346,11 +318,6 @@ SUITE = {
     "test_multi_view_plan": _pytest("tests/test_multi_view_plan.py",
                                     "external_1 is opt-in: a multi-view DROID twin plan changes only the camera list "
                                     "(and, in V-VIEW, the drawn episode with a redraw note); default plan hashes kept."),
-    "test_delivery_compare": _pytest("tests/test_delivery_compare.py",
-                                     "declared side and comparison rule on dummy dumps, three planted defects."),
-    "test_delivery_reference": _pytest("tests/test_delivery_reference.py",
-                                       "the committed declared reference (DROID x 10 twins x Default / B-HOBJ x "
-                                       "both presets) equals this checkout; silent on delivery, one row per planted defect."),
     "test_wrappers": _pytest("tests/test_wrappers.py",
                              "One object list, data-only rows, wrappers built from a row at a size (no shipped files); "
                              "with pxr and the asset root every row rebuilds to the fields it records."),
@@ -366,17 +333,9 @@ SUITE = {
                                    "the driver's Timings is passed to both envs at construction: control_* / score_* buckets reach performance.json."),
     "test_resume_identity": _pytest("tests/test_resume_identity.py",
                                     "full_res is in the resume identity: same arguments resume, another full_res is refused by name."),
-    "test_support_hulls_container": dict(_asset("tests/test_support_hulls.py",
-                                                "every shipped robot support regenerated as a build composes it; it "
-                                                "reproduces the shipped derived file, whose asset is the shipped one."),
-                                         argv=["tests/test_support_hulls.py::test_shipped_supports",
-                                               "tests/test_support_hulls.py::"
-                                               "test_shipped_support_files_come_from_the_shipped_assets"]),
     "test_coacd_child": _asset("tests/test_coacd_child.py",
                                "Newton's CoACD in one-thread child processes: repeatable, a pool equals the serial "
                                "pieces, the importer reads every component the pool predicted."),
-    "test_coacd_pins_container": _asset("tests/test_coacd_pins.py",
-                                        "CoACD pins inside the image: the installed CoACD is the pinned version."),
     "test_colliders_usd": _asset("tests/test_colliders_usd.py",
                                  "precise colliders on the installed object registry (REALM_ASSET_DIR)."),
     "test_mass_rule_usd": _asset("tests/test_mass_rule_usd.py",
@@ -487,14 +446,8 @@ SUITE["test_droid_actuation_torch"] = dict(
 SUITE["test_sim_snapshots"] = dict(
     SUITE["test_droid_torch"], argv=["tests/test_sim_snapshots.py"],
     note="CPU tensor snapshots, AABB equivalence and cache invalidation")
-SUITE["test_throughput"] = _gpu(
-    ["tests/test_throughput.py"], "cluster scaling sweep; speedups require identical plans/results/trajectories",
-    timeout=86400, tier="performance", cells=r"^THROUGHPUT .*")
 # Tests without --sim_preset run the default engine (realm.sim.presets.DEFAULT_PRESET: PhysX + Kit RTX);
 # the *_newton entries run the same test on the selectable Newton + OVRTX engine.
-SUITE["test_throughput_newton"] = dict(
-    SUITE["test_throughput"], argv=["tests/test_throughput.py", "--sim_preset", "newton"],
-    note="the scaling sweep on Newton + OVRTX")
 for mode in ("joint", "ee_absolute", "ee_delta"):
     for preset in ("smoke", "physx"):
         SUITE[f"test_droid_control_{mode}_{preset}"] = dict(
@@ -511,23 +464,6 @@ for suffix, preset in (("", DEFAULT_PRESET), ("_newton", "newton")):
               "--num_envs", "1", "--viz", "none"],
         note=f"every built REALM10 twin scene on {preset}: reset, cameras, finite robot/object states and "
              "60-step hold; visual review separate")
-#: One mixed PhysX wave per twin whose old layout lost robot contact (exposure scan, 8 envs, seed 1234);
-#: touch_probe --require_contact fails unless the robot meets the support and the main in every env.
-MIXED_WAVE_TOUCH_CELLS = (("put_green_block_into_bowl", "SB-VRB"), ("pick_spoon", "VSB-NOBJ"), ("pick_water_bottle", "SB-VRB"),
-                  ("put_banana_into_box", "SB-VRB"), ("rotate_marker", "SB-VRB"), ("rotate_mug", "VSB-NOBJ"),
-                  ("stack_cubes", "VSB-NOBJ"), ("push_switch", "Default"), ("open_drawer", "SB-NOUN"),
-                  ("close_drawer", "SB-NOUN"))
-#: Mixed-wave cells measured above 8 envs: (suite name, task, kind, envs). VB-MOBJ varies only the main and is exposed only
-#: in wide waves: pick_spoon at seed 1234 is the one twin the old layout exposes, from 20 envs (envs 18, 19;
-#: 32 of 50 at the analysis's 50), and no VB-MOBJ twin is exposed at seed 2026 (``realm.sim.layout.contact_exposed_envs``).
-MIXED_WAVE_TOUCH_WIDE_CELLS = (("test_mixed_wave_touch_pick_spoon_vb_mobj", "pick_spoon", "VB-MOBJ", 20),)
-for name, task, kind, envs in [(f"test_mixed_wave_touch_{t}", t, k, 8) for t, k in MIXED_WAVE_TOUCH_CELLS] + list(MIXED_WAVE_TOUCH_WIDE_CELLS):
-    SUITE[name] = dict(
-        SUITE["test_env_smoke"], timeout=1800, cells=r"^TOUCH .*",
-        argv=["tooling/physics/touch_probe.py", "--task", task, "--kind", kind, "--checks", "table,press",
-              "--require_contact", "--sim_preset", "physx", "--num_envs", str(envs), "--seed", "1234", "--out",
-              "tmp/suite/touch"],
-        note=f"mixed wave: {task} {kind}, {envs} envs on PhysX: the robot meets the support and the main in every env")
 SUITE["test_benchmark_e2e"] = _gpu(
     ["tests/test_benchmark_e2e.py", "--scope", "smoke"],
     "one supported task per perturbation and DROID control mode, complete artifacts",
@@ -537,11 +473,9 @@ SUITE["test_benchmark_e2e_newton"] = dict(
     note="the end-to-end smoke matrix on Newton + OVRTX")
 
 LEVELS = {
-    "scenes": ["test_droid_scene_hold", *(f"test_mixed_wave_touch_{task}" for task, _kind in MIXED_WAVE_TOUCH_CELLS),
-               *(name for name, *_cell in MIXED_WAVE_TOUCH_WIDE_CELLS)],
+    "scenes": ["test_droid_scene_hold"],
     "scenes_newton": ["test_droid_scene_hold_newton"],
     "preflight": ["test_newton_velocity_limit", "test_newton_joint_limits", "test_control_cpu", "test_droid_dynamics", "test_droid_torch", "test_droid_ik", "test_droid_actuation_torch", "test_sim_snapshots", "test_prepared_assets", "test_twin_prepare_assets", "test_spawn_normalize_usd"],
-    "performance": ["test_throughput", "test_throughput_newton"],
     "controls": [name for name in SUITE if name.startswith("test_droid_control_")],
     "e2e": ["test_benchmark_e2e"],
     "e2e_newton": ["test_benchmark_e2e_newton"],

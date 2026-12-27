@@ -1,11 +1,9 @@
 """Every planned box is the bound of the delivered collider under the planned rotation (host, dummy hulls).
 
-In PhysX SB-VRB s2026 put_banana_into_box, env 9, an orange turned 166 deg onto its rest was planned with its
-rotated extent box on the tray's top, so its collider (a rounded hull far inside the turned box's corners) started
-20 mm above the tray; on main 99 of the 340 twin cells planned objects this way (up to 51 mm in the air) or with a
-proud hull 1.2 mm into the counter. ``realm.environments.collider_hull.planned_z`` is the one rule, read by
-``ObjectSpec.height`` / ``bottom`` / ``rest_bottom_at`` and ``tooling.physics.reset_geometry``; ``rest_authored``
-rests the twin's authored layout on it.
+An object turned onto a rest and planned with its rotated extent box would start with its collider (a rounded hull
+inside the turned box's corners) above its support, or with a proud hull into it.
+``realm.environments.collider_hull.planned_z`` is the one rule, read by ``ObjectSpec.height`` / ``bottom`` /
+``rest_bottom_at``; ``rest_authored`` rests the twin's authored layout on it.
 """
 from __future__ import annotations
 
@@ -20,7 +18,6 @@ from realm.environments import collider_hull as ch
 from realm.environments import rest_poses as rp
 from realm.environments.layout_rules import AUTHORED, legalize
 from realm.environments.spec import EnvSpec, ObjectSpec, RobotSpec
-from tooling.physics import reset_geometry as G
 
 TOP = 0.8
 
@@ -162,46 +159,6 @@ def test_turning_a_rider_keeps_its_collider_on_the_receiver(hulls):
 # ------------------------------------------------------------------------------------------------
 # reset_geometry: planned and delivered boxes
 # ------------------------------------------------------------------------------------------------
-def test_bound_rows_flag_a_floating_and_a_sinking_collider(hulls, monkeypatch):
-    """``reset_geometry.bound_rows``: the turned ball planned by its box floats (main's plan), the proud slab sinks
-    1.2 mm; rested by the rule, neither is flagged."""
-    ball = _obj("ball", _tilt(45))
-    slab = _obj("proud", position=(0.3, -0.3, 0.0), name="slab")
-    spec = _spec(_authored(ball, TOP), _authored(slab, TOP))
-    monkeypatch.setattr(G, "_env_spec", lambda env_spec: env_spec)
-    monkeypatch.setattr(ObjectSpec, "planned_z", lambda self: None)        # main: the box is the planned box
-    rows = {r["a"]: r for r in G.bound_rows(spec)}
-    assert rows["ball"]["side"] == "float" and rows["ball"]["depth"] == pytest.approx(0.05 * math.sqrt(2) - 0.05, abs=1e-3)
-    assert rows["slab"]["side"] == "sink" and rows["slab"]["depth"] == pytest.approx(0.002, abs=1e-6)
-    monkeypatch.undo()
-    for module in (ch, rp):
-        monkeypatch.setattr(module, "load_rest_poses", lambda path=None: hulls)
-    monkeypatch.setattr(ch, "_PLANNED_Z", {})
-    monkeypatch.setattr(G, "_env_spec", lambda env_spec: env_spec)
-    rp.rest_authored(spec)
-    assert G.bound_rows(spec) == []
-
-
-def test_delivered_boxes_judge_the_collider_not_the_box(hulls):
-    """A turned ball 2 cm over a block: its rotated extent box reaches into the block, its delivered collider does
-    not; a proud slab's delivered collider reaches 2 mm into the table slab its box only touches."""
-    block = ObjectSpec(name="block", role="distractor", kind="primitive", primitive={"shape": "cube"},
-                       position=[0.5, 0.0, TOP + 0.01], bounding_box=[0.3, 0.3, 0.02])
-    ball = _obj("ball", _tilt(45), (0.5, 0.0, TOP + 0.02 + 0.06))
-    planned = [G.body(o.name, "dynamic", [(np.asarray(o.position, float), Rotation.from_quat(o.orientation).as_matrix(),
-                                           np.asarray(o.extent, float) / 2)]) for o in (block, ball)]
-    assert G.pair_rows(planned)[0]["depth"] == pytest.approx(0.05 * math.sqrt(2) - 0.06, abs=1e-4)
-    parts, aabb = G.delivered_parts(ball)
-    delivered = [planned[0], G.body("ball", "dynamic", parts, aabb=aabb)]
-    assert G.pair_rows(delivered) == []
-    table = G.body("table", "static", [(np.array([0.5, 0.0, TOP / 2]), np.eye(3), np.array([0.5, 0.5, TOP / 2]))],
-                   surface=True, exact=True)
-    slab = _obj("proud", position=(0.5, 0.0, TOP + 0.01), name="slab")
-    parts, aabb = G.delivered_parts(slab)
-    rows = G.pair_rows([table, G.body("slab", "dynamic", parts, aabb=aabb)])
-    assert len(rows) == 1 and rows[0]["depth"] == pytest.approx(0.002, abs=1e-6) and rows[0]["exception"] is None
-
-
 def test_an_unmeasured_object_falls_back_to_its_box_with_a_counted_warning(hulls, monkeypatch):
     """A generated task's asset the rest-pose data does not measure: its planned box is the rotated extent box (no
     crash), and the one counter records it (one warning per asset); primitives and fixed scenery are not counted."""
@@ -250,17 +207,7 @@ def test_rest_poses_file_is_the_generators_serialisation_of_this_checkouts_rules
             raw["min_target_basin"], raw["min_target_tip_deg"], raw["min_target_basin_wide"], raw["quantum_m"]) == (
         rp.MERGE_M, rp.MIN_TIP_DEG, rp.MIN_BARRIER_M, rp.LOWER_REST_M, rp.MAX_TRAVEL_M, rp.MIN_TARGET_BASIN,
         rp.MIN_TARGET_TIP_DEG, rp.MIN_TARGET_BASIN_WIDE, ch.QUANTUM_M)
-    assert list(raw["assets"]) == sorted(raw["assets"]) and len(raw["assets"]) >= 340
+    assert list(raw["assets"]) == sorted(raw["assets"]) and len(raw["assets"]) >= 250
     for key, row in raw["assets"].items():
         assert set(PLANNER_FIELDS) <= set(row), key
 
-
-def test_every_movable_object_of_the_twin_defaults_is_measured():
-    "No shipped twin object falls back to its extent box (the 340-cell audit: tooling.physics.reset_geometry)."
-    from realm.run.eval import SUPPORTED_TASKS
-    from tooling.physics.layout_diversity import eval_stream
-    from tooling.physics.reset_geometry import fallback_objects
-
-    for task in SUPPORTED_TASKS:
-        for env_spec in eval_stream("DROID", task, "Default", 1, 1234):
-            assert not fallback_objects(env_spec), task

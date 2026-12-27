@@ -4,7 +4,7 @@
 # matches wins, and of noun phrases of equal length at the same place the first listed wins.
 # The class names are mass_rule.CLASSES keys. tests/test_mass_rule.py checks that every catalogue and
 # registry noun resolves to a class (or is a listed gap). Editing this file changes spawned masses (both
-# engines) and plans: rerun tooling/placement/plan_masses.py and review its diff.
+# engines) and plans: regenerate plan_masses.yaml (maintainer tool, not shipped) and review its diff.
 
 # Hint phrases that override the material bindings: what is inside dominates the mass.
 override_phrases:

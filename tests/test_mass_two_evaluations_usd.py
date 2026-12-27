@@ -38,7 +38,7 @@ def _cases():
     import numpy as np
 
     from realm.environments.planner import build_plan
-    from tooling.common import TWIN_TASKS, twin_config
+    from tests.support import TWIN_TASKS, twin_config
 
     out = []
     for task in TWIN_TASKS:

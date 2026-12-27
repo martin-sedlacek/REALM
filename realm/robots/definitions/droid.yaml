@@ -25,7 +25,7 @@ variants_by_physics: {}
 base_height: 0.863891
 # The static support under the arm (realm/sim/droid_support.py builds it per env; scene furniture, never a task
 # object). Its decomposition pieces are reduced to sub-hulls of their own vertices within hull_tolerance_m of the
-# full hull, on both engines (P5c D: Newton 1.22x; PhysX unchanged where compared).
+# full hull, on both engines (Newton 1.22x faster; PhysX unchanged where compared).
 support:
   package: desk_a01
   hull_tolerance_m: 0.0005
@@ -124,7 +124,7 @@ disable_gravity: true     # original DROID compensation assumes gravity is disab
 # Arm PD is disabled: droid_control.py applies the original joint/task impedance effort.
 # Gripper drives and effort limits retain the DROID settings. The arm's passive dynamics (armature and
 # viscous joint friction, joints 1-7) are FITTED since 1.5.0: CMA-ES on open-loop joint replays of 16 DROID
-# 1.0.1 episodes, the controller gains frozen (tooling/robots/arm_replay/sysid.py, stage arm14). Held-out 7
+# 1.0.1 episodes, the controller gains frozen (stage arm14). Held-out 7
 # episodes, sim after step t vs real row t+2, before the first gripper close, median: loss 1.358 -> 0.757,
 # worst joint 1.18 -> 0.56 deg, TCP 0.60 -> 0.38 cm, extra lag 1 -> 0 steps. The pre-fit values were armature
 # 0.25/0.50/0.25/0.50/0.25/0.15/0.03 with no viscous friction. This is DROID's one arm.
@@ -183,10 +183,9 @@ actuators:
 # Coulomb friction stays 0: a fit with up to 1 N m static friction and link masses (sysid stage full28, not
 # shipped) tracked the replays slightly better but left a 0.6-1.5 deg stiction dead band on joints 5-7.
 # panda_joint7 needs armature (>= 0.03, the fit's lower bound; fitted 0.058): the impedance damping is applied explicitly once per physics tick, and a
-# near-massless joint7 rotor chatters at its 2.61 rad/s velocity limit. One value for both engines, PhysX's
-# since ce41383: on PhysX (120 Hz) 1.x's 0.0 was masked only by the joint7 friction effort; 0.01 still
+# near-massless joint7 rotor chatters at its 2.61 rad/s velocity limit. One value for both engines: on PhysX (120 Hz) 1.x's 0.0 was masked only by the joint7 friction effort; 0.01 still
 # chatters; 0.03 holds (zero-command drift <= 0.0002 rad over 15 steps). Newton held with 0.01 at 240 Hz;
-# 0.03 there moves hold and sweep tracking by < 0.5 deg, and at 120 Hz 0.01 chatters as on PhysX (P5c).
+# 0.03 there moves hold and sweep tracking by < 0.5 deg, and at 120 Hz 0.01 chatters as on PhysX.
 
 notes:
   - "Link names, EE frame and wrist mount measured on the Isaac Sim 6.2 asset (2026-11-03)."

@@ -16,8 +16,8 @@ import re
 
 import pytest
 
-from tooling.common import TWIN_TASKS
-from tooling.physics.twin_matrix import digest, plan_cell
+from tests.support import TWIN_TASKS
+from tests.support import digest, plan_cell
 
 KINDS = ("Default", "V-VIEW", "V-AUG", "V-LIGHT")
 SEED = 1234

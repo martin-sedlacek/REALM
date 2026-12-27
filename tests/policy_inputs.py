@@ -16,7 +16,7 @@ from types import ModuleType, SimpleNamespace
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = ("debug", "openpi", "dreamzero")
 SEMANTIC = ("Default", "S-PROP", "S-LANG", "S-MO", "S-AFF", "S-INT")
 #: The views in observation order, with the constant pixel value each fake frame carries.
@@ -79,7 +79,7 @@ def recording_transports():
 def plan(task, kind="Default", seed=SEED, multi_view=True, run_id=0, control=None):
     "The one-env DROID plan ``realm.run.eval`` builds for rollout ``run_id`` of the twin ``task``."
     from realm.environments.planner import build_plan
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     rng = np.random.default_rng(seed)
     for k in range(run_id):   # one draw per env per rollout: rollout k's stream follows k earlier ones
@@ -186,7 +186,7 @@ def expected_cameras(task, plan_, full_res=False) -> dict:
     from realm.config.shared import DEFAULT_CAM1_KEY, DEFAULT_CAM2_KEY
     from realm.robots.definition import load_definition
     from realm.sim.camera_rules import observation_size
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     intrinsics, extrinsics = _yaml("cameras.yaml"), _yaml("camera_extrinsics.yaml")
     task_cfg = yaml.safe_load((ROOT / "realm/config/tasks" / twin_config(task)).read_text())

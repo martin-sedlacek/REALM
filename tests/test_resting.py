@@ -130,9 +130,9 @@ def test_a_rows_profile_turns_with_the_axes_its_size_gives():
     def tray(box):
         return ObjectSpec(name="t", role="target", kind="usd", position=[0, 0, 0], bounding_box=box,
                           usd_path="${REALM_ASSET_ROOT}/realm/assets/objects/"
-                                   "palatial_d00820_storage_container_tray/model.usda")
-    assert registry_axes(tray([0.1089, 0.1595, 0.0539])) == (0, 1, 2)
-    assert registry_axes(tray([0.235, 0.251, 0.057])) == (1, 0, 2)
+                                   "kitchenware_tray_a01/model.usda")
+    assert registry_axes(tray([0.26731, 0.44968, 0.07136])) == (0, 1, 2)    # its recorded native extent
+    assert registry_axes(tray([0.44968, 0.26731, 0.07136])) == (1, 0, 2)
     assert registry_axes(_block()) == (0, 1, 2)
 
 

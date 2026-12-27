@@ -29,7 +29,7 @@ from realm.results.stats import compare_runs, continuous_report_columns
 
 #: DROID on Newton: two same-seed runs without --deterministic, judged against Newton's fresh-vs-fresh spread.
 #: Plans and every discrete report column (stage, success, progression and its timestamps, steps, contact / drop /
-#: scene counts) must be equal. One rule for this gate and the throughput sweep (tests/test_throughput.py).
+#: scene counts) must be equal.
 #: Spread, 5 fresh same-seed pairs of this test's own cell (L40S, smoke preset, the debug hold policy, 120 Hz tick),
 #: largest |a - b|: qpos / actions 1.3e-6; cart_jerk 5.4e-4, joint_jerk 3.1e-4, other motion columns <= 3.3e-6;
 #: ee_sparc 0.137, joint_sparc_mean 0.016 (SPARC normalizes the speed spectrum by its peak and a held arm's speed is

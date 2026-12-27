@@ -352,7 +352,7 @@ def _surface_targets(x) -> np.ndarray:
     """(N,) a target whose box top is not where things rest on it: laid on its side by the plan
     (``interior.rest_rotation``), or measured. Measured is data, not a list here: ``interior.interior_of`` marks a
     target measured when its profile key has a ``containers`` row in ``config/objects/top_profiles.yaml`` (written by
-    ``tooling/placement/top_profiles.py``: a basin at least ``min_basin_depth_m`` deep over ``min_basin_area`` of the
+    the top-profile recorder: a basin at least ``min_basin_depth_m`` deep over ``min_basin_area`` of the
     footprint) and its planned scale is at least CONTAINER_SCALE_MARGIN x that row's ``open_above_scale``."""
     rest = np.asarray(x.target_rest(), float)
     return np.asarray(x.target_interior()[2], bool) | ~np.all(rest == np.array([0.0, 0.0, 0.0, 1.0]), axis=-1)

@@ -13,7 +13,7 @@ import yaml
 
 from realm.assets import twin_assets as TA
 from realm.environments.planner import build_plan, default_background
-from tooling.common import twin_config
+from tests.support import twin_config
 
 REPO = Path(__file__).resolve().parents[1]
 

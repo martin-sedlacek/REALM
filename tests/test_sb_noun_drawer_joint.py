@@ -26,7 +26,7 @@ JOINTS = ("drawer_joint_00", "drawer_joint_01", "drawer_joint_02")
 
 
 def _plan(task):
-    from tooling.common import twin_config
+    from tests.support import twin_config
 
     plan = build_plan(twin_config(task), "SB-NOUN", NUM_ENVS, np.random.default_rng(SEED), seed=SEED,
                       run_ids=list(range(NUM_ENVS)))

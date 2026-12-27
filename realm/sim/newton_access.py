@@ -30,19 +30,6 @@ def backend():
     return getattr(instance, "backend", None) if type(instance) is not type and isinstance(instance, cls) else None
 
 
-def physics_cfg():
-    """The running simulation's physics config (``PhysicsCfg``: ``use_cuda_graph``, ``num_substeps``, ``solver_cfg``).
-
-    9.1.4 keeps it on the manager class (``NewtonManager._cfg``); 18.x keeps it per instance on ``backend_manager``."""
-    module = sys.modules.get("isaaclab.sim.simulation_context")
-    context = getattr(module, "SimulationContext", None)
-    instance = context.instance() if isinstance(context, type) and hasattr(context, "instance") else None
-    owner = getattr(instance, "backend_manager", None)
-    if owner is not None and type(owner) is not type:
-        return getattr(owner, "_cfg", None)
-    return getattr(manager(), "_cfg", None)
-
-
 def solver():
     "Newton's solver (``SolverMuJoCo``: ``mjw_model``, ``mjw_data``, ``model``)."
     b = backend()
