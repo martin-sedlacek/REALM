@@ -10,7 +10,7 @@
   <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue" alt="Assets usable commercially"></a>
 </p>
 
-<p align="center"><img src="images/readme_tasks.jpg" alt="The ten DROID tasks under Default" width="100%"></p>
+![The ten DROID tasks under Default](images/readme_tasks.jpg)
 
 <sub>The ten DROID benchmark tasks under `Default` — top: `put_green_block_into_bowl`, `put_banana_into_box`, `rotate_marker`, `rotate_mug`, `pick_spoon`; bottom: `pick_water_bottle`, `stack_cubes`, `push_switch`, `open_drawer`, `close_drawer`.</sub>
 
@@ -20,14 +20,16 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
-  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.0 23.3 at 4 envs, v1.5 391.3 at its maximum (16.8 times v1.0)" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset="images/readme_table1.png">
+  <img src="images/readme_table1.png" alt="REALM versions at stock settings, environment steps per second: v0.1 5.0 at 1 env, v1.0 23.3 at 4 envs, v1.5 391.3 at its maximum (16.8 times v1.0)">
 </picture>
 
 <sub>**Fig. I:** maximum throughput comparison with previous REALM versions on a single L40S GPU.</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table2_dark.png">
-  <img src="images/readme_table2.png" alt="Three simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM 159.7, RoboLab 151.9, RoboDojo 22.5" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset="images/readme_table2.png">
+  <img src="images/readme_table2.png" alt="Three simulators at 32 parallel environments with equalized cameras, environment steps per second: REALM 159.7, RoboLab 151.9, RoboDojo 22.5">
 </picture>
 
 <sub>**Fig. II:** comparison with other benchmarks under equalized settings (e.g., num of parallel envs, rendering resolution and num physics steps) on a single L40S GPU.</sub>
@@ -75,7 +77,7 @@ simulator.
 Each of the 16 perturbations at step 0, on a different task each time (instructions the setting rewrites are quoted;
 compare with the `Default` frames above):
 
-<p align="center"><img src="images/readme_perturbations.jpg" alt="The 16 perturbations, one task each" width="100%"></p>
+![The 16 perturbations, one task each](images/readme_perturbations.jpg)
 
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Ranges, refused cells and sampling rules:

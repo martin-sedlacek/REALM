@@ -6,7 +6,7 @@ control mode (`realm/config/robots/<name>.yaml`, selected with `--robot`).
 
 ## DROID
 
-<p align="center"><img src="../images/robots_droid.jpg" alt="The DROID arm at reset: the default external camera, a V-VIEW external camera, and the wrist camera" width="100%"></p>
+![The DROID arm at reset: the default external camera, a V-VIEW external camera, and the wrist camera](../images/robots_droid.jpg)
 
 <sub>The DROID arm at its reset pose in the `put_banana_into_box` twin, first policy frames at the default 320×180:
 `external_0` under `Default`, `external_0` under `V-VIEW` (another DROID camera pose), and `wrist`.</sub>
