@@ -114,9 +114,9 @@ cell's scenes are the same on every host and engine. We categorize perturbations
 |---|---|---|
 | Default | `Default` | N/A |
 | Visual | `V-AUG`, `V-VIEW`, `V-SC`, `V-LIGHT`, `V-BG` | Visual aspects: Image blur/sharpen and gain, camera poses, distractor instances, light intensity and colour, the background scene. |
-| Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | The instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge |
-| Behavioural | `B-HOBJ` | The main object's mass and, if articulated, its joint dynamics |
-| Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor promoted to main object, a changed skill, a new object pose, anisotropic object scaling, an object of a category DROID never saw |
+| Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | The instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge. |
+| Behavioural | `B-HOBJ` | The main object's mass and, if articulated, its joint dynamics. |
+| Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor becomes the main object, a changed skill required on the same manipualted object, a new object pose, changed object shape and proportions, a novel object of a category unseen in the data (e.g., DROID). |
 
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
