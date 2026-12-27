@@ -17,9 +17,17 @@ REALM is a simulation benchmark for generalization in robotic manipulation. We t
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
 Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
+  > [!WARNING]
+  > Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
+
+  > [!WARNING]
+  > Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
+
 ## News
 
-- **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0, ships with a more permissive licensing and adds support for Newton (MuJoCo-Warp).
+- **[2026-12-26]** **New licensing.** REALM now ships with much more permissive licensing from v 1.5 onwards. All bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0 - permitting academic and commercial use with attribution. 
+- **[2026-12-26]** **Newton support (experimental).** REALM now supports Newton (MuJoCo-Warp) as a physics engine. Enable it with `--sim_preset newton`!
+- **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0!
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/readme_table1_dark.png">
@@ -37,17 +45,7 @@ Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
 <sub>**Fig. II:** comparison with other benchmarks under equalized settings (e.g., num of parallel envs, rendering resolution and num physics steps) on a single L40S GPU.</sub>
 
-> [!TIP]
-> **New licensing.** Codebase is MIT licensed and bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0, permitting academic and commercial use with attribution as of December 26, 2026. 
 
-> [!TIP]
-> **Newton support (experimental).** REALM 1.5 now also supports Newton (MuJoCo-Warp) as a physics engine. You can enable this with `--sim_preset newton`; see [Known issues](wiki/Known-Issues.md#limitations) for Newton's gaps.
-
-> [!WARNING]
-> Third-party terms (including NVIDIA assets fetched at install) may change—please read the full disclaimer in [Licensing and acknowledgments](#licensing-and-acknowledgments) and [Licensing wiki](wiki/Licensing.md) before use.
-
-> [!WARNING]
-> Results are not 1:1 comparable with the paper, which used v0.1; see [Reproducibility](wiki/Reproducibility.md) for more information.
 
 ## Getting Started
 
@@ -64,11 +62,11 @@ source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
-> [!WARNING]
+See [Installation](wiki/Installation.md) for full details and [Quickstart](wiki/Quick-Start.md) for next steps toward evluating a policy in REALM.
+
+> [!TIP]
 > For installation in offline settings (e.g., some HPC clusters), please see
 > [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
-
-See [Installation](wiki/Installation.md) for full details and [Quickstart](wiki/Quick-Start.md) for next steps toward evluating a policy in REALM.
 
 ### Host Tools (optional)
 
