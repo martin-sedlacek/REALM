@@ -58,17 +58,17 @@ def test_velocity_kernel_is_the_reference():
         from realm.sim import newton_patches as vl
     except ImportError:
         pytest.skip("mujoco_warp not importable")
-    vec11 = wp.types.vector(length=11, dtype=wp.float32)
+    row = vl._EqRow                                          # vec12 on MuJoCo-Warp 3.17, vec11 on 3.12
     f = lambda a, t=wp.float32: wp.array(np.asarray(a), dtype=t, device="cpu")
     two = lambda a, t=wp.float32: wp.array(np.asarray(a)[None], dtype=t, device="cpu")
     target, marked, impulse = (wp.zeros((1, 4), dtype=t, device="cpu") for t in (wp.float32, wp.int32, wp.float32))
     clamps = wp.zeros(4, dtype=wp.int32, device="cpu")
-    data = np.zeros((1, 1, 11), np.float32)
+    data = np.zeros((1, 1, row._length_), np.float32)
     data[0, 0, :5] = COEFFS
     wp.launch(vl._targets, dim=(1, 4), device="cpu", inputs=[
         f(CASE["jnt_type"], wp.int32), f(CASE["jnt_qposadr"], wp.int32), f(CASE["jnt_dofadr"], wp.int32),
         f([int(EqType.JOINT)], wp.int32), f([3], wp.int32), f([2], wp.int32),
-        wp.array(data, dtype=vec11, device="cpu"), wp.array(np.ones((1, 1), bool), dtype=bool, device="cpu"),
+        wp.array(data, dtype=row, device="cpu"), wp.array(np.ones((1, 1), bool), dtype=bool, device="cpu"),
         two(CASE["qpos0"]), two(CASE["invweight0"]), two(CASE["dof_to_newton"], wp.int32), f(CASE["limit"]),
         two(CASE["qpos"]), two(CASE["qvel"]), target, marked, impulse, wp.zeros(1, dtype=wp.int32, device="cpu"),
         clamps])

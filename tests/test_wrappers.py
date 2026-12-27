@@ -88,9 +88,12 @@ def test_the_cache_follows_the_inputs_and_the_size():
 
 
 def test_a_missing_source_is_refused_by_name(tmp_path):
-    row = registry()["food_produce_orange_a01"]
+    # Every 1.5 row's source is fetched by setup.sh, so the missing source is a row pointing at a package no
+    # install has (an installed SimReady package would be found under the global root whatever tmp_path is).
+    real = registry()["food_produce_orange_a01"]
+    row = {**real, "source": real["source"].replace("food_produce_orange_a01", "food_produce_absent_z99")}
     assert w.source_usd(row["source"], tmp_path) is None
-    assert re.search(r"'food_produce_orange_a01'.*food_produce_orange_a01.*setup.sh --assets.*registry_fetch",
+    assert re.search(r"'food_produce_orange_a01'.*food_produce_absent_z99.*setup.sh --assets.*registry_fetch",
                      w.missing_source("food_produce_orange_a01", row, tmp_path))
 
 
