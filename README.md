@@ -10,7 +10,7 @@
   <a href="wiki/Licensing.md"><img src="https://img.shields.io/badge/assets-commercial%20use%20OK-blue?style=for-the-badge" alt="Assets usable commercially"></a>
 </p>
 
-![The ten DROID tasks under Default](images/readme_tasks.jpg)
+![REALM benchmark action shots](images/readme_teaser.jpg)
 
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
@@ -81,9 +81,10 @@ uv run make check
 
 ## Tasks
 
+![The ten DROID tasks under Default](images/readme_tasks.jpg)
+
 The ten tasks are twins of the 1.x scenes, each in its own room. Every task is scored by a ladder of stages;
-`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)). The figure at the top shows, in ID order, the policy's
-exterior camera under `Default`: pi0.5 rollouts mid-task, and step 0 for `stack_cubes` and `push_switch`.
+`binary_SR` is 1 when the last stage holds ([Task catalogue](wiki/Tasks.md)).
 
 | ID | Task | Skill | ID | Task | Skill |
 |---:|---|---|---:|---|---|
@@ -94,6 +95,8 @@ exterior camera under `Default`: pi0.5 rollouts mid-task, and step 0 for `stack_
 | 4 | `pick_spoon` | pick | 9 | `close_drawer` | close_drawer |
 
 ## Perturbations
+
+![The 16 perturbations, one task each](images/readme_perturbations.jpg)
 
 One setting applies per cell. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
 cell's scenes are the same on every host and engine. Perturbations change the scene specification, never the
@@ -110,7 +113,7 @@ simulator.
 Each of the 16 perturbations at step 0, on a different task each time (instructions the setting rewrites are quoted;
 compare with the `Default` frames above):
 
-![The 16 perturbations, one task each](images/readme_perturbations.jpg)
+
 
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Ranges, refused cells and sampling rules:
