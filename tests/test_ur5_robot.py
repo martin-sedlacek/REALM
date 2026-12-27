@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -25,7 +24,9 @@ def test_ur5_definition_and_settings_load_cleanly():
     assert defn.name == "UR5"
     assert defn.num_arm_joints == 6
     assert defn.ee_link == "wrist_3_link"
-    assert Path(defn.expanded_usd_path()).is_file()
+    assert defn.variants == {"Gripper": "Robotiq_2f_85"}
+    assert defn.usd_path == "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"
+    assert defn.gripper_joint == "finger_joint"
 
     acts = physics_actuators(defn, "physx", settings.actuator_overrides)
     assert actuator_kwargs(acts["ur5_shoulder"])["stiffness"] == 300.0
@@ -102,7 +103,7 @@ def test_ur5_six_dof_implicit_pd_drive():
     actions[:, 6] = -1.0  # closed
     targets = drive.action_targets(actions)
     assert targets[0].shape == (2, 6)
-    assert np.allclose(targets[1], [[0.05], [0.05]])
+    assert np.allclose(targets[1], [[defn.gripper_closed], [defn.gripper_closed]])
 
     drive.command(targets)
     drive.substep_control(0)
