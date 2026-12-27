@@ -1,13 +1,17 @@
 # REALM 1.5.0 user guide (DROID)
 
-- [Quickstart](Quick-Start.md)
-- [Installation](Installation.md)
-- [Docker and Apptainer](Containers.md)
-- [Task catalogue](Tasks.md)
-- [Scenes and perturbations](Tasks-and-Perturbations.md)
-- [Control modes](Control-Modes.md)
-- [Result columns](Result-Columns.md)
-- [Known issues](Known-Issues.md)
-- [Reproducibility](Reproducibility.md)
-- [Release notes](Release-Notes.md)
-- [Licensing](Licensing.md)
+## Getting started
+- [Installation](Installation.md) — host tools, container build & mounts, assets, and offline Nucleus mirror
+- [Quickstart](Quick-Start.md) — smoke rollout, connecting a policy server, and viewing results
+
+## Running evaluations
+- [Evaluating policies](Evaluating-Policies.md) — observations, control modes, adapters, CLI flags/presets, scoring predicates, CSV metrics, and viewer
+
+## Benchmark reference
+- [Task catalogue](Tasks.md) — the 10 DROID tasks and stage ladders
+- [Perturbations](Perturbations.md) — all 17 settings, refused cells, backgrounds, and placement/sampling rules
+
+## Operations & governance
+- [Known issues](Known-Issues.md) — limitations, caches, and troubleshooting
+- [Reproducibility](Reproducibility.md) — version boundaries, paper tables, and determinism
+- [Licensing](Licensing.md) — code and asset licences and attribution

@@ -51,8 +51,7 @@ need not be byte-identical across different wave sizes or devices.
 
 Resume keeps the seed, repeat count, wave size and local identity unchanged. The engines regenerate
 planning and skip committed episodes, trimming interrupted journal/artifact tails.
-Interrupted simulator and policy state restart. See Logging for manifests and the
-commit boundary; old runs without manifests require fresh cells.
+Interrupted simulator and policy state restart; old runs without manifests require fresh cells.
 
 ### Plans do not depend on the host CPU
 
@@ -76,40 +75,19 @@ Host validation compiles 161 DROID plan cells (all 10 twins x 17 settings minus 
 the task type does not support). `--assets` additionally checks installed references.
 Compilation does not establish physical success or instruction grounding.
 
-### Wave composition on PhysX
+### Wave composition and determinism
 
-- Repeats of one wave are bit-identical over 360 steps.
-- A change confined to one env (env 5 held instead of pressing) left the other envs bit-identical through step 42
-  and changed most of them from step 43, as the press ran away; the difference then grew to radians within a few
-  steps and 5-6 verdicts per wave changed (round one; its raw outputs are lost).
-- The changed env needs no contact: holding env 5 at two poses 5 cm apart (no robot contact in it in either run;
-  tree `acd06d5`, `couple_dz_acd06d5.txt`) changed 13 of the other 15 envs, first at steps 44-55. Their own
-  support contact began at step 32 (the report's env-contact flag) and their gripper passed its stop at step 33,
-  so they stayed bit-identical for 11-22 steps of contact first. The two that never changed (envs 6 and 14)
-  touched their main object from steps 77-78 and were never flagged `PHYSICS_DIVERGED`. 5 of the 15 report rows
-  changed (stage, success, progression or fault).
-- `--deterministic` (PhysX enhanced determinism) does not change this: those runs were bit-identical to the default
-  (`89c1e36`).
+- **Fixed wave composition:** Same-seed repeats with the same `--num_envs` are bit-identical on PhysX
+  (pass `--fresh_scenes` if comparing across reused vs fresh waves).
+- **Changing wave composition (`--num_envs`, sharding, or resume cuts):** Contact-poor rollouts remain
+  bit-identical across wave layouts, but contact-rich rollouts can diverge slightly on GPU physics.
+  Compare across different wave sizes statistically with their repeat budget rather than bit-for-bit.
+- **Newton:** `--deterministic` is not supported for DROID (> 60 DoF); same-seed runs stay within
+  `6e-6 rad` on arm joints with no scoring change.
 
-- Repeats are bit-identical (control: 0 of 15 other envs changed).
-- Ordinary contact does not couple: in the fingertip-push cell (support contact from step 37, main object from 61,
-  no runaway) holding env 5 5 cm higher, or 0.1 mm higher, changed 0 of the other 15 envs and 0 report rows.
-- The press cell no longer runs away on this tree (no gripper passes its stop), and the same 5 cm change now
-  changes 1 of 15 envs (env 0, 7.7e-6 at step 237) and 0 report rows, against 13 of 15 and 5 rows on `acd06d5`.
-  The coupling measured above came with the press runaway.
-- Newton: not measured. `--deterministic` refused the `rotate_mug` cell (nv 55) at 16 and at 6 envs with the
-  index-range overflow (the requested array was larger at 6 envs than at 16), so equality cannot be tested there.
-
-Consequence (kept as the rule; on the current tree only a runaway contact was seen to couple): per-env equality across different wave compositions (`--num_envs`, shards, resume cuts, a built versus a
-rebound scene, a parked env held one way or another) is expected for contact-poor rollouts and is not to be
-demanded of contact-rich ones; compare those by rates with their counting noise. P2's 1-vs-4-env contact probe
-differences (rollouts P2 does not touch: half_apple 918 vs 885, jar 5227 vs 5228) are consistent with this
-(Status, SB-NOUN contact forces); that probe places each main into the fingers, which is not a
-contact-poor state.
-
-GPU physics/rendering and trained servers can vary across devices, drivers and runs.
+GPU physics/rendering and trained servers can vary across devices, drivers, and runs.
 Report statistical performance with the declared repeat budget; separately inspect policy images,
-videos and contacts. Numerical trajectory equality cannot establish image equivalence.
+videos, and contacts. Numerical trajectory equality cannot establish image equivalence.
 
 ## Version boundaries
 

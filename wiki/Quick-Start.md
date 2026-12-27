@@ -12,7 +12,15 @@ export REALM_DATA_PATH=/path/to/realm/data
 ```
 
 The checkout is mounted at `/app`, assets at `/data/realm_assets` and results at `/logs`
-([Docker and Apptainer](Containers.md)). On a cluster, run this on an allocated GPU node.
+([Installation](Installation.md#container-image)). Always launch through the wrappers with plain
+`python` or `bash -c` (never `bash -lc`). On a cluster, run this on an allocated GPU node.
+
+> [!WARNING]
+> **First runs are slow while caches warm.** The first render of a scene compiles Kit/OVRTX shaders
+> (a cold `V-BG` room takes 13–15 min on CPU before its first frame), and the first Newton run
+> decomposes non-pre-fitted CoACD colliders (~4–7 min cold). Subsequent runs reuse the cached shaders
+> and colliders; see [Known issues](Known-Issues.md#caches-and-first-run-compile-times) for cluster
+> cache tips.
 
 ## Run a debug rollout
 
@@ -56,15 +64,17 @@ XLA_PYTHON_CLIENT_MEM_FRACTION=0.5 uv run scripts/serve_policy.py policy:checkpo
   --policy.config=pi05_full_droid_finetune --policy.dir=gs://openpi-assets/checkpoints/pi05_droid_jointpos
 ```
 
-Then, inside the container:
+Then, inside the container (use `examples/04_vector_evaluate.py --num_envs 16` for parallel rollouts):
 
 ```sh
-python -u examples/02_evaluate.py --viz none \
-  --task_id 0 --perturbation_id 0 --repeats 25 --max_steps 800 \
+python -u examples/04_vector_evaluate.py --viz none \
+  --num_envs 16 --repeats 25 --max_steps 800 \
+  --task_id 0 --perturbation_id 0 \
   --model_type openpi --model_name pi05 --host 127.0.0.1 --port 8000 \
-  --experiment_name evaluation --run_id single --log_dir /logs
+  --experiment_name evaluation --run_id vec --log_dir /logs
 ```
 
+For single-environment debugging, use `examples/02_evaluate.py` with the same flags.
 `--model_name` labels the output directory; the checkpoint is whatever the server loaded.
 
 ## View the results
@@ -75,10 +85,10 @@ On the host:
 REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
 ```
 
-Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts (Results and artifacts).
+Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts
+([dashboard guide](../tooling/realm_viewer/README.md)).
 
 ## Next
 
-- Evaluating policies: adapters, full-benchmark runs, resume.
-- How an episode runs: what the rollout did, step by step.
-- Cluster runs: one Slurm job per cell.
+- [Evaluating policies](Evaluating-Policies.md): observation & action space, control modes, presets (`physx`/`newton`/`smoke`), CLI flags, custom adapters, and full-benchmark sweeps.
+- [Task catalogue](Tasks.md) and [Perturbations](Perturbations.md): all 10 tasks and 17 settings.

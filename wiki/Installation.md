@@ -4,11 +4,12 @@ This page installs the host tools, builds the container image and downloads the 
 pip-installed: the simulator comes from one image built on `nvcr.io/nvidia/isaac-sim:6.2.0` with Isaac Lab main
 85362ac33d (Newton 1.9 kitless, PhysX through Isaac Sim 6.2's Kit, OVRTX 0.7), and REALM runs inside it with the repository mounted at `/app`.
 
-| Requirement | Needed for |
-| --- | --- |
-| Linux, NVIDIA GPU, Docker or Apptainer | Simulation |
-| [uv](https://docs.astral.sh/uv/) | Host tools: tests, planning, asset download, results viewer |
-| Network access to `nvcr.io` and Hugging Face | Building the image, downloading assets (once) |
+| Requirement | Needed for | Notes |
+| --- | --- | --- |
+| Linux, NVIDIA GPU, Docker or Apptainer | Simulation | ≥ 16 GB VRAM for single-env / small waves; 24–48 GB (e.g. L40S) for 16–32 parallel envs |
+| Disk space | Container, assets, caches | ~25–35 GB total (container image + SimReady catalogue + Kit/OVRTX shader caches) |
+| [uv](https://docs.astral.sh/uv/) | Host tools | Tests, planning, asset download, Streamlit results viewer |
+| Network access to `nvcr.io` and Hugging Face | One-time setup | Building the image and downloading assets (offline runs supported afterwards) |
 
 ## Host tools
 
@@ -17,17 +18,6 @@ git clone https://github.com/martin-sedlacek/REALM.git
 cd REALM
 uv sync --locked
 uv run make check          # lint + host tests; no GPU needed
-```
-
-The DROID end-effector mapper's DM Robotics tests run in an isolated CPU venv (in the image:
-`/opt/realm-control-venv`, the `test_control_cpu` suite entry). To run them on the host, build that venv as CI's
-droid-control job does:
-
-```sh
-uv venv --python 3.12 .control-venv
-uv pip install --python .control-venv/bin/python -r .docker/control-requirements.lock
-MUJOCO_GL=disable PYTHONPATH=. .control-venv/bin/python -m pytest -q tests/test_droid_mujoco.py
-REALM_CONTROL_PYTHON=$PWD/.control-venv/bin/python python3 tests/check_control_env.py   # test_control_cpu
 ```
 
 ## Container image
@@ -43,6 +33,15 @@ DM Robotics control environment (`/opt/realm-control-venv`) to Isaac Lab's.
 - `nvcr.io` may require `docker login nvcr.io`.
 - Recheck an existing SIF without a GPU: `apptainer test /path/to/realm.sif`.
 - A 1.x image cannot run this version.
+- Always launch through `./scripts/run_docker.sh` (add `--gui` for X11) or `./scripts/run_apptainer.sh`
+  with plain `python` or `bash -c`, never `bash -lc`.
+
+| Host path | Container path | Notes |
+| --- | --- | --- |
+| The checkout | `/app` | Shadows the image's copy, so local edits need no rebuild |
+| `$REALM_ASSET_ROOT` (default `$REALM_DATA_PATH/realm_assets`) | `/data/realm_assets` | Downloaded SimReady, room, HDRI, and twin assets |
+| `$REALM_LOG_DIR` (default `<repo>/logs`) | `/logs` | Evaluation reports, plans, trajectories, and videos |
+| `$REALM_TMP_DIR` (default `<repo>/tmp`) | `/tmp` | Apptainer only; set a real-disk path per Slurm job |
 
 ## Assets
 
@@ -76,24 +75,30 @@ REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm.assets.r
 Export `HF_TOKEN` if anonymous Hugging Face downloads are rate-limited (HTTP 429). Repeated
 fetches skip verified packages. The container entrypoint finds the Nucleus mirror and sets `REALM_NUCLEUS_DIR`.
 
-The DROID twins' panoramas, room proxies and furniture are built by the twin prepare step, the only way to obtain
-them (host, network, `uv`):
+The DROID twins' panoramas, room proxies, and furniture are built once from public sources on the host
+(requires network and `uv`):
 
 ```sh
 REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare
 ```
 
-It downloads the nine Poly Haven panoramas and the SimReady tile textures, each checked against its SHA-256 in
-`tooling/twins/sources.yaml` (a tile already in a fetched catalogue package is copied), builds the files the twin
-stages reference under `$REALM_ASSET_ROOT` (`twins/<task>/` and the `twin__<task>.jpg` panoramas), and prints one
-line per file, `equal` to the digest in `realm/config/twins/derived_assets.json`, `same content` (a USD file with the
-same prims and values written in another order), `differs` or `missing`; it exits non-zero unless all pass.
-`--tasks T ...` limits it to some twins, `--check-only` rechecks what is on disk (read-only), and
-`--reference ROOT` compares with another prepared root instead (an image within 2 levels of its pixels passes as
-`within bound`, a USD file with its prims and values written in another order as `same content`). Use `usd-core`
-26.11 and the locked Pillow (12.3.0) as above: another USD version can write other bytes.
-A DROID run refuses to start when a twin file its plan loads is missing or its content is not what this
-checkout generates (the message names the file); rerun the prepare step.
+This writes `twins/<task>/` and `twin__<task>.jpg` under `$REALM_ASSET_ROOT` and verifies every file
+against `realm/config/twins/derived_assets.json` (use `usd-core==26.11` so USD output matches). A DROID
+run refuses to start if a required twin file is missing or modified; rerun the command above to rebuild.
+Useful flags: `--tasks T ...` (subset), `--check-only` (verify without writing).
+
+### Offline / HPC nodes (Nucleus mirror)
+
+On networked nodes, Isaac Lab fetches the DROID robot USD (`franka.usd`, variant `Gripper=Robotiq_2F_85`)
+from NVIDIA's asset server (`ISAAC_NUCLEUS_DIR`). For offline compute nodes, mirror it once from a
+networked node:
+
+```sh
+scripts/run_apptainer.sh python -m realm.assets.nucleus --root /data/realm_assets/nucleus
+```
+
+When the mirror's SHA-256 manifest is present, the container entrypoint sets `REALM_NUCLEUS_DIR`
+automatically. Pass `--verify-only` to check an existing mirror.
 
 Partial downloads for development:
 
@@ -118,5 +123,19 @@ REALM_ASSET_ROOT="$REALM_DATA_PATH/realm_assets" uv run python -m realm validate
 ```
 
 Then run the [Quickstart](Quick-Start.md) rollout on a GPU node. A debug rollout checks the plumbing, not task
-success or physical fidelity; the release's validation is
-summarised in the [release notes](Release-Notes.md#validation).
+success or physical fidelity.
+
+<details>
+<summary>Contributors: running host DM Robotics IK tests without the container</summary>
+
+Inside the container image, the DM Robotics Cartesian IK worker lives in `/opt/realm-control-venv`. To run
+`tests/test_droid_mujoco.py` directly on the host (as CI's `droid-control` job does):
+
+```sh
+uv venv --python 3.12 .control-venv
+uv pip install --python .control-venv/bin/python -r .docker/control-requirements.lock
+MUJOCO_GL=disable PYTHONPATH=. .control-venv/bin/python -m pytest -q tests/test_droid_mujoco.py
+REALM_CONTROL_PYTHON=$PWD/.control-venv/bin/python python3 tests/check_control_env.py
+```
+
+</details>

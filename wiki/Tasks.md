@@ -1,7 +1,9 @@
 # Task catalogue
 
+![The ten DROID tasks under Default (in ID order 0–9)](../images/readme_tasks.jpg)
+
 A task succeeds (`binary_SR` = 1) when the last stage of its ladder holds; `task_progression` is the fraction
-of stages reached (How an episode runs).
+of stages reached (exact thresholds in [Scoring predicates](Evaluating-Policies.md#scoring-predicates)).
 
 ## Stage ladders
 
@@ -14,8 +16,6 @@ of stages reached (How an episode runs).
 | `stack` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO |
 | `open_drawer` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
 | `close_drawer` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
-| `pour` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → POUR |
-| `turn_faucet` | REACH → TOUCH_AND_MOVE_JOINT → MOVE_JOINT_SMALL → MOVE_JOINT_LARGE → MOVE_JOINT_FULL |
 
 | Stage | Reached when |
 | --- | --- |
@@ -25,120 +25,39 @@ of stages reached (How an episode runs).
 | `LIFT_LARGE` | grasped and held off the table (3 cm) |
 | `MOVE_CLOSE` | carried next to the target (for `put`: within 0.125 m of the target's box) |
 | `PLACE_INTO` | released on or inside the target (held for the task's hold steps) |
-| `PLACE_ONTO` | released on top of the target (on its surface when the target is laid on its side or measured) |
+| `PLACE_ONTO` | released on top of the target |
 | `ROTATED` | turned past the threshold, left standing and released |
 | `TOUCH` | touched |
 | `TOGGLED_ON` | the switch or lamp is on |
 | `TOUCH_AND_MOVE_JOINT` | touched while the joint moves the task's way by more than 2.5 % of its range |
-| `OPEN_JOINT_SMALL` | opened a little |
-| `OPEN_JOINT_LARGE` | opened most of the way |
-| `OPEN_JOINT_FULL` | fully open |
-| `CLOSE_JOINT_SMALL` | closed a little |
-| `CLOSE_JOINT_LARGE` | closed most of the way |
-| `CLOSE_JOINT_FULL` | fully closed |
-| `POUR` | held tilted more than 90 deg over the target |
-| `MOVE_JOINT_SMALL` | turned a little |
-| `MOVE_JOINT_LARGE` | turned most of the way |
-| `MOVE_JOINT_FULL` | turned all the way |
+| `OPEN_JOINT_*` / `CLOSE_JOINT_*` | drawer opened / closed past the `SMALL` (12.5 %), `LARGE` (65 %), or `FULL` (95 %) threshold |
 
 ## DROID tasks
 
-The REALM10 twins (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own rebuilt 1.x stage
-(REALM10 twins); robot `DROID`, 15 Hz control. IDs are the `--task_id` values. Tasks 8 and
-9 are the drawers. Refusals come from
-`UNSUPPORTED_BY_PERTURBATION` (keyed by task type).
+The ten REALM10 twin tasks (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own
+rebuilt 1.x stage (`realm/config/stages/twin_<task>.yaml`); robot `DROID`, 15 Hz control. IDs are the
+`--task_id` values. Refusals come from `UNSUPPORTED_BY_PERTURBATION` (keyed by task type).
 
-| ID | Task | Skill | Success when | Refused settings |
-| ---: | --- | --- | --- | --- |
-| 0 | [`put_green_block_into_bowl`](#0-put_green_block_into_bowl) | `put` | released on or inside the target (held for the task's hold steps) | none |
-| 1 | [`put_banana_into_box`](#1-put_banana_into_box) | `put` | released on or inside the target (held for the task's hold steps) | none |
-| 2 | [`rotate_marker`](#2-rotate_marker) | `rotate` | turned past the threshold, left standing and released | none |
-| 3 | [`rotate_mug`](#3-rotate_mug) | `rotate` | turned past the threshold, left standing and released | none |
-| 4 | [`pick_spoon`](#4-pick_spoon) | `pick` | grasped and held off the table (3 cm) | none |
-| 5 | [`pick_water_bottle`](#5-pick_water_bottle) | `pick` | grasped and held off the table (3 cm) | none |
-| 6 | [`stack_cubes`](#6-stack_cubes) | `stack` | released on top of the target | none |
-| 7 | [`push_switch`](#7-push_switch) | `push` | the switch or lamp is on | `SB-NOUN`, `SB-VRB`, `VSB-NOBJ` |
-| 8 | [`open_drawer`](#8-open_drawer) | `open_drawer` | fully open | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
-| 9 | [`close_drawer`](#9-close_drawer) | `close_drawer` | fully closed | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
+| ID | Task | Skill | Default prompt | Support (top z) & target | Distractors *(immutables)* | Refused settings |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 0 | `put_green_block_into_bowl` | `put` | "put the green block in the bowl" | breakfast table (0.797 m): cube → bowl | corkscrew, table_knife, wineglass, water_glass, bottle_of_wine | none |
+| 1 | `put_banana_into_box` | `put` | "put the banana in the box" | coffee table (0.780 m): banana → cardboard box | orange, lemon, toy_dice1, toy_dice2 | none |
+| 2 | `rotate_marker` | `rotate` | "rotate the marker" | kitchen counter (0.899 m): marker laid flat | ticket, bowl, jar_of_puree, teaspoon *(plate)* | none |
+| 3 | `rotate_mug` | `rotate` | "rotate the mug" | office countertop (0.745 m): mug | chocolate_bar, tea_bag, bag_of_cookies | none |
+| 4 | `pick_spoon` | `pick` | "pick up the spoon" | breakfast table (0.799 m): teaspoon | can_of_soda, half_apple, beaker *(plate, tray)* | none |
+| 5 | `pick_water_bottle` | `pick` | "pick up the water bottle" | dining table (0.736 m): bottle in frying pan | lid, orange, bowl *(frying_pan)* | none |
+| 6 | `stack_cubes` | `stack` | "stack the green block on the yellow block" | breakfast table (0.756 m): cube → cube2 | toy_dice2, cube4 *(toy_dice1, cube3)* | none |
+| 7 | `push_switch` | `push` | "push the light switch" | cabinet top (1.200 m): wall rocker switch | none | `SB-NOUN`, `SB-VRB`, `VSB-NOBJ` |
+| 8 | `open_drawer` | `open_drawer` | "open the top drawer" | breakfast table (0.566 m): cabinet, top closed | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
+| 9 | `close_drawer` | `close_drawer` | "close the top drawer" | breakfast table (0.566 m): cabinet, top open | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
 
-### 0. `put_green_block_into_bowl`
+- **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success); see [Known issues](Known-Issues.md).
 
-- **Prompt:** "put the green block in the bowl"
-- **Ladder:** `put`: REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_INTO
-- **Objects:** cube → bowl; distractors: corkscrew, table_knife, wineglass, water_glass, bottle_of_wine
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml`
+## Adding a custom task
 
-### 1. `put_banana_into_box`
-
-- **Prompt:** "put the banana in the box"
-- **Ladder:** `put`: REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_INTO
-- **Objects:** banana → box; distractors: orange, lemon, toy_dice1, toy_dice2
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/put_banana_into_box/default.yaml`
-
-### 2. `rotate_marker`
-
-- **Prompt:** "rotate the marker"
-- **Ladder:** `rotate`: REACH → GRASP → ROTATED
-- **Objects:** marker; distractors: ticket, bowl, jar_of_puree, teaspoon; immutable: plate
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/rotate_marker/default.yaml`
-
-### 3. `rotate_mug`
-
-- **Prompt:** "rotate the mug"
-- **Ladder:** `rotate`: REACH → GRASP → ROTATED
-- **Objects:** mug; distractors: chocolate_bar, tea_bag, bag_of_cookies
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/rotate_mug/default.yaml`
-
-### 4. `pick_spoon`
-
-- **Prompt:** "pick up the spoon"
-- **Ladder:** `pick`: REACH → GRASP → LIFT_LARGE
-- **Objects:** teaspoon; distractors: can_of_soda, half_apple, beaker; immutable: plate, tray
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/pick_spoon/default.yaml`
-
-### 5. `pick_water_bottle`
-
-- **Prompt:** "pick up the water bottle"
-- **Ladder:** `pick`: REACH → GRASP → LIFT_LARGE
-- **Objects:** bottle_of_water; distractors: lid, orange, bowl; immutable: frying_pan
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/pick_water_bottle/default.yaml`
-
-### 6. `stack_cubes`
-
-- **Prompt:** "stack the green block on the yellow block"
-- **Ladder:** `stack`: REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO
-- **Objects:** cube → cube2; distractors: toy_dice2, cube4; immutable: toy_dice1, cube3
-- **Refused settings:** none
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/stack_cubes/default.yaml`
-
-### 7. `push_switch`
-
-- **Prompt:** "push the light switch"
-- **Ladder:** `push`: REACH → TOUCH → TOGGLED_ON
-- **Objects:** light_switch
-- **Refused settings:** `SB-NOUN`, `SB-VRB`, `VSB-NOBJ`
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/push_switch/default.yaml`
-
-### 8. `open_drawer`
-
-- **Prompt:** "open the top drawer"
-- **Ladder:** `open_drawer`: REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL
-- **Objects:** drawer
-- **Refused settings:** `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ`
-- **No-skill credit:** touching the cabinet earns REACH; a push across the front earns nothing beyond. A sweep across the front earns nothing beyond on PhysX (the hand is stopped at the carcass, so this is path-dependent) and OPEN_JOINT_SMALL in 16/16 on Newton (measured; a stated property like close_drawer's sweep: the fingers hook behind the handle posts and drag the drawer 40-45 mm; [Known issues](Known-Issues.md)). Stated limitations (PhysX at 200 N s/m): the end of the pull brings j4 to the EE controller's 0.3 rad joint-limit keep-out, and a slow pull (0.02-0.028 m/s) reaches FULL only at steps 417-483 of 500.
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/open_drawer/default.yaml`
-
-### 9. `close_drawer`
-
-- **Prompt:** "close the top drawer"
-- **Ladder:** `close_drawer`: REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL
-- **Objects:** drawer
-- **Refused settings:** `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ`
-- **No-skill credit:** a hand brushing the open drawer can push it in by tens of mm and earn up to CLOSE_JOINT_SMALL (openness < 0.875); never a later stage or success.
-- **Config:** `realm/config/tasks/REALM_DROID10_TWIN/close_drawer/default.yaml`
+1. Copy an existing task YAML under `realm/config/tasks/REALM_DROID10_TWIN/<your_task>/default.yaml` and
+   reference a stage YAML under `realm/config/stages/`.
+2. Set `task_type` to one of the supported ladder types above (or add a ladder in
+   `realm/config/tasks/task_progressions.yaml`).
+3. Run it directly with `--task REALM_DROID10_TWIN/<your_task>/default.yaml` (no code edit needed), or
+   append it to `SUPPORTED_TASKS` in `realm/run/eval.py` to assign a `--task_id`.

@@ -5,10 +5,15 @@ MIT or Apache-2.0, so academic and commercial use are both allowed, with the att
 page lists every component, its licence and the credit it needs.
 
 > [!IMPORTANT]
-> **Check the providers' terms yourself.** The third-party licences below are summarised as REALM found them at release
-> time. Providers can change their terms without REALM knowing, and some components (the NVIDIA assets) are never
-> shipped by REALM and come to you directly under the provider's licence. You are responsible for complying with the
-> current terms of every provider. This page is not legal advice.
+> **Third-party licence disclaimer (as of December 26, 2026).** The third-party licence summaries on this page
+> reflect the terms as reviewed by the REALM authors on **December 26, 2026**, and are provided "as is" for
+> informational convenience only. They do not constitute legal advice or a binding representation. Third-party
+> providers may change their licence terms at any time without notice, and the REALM authors undertake no
+> obligation to monitor, verify, or update this page after that date. In addition, certain components (such as
+> NVIDIA Isaac Sim assets) are never redistributed by REALM and are fetched directly from their providers under
+> those providers' current terms. End users are solely responsible for independently reviewing and ensuring
+> compliance with all applicable third-party licences before use, and the REALM authors disclaim any liability
+> arising from third-party licence violations.
 
 ## At a glance
 
