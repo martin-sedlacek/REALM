@@ -1,8 +1,9 @@
 name: Static checks
 
-# Temporarily manual-only (maintainer, 2026-11-21): ~10 min per push and red on known open work.
-# Restore the push / pull_request triggers when re-enabling.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 # One run per branch or PR; a newer push cancels the older run.
