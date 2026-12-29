@@ -58,8 +58,8 @@ joint_frame_overrides:
 
 wrist_camera:
   mount_link: wrist_3_link
-  offset_pos: [0.0, -0.07, 0.03]
-  offset_rot: [0.991445, 0.0, 0.0, 0.130526]
+  offset_pos: [0.065, 0.0, 0.03]
+  offset_rot: [0.987688, 0.0, 0.156434, 0.0]
   width: 1280
   height: 720
   focal_length: 2.8
