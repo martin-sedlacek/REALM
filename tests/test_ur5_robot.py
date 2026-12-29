@@ -53,6 +53,21 @@ def test_ur5_sysid_settings_load_and_override_actuators():
     assert wrist["viscous_friction"]["wrist_3_joint"] == pytest.approx(4.658032)
 
 
+def test_ur5_gripper_properties_match_droid_exactly():
+    ur5 = load_definition("ur5")
+    droid = load_definition("droid")
+
+    assert ur5.finger_links == droid.finger_links
+    assert ur5.finger_offsets == droid.finger_offsets
+    assert ur5.gripper_joint == droid.gripper_joint
+    assert ur5.gripper_open == droid.gripper_open
+    assert ur5.gripper_closed == droid.gripper_closed
+    assert ur5.gripper_passive_joints == droid.gripper_passive_joints
+    assert ur5.gripper_linkage_limits == droid.gripper_linkage_limits
+    for group in ("gripper_drive", "gripper_finger", "gripper_passive"):
+        assert ur5.actuators[group] == droid.actuators[group]
+
+
 def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
     for task_id in range(8):
         plan = build_plan(PlanRequest(

@@ -1,8 +1,9 @@
 # Robots
 
-REALM 1.5 ships one robot platform, **DROID**. Each platform is a robot definition (the asset, joints, links,
-gripper and wrist camera: `realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its
-control mode (`realm/config/robots/<name>.yaml`, selected with `--robot`).
+REALM ships two robot platforms: **DROID** (default) and **UR5e + Robotiq 2F-85** (`--robot UR5` / `UR5_sysid`).
+Each platform is a robot definition (the asset, joints, links, gripper and wrist camera:
+`realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its control mode or dynamics
+overrides (`realm/config/robots/<name>.yaml`, selected with `--robot`).
 
 ## DROID
 
@@ -80,3 +81,39 @@ All three use the same definition, `realm/robots/definitions/droid.yaml`: one as
 
 A settings file holds run-time choices only (`definition`, `control`, `actuator_overrides`, `wrist_camera`,
 `ee_height_offset`); everything about the asset lives in the definition it names.
+
+## UR5e + Robotiq 2F-85
+
+![The UR5e + Robotiq 2F-85 arm: reset pose in put_banana_into_box, grasping the green block, and the wrist camera](../images/robots_ur5.jpg)
+
+<sub>The UR5e + Robotiq 2F-85 arm: reset pose in `put_banana_into_box`, reaching the green block in `put_green_block_into_bowl`, and the `wrist` camera view.</sub>
+
+A **Universal Robots UR5e** 6-DoF cobot arm fitted with the **exact same Robotiq 2F-85 gripper** as DROID,
+mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`). The asset is NVIDIA Isaac Sim 6.2's
+`ur5e.usd` with the `Robotiq_2f_85` gripper variant; every non-drawer task (`task_id` 0–7) starts from the
+elbow-up tabletop reset pose `[-0.25, -1.25, 1.75, -2.071, -1.571, 0.0]` rad with the gripper open and pointing
+straight down.
+
+- **Same gripper, different arm.** Every Robotiq 2F-85 parameter — `finger_links`, `finger_offsets`,
+  `gripper_open`/`closed` (`0.0` / `0.7854` rad), `gripper_passive_joints`, `gripper_linkage_limits`, and all
+  three gripper actuator groups (`gripper_drive`, `gripper_finger`, `gripper_passive`) — is identical to DROID,
+  so embodiment comparisons isolate the 6-DoF cobot arm itself.
+- **Control (`joint` only).** 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
+  `shoulder_lift_joint`, `elbow_joint`, `wrist_1_joint`, `wrist_2_joint`, `wrist_3_joint`) + gripper (`+1` open /
+  `−1` closed), driven by PhysX/Newton implicit joint-position PD.
+- **Arm dynamics (`UR5_sysid`).** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`,
+  `stiffness`, `damping` — 24 parameters, stage `pd24`) were system-identified with CMA-ES against 24 real
+  UR5e + GELLO trajectories from `Arururu12/UR5e_Gello_Cube_bin_v5` (17 train / 7 held-out, 10 Hz;
+  `tooling/robots/arm_replay/ur5_sysid.py`):
+  - Held-out tracking error dropped from **`5.87°` worst / `1.76°` mean** (baseline `UR5`) to
+    **`0.48°` worst / `0.33°` mean** (`UR5_sysid`, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step
+    chatter on a 5° step at 120 Hz.
+- **Settings files:**
+
+| `--robot` | What it selects |
+| --- | --- |
+| `UR5` | `joint` control with baseline implicit PD gains (`kp=300, kd=30`) |
+| `UR5_sysid` | `joint` control with the `pd24` system-identified arm dynamics and PD gains |
+
+- **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 wrist camera
+  mounted on `wrist_3_link` looking down along the Robotiq fingers.

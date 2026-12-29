@@ -44,15 +44,22 @@ gripper_linkage_limits:
   left_inner_finger_joint: [-0.8203047, 0.0]
   right_inner_finger_joint: [0.0, 0.8203047]
   left_inner_finger_knuckle_joint: [-0.8203047, 0.0]
-  right_inner_finger_knuckle_joint: [0.0, 0.8203047]
+  right_inner_finger_knuckle_joint: [-0.8203047, 0.0]
 
-# Table-top ready pose (elbow up, wrist facing down toward the workspace).
-reset_joint_pos: [0.0, -1.5707963267948966, 1.5707963267948966, -1.5707963267948966, -1.5707963267948966, 0.0]
+# Table-top ready pose (elbow up, wrist_3 + Robotiq fingers pointing straight down [-Z] over the workspace).
+reset_joint_pos: [-0.25, -1.25, 1.75, -2.0707963267948966, -1.5707963267948966, 0.0]
+
+# Fix NVIDIA Isaac Sim 6.2 ur5e.usd's robot_gripper_joint (which authors localRot0=(-0.5, 0.5, 0.5, 0.5),
+# mounting the Robotiq 2F-85 90 deg sideways on wrist_3_link). Identity aligns gripper +Z coaxially with wrist_3 +Z.
+joint_frame_overrides:
+  joints/robot_gripper_joint:
+    pos: [0.0, 0.0, 0.0]
+    rot: [0.0, 0.0, 0.0, 1.0]
 
 wrist_camera:
   mount_link: wrist_3_link
-  offset_pos: [0.0, -0.06, 0.04]
-  offset_rot: [0.0, 0.0, 0.0, 1.0]
+  offset_pos: [0.0, -0.07, 0.03]
+  offset_rot: [0.991445, 0.0, 0.0, 0.130526]
   width: 1280
   height: 720
   focal_length: 2.8
