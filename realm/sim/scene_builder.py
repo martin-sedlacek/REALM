@@ -400,8 +400,14 @@ class DroidScene:
         robot_proto_path = scene.env_prim_paths[0] + "/Robot"
         self.adjacent = _robot_adjacent_pairs(scene.stage, robot_proto_path)
         root = scene.stage.GetPrimAtPath(robot_proto_path)
-        self.body_paths = [str(prim.GetPath()).removeprefix(robot_proto_path + "/")
-                           for prim in Usd.PrimRange(root) if prim.HasAPI(UsdPhysics.RigidBodyAPI)]
+        body_paths = [str(prim.GetPath()).removeprefix(robot_proto_path + "/")
+                      for prim in Usd.PrimRange(root) if prim.HasAPI(UsdPhysics.RigidBodyAPI)]
+        # PhysX RigidContactView filter matching collides when a robot's fixed base link shares a basename with a
+        # nested attached gripper link (e.g. ur5e.usd: /Robot/base_link and /Robot/Gripper/Robotiq_2F_85/base_link).
+        base = self.definition.base_link
+        if sum(p.rsplit("/", 1)[-1] == base for p in body_paths) > 1:
+            body_paths = [p for p in body_paths if p != base]
+        self.body_paths = body_paths
         # Isaac Lab 3.0.0 contact_sensor_cfg.py:79, PhysX contact_sensor.py:395: single-body partners, not one robot
         # column. VERIFY-IN-CONTAINER: reported force columns follow these exact patterns.
         scene[self.contacts.robot_self_key].cfg.filter_prim_paths_expr = [
