@@ -28,22 +28,7 @@ def test_ur5_definition_and_settings_load_cleanly():
     assert defn.usd_path == "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"
     assert defn.gripper_joint == "finger_joint"
 
-    acts = physics_actuators(defn, "physx", settings.actuator_overrides)
-    assert actuator_kwargs(acts["ur5_shoulder"])["stiffness"] == 300.0
-    assert actuator_kwargs(acts["ur5_wrist"])["joint_effort_limit"] == 28.0
-    init_q = initial_joint_pos(defn, None)
-    assert len(defn.arm_joints) == 6
-    assert all(j in init_q for j in defn.arm_joints)
-    assert init_q[defn.gripper_joint] == defn.gripper_open
-
-
-def test_ur5_sysid_settings_load_and_override_actuators():
-    settings = load_robot_settings("UR5_sysid")
-    defn = load_definition(settings.definition)
-
-    assert settings.name == "UR5_sysid"
-    assert settings.definition == "ur5"
-    assert settings.control == "joint"
+    assert settings.actuator_overrides == {}
     acts = physics_actuators(defn, "physx", settings.actuator_overrides)
     shoulder = actuator_kwargs(acts["ur5_shoulder"])
     wrist = actuator_kwargs(acts["ur5_wrist"])
@@ -51,6 +36,11 @@ def test_ur5_sysid_settings_load_and_override_actuators():
     assert shoulder["stiffness"]["shoulder_lift_joint"] == pytest.approx(4995.09806)
     assert wrist["damping"]["wrist_1_joint"] == pytest.approx(321.12609)
     assert wrist["viscous_friction"]["wrist_3_joint"] == pytest.approx(4.658032)
+    assert wrist["joint_effort_limit"] == 28.0
+    init_q = initial_joint_pos(defn, None)
+    assert len(defn.arm_joints) == 6
+    assert all(j in init_q for j in defn.arm_joints)
+    assert init_q[defn.gripper_joint] == defn.gripper_open
 
 
 def test_ur5_gripper_properties_match_droid_exactly():

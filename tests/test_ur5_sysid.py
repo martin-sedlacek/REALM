@@ -47,9 +47,9 @@ def test_write_settings_yaml_loads_with_robot_settings(tmp_path):
     }))
     out_dir = tmp_path / "robots"
     out_dir.mkdir()
-    dest = U.write_settings_yaml(best_path, "UR5_sysid", out_dir=out_dir)
-    settings = load_robot_settings("UR5_sysid", config_root=tmp_path)
-    assert settings.name == "UR5_sysid"
+    dest = U.write_settings_yaml(best_path, "UR5_fitted", out_dir=out_dir)
+    settings = load_robot_settings("UR5_fitted", config_root=tmp_path)
+    assert settings.name == "UR5_fitted"
     assert settings.definition == "ur5"
     assert settings.actuator_overrides["ur5_shoulder"]["armature"]["shoulder_pan_joint"] == 0.1
     assert settings.actuator_overrides["ur5_wrist"]["viscous_friction"]["wrist_3_joint"] == 0.5

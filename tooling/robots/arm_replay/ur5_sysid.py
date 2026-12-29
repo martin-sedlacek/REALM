@@ -11,9 +11,9 @@
     uv run --with cma==4.0.0 python -m tooling.robots.arm_replay.ur5_sysid fit \\
         --dir tmp/sysid_ur5/fit_arm12 --stage arm12 --generations 50
 
-    # 4. Host: emit a `--robot UR5_sysid` settings YAML from best.json
+    # 4. Host: emit a custom settings YAML from best.json (for evaluation before baking into ur5.yaml)
     uv run python -m tooling.robots.arm_replay.ur5_sysid settings \\
-        --best tmp/sysid_ur5/fit_arm12/best.json --name UR5_sysid
+        --best tmp/sysid_ur5/fit_pd24/best.json --name UR5_fitted
 """
 from __future__ import annotations
 

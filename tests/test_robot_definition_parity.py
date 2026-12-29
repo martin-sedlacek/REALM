@@ -37,10 +37,11 @@ def raw(name):
 
 def test_definitions_load_and_validate():
     names = list_definitions()
-    assert names == ["droid"], names
+    assert names == ["droid", "ur5"], names
+    expected_arm_joints = {"droid": 7, "ur5": 6}
     for name in names:
         d = load_definition(name)
-        assert d.num_arm_joints == 7
+        assert d.num_arm_joints == expected_arm_joints[name]
         assert len(d.finger_links) == 2
         assert d.gripper_open == GRIPPER_OPEN_QPOS and d.gripper_closed == GRIPPER_CLOSED_QPOS
         assert d.wrist_camera is not None and d.wrist_camera.mount_link

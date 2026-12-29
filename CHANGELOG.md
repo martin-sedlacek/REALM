@@ -3,6 +3,13 @@
 `VERSION` is the release source of truth. Merging a version bump into `main` tags `v<VERSION>` and publishes a
 GitHub release whose notes are that version's section below.
 
+## 1.5.1 (2026-12-29)
+
+- **UR5e + Robotiq 2F-85 embodiment (`--robot UR5`).** Swap the DROID Franka arm for a system-identified 6-DoF
+  Universal Robots UR5e fitted with the same Robotiq 2F-85 gripper on any non-drawer task (`task_id` 0–7).
+  Arm dynamics and implicit joint-position PD gains are fitted to real UR5e + GELLO trajectories (held-out worst-joint
+  error `0.48°`), matching DROID's `0.56°` tracking accuracy. See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85).
+
 ## 1.5.0 (2026-12-28)
 
 - **New simulation stack.** REALM now runs on Isaac Lab 3.0.0 with Isaac Sim 6.2 (PhysX + Kit RTX by default; Newton

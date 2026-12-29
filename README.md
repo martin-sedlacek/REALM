@@ -122,13 +122,12 @@ Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VR
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
 [Perturbations](wiki/Perturbations.md).
 
-## Multi-embodiment (UR5e)
+## Embodiments
 
 ![UR5e + Robotiq 2F-85 in REALM](images/robots_ur5.jpg)
 
-You can swap the DROID Franka arm for a **system-identified Universal Robots UR5e** fitted with the **same
-Robotiq 2F-85 gripper** by passing `--robot UR5_sysid` (or `--robot UR5` for baseline PD gains) on any non-drawer
-task (`task_id` 0–7). See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85) for control details and sys-id metrics.
+You can swap the DROID arm for a UR5e fitted with the same
+Robotiq 2F-85 gripper by passing `--robot UR5`. See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85) for details.
 
 ## Documentation
 

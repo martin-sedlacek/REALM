@@ -81,24 +81,29 @@ self_contact_unit:
 self_collisions: true
 disable_gravity: true
 
-# Implicit PD gains and passive dynamics from REALM 1.x UR5.yaml (kp=300, effort 150/28 N m),
-# plus the same Robotiq 2F-85 gripper drives as DROID.
+# Implicit PD gains and passive arm dynamics (armature, viscous_friction, stiffness, damping — 24 parameters,
+# stage pd24) are system-identified with CMA-ES against 24 real UR5e + GELLO trajectories from
+# Arururu12/UR5e_Gello_Cube_bin_v5 (17 train / 7 held-out, 10 Hz; tooling/robots/arm_replay/ur5_sysid.py):
+# held-out tracking error 5.87 -> 0.48 deg worst joint (1.76 -> 0.33 deg mean), loss=0.4220.
+# Plus the exact same Robotiq 2F-85 gripper drives as DROID.
 actuators:
   ur5_shoulder:
     joints: ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint"]
-    stiffness: 300.0
-    damping: 30.0
+    stiffness: {shoulder_pan_joint: 4974.811086, shoulder_lift_joint: 4995.09806, elbow_joint: 3996.393159}
+    damping: {shoulder_pan_joint: 379.356117, shoulder_lift_joint: 352.674101, elbow_joint: 399.93488}
     effort_limit: 150.0
     velocity_limit: 3.14159
-    armature: {shoulder_pan_joint: 0.24911348, shoulder_lift_joint: 0.4372361, elbow_joint: 0.31639045}
+    armature: {shoulder_pan_joint: 0.847397, shoulder_lift_joint: 0.17288, elbow_joint: 0.307723}
+    viscous_friction: {shoulder_pan_joint: 1.002421, shoulder_lift_joint: 1.695677, elbow_joint: 0.839887}
     friction: {shoulder_pan_joint: 0.11384403, shoulder_lift_joint: 0.09991353, elbow_joint: 0.25778541}
   ur5_wrist:
     joints: ["wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
-    stiffness: 300.0
-    damping: 30.0
+    stiffness: {wrist_1_joint: 2523.14171, wrist_2_joint: 946.275387, wrist_3_joint: 4015.044485}
+    damping: {wrist_1_joint: 321.12609, wrist_2_joint: 7.788268, wrist_3_joint: 399.923206}
     effort_limit: 28.0
     velocity_limit: 3.14159
-    armature: {wrist_1_joint: 0.314077, wrist_2_joint: 0.27217656, wrist_3_joint: 0.13080035}
+    armature: {wrist_1_joint: 0.193929, wrist_2_joint: 0.020143, wrist_3_joint: 0.136277}
+    viscous_friction: {wrist_1_joint: 3.283575, wrist_2_joint: 0.365145, wrist_3_joint: 4.658032}
     friction: {wrist_1_joint: 0.10271196, wrist_2_joint: 0.19960002, wrist_3_joint: 0.12415259}
   gripper_drive:
     joints: ["finger_joint"]

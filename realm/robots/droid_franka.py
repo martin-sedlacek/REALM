@@ -62,7 +62,7 @@ class DroidFranka:
 
     @property
     def action_dim(self) -> int:
-        return 7 if self.ee_control else self.num_arm_joints + 1
+        return 7 if self.ee_control else self.definition.num_arm_joints + 1
 
     def reset(self, q):
         "A new episode held at the joint positions ``q`` (N, J): the arm target, no EE command, no gripper slew."
@@ -95,7 +95,8 @@ class DroidFranka:
             self._ee_command = actions[:, :6]
             arm_targets = self._ee_targets()
         else:
-            arm_targets = torch.as_tensor(actions[:, :self.num_arm_joints], dtype=torch.float32, device=handles.device)
+            arm_targets = torch.as_tensor(actions[:, :self.definition.num_arm_joints],
+                                          dtype=torch.float32, device=handles.device)
         gripper = torch.tensor([[self.definition.gripper_target(a)] for a in actions[:, -1]],
                                dtype=torch.float32, device=handles.device)
         self.parked_arm = None

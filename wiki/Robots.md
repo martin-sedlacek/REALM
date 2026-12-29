@@ -1,9 +1,9 @@
 # Robots
 
-REALM ships two robot platforms: **DROID** (default) and **UR5e + Robotiq 2F-85** (`--robot UR5` / `UR5_sysid`).
+REALM ships two robot platforms: **DROID** (default) and **UR5e + Robotiq 2F-85** (`--robot UR5`).
 Each platform is a robot definition (the asset, joints, links, gripper and wrist camera:
-`realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its control mode or dynamics
-overrides (`realm/config/robots/<name>.yaml`, selected with `--robot`).
+`realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its control mode
+(`realm/config/robots/<name>.yaml`, selected with `--robot`).
 
 ## DROID
 
@@ -101,19 +101,13 @@ straight down.
 - **Control (`joint` only).** 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
   `shoulder_lift_joint`, `elbow_joint`, `wrist_1_joint`, `wrist_2_joint`, `wrist_3_joint`) + gripper (`+1` open /
   `−1` closed), driven by PhysX/Newton implicit joint-position PD.
-- **Arm dynamics (`UR5_sysid`).** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`,
-  `stiffness`, `damping` — 24 parameters, stage `pd24`) were system-identified with CMA-ES against 24 real
-  UR5e + GELLO trajectories from `Arururu12/UR5e_Gello_Cube_bin_v5` (17 train / 7 held-out, 10 Hz;
-  `tooling/robots/arm_replay/ur5_sysid.py`):
-  - Held-out tracking error dropped from **`5.87°` worst / `1.76°` mean** (baseline `UR5`) to
-    **`0.48°` worst / `0.33°` mean** (`UR5_sysid`, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step
-    chatter on a 5° step at 120 Hz.
-- **Settings files:**
-
-| `--robot` | What it selects |
-| --- | --- |
-| `UR5` | `joint` control with baseline implicit PD gains (`kp=300, kd=30`) |
-| `UR5_sysid` | `joint` control with the `pd24` system-identified arm dynamics and PD gains |
+- **Arm dynamics.** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`, `stiffness`,
+  `damping` in `realm/robots/definitions/ur5.yaml` — 24 parameters, stage `pd24`) are system-identified with CMA-ES
+  against 24 real UR5e + GELLO trajectories from `Arururu12/UR5e_Gello_Cube_bin_v5` (17 train / 7 held-out, 10 Hz;
+  `tooling/robots/arm_replay/ur5_sysid.py`): held-out tracking error `5.87° → 0.48°` worst joint
+  (`1.76° → 0.33°` mean, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step chatter on a 5° step at
+  120 Hz. This is the one UR5e arm.
+- **Settings file:** `--robot UR5` (`joint` control).
 
 - **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 wrist camera
   mounted on `wrist_3_link` looking down along the Robotiq fingers.

@@ -191,6 +191,10 @@ SUITE = {
                                             "robot definition YAMLs agree where they must."),
     "test_robot_base_column": _pytest("tests/test_robot_base_column.py",
                                       "DROID base column height across robot configs."),
+    "test_ur5_robot": _pytest("tests/test_ur5_robot.py",
+                              "UR5e + Robotiq 2F-85 definition, sys-id actuators, gripper parity, planning, and 6-DoF joint PD."),
+    "test_ur5_sysid": _pytest("tests/test_ur5_sysid.py",
+                              "6-DoF UR5e CMA-ES sys-id encoding, loss, lag alignment, and settings writer."),
     "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
                                    "the CLI contract: flags, defaults, evaluate() kwargs."),
     "test_rollout_camera_selection": _pytest(
