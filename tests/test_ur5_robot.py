@@ -70,6 +70,10 @@ def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
         spec = plan.env_specs[0]
         assert spec.robot.definition == "ur5"
         assert len(spec.robot.reset_joint_pos) == 6
+        wrist = next(c for c in spec.cameras if c.name == "wrist")
+        assert (wrist.width, wrist.height) == (640, 480)
+        assert wrist.focal_length == pytest.approx(1.88)
+        assert wrist.horizontal_aperture == pytest.approx(1.9725)
         require_droid_plan_execution(plan)
 
     drawer_plan = build_plan(PlanRequest(

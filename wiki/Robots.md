@@ -111,5 +111,8 @@ straight down.
   120 Hz. Unlike DROID, **no real-to-sim verification has been performed for this embodiment**. This is the one UR5e arm.
 - **Settings file:** `--robot UR5` (`joint` control).
 
-- **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 wrist camera
-  mounted on `wrist_3_link` looking down along the Robotiq fingers.
+- **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 640×480
+  **Intel RealSense D435/D435i** RGB wrist camera (`focal_length: 1.88 mm`, `horizontal_aperture: 1.9725 mm`,
+  `55.4° × 43.0°` FOV, `fx = fy = 610 px`) mounted on a `wrist_3_link` flange bracket looking down along the
+  Robotiq fingers, matching the hardware setup in
+  [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).

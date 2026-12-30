@@ -159,11 +159,16 @@ def planner_robot_settings(robot: str = "DROID", config_root=None) -> dict:
     if isinstance(wrist, dict) and "mount_link" in wrist:
         settings["wrist_camera"] = dict(wrist)
     elif wrist is not None and hasattr(wrist, "mount_link"):
-        settings["wrist_camera"] = {
+        wcfg = {
             "mount_link": wrist.mount_link,
             "offset_pos": list(getattr(wrist, "offset_pos", [0, 0, 0])),
             "offset_rot": list(getattr(wrist, "offset_rot", [0, 0, 0, 1])),
         }
+        for key in ("width", "height", "focal_length", "horizontal_aperture", "clipping_range"):
+            val = getattr(wrist, key, None)
+            if val is not None:
+                wcfg[key] = list(val) if key == "clipping_range" else val
+        settings["wrist_camera"] = wcfg
     settings["control"] = robot_settings.control
     settings["ee_height_offset"] = robot_settings.ee_height_offset
     settings["actuator_overrides"] = dict(robot_settings.actuator_overrides)
@@ -241,8 +246,11 @@ def build_cameras(task_cfg: dict, cameras_cfg: dict, extrinsics: dict, robot: Ro
             position=pos, orientation=rot,
             clipping_range=_clipping_range(ext),
         ))
-    wr = cameras_cfg["wrist"]
+    wr = dict(cameras_cfg["wrist"])
     mount = robot_settings["wrist_camera"]
+    for key in ("width", "height", "focal_length", "horizontal_aperture", "clipping_range"):
+        if key in mount:
+            wr[key] = mount[key]
     cameras.append(CameraSpec(
         name="wrist", **_camera_size(wr, full_res),
         focal_length=float(wr["focal_length"]), horizontal_aperture=float(wr["horizontal_aperture"]),

@@ -56,14 +56,18 @@ joint_frame_overrides:
     pos: [0.0, 0.0, 0.0]
     rot: [0.0, 0.0, 0.0, 1.0]
 
+# Intel RealSense D435/D435i RGB wrist camera on a flange ring bracket between wrist_3_link and the
+# Robotiq 2F-85 coupling, matching Arururu12/UR5e_Gello_Cube_bin_v5: 640x480 (4:3), OV2740 1.88 mm
+# focal length, horizontal_aperture 1.9725 mm (fx=fy=610 px, 55.4 deg H x 43.0 deg V FOV),
+# radially offset 72 mm at z=20 mm with a -12 deg inward tilt toward the grasp point.
 wrist_camera:
   mount_link: wrist_3_link
-  offset_pos: [0.075, 0.0, 0.045]
-  offset_rot: [0.704416, 0.704416, 0.061628, 0.061628]
-  width: 1280
-  height: 720
-  focal_length: 2.8
-  horizontal_aperture: 5.376
+  offset_pos: [0.072, 0.0, 0.020]
+  offset_rot: [0.703233, 0.703233, 0.073913, 0.073913]
+  width: 640
+  height: 480
+  focal_length: 1.88
+  horizontal_aperture: 1.9725
   clipping_range: [0.02, 20.0]
 
 self_contact_unit:
