@@ -90,8 +90,10 @@ A settings file holds run-time choices only (`definition`, `control`, `actuator_
 <sub>The UR5e + Robotiq 2F-85 arm lifting the green block in `put_green_block_into_bowl`: `external_0`, `external_1`, and `wrist` camera views.</sub>
 
 A **Universal Robots UR5e** 6-DoF cobot arm fitted with the **exact same Robotiq 2F-85 gripper** as DROID,
-mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`) and modeled after the real UR5e + GELLO
-hardware setup in [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).
+mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`). Visually (wrist camera mount and
+intrinsics) it is aligned to the UR5 + Robotiq 2F-85 setup (`Cfg4`) in [RH20T](https://rh20t.github.io), while arm
+dynamics are system-identified against
+[Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).
 The asset is NVIDIA Isaac Sim 6.2's
 `ur5e.usd` with the `Robotiq_2f_85` gripper variant; every non-drawer task (`task_id` 0–7) starts from the
 elbow-up tabletop reset pose `[-0.25, -1.25, 1.75, -2.071, -1.571, 0.0]` rad with the gripper open and pointing
@@ -113,8 +115,7 @@ straight down.
   120 Hz. Unlike DROID, **no real-to-sim verification has been performed for this embodiment**. This is the one UR5e arm.
 - **Settings file:** `--robot UR5` (`joint` control).
 
-- **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 640×480
-  **Intel RealSense D435/D435i** RGB wrist camera (`focal_length: 1.88 mm`, `horizontal_aperture: 1.9725 mm`,
-  `55.4° × 43.0°` FOV, `fx = fy = 610 px`) mounted on a `wrist_3_link` flange bracket looking down along the
-  Robotiq fingers, matching the hardware setup in
-  [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).
+- **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 native (320×180
+  default, 640×360 with `--res-2x`) **Intel RealSense D435** RGB wrist camera (`focal_length: 1.88 mm`,
+  `horizontal_aperture: 2.6075 mm`, `69.5° × 42.6°` FOV) mounted on `wrist_3_link` with the radial/lateral flange
+  offset (`[0.0775, −0.027]` m) from [RH20T](https://rh20t.github.io) `Cfg4` (`cam_045322071843`).
