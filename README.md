@@ -122,12 +122,12 @@ Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VR
 tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
 [Perturbations](wiki/Perturbations.md).
 
-## Embodiments
+## Robots
 
 ![UR5e + Robotiq 2F-85 in REALM](images/robots_ur5.jpg)
 
-You can swap the DROID arm for a UR5e fitted with the same
-Robotiq 2F-85 gripper by passing `--robot UR5`. See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85) for details.
+You can currently swap the DROID arm for a UR5e fitted with the same
+Robotiq 2F-85 gripper by passing `--robot UR5`. We plan to support more robots in the future, primarily bimanual and humanoid platforms such as YAM and Unitree G1. See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85) for more details on the available robots and their controllers.
 
 ## Documentation
 
