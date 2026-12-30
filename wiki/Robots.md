@@ -12,7 +12,8 @@ Each platform is a robot definition (the asset, joints, links, gripper and wrist
 <sub>The DROID arm at its reset pose in the `put_banana_into_box` twin, first policy frames at the default 320×180:
 `external_0` under `Default`, `external_0` under `V-VIEW` (another DROID camera pose), and `wrist`.</sub>
 
-The [DROID](https://droid-dataset.github.io) platform: a **Franka Emika Panda** 7-DoF arm with a **Robotiq 2F-85**
+The [DROID](https://droid-dataset.github.io) platform is REALM's primary embodiment and has been verified
+real-to-sim: a **Franka Emika Panda** 7-DoF arm with a **Robotiq 2F-85**
 parallel gripper, on a 15 × 15 cm column that puts the arm base at 0.864 m. The asset
 is Isaac Sim's `franka.usd` with the `Robotiq_2F_85` gripper variant; every episode starts from the reset pose
 `[0, -0.628, 0, -2.513, 0, 1.885, 0]` rad with the gripper open. The policy is queried at **15 Hz**; physics runs at
@@ -101,12 +102,13 @@ straight down.
 - **Control (`joint` only).** 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
   `shoulder_lift_joint`, `elbow_joint`, `wrist_1_joint`, `wrist_2_joint`, `wrist_3_joint`) + gripper (`+1` open /
   `−1` closed), driven by PhysX/Newton implicit joint-position PD.
-- **Arm dynamics.** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`, `stiffness`,
+- **Arm dynamics & validation.** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`, `stiffness`,
   `damping` in `realm/robots/definitions/ur5.yaml` — 24 parameters, stage `pd24`) are system-identified with CMA-ES
-  against 24 real UR5e + GELLO trajectories from `Arururu12/UR5e_Gello_Cube_bin_v5` (17 train / 7 held-out, 10 Hz;
-  `tooling/robots/arm_replay/ur5_sysid.py`): held-out tracking error `5.87° → 0.48°` worst joint
+  against 24 real UR5e + GELLO trajectories from
+  [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5) (17 train / 7
+  held-out, 10 Hz; `tooling/robots/arm_replay/ur5_sysid.py`): held-out tracking error `5.87° → 0.48°` worst joint
   (`1.76° → 0.33°` mean, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step chatter on a 5° step at
-  120 Hz. This is the one UR5e arm.
+  120 Hz. Unlike DROID, **no real-to-sim verification has been performed for this embodiment**. This is the one UR5e arm.
 - **Settings file:** `--robot UR5` (`joint` control).
 
 - **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 wrist camera
