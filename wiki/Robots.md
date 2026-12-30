@@ -90,7 +90,9 @@ A settings file holds run-time choices only (`definition`, `control`, `actuator_
 <sub>The UR5e + Robotiq 2F-85 arm lifting the green block in `put_green_block_into_bowl`: `external_0`, `external_1`, and `wrist` camera views.</sub>
 
 A **Universal Robots UR5e** 6-DoF cobot arm fitted with the **exact same Robotiq 2F-85 gripper** as DROID,
-mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`). The asset is NVIDIA Isaac Sim 6.2's
+mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`) and modeled after the real UR5e + GELLO
+hardware setup in [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).
+The asset is NVIDIA Isaac Sim 6.2's
 `ur5e.usd` with the `Robotiq_2f_85` gripper variant; every non-drawer task (`task_id` 0–7) starts from the
 elbow-up tabletop reset pose `[-0.25, -1.25, 1.75, -2.071, -1.571, 0.0]` rad with the gripper open and pointing
 straight down.
