@@ -14,7 +14,7 @@
 
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
-under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently supporting only the DROID platform (Franka Panda with a
+under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently designed primarily for the [DROID](https://droid-dataset.github.io) platform (Franka Panda with a
 Robotiq 2F-85 gripper) and runs on Isaac Lab 3.0.0.
 
 
