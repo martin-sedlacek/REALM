@@ -15,7 +15,7 @@
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently designed primarily for the [DROID](https://droid-dataset.github.io) platform (Franka Panda with a
-Robotiq 2F-85 gripper) with support for the UR5 robotic arm drop-in replacemnt. The benchmark currently runs on Isaac Lab 3.0.0 with open-source assets.
+Robotiq 2F-85 gripper) with support for the UR5e robotic arm drop-in replacement. The benchmark currently runs on Isaac Lab 3.0.0 with open-source assets.
 
 
 ## News
@@ -131,7 +131,7 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
 ![UR5e + Robotiq 2F-85 in REALM](images/robots_ur5.jpg)
 
   > [!WARNING]
-  > UR5 has an aligned controller, but no paired real-to-sim verification was done for this platform.
+  > UR5e has an aligned controller, but no paired real-to-sim verification was done for this platform.
 
 You can also swap the DROID arm for a UR5e fitted with the same
 Robotiq 2F-85 gripper by passing `--robot UR5`. We performed the same sys-id as for DROID to align the robot controller to a set of real-world trajectories. We did not perform any real-to-sim verification for UR5e, so the arm is not included in the official benchmarking, but can be used in your own experiments for policy diagnostics and comparison. See [Robots](wiki/Robots.md) for more details on the available robots and their controllers.
