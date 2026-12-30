@@ -85,9 +85,9 @@ A settings file holds run-time choices only (`definition`, `control`, `actuator_
 
 ## UR5e + Robotiq 2F-85
 
-![The UR5e + Robotiq 2F-85 arm: reset pose in put_banana_into_box, grasping the green block, and the wrist camera](../images/robots_ur5.jpg)
+![The UR5e + Robotiq 2F-85 arm in put_green_block_into_bowl: reset pose, grasping the green block, and the wrist camera](../images/robots_ur5.jpg)
 
-<sub>The UR5e + Robotiq 2F-85 arm: reset pose in `put_banana_into_box`, reaching the green block in `put_green_block_into_bowl`, and the `wrist` camera view.</sub>
+<sub>The UR5e + Robotiq 2F-85 arm in `put_green_block_into_bowl`: reset pose, grasping and lifting the green block, and the `wrist` camera view.</sub>
 
 A **Universal Robots UR5e** 6-DoF cobot arm fitted with the **exact same Robotiq 2F-85 gripper** as DROID,
 mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`). The asset is NVIDIA Isaac Sim 6.2's
