@@ -70,7 +70,7 @@ source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.
 
  Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evluating a policy in REALM.
 
-### Host Tools (optional)
+### *(optional)* Tools 
 
 You can also separately install our lightweight host tools environment with [uv](https://docs.astral.sh/uv/). This includes a web-based results viewer, scene editor and a set of offline tests to verify code integrity.
 
