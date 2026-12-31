@@ -16,12 +16,12 @@ from realm.run.eval import SUPPORTED_TASKS
 
 
 def test_ur5_definition_and_settings_load_cleanly():
-    settings = load_robot_settings("UR5")
+    settings = load_robot_settings("RH20T")
     defn = load_definition(settings.definition)
 
-    assert settings.name == "UR5"
+    assert settings.name == "RH20T"
     assert settings.control == "joint"
-    assert defn.name == "UR5"
+    assert defn.name == "RH20T"
     assert defn.num_arm_joints == 6
     assert defn.ee_link == "wrist_3_link"
     assert defn.variants == {"Gripper": "Robotiq_2f_85"}
@@ -63,7 +63,7 @@ def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
         plan = build_plan(PlanRequest(
             task_cfg_path=f"REALM_DROID10_TWIN/{SUPPORTED_TASKS[task_id]}/default.yaml",
             perturbation="Default",
-            robot="UR5",
+            robot="RH20T",
             num_envs=1,
             rng=np.random.default_rng(1234),
         ))
@@ -79,7 +79,7 @@ def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
     drawer_plan = build_plan(PlanRequest(
         task_cfg_path="REALM_DROID10_TWIN/open_drawer/default.yaml",
         perturbation="Default",
-        robot="UR5",
+        robot="RH20T",
         num_envs=1,
         rng=np.random.default_rng(1234),
     ))

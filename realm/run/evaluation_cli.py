@@ -54,7 +54,7 @@ FLAGS = [
     (("--run_id",), dict(_ENTRY, type=str)),
     (("--log_dir", "--out"), dict(_ENTRY, type=str, help="log root; the run goes to "
                                   "<log_dir>/<experiment_name>[/<model_name>][/<run_id>]")),
-    (("--robot",), dict(type=str, help="robot settings (realm/config/robots/<name>.yaml): DROID, UR5")),
+    (("--robot",), dict(type=str, help="robot settings (realm/config/robots/<name>.yaml): DROID, RH20T")),
     (("--background",), dict(_ENTRY, help="studio, room:NAME, hdri:NAME or studio_look "
                              "(the studio with another set of lights, floor and table material)")),
     (("--control",), dict(type=str, default=None, choices=CONTROL_MODES, help="robot command space")),

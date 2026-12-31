@@ -1,6 +1,6 @@
 # Robots
 
-REALM ships two robot platforms: **DROID** (default) and **RH20T** (`--robot UR5`).
+REALM ships two robot platforms: **DROID** (default) and **RH20T** (`--robot RH20T`).
 Each platform is a robot definition (the asset, joints, links, gripper and wrist camera:
 `realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its control mode
 (`realm/config/robots/<name>.yaml`, selected with `--robot`).
@@ -113,7 +113,7 @@ straight down.
   (`1.76° → 0.33°` mean, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step chatter on a 5° step at
   120 Hz. Replayed on 5 real RH20T `Cfg4` trajectories (10 Hz), it tracks with `0.18°` median mean joint error.
   Unlike DROID, **no real-to-sim verification has been performed for RH20T**. This is the one RH20T arm.
-- **Settings file:** `--robot UR5` (`joint` control).
+- **Settings file:** `--robot RH20T` (`joint` control).
 
 - **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 native (320×180
   default, 640×360 with `--res-2x`) **Intel RealSense D435** RGB wrist camera (`focal_length: 1.88 mm`,

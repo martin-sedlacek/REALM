@@ -6,7 +6,7 @@
 # offline nodes via `realm.assets.nucleus.mirror(..., target="Isaac/Robots/UniversalRobots/ur5e/ur5e.usd")`),
 # matching DROID's licensing and offline-mirror model with no redistributed binary USD in git.
 
-name: UR5
+name: RH20T
 usd_path: "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"
 variants: {Gripper: Robotiq_2f_85}
 variants_by_physics: {}

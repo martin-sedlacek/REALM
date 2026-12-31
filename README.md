@@ -21,7 +21,7 @@ Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.githu
 
 ## News
 
-- **[2026-12-31]** **v1.6 is out!** Added the system-identified **RH20T** (UR5e + Robotiq 2F-85) embodiment (`--robot UR5`) and updated documentation.
+- **[2026-12-31]** **v1.6 is out!** Added support for the **RH20T** (UR5e + Robotiq 2F-85) embodiment (`--robot RH20T`) and updated documentation.
 - **[2026-12-26]** **New licensing.** REALM now ships with much more permissive licensing from v 1.5 onwards. All bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0 - permitting academic and commercial use with attribution. 
 - **[2026-12-26]** **Newton support (experimental).** REALM now supports Newton (MuJoCo-Warp) as a physics engine. Enable it with `--sim_preset newton`!
 - **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0!
@@ -135,8 +135,8 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
   > [!WARNING]
   > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform and is not part of the stadnard benchmark.
 
-**[RH20T](https://rh20t.github.io)** (`--robot UR5`, UR5e fitted with the same
-Robotiq 2F-85 gripper) can be swapped in as an alterantive arm. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. However, we did not perform any real-to-sim verification for the RH20T arm, so this embodiment is not included in the official benchmarking. 
+**[RH20T](https://rh20t.github.io)** (`--robot RH20T`, UR5e fitted with the same
+Robotiq 2F-85 gripper) can be swapped in as an alternative arm. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. However, we did not perform any real-to-sim verification for the RH20T arm, so this embodiment is not included in the official benchmarking. 
 
 See [Robots](wiki/Robots.md) for more details on the available robots and their controllers. In future releases we aim to support more robots, primarily bimanual and humanoid platforms such as YAM and Unitree G1.
 

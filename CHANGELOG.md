@@ -5,7 +5,7 @@ GitHub release whose notes are that version's section below.
 
 ## 1.6.0 (2026-12-31)
 
-- **System-identified UR5e / RH20T embodiment (`--robot UR5`).** Swap the DROID Franka arm for the
+- **System-identified UR5e / RH20T embodiment (`--robot RH20T`).** Swap the DROID Franka arm for the
   [RH20T](https://rh20t.github.io) (`Cfg4`) platform — a 6-DoF Universal Robots UR5e fitted with the same
   Robotiq 2F-85 gripper and calibrated Intel RealSense D435 wrist camera — on any non-drawer task (`task_id` 0–7).
   Arm dynamics and implicit joint-position PD gains are system-identified against real UR5e + GELLO trajectories

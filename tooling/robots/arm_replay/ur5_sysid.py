@@ -222,7 +222,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
         perturbation="Default",
         num_envs=1,
         rng=np.random.default_rng(1234),
-        robot="UR5",
+        robot="RH20T",
     ))
     defn = load_definition("ur5")
     robot_spec = plan.env_specs[0].robot
