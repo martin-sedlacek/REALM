@@ -14,8 +14,8 @@ of stages reached (exact thresholds in [Scoring predicates](Evaluating-Policies.
 | `rotate` | REACH → GRASP → ROTATED |
 | `push` | REACH → TOUCH → TOGGLED_ON |
 | `stack` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO |
-| `open_drawer` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
-| `close_drawer` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
+| `open` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
+| `close` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
 
 | Stage | Reached when |
 | --- | --- |
@@ -48,8 +48,8 @@ rebuilt 1.x stage (`realm/config/stages/twin_<task>.yaml`); robot `DROID`, 15 Hz
 | 5 | `pick_water_bottle` | `pick` | "pick up the water bottle" | dining table (0.736 m): bottle in frying pan | lid, orange, bowl *(frying_pan)* | none |
 | 6 | `stack_cubes` | `stack` | "stack the green block on the yellow block" | breakfast table (0.756 m): cube → cube2 | toy_dice2, cube4 *(toy_dice1, cube3)* | none |
 | 7 | `push_switch` | `push` | "push the light switch" | cabinet top (1.200 m): wall rocker switch | none | `SB-NOUN`, `SB-VRB`, `VSB-NOBJ` |
-| 8 | `open_drawer` | `open_drawer` | "open the top drawer" | breakfast table (0.566 m): cabinet, top closed | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
-| 9 | `close_drawer` | `close_drawer` | "close the top drawer" | breakfast table (0.566 m): cabinet, top open | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
+| 8 | `open_drawer` | `open` | "open the top drawer" | breakfast table (0.566 m): cabinet, top closed | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
+| 9 | `close_drawer` | `close` | "close the top drawer" | breakfast table (0.566 m): cabinet, top open | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
 
 - **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success); see [Known issues](Known-Issues.md).
 

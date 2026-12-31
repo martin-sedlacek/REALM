@@ -101,8 +101,8 @@ Every task is scored with `task progression` based on sequence of stages to be p
 | 5 | "pick up the water bottle" | `pick` | atomic | 3 |
 | 6 | "stack the green block on the yellow block" | `stack` | atomic | 2 |
 | 7 | "push the light switch" | `push` | atomic | 0 |
-| 8 | "open the top drawer" | `open_drawer` | atomic | 0 |
-| 9 | "close the top drawer" | `close_drawer` | atomic | 0 |
+| 8 | "open the top drawer" | `open` | atomic | 0 |
+| 9 | "close the top drawer" | `close` | atomic | 0 |
 
 ## Perturbations
 
@@ -132,7 +132,7 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
 ![RH20T (UR5e + Robotiq 2F-85) in REALM](images/robots_ur5.jpg)
 
   > [!WARNING]
-  > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform.
+  > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform and is not part of the stadnard benchmark.
 
 **[RH20T](https://rh20t.github.io)** (`--robot UR5`, UR5e fitted with the same
 Robotiq 2F-85 gripper) can be swapped in as an alterantive arm. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. However, we did not perform any real-to-sim verification for the RH20T arm, so this embodiment is not included in the official benchmarking. 
