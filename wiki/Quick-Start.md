@@ -77,18 +77,8 @@ python -u examples/04_vector_evaluate.py --viz none \
 For single-environment debugging, use `examples/02_evaluate.py` with the same flags.
 `--model_name` labels the output directory; the checkpoint is whatever the server loaded.
 
-## View the results
-
-On the host:
-
-```sh
-REALM_LOGS=/path/to/logs uv run streamlit run tooling/realm_viewer/dashboard.py
-```
-
-Open the experiment and press "Unpack All Parquet Videos" to watch the rollouts
-([dashboard guide](../tooling/realm_viewer/README.md)).
-
 ## Next
 
+- [Tools](Tools.md): launch the Streamlit results viewer, extract rollout videos, and author custom tasks.
 - [Evaluating policies](Evaluating-Policies.md): observation & action space, control modes, presets (`physx`/`newton`/`smoke`), CLI flags, custom adapters, and full-benchmark sweeps.
 - [Task catalogue](Tasks.md) and [Perturbations](Perturbations.md): all 10 tasks and 17 settings.

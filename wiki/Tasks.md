@@ -5,6 +5,21 @@
 A task succeeds (`binary_SR` = 1) when the last stage of its ladder holds; `task_progression` is the fraction
 of stages reached (exact thresholds in [Scoring predicates](Evaluating-Policies.md#scoring-predicates)).
 
+## Primitive skills
+
+Each DROID10 task is **atomic** — it evaluates a single primitive manipulation skill rather than a multi-step
+long-horizon chain. The ten tasks span **7 primitive skills**:
+
+| Skill | What the policy must do |
+| --- | --- |
+| `put` | Grasp the main object, lift it, carry it to a receiver container (bowl or box), and release it inside |
+| `pick` | Grasp the main object and lift it cleanly off the support surface (≥ 3 cm) |
+| `rotate` | Grasp the main object, turn it past the target angle, and release it upright/standing |
+| `push` | Reach and press an articulated toggle (wall light switch) until it flips on |
+| `stack` | Grasp the main block, carry it over the target block, and release it resting on top |
+| `open` | Make contact with a closed articulated drawer and pull it open past 95 % of its travel |
+| `close` | Make contact with an open articulated drawer and push it closed past 95 % of its travel |
+
 ## Stage ladders
 
 | Task type | Ladder |
@@ -54,6 +69,9 @@ rebuilt 1.x stage (`realm/config/stages/twin_<task>.yaml`); robot `DROID`, 15 Hz
 - **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success); see [Known issues](Known-Issues.md).
 
 ## Adding a custom task
+
+See [Tools — Task and scene authoring](Tools.md#task-and-scene-authoring) for the full workflow, or follow the
+short version:
 
 1. Copy an existing task YAML under `realm/config/tasks/REALM_DROID10_TWIN/<your_task>/default.yaml` and
    reference a stage YAML under `realm/config/stages/`.

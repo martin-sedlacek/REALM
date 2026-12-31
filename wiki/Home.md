@@ -2,10 +2,11 @@
 
 ## Getting started
 - [Installation](Installation.md) — host tools, container build & mounts, assets, and offline Nucleus mirror
-- [Quickstart](Quick-Start.md) — smoke rollout, connecting a policy server, and viewing results
+- [Quickstart](Quick-Start.md) — smoke rollout and connecting a policy server
 
 ## Running evaluations
-- [Evaluating policies](Evaluating-Policies.md) — observations, control modes, adapters, CLI flags/presets, scoring predicates, CSV metrics, and viewer
+- [Evaluating policies](Evaluating-Policies.md) — observations, control modes, adapters, CLI flags/presets, scoring predicates, and CSV metrics
+- [Tools](Tools.md) — Streamlit results viewer, task and scene authoring, and host validation utilities
 
 ## Benchmark reference
 - [Robots](Robots.md) — DROID and RH20T arms, control modes, dynamics, and cameras

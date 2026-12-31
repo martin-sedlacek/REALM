@@ -144,6 +144,7 @@ See [Robots](wiki/Robots.md) for more details on the available robots and their 
 - [Installation](wiki/Installation.md)
 - [Quickstart](wiki/Quick-Start.md)
 - [Evaluating policies](wiki/Evaluating-Policies.md)
+- [Tools](wiki/Tools.md)
 - [Robots](wiki/Robots.md)
 - [Task catalogue](wiki/Tasks.md)
 - [Perturbations](wiki/Perturbations.md)
