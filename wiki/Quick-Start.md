@@ -82,9 +82,9 @@ To unpack the videos into playable `.mp4` files from the command line (on the ho
 uv run python tooling/realm_viewer/videos_parquet_to_mp4.py /path/to/logs/evaluation/pi05/vec
 ```
 
-For a more pleasant experience browsing metrics, plots, and rollout videos together, use the interactive
+*(optional) For a more pleasant experience browsing metrics, plots, and rollout videos together, use the interactive
 [Streamlit results viewer](Tools.md#results-viewer). For single-environment debugging, you can run
-`examples/02_evaluate.py` with the same flags.
+`examples/02_evaluate.py` with the same flags.*
 
 ## 4. Next
 
