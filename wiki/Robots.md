@@ -44,7 +44,7 @@ Pick the command space with `--control`, or with a settings file that fixes it (
   `realm/robots/robot_ik/`) turns each Cartesian target into joint targets, which the impedance above tracks. A
   command moves the hand by at most 0.075 m and 0.15 rad per control step. EE poses are in the robot base frame
   (`ee_absolute`: intrinsic Euler roll / pitch / yaw; `ee_delta`: axis-angle rotation vector). A target outside the
-  arm's reach saturates the arm ([Known issues](Known-Issues.md#limitations)).
+  arm's reach saturates the arm.
 - **Gripper (Robotiq 2F-85).** The low-level controller takes `+1` (open) / `−1` (closed) with a 0.5 s stroke. Policy
   adapters convert automatically via `realm/common/policy_conventions.py` (DROID-trained adapters such as `openpi`
   and `dreamzero` use `1` = closed in both state and action).

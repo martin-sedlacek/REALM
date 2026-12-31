@@ -176,7 +176,7 @@ Every preset runs DROID at **15 Hz control** over **120 Hz physics** (`decimatio
 | Preset | Physics | Renderer | Notes |
 | --- | --- | --- | --- |
 | `physx` *(default)* | Isaac Sim PhysX | Kit RTX (`isaacsim_rtx`) | Release-gated backend for benchmark runs |
-| `newton` | Newton MuJoCo-Warp (`newton_mjwarp`) | OVRTX (`ovrtx`) | Kitless backend; faster startup, reported alongside PhysX ([Known issues](Known-Issues.md)) |
+| `newton` | Newton MuJoCo-Warp (`newton_mjwarp`) | OVRTX (`ovrtx`) | Kitless backend; faster startup, reported alongside PhysX |
 | `smoke` | Newton MuJoCo-Warp (`newton_mjwarp`) | Warp rasterizer (`newton_warp`) | Fastest preset for plumbing checks; images are not photorealistic |
 
 Override individual components with `--physics` (`isaacsim_physx`, `newton_mjwarp`, `newton_vbd`,

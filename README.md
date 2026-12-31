@@ -148,7 +148,6 @@ See [Robots](wiki/Robots.md) for more details on the available robots and their 
 - [Robots](wiki/Robots.md)
 - [Task catalogue](wiki/Tasks.md)
 - [Perturbations](wiki/Perturbations.md)
-- [Known issues](wiki/Known-Issues.md)
 - [Reproducibility](wiki/Reproducibility.md) 
 - [Licensing](wiki/Licensing.md)
 

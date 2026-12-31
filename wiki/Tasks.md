@@ -66,7 +66,7 @@ rebuilt 1.x stage (`realm/config/stages/twin_<task>.yaml`); robot `DROID`, 15 Hz
 | 8 | `open_drawer` | `open` | "open the top drawer" | breakfast table (0.566 m): cabinet, top closed | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
 | 9 | `close_drawer` | `close` | "close the top drawer" | breakfast table (0.566 m): cabinet, top open | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
 
-- **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success); see [Known issues](Known-Issues.md).
+- **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success).
 
 ## Adding a custom task
 

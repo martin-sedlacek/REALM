@@ -14,6 +14,5 @@
 - [Perturbations](Perturbations.md) — all 17 settings, refused cells, backgrounds, and placement/sampling rules
 
 ## Operations & governance
-- [Known issues](Known-Issues.md) — limitations, caches, and troubleshooting
 - [Reproducibility](Reproducibility.md) — version boundaries, paper tables, and determinism
 - [Licensing](Licensing.md) — code and asset licences and attribution

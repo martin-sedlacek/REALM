@@ -17,7 +17,7 @@ The checkout is mounted at `/app`, assets at `/data/realm_assets` and results at
 
 > [!WARNING]
 > **First runs are slow while caches build.** The first render of a scene compiles Kit/OVRTX shaders and the first Newton run
-> decomposes non-pre-fitted CoACD colliders (~4–7 min). Subsequent runs reuse the cached shaders and colliders. See [Known issues](Known-Issues.md#caches-and-first-run-compile-times) for tips on cache management on clusters.
+> decomposes non-pre-fitted CoACD colliders (~4–7 min). Subsequent runs reuse the cached shaders and colliders.
 
 ## 2. Trial run without a policy
 
@@ -82,12 +82,11 @@ To unpack the videos into playable `.mp4` files from the command line (on the ho
 uv run python tooling/realm_viewer/videos_parquet_to_mp4.py /path/to/logs/evaluation/pi05/vec
 ```
 
-*(optional) For a more pleasant experience browsing metrics, plots, and rollout videos together, use the interactive
+*(optional)* For a more pleasant experience browsing metrics, plots, and rollout videos together, use the interactive
 [Streamlit results viewer](Tools.md#results-viewer). For single-environment debugging, you can run
-`examples/02_evaluate.py` with the same flags.*
+`examples/02_evaluate.py` with the same flags.
 
 ## 4. Next
 
-- [Tools](Tools.md): launch the Streamlit results viewer, extract rollout videos, and author custom tasks.
-- [Evaluating policies](Evaluating-Policies.md): observation & action space, control modes, presets (`physx`/`newton`/`smoke`), CLI flags, custom adapters, and full-benchmark sweeps.
-- [Task catalogue](Tasks.md) and [Perturbations](Perturbations.md): all 10 tasks and 17 settings.
+- [Evaluating policies](Evaluating-Policies.md): observation & action space, control modes, presets (e.g., `physx`/`newton`), CLI flags, custom adapters, and running full-benchmark sweeps.
+- Check out the [Task catalogue](Tasks.md) and [Perturbations](Perturbations.md).
