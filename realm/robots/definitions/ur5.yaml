@@ -58,7 +58,8 @@ joint_frame_overrides:
 
 # Intel RealSense D435 RGB wrist camera aligned to RH20T Cfg4 (UR5 + Robotiq 2F-85, cam_045322071843,
 # https://rh20t.github.io): 1280x720 native (16:9; 320x180 default, 640x360 with --res-2x matching RH20T),
-# OV2740 1.88 mm focal length, horizontal_aperture 2.6075 mm (69.5 deg H x 42.6 deg V FOV),
+# calibrated EEPROM intrinsics from RH20T_cfg4/calib/1630549492765/intrinsics.npy (fx=908.43, fy=908.68 px ->
+# focal_length=1.88 mm, horizontal_aperture=2.64895 mm, 70.3 deg H x 43.2 deg V FOV),
 # RH20T tc_mat radial/lateral offset [0.0775, -0.027] m and -10 deg inward tilt.
 wrist_camera:
   mount_link: wrist_3_link
@@ -67,7 +68,7 @@ wrist_camera:
   width: 1280
   height: 720
   focal_length: 1.88
-  horizontal_aperture: 2.6075
+  horizontal_aperture: 2.64895
   clipping_range: [0.02, 20.0]
 
 self_contact_unit:

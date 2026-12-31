@@ -5,10 +5,11 @@ GitHub release whose notes are that version's section below.
 
 ## 1.5.1 (2026-12-29)
 
-- **UR5e + Robotiq 2F-85 embodiment (`--robot UR5`).** Swap the DROID Franka arm for a system-identified 6-DoF
-  Universal Robots UR5e fitted with the same Robotiq 2F-85 gripper on any non-drawer task (`task_id` 0–7).
-  Arm dynamics and implicit joint-position PD gains are fitted to real UR5e + GELLO trajectories (held-out worst-joint
-  error `0.48°`), matching DROID's `0.56°` tracking accuracy. See [Robots](wiki/Robots.md#ur5e--robotiq-2f-85).
+- **RH20T embodiment (`--robot UR5`).** Swap the DROID Franka arm for the [RH20T](https://rh20t.github.io) (`Cfg4`)
+  platform — a system-identified 6-DoF Universal Robots UR5e fitted with the same Robotiq 2F-85 gripper and
+  RealSense D435 wrist camera — on any non-drawer task (`task_id` 0–7). Arm dynamics and implicit joint-position PD
+  gains are fitted to real UR5e + GELLO trajectories (held-out worst-joint error `0.48°`), matching DROID's `0.56°`
+  tracking accuracy. See [Robots](wiki/Robots.md#rh20t).
 
 ## 1.5.0 (2026-12-28)
 

@@ -8,7 +8,7 @@
 - [Evaluating policies](Evaluating-Policies.md) — observations, control modes, adapters, CLI flags/presets, scoring predicates, CSV metrics, and viewer
 
 ## Benchmark reference
-- [Robots](Robots.md) — DROID and UR5e + Robotiq 2F-85 arms, control modes, dynamics, and cameras
+- [Robots](Robots.md) — DROID and RH20T arms, control modes, dynamics, and cameras
 - [Task catalogue](Tasks.md) — the 10 DROID tasks and stage ladders
 - [Perturbations](Perturbations.md) — all 17 settings, refused cells, backgrounds, and placement/sampling rules
 

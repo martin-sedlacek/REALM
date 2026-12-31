@@ -73,7 +73,7 @@ def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
         wrist = next(c for c in spec.cameras if c.name == "wrist")
         assert (wrist.width, wrist.height) == (320, 180)
         assert wrist.focal_length == pytest.approx(1.88)
-        assert wrist.horizontal_aperture == pytest.approx(2.6075)
+        assert wrist.horizontal_aperture == pytest.approx(2.64895)
         require_droid_plan_execution(plan)
 
     drawer_plan = build_plan(PlanRequest(

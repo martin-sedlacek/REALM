@@ -1,6 +1,6 @@
 # Robots
 
-REALM ships two robot platforms: **DROID** (default) and **UR5e + Robotiq 2F-85** (`--robot UR5`).
+REALM ships two robot platforms: **DROID** (default) and **RH20T** (`--robot UR5`).
 Each platform is a robot definition (the asset, joints, links, gripper and wrist camera:
 `realm/robots/definitions/<name>.yaml`) plus run-time settings files that choose its control mode
 (`realm/config/robots/<name>.yaml`, selected with `--robot`).
@@ -83,18 +83,16 @@ All three use the same definition, `realm/robots/definitions/droid.yaml`: one as
 A settings file holds run-time choices only (`definition`, `control`, `actuator_overrides`, `wrist_camera`,
 `ee_height_offset`); everything about the asset lives in the definition it names.
 
-## UR5e + Robotiq 2F-85
+## RH20T
 
-![The UR5e + Robotiq 2F-85 arm lifting the green block in put_green_block_into_bowl: external_0, external_1, and wrist cameras](../images/robots_ur5.jpg)
+![The RH20T (UR5e + Robotiq 2F-85) arm lifting the green block in put_green_block_into_bowl: external_0, external_1, and wrist cameras](../images/robots_ur5.jpg)
 
-<sub>The UR5e + Robotiq 2F-85 arm lifting the green block in `put_green_block_into_bowl`: `external_0`, `external_1`, and `wrist` camera views.</sub>
+<sub>The RH20T (UR5e + Robotiq 2F-85) arm lifting the green block in `put_green_block_into_bowl`: `external_0`, `external_1`, and `wrist` camera views.</sub>
 
-A **Universal Robots UR5e** 6-DoF cobot arm fitted with the **exact same Robotiq 2F-85 gripper** as DROID,
-mounted on the same 0.864 m base column (`realm/robots/definitions/ur5.yaml`). Visually (wrist camera mount and
-intrinsics) it is aligned to the UR5 + Robotiq 2F-85 setup (`Cfg4`) in [RH20T](https://rh20t.github.io), while arm
-dynamics are system-identified against
-[Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5).
-The asset is NVIDIA Isaac Sim 6.2's
+The [RH20T](https://rh20t.github.io) (`Cfg4`) platform: a **Universal Robots UR5e** 6-DoF cobot arm fitted with the
+**exact same Robotiq 2F-85 gripper** as DROID, mounted on the same 0.864 m base column
+(`realm/robots/definitions/ur5.yaml`). Visually (wrist camera model, mount, and intrinsics) it is aligned to RH20T
+`Cfg4`. The asset is NVIDIA Isaac Sim 6.2's
 `ur5e.usd` with the `Robotiq_2f_85` gripper variant; every non-drawer task (`task_id` 0–7) starts from the
 elbow-up tabletop reset pose `[-0.25, -1.25, 1.75, -2.071, -1.571, 0.0]` rad with the gripper open and pointing
 straight down.
@@ -106,16 +104,19 @@ straight down.
 - **Control (`joint` only).** 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
   `shoulder_lift_joint`, `elbow_joint`, `wrist_1_joint`, `wrist_2_joint`, `wrist_3_joint`) + gripper (`+1` open /
   `−1` closed), driven by PhysX/Newton implicit joint-position PD.
-- **Arm dynamics & validation.** Passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`, `stiffness`,
-  `damping` in `realm/robots/definitions/ur5.yaml` — 24 parameters, stage `pd24`) are system-identified with CMA-ES
-  against 24 real UR5e + GELLO trajectories from
+- **Arm dynamics & validation.** Because RH20T logs measured joints without separate commanded joint targets,
+  passive arm dynamics and implicit PD gains (`armature`, `viscous_friction`, `stiffness`, `damping` in
+  `realm/robots/definitions/ur5.yaml` — 24 parameters, stage `pd24`) were system-identified with CMA-ES against 24
+  real UR5e + GELLO trajectories from
   [Arururu12/UR5e_Gello_Cube_bin_v5](https://huggingface.co/datasets/Arururu12/UR5e_Gello_Cube_bin_v5) (17 train / 7
   held-out, 10 Hz; `tooling/robots/arm_replay/ur5_sysid.py`): held-out tracking error `5.87° → 0.48°` worst joint
   (`1.76° → 0.33°` mean, matching DROID's `0.56°` worst joint), with `≤ 0.0015°`/step chatter on a 5° step at
-  120 Hz. Unlike DROID, **no real-to-sim verification has been performed for this embodiment**. This is the one UR5e arm.
+  120 Hz. Replayed on 5 real RH20T `Cfg4` trajectories (10 Hz), it tracks with `0.18°` median mean joint error.
+  Unlike DROID, **no real-to-sim verification has been performed for RH20T**. This is the one RH20T arm.
 - **Settings file:** `--robot UR5` (`joint` control).
 
 - **Cameras.** Uses the same external DROID cameras (`external_0`, `external_1`) plus a 1280×720 native (320×180
   default, 640×360 with `--res-2x`) **Intel RealSense D435** RGB wrist camera (`focal_length: 1.88 mm`,
-  `horizontal_aperture: 2.6075 mm`, `69.5° × 42.6°` FOV) mounted on `wrist_3_link` with the radial/lateral flange
+  `horizontal_aperture: 2.64895 mm`, `70.3° × 43.2°` FOV, matching `fx = 908.43 px` from
+  `RH20T_cfg4/calib/1630549492765/intrinsics.npy`) mounted on `wrist_3_link` with the radial/lateral flange
   offset (`[0.0775, −0.027]` m) from [RH20T](https://rh20t.github.io) `Cfg4` (`cam_045322071843`).

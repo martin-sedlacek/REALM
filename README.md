@@ -15,7 +15,7 @@
 
 REALM is a simulation benchmark for generalization in robotic manipulation. We target table-top tasks
 under **16 distinct perturbation settings** (visual, semantic and behavioural). REALM is currently designed primarily for the [DROID](https://droid-dataset.github.io) platform (Franka Panda with a
-Robotiq 2F-85 gripper) with support for the UR5e robotic arm drop-in replacement. The benchmark currently runs on Isaac Lab 3.0.0 with open-source assets.
+Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.github.io) platform (UR5e with a Robotiq 2F-85 gripper). The benchmark currently runs on Isaac Lab 3.0.0 with open-source assets.
 
 
 ## News
@@ -128,27 +128,27 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
 
 **DROID** (`--robot DROID`, default) is the primary embodiment chosen for this benchmark. In our RA-L paper, we performed sys-id for this platform and support both joint-space and EE controllers in their exact real-world parametrization. We also conducted the paired setting real-to-sim verification for DROID policies.
 
-![UR5e + Robotiq 2F-85 in REALM](images/robots_ur5.jpg)
+![RH20T (UR5e + Robotiq 2F-85) in REALM](images/robots_ur5.jpg)
 
   > [!WARNING]
-  > UR5e has an aligned controller, but no paired real-to-sim verification was done for this platform.
+  > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform.
 
-You can also swap the DROID arm for a UR5e fitted with the same
-Robotiq 2F-85 gripper by passing `--robot UR5`. We performed the same sys-id as for DROID to align the robot controller to a set of real-world trajectories. We did not perform any real-to-sim verification for UR5e, so the arm is not included in the official benchmarking, but can be used in your own experiments for policy diagnostics and comparison. See [Robots](wiki/Robots.md) for more details on the available robots and their controllers.
+You can also swap the DROID arm for the **[RH20T](https://rh20t.github.io)** embodiment (a UR5e fitted with the same
+Robotiq 2F-85 gripper) by passing `--robot UR5`. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. We did not perform any real-to-sim verification for RH20T, so the arm is not included in the official benchmarking, but can be used in your own experiments for policy diagnostics and comparison. See [Robots](wiki/Robots.md) for more details on the available robots and their controllers.
 
 In future releases we aim to support more robots, primarily bimanual and humanoid platforms such as YAM and Unitree G1.
 
 ## Documentation
 
-- [Installation](wiki/Installation.md) — containers, assets, and offline/HPC setup
-- [Quickstart](wiki/Quick-Start.md) — first rollout and results viewer
-- [Evaluating policies](wiki/Evaluating-Policies.md) — CLI flags, policy clients, control modes, and metrics
-- [Robots](wiki/Robots.md) — DROID arm, joint/EE control, dynamics sys-id, and cameras
-- [Task catalogue](wiki/Tasks.md) — all ten tasks and stage-ladder scoring
-- [Perturbations](wiki/Perturbations.md) — the 16 perturbation settings, ranges, and sampling rules
-- [Known issues](wiki/Known-Issues.md) — limitations (including Newton gaps) and troubleshooting
-- [Reproducibility](wiki/Reproducibility.md) — seeding, determinism, and v0.1 paper comparison
-- [Licensing](wiki/Licensing.md) — component licences, attributions, and third-party terms
+- [Installation](wiki/Installation.md)
+- [Quickstart](wiki/Quick-Start.md)
+- [Evaluating policies](wiki/Evaluating-Policies.md)
+- [Robots](wiki/Robots.md)
+- [Task catalogue](wiki/Tasks.md)
+- [Perturbations](wiki/Perturbations.md)
+- [Known issues](wiki/Known-Issues.md)
+- [Reproducibility](wiki/Reproducibility.md) 
+- [Licensing](wiki/Licensing.md)
 
 ## Licensing and acknowledgments
 
