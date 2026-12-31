@@ -21,6 +21,7 @@ Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.githu
 
 ## News
 
+- **[2026-12-31]** **v1.6 is out!** Added the system-identified **RH20T** (UR5e + Robotiq 2F-85) embodiment (`--robot UR5`) and updated documentation.
 - **[2026-12-26]** **New licensing.** REALM now ships with much more permissive licensing from v 1.5 onwards. All bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0 - permitting academic and commercial use with attribution. 
 - **[2026-12-26]** **Newton support (experimental).** REALM now supports Newton (MuJoCo-Warp) as a physics engine. Enable it with `--sim_preset newton`!
 - **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0!
