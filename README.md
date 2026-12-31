@@ -126,17 +126,17 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
 
 ![DROID (Franka Panda + Robotiq 2F-85) in REALM](images/robots_droid.jpg)
 
-**DROID** (`--robot DROID`, default) is the primary embodiment chosen for this benchmark. In our RA-L paper, we performed sys-id for this platform and support both joint-space and EE controllers in their exact real-world parametrization. We also conducted the paired setting real-to-sim verification for DROID policies.
+**[DROID](https://droid-dataset.github.io)** (`--robot DROID`, default) is the primary embodiment chosen for this benchmark. In our RA-L paper, we performed sys-id for this platform and support both joint-space and EE controllers in their exact real-world parametrization. We also conducted the paired setting real-to-sim verification for DROID policies.
 
 ![RH20T (UR5e + Robotiq 2F-85) in REALM](images/robots_ur5.jpg)
 
   > [!WARNING]
   > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform.
 
-You can also swap the DROID arm for the **[RH20T](https://rh20t.github.io)** embodiment (a UR5e fitted with the same
-Robotiq 2F-85 gripper) by passing `--robot UR5`. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. We did not perform any real-to-sim verification for RH20T, so the arm is not included in the official benchmarking, but can be used in your own experiments for policy diagnostics and comparison. See [Robots](wiki/Robots.md) for more details on the available robots and their controllers.
+**[RH20T](https://rh20t.github.io)** (`--robot UR5`, UR5e fitted with the same
+Robotiq 2F-85 gripper) can be swapped in as an alterantive arm. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. However, we did not perform any real-to-sim verification for the RH20T arm, so this embodiment is not included in the official benchmarking. 
 
-In future releases we aim to support more robots, primarily bimanual and humanoid platforms such as YAM and Unitree G1.
+See [Robots](wiki/Robots.md) for more details on the available robots and their controllers. In future releases we aim to support more robots, primarily bimanual and humanoid platforms such as YAM and Unitree G1.
 
 ## Documentation
 
