@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://martin-sedlacek.com/realm"><img src="https://img.shields.io/badge/project-page-brightgreen?style=for-the-badge" alt="Project page"></a>
+  <a href="https://ieeexplore.ieee.org/document/11513985/"><img src="https://img.shields.io/badge/paper-IEEE%20RA--L-00629B?style=for-the-badge" alt="IEEE RA-L"></a>
   <a href="https://arxiv.org/abs/2512.19562"><img src="https://img.shields.io/badge/paper-arXiv-red?style=for-the-badge" alt="arXiv"></a>
   <a href="wiki/Home.md"><img src="https://img.shields.io/badge/docs-wiki-orange?style=for-the-badge" alt="Documentation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue?style=for-the-badge" alt="MIT licence"></a>
