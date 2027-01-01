@@ -89,7 +89,7 @@ def test_indexed_catalogue_preserves_full_seeded_plans(catalog, kind):
             return sorted({entry.category for entry in self._entries.values()})
 
     original = OriginalLookup(catalog.entries(), custom=catalog.custom, meta=catalog.meta)
-    kwargs = dict(task_cfg_path="REALM_DROID10_TWIN/pick_water_bottle/default.yaml", perturbation=kind,
+    kwargs = dict(task_cfg_path="REALM_DROID10/pick_water_bottle/default.yaml", perturbation=kind,
                   num_envs=4, seed=141)
     old = build_plan(**kwargs, rng=np.random.default_rng(141), catalog=original)
     new = build_plan(**kwargs, rng=np.random.default_rng(141), catalog=catalog)

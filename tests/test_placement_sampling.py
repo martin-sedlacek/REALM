@@ -123,7 +123,7 @@ def test_a_plan_with_room_is_unchanged_by_the_fallback():
 
 
 REAL_CATALOG = PROJECT_ROOT / "realm/config/objects/simready_catalog.yaml"
-TWIN_SUITE = PROJECT_ROOT / "realm/config/tasks/REALM_DROID10_TWIN"
+TWIN_SUITE = PROJECT_ROOT / "realm/config/tasks/REALM_DROID10"
 TWIN_TASKS = sorted(p.name for p in TWIN_SUITE.iterdir() if p.is_dir()) if TWIN_SUITE.exists() else []
 
 
@@ -198,7 +198,7 @@ def _twin_problems(task, perturbation, seed, catalog, num_envs=8):
     every object the sampler left at its authored xy keeps its authored height and stays on the support."""
     from realm.environments.planner import build_plan
 
-    cfg = f"REALM_DROID10_TWIN/{task}/default.yaml"
+    cfg = f"REALM_DROID10/{task}/default.yaml"
     base = build_plan(cfg, "Default", 1, np.random.default_rng(0), catalog=catalog)[0]
     authored = {o.name: (np.asarray(o.position[:2]), o.bottom) for o in _free_objects(base)}
     authored_pairs = {frozenset(p) for p in _interpenetrating(base)}
@@ -280,7 +280,7 @@ def test_twin_pick_spoon_v_sc_keeps_every_distractor_on_the_table():
     from realm.assets.catalog import Catalog
     from realm.environments.planner import build_plan
 
-    plan = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "V-SC", 8, np.random.default_rng(1234),
+    plan = build_plan("REALM_DROID10/pick_spoon/default.yaml", "V-SC", 8, np.random.default_rng(1234),
                       catalog=Catalog.load())
     for spec in plan.env_specs:
         for o in spec.distractors():
@@ -297,7 +297,7 @@ def test_twin_push_switch_v_sc_puts_the_distractors_on_the_cabinet_top():
     from realm.assets.catalog import Catalog
     from realm.environments.planner import build_plan
 
-    plan = build_plan("REALM_DROID10_TWIN/push_switch/default.yaml", "V-SC", 8, np.random.default_rng(1234),
+    plan = build_plan("REALM_DROID10/push_switch/default.yaml", "V-SC", 8, np.random.default_rng(1234),
                       catalog=Catalog.load())
     for spec in plan.env_specs:
         assert any("not on the top of bottom_cabinet_no_top_twin_0" in n for n in spec.notes)
@@ -421,7 +421,7 @@ def test_twin_rotate_marker_plate_stands_on_the_counter_in_the_default_plan():
     from realm.assets.catalog import Catalog
     from realm.environments.planner import build_plan
 
-    spec = build_plan("REALM_DROID10_TWIN/rotate_marker/default.yaml", "Default", 1, np.random.default_rng(0),
+    spec = build_plan("REALM_DROID10/rotate_marker/default.yaml", "Default", 1, np.random.default_rng(0),
                       catalog=Catalog.load())[0]
     plate = spec.object("plate")
     assert plate.position[:2] == pytest.approx([0.3512 + SUPPORT_EDGE_MARGIN + 0.075, 0.05], abs=1e-3)
@@ -444,10 +444,10 @@ def test_twin_regressions_a_swapped_rescaled_or_turned_main_overlaps_nothing(tas
     from realm.environments.planner import build_plan
 
     catalog = Catalog.load()
-    base = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
+    base = build_plan(f"REALM_DROID10/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
                       catalog=catalog)[0]
     authored_pairs = {frozenset(p) for p in _interpenetrating(base)}   # the 1.x knife across the bowl stays
-    plan = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", perturbation, 8, np.random.default_rng(seed),
+    plan = build_plan(f"REALM_DROID10/{task}/default.yaml", perturbation, 8, np.random.default_rng(seed),
                       catalog=catalog)
     for spec in plan.env_specs:
         assert [p for p in _interpenetrating(spec) if frozenset(p) not in authored_pairs] == [], spec.notes
@@ -615,7 +615,7 @@ def test_the_banana_twin_plans_every_object_on_the_round_table():
 
     catalog = Catalog.load()
     for perturbation in ("Default", "V-SC", "VB-POSE", "SB-VRB", "VSB-NOBJ", "VB-MOBJ"):
-        plan = build_plan("REALM_DROID10_TWIN/put_banana_into_box/default.yaml", perturbation, 8,
+        plan = build_plan("REALM_DROID10/put_banana_into_box/default.yaml", perturbation, 8,
                           np.random.default_rng(1234), catalog=catalog)
         for spec in plan.env_specs:
             top = surface_top(spec)
@@ -813,7 +813,7 @@ def test_the_water_bottle_twin_plans_every_object_on_its_turned_table():
     catalog = Catalog.load()
     kept = set()
     for perturbation, seed in itertools.product(("Default", "V-SC", "VB-POSE", "SB-VRB", "VSB-NOBJ", "VB-MOBJ"), (1234, 1235, 1236)):
-        plan = build_plan("REALM_DROID10_TWIN/pick_water_bottle/default.yaml", perturbation, 8,
+        plan = build_plan("REALM_DROID10/pick_water_bottle/default.yaml", perturbation, 8,
                           np.random.default_rng(seed), catalog=catalog)
         for spec in plan.env_specs:
             top = surface_top(spec)

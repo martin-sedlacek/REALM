@@ -77,7 +77,7 @@ def test_setup_assets_runs_the_registry_fetch_after_the_catalogue():
     assert body.index("realm.assets.fetch --catalog") < body.index("realm.assets.registry_fetch")
     assert 'REALM_ASSET_DIR="$ASSET_ROOT/realm"' in body
     page = (ROOT / "wiki/Installation.md").read_text()
-    assert "python -m realm.assets.registry_fetch" in page
+    assert "./setup.sh --assets" in page
 
 
 def test_a_release_tree_fetches_the_isaac_assets_its_plans_draw(tmp_path, monkeypatch):

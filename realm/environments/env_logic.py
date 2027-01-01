@@ -150,7 +150,8 @@ class DroidWaveLogic:
             [spec.task_type for spec in specs], task_progressions(), [t is not None for t in self._target_names],
             gripper_open=self.definition.gripper_open, gripper_closed=self.definition.gripper_closed,
             planned_openness=[spec.init_joint_openness for spec in specs],
-            target_interiors=[target_interior(spec) for spec in specs])
+            target_interiors=[target_interior(spec) for spec in specs],
+            control_hz=getattr(self.definition, "control_hz", 15.0))
         #: Movable objects' snapshot rows per entity key, (asset instances, their envs): what parking writes back.
         self._park_rows = {key: (instances, env_ids) for key, _, instances, env_ids in self._object_reader.groups}
 

@@ -178,15 +178,16 @@ def droid_ladders(table: Mapping) -> dict:
     return {task: stages for task, stages in table.items() if task in DROID_TASK_TYPES}
 
 
-def droid_rules(task_type: str, stages: Sequence[str]) -> Rules:
-    "A DROID task's rules, as every robot's: the one hold table at CONTROL_HZ and the LIFT grasp gate."
-    return task_rules(task_type, stages, CONTROL_HZ)
+def droid_rules(task_type: str, stages: Sequence[str], control_hz: float = CONTROL_HZ) -> Rules:
+    "A DROID task's rules, as every robot's: the one hold table at ``control_hz`` and the LIFT grasp gate."
+    return task_rules(task_type, stages, control_hz)
 
 
 def droid_scorer(task_types: Sequence[str], ladders: Mapping[str, Sequence[str]], has_target: Sequence[bool], *,
                  gripper_open: float = GRIPPER_OPEN_QPOS, gripper_closed: float = GRIPPER_CLOSED_QPOS,
                  planned_openness: Sequence[float | None] | None = None,
-                 target_interiors: Sequence | None = None) -> WaveScorer:
+                 target_interiors: Sequence | None = None,
+                 control_hz: float = CONTROL_HZ) -> WaveScorer:
     """A DROID wave's scorer: rows grouped by (task type, has a target), :func:`droid_rules` of ``ladders``, the
     Franka's :class:`DroidInputs`; progress completed / K. ``target_interiors``: each env's target
     ``interior.Interior`` (None without a target; ``interior.interior_of`` of the plan's target)."""
@@ -194,7 +195,9 @@ def droid_scorer(task_types: Sequence[str], ladders: Mapping[str, Sequence[str]]
     keys = list(zip(task_types, has_target))
     rows_of = {key: [i for i, k in enumerate(keys) if k == key] for key in dict.fromkeys(keys)}
     single = len(rows_of) == 1
-    return WaveScorer(keys, lambda key: droid_rules(key[0], tuple(ladders[key[0]])),
+    return WaveScorer(keys,
+                      lambda key: (droid_rules(key[0], tuple(ladders[key[0]])) if control_hz == CONTROL_HZ
+                                   else droid_rules(key[0], tuple(ladders[key[0]]), control_hz)),
                       lambda key, part: DroidInputs(part, options, None if single else rows_of[key]),
                       part=lambda snapshot, rows, key: snapshot.take(rows, key[1]),
                       planned=planned_openness if planned_openness is not None else [None] * len(task_types))

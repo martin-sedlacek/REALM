@@ -90,7 +90,7 @@ def test_motion_fields_keep_a_diverged_rollout_nan():
 def test_droid_plan_line_is_the_driver_s():
     from realm.environments.planner import build_plan
 
-    plan = build_plan("REALM_DROID10_TWIN/stack_cubes/default.yaml", "V-AUG", 2, np.random.default_rng(3),
+    plan = build_plan("REALM_DROID10/stack_cubes/default.yaml", "V-AUG", 2, np.random.default_rng(3),
                       run_ids=[4, 5])
     for i, run_id in enumerate(plan.run_ids):
         expected = rollout_plan_line(plan, i, run_id, "stack_cubes", "V-AUG", 3, "2.5.9", {"device": "cpu"})

@@ -5,7 +5,7 @@ from __future__ import annotations
 from isaaclab.sim.schemas.schemas import create_world_fixed_joint
 from isaaclab.sim.spawners.from_files.from_files import spawn_from_usd_file
 from isaaclab.sim.utils import clone, find_global_fixed_joint_prim
-from pxr import Gf, Usd, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdPhysics
 
 from realm.sim.articulation_usd import add_flange_coupler, author_joint_limits, newton_limit_solref
 from realm.sim.colliders.author import rigid_body_of
@@ -62,7 +62,18 @@ def robot_spawner(joint_frames: dict, collision_unit: list, coupler: dict | None
 
     def spawn(prim_path, cfg, translation=None, orientation=None, **kwargs):
         prim = spawn_from_usd_file(prim_path, cfg.usd_path, cfg, translation, orientation)
+        # Strip duplicate inherited ArticulationRootAPI on nested attached grippers (e.g. Isaac Sim 6.2
+        # ur5e.usd Gripper=Robotiq_2f_85 authors ArticulationRootAPI on both /root_joint and /Gripper/...).
         stage = prim.GetStage()
+        art_roots = [p for p in Usd.PrimRange(prim) if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
+        if len(art_roots) > 1:
+            layer = stage.GetEditTarget().GetLayer()
+            for extra in art_roots:
+                if "Gripper" in str(extra.GetPath().MakeRelativePath(prim.GetPath())):
+                    spec = Sdf.CreatePrimInLayer(layer, extra.GetPath())
+                    op = Sdf.TokenListOp()
+                    op.deletedItems = ["PhysicsArticulationRootAPI"]
+                    spec.SetInfo("apiSchemas", op)
         for path, frame in joint_frames.items():
             joint = UsdPhysics.Joint(stage.GetPrimAtPath(prim.GetPath().AppendPath(path)))
             if not joint:

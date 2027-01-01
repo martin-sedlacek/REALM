@@ -1,0 +1,134 @@
+# RobotDefinition for UR5e + Robotiq 2F-85 from the official NVIDIA Isaac Sim 6.2 asset pack
+# ({ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd, variant Gripper=Robotiq_2f_85).
+#
+# Uses implicit joint-position PD control (`--control joint`, 7-D action: 6 arm joints [rad] +
+# gripper {+1 open, -1 closed}). Fetched from NVIDIA's asset server at runtime (or mirrored for
+# offline nodes via `realm.assets.nucleus.mirror(..., target="Isaac/Robots/UniversalRobots/ur5e/ur5e.usd")`),
+# matching DROID's licensing and offline-mirror model with no redistributed binary USD in git.
+
+name: RH20T
+control_hz: 10.0
+usd_path: "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"
+variants: {Gripper: Robotiq_2f_85}
+variants_by_physics: {}
+
+base_height: 0.863891
+support:
+  package: desk_a01
+  hull_tolerance_m: 0.0005
+  max_hull_vertices: 64
+  max_hull_faces: 64
+  max_hull_extent_ratio: 50
+  decomposition: {threshold: 0.05, mcts_nodes: 20, mcts_iterations: 5, mcts_max_depth: 1, merge: true, seed: 0,
+                  max_pieces: 32}
+column: {size: [0.15, 0.15], rgba: [0.35, 0.35, 0.38, 1.0]}
+
+base_link: base_link
+arm_joints:
+  - shoulder_pan_joint
+  - shoulder_lift_joint
+  - elbow_joint
+  - wrist_1_joint
+  - wrist_2_joint
+  - wrist_3_joint
+ee_link: wrist_3_link
+# Robotiq 2F-85 links live under Gripper/Robotiq_2F_85/<link> (same gripper model as DROID).
+finger_links: [left_inner_finger, right_inner_finger]
+finger_offsets: [[0.0, -0.05733, 0.12143], [0.0, 0.05704, 0.12166]]
+
+# Robotiq finger_joint: 0 rad open, 0.7854 rad closed (identical to DROID).
+gripper_joint: finger_joint
+gripper_open: 0.0
+gripper_closed: 0.7853982
+gripper_passive_joints: [".*_inner_finger_joint", ".*_inner_finger_knuckle_joint", "right_outer_knuckle_joint"]
+gripper_linkage_limits:
+  left_inner_finger_joint: [-0.8203047, 0.0]
+  right_inner_finger_joint: [0.0, 0.8203047]
+  left_inner_finger_knuckle_joint: [-0.8203047, 0.0]
+  right_inner_finger_knuckle_joint: [-0.8203047, 0.0]
+
+# Table-top ready pose (elbow up, wrist_3 + Robotiq fingers pointing straight down [-Z] over the workspace).
+reset_joint_pos: [-0.25, -1.25, 1.75, -2.0707963267948966, -1.5707963267948966, 0.0]
+
+# Fix NVIDIA Isaac Sim 6.2 ur5e.usd's robot_gripper_joint (which authors localRot0=(-0.5, 0.5, 0.5, 0.5),
+# mounting the Robotiq 2F-85 90 deg sideways on wrist_3_link). Identity aligns gripper +Z coaxially with wrist_3 +Z.
+joint_frame_overrides:
+  joints/robot_gripper_joint:
+    pos: [0.0, 0.0, 0.0]
+    rot: [0.0, 0.0, 0.0, 1.0]
+
+# Intel RealSense D435 RGB wrist camera aligned to RH20T Cfg4 (UR5 + Robotiq 2F-85, cam_045322071843,
+# https://rh20t.github.io): 1280x720 native (16:9; 320x180 default, 640x360 with --res-2x matching RH20T),
+# calibrated EEPROM intrinsics from RH20T_cfg4/calib/1630549492765/intrinsics.npy (fx=908.43, fy=908.68 px ->
+# focal_length=1.88 mm, horizontal_aperture=2.64895 mm, 70.3 deg H x 43.2 deg V FOV),
+# RH20T tc_mat radial/lateral offset [0.0775, -0.027] m and -10 deg inward tilt.
+wrist_camera:
+  mount_link: wrist_3_link
+  offset_pos: [0.0775, -0.027, -0.025]
+  offset_rot: [0.704416, 0.704416, 0.061628, 0.061628]
+  width: 1280
+  height: 720
+  focal_length: 1.88
+  horizontal_aperture: 2.64895
+  clipping_range: [0.02, 20.0]
+
+self_contact_unit:
+  - wrist_3_link
+  - base_link
+  - left_outer_knuckle
+  - left_outer_finger
+  - left_inner_finger
+  - left_inner_knuckle
+  - right_outer_knuckle
+  - right_outer_finger
+  - right_inner_finger
+  - right_inner_knuckle
+
+self_collisions: true
+disable_gravity: true
+
+# Implicit PD gains and passive arm dynamics (armature, viscous_friction, stiffness, damping — 24 parameters,
+# stage pd24) are system-identified with CMA-ES against 24 real UR5e + GELLO trajectories from
+# Arururu12/UR5e_Gello_Cube_bin_v5 (17 train / 7 held-out, 10 Hz; tooling/robots/arm_replay/ur5_sysid.py):
+# held-out tracking error 5.87 -> 0.48 deg worst joint (1.76 -> 0.33 deg mean), loss=0.4220.
+# Plus the exact same Robotiq 2F-85 gripper drives as DROID.
+actuators:
+  ur5_shoulder:
+    joints: ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint"]
+    stiffness: {shoulder_pan_joint: 4974.811086, shoulder_lift_joint: 4995.09806, elbow_joint: 3996.393159}
+    damping: {shoulder_pan_joint: 379.356117, shoulder_lift_joint: 352.674101, elbow_joint: 399.93488}
+    effort_limit: 150.0
+    velocity_limit: 3.14159
+    armature: {shoulder_pan_joint: 0.847397, shoulder_lift_joint: 0.17288, elbow_joint: 0.307723}
+    viscous_friction: {shoulder_pan_joint: 1.002421, shoulder_lift_joint: 1.695677, elbow_joint: 0.839887}
+    friction: {shoulder_pan_joint: 0.11384403, shoulder_lift_joint: 0.09991353, elbow_joint: 0.25778541}
+  ur5_wrist:
+    joints: ["wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
+    stiffness: {wrist_1_joint: 2523.14171, wrist_2_joint: 946.275387, wrist_3_joint: 4015.044485}
+    damping: {wrist_1_joint: 321.12609, wrist_2_joint: 7.788268, wrist_3_joint: 399.923206}
+    effort_limit: 28.0
+    velocity_limit: 3.14159
+    armature: {wrist_1_joint: 0.193929, wrist_2_joint: 0.020143, wrist_3_joint: 0.136277}
+    viscous_friction: {wrist_1_joint: 3.283575, wrist_2_joint: 0.365145, wrist_3_joint: 4.658032}
+    friction: {wrist_1_joint: 0.10271196, wrist_2_joint: 0.19960002, wrist_3_joint: 0.12415259}
+  gripper_drive:
+    joints: ["finger_joint"]
+    stiffness: 17.0
+    damping: 0.02
+    effort_limit: 4.0
+    velocity_limit: 1.6
+  gripper_finger:
+    joints: [".*_inner_finger_joint"]
+    stiffness: 0.2
+    damping: 0.001
+    effort_limit: 50.0
+    velocity_limit: 10.0
+  gripper_passive:
+    joints: [".*_inner_finger_knuckle_joint", "right_outer_knuckle_joint"]
+    stiffness: 0.0
+    damping: 0.0
+    effort_limit: 1.0
+    velocity_limit: 10.0
+
+notes:
+  - "Link/joint names and occupancy measured on NVIDIA Isaac Sim 6.2 ur5e.usd (Gripper=Robotiq_2f_85)."

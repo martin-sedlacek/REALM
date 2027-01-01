@@ -191,6 +191,10 @@ SUITE = {
                                             "robot definition YAMLs agree where they must."),
     "test_robot_base_column": _pytest("tests/test_robot_base_column.py",
                                       "DROID base column height across robot configs."),
+    "test_ur5_robot": _pytest("tests/test_ur5_robot.py",
+                              "UR5e + Robotiq 2F-85 definition, sys-id actuators, gripper parity, planning, and 6-DoF joint PD."),
+    "test_ur5_sysid": _pytest("tests/test_ur5_sysid.py",
+                              "6-DoF UR5e CMA-ES sys-id encoding, loss, lag alignment, and settings writer."),
     "test_evaluation_cli": _pytest("tests/test_evaluation_cli.py",
                                    "the CLI contract: flags, defaults, evaluate() kwargs."),
     "test_rollout_camera_selection": _pytest(
@@ -407,7 +411,7 @@ SUITE = {
 LOCAL = [n for n, s in SUITE.items() if s.get("local")]
 
 SUITE["test_determinism_DROID_drawer"] = _gpu(
-    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10_TWIN/open_drawer/default.yaml"],
+    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10/open_drawer/default.yaml"],
     "DROID open_drawer (an articulated main): two fresh seeded processes, two waves, full reports / trajectories.",
     timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
 SUITE["test_determinism_DROID"] = _gpu(

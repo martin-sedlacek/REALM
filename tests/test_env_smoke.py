@@ -31,9 +31,9 @@ from realm.sim.presets import PRESET_NAMES, resolve_preset_from_args
 
 CELLS = [
     # (label with the task index into SUPPORTED_TASKS, task config path)
-    ("task 0 put_green_block_into_bowl", "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"),
-    ("task 3 put_banana_into_box", "REALM_DROID10_TWIN/put_banana_into_box/default.yaml"),  # raised visual floor
-    ("task 7 push_switch", "REALM_DROID10_TWIN/push_switch/default.yaml"),   # the articulated custom asset path
+    ("task 0 put_green_block_into_bowl", "REALM_DROID10/put_green_block_into_bowl/default.yaml"),
+    ("task 3 put_banana_into_box", "REALM_DROID10/put_banana_into_box/default.yaml"),  # raised visual floor
+    ("task 7 push_switch", "REALM_DROID10/push_switch/default.yaml"),   # the articulated custom asset path
 ]
 NUM_ENVS = 2
 DEBUG_STEPS = 5

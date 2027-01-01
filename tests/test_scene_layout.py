@@ -88,7 +88,7 @@ def test_per_env_receivers_share_one_filter_form_on_physx():
     from realm.sim.layout import check_uniform_body_counts, variant_body_at_prim
 
     catalog = Catalog.load()
-    plan = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "SB-VRB", 8, np.random.default_rng(1236),
+    plan = build_plan("REALM_DROID10/pick_spoon/default.yaml", "SB-VRB", 8, np.random.default_rng(1236),
                       run_ids=list(range(8)), catalog=catalog, robot="DROID", control="joint", seed=1236)
     layout = build_layout(plan)
     receivers = [p for p in layout.objects if p.name == "receiver"]

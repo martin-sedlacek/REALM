@@ -29,10 +29,3 @@ body:
     attributes:
       label: Logs or artifacts
       description: Paste relevant excerpts or link reports, screenshots, or videos. Remove secrets.
-  - type: checkboxes
-    id: known
-    attributes:
-      label: Checks
-      options:
-        - label: I checked the wiki's Known Issues and Gotchas page.
-          required: true

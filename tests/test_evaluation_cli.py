@@ -49,14 +49,14 @@ def test_parked_droid_drawers_refuse_before_simulator_import(monkeypatch, parked
     with pytest.raises(NotImplementedError, match="parked and not implemented"):
         realm_eval.evaluate(task_id=task_id, sim_preset=preset)
     with pytest.raises(NotImplementedError, match="parked and not implemented"):
-        realm_eval.evaluate(task_cfg_path=f"REALM_DROID10_TWIN/{realm_eval.SUPPORTED_TASKS[task_id]}/default.yaml",
+        realm_eval.evaluate(task_cfg_path=f"REALM_DROID10/{realm_eval.SUPPORTED_TASKS[task_id]}/default.yaml",
                             sim_preset=preset)
 
 
 @pytest.mark.parametrize("vectorized", [False, True])
 @pytest.mark.parametrize("selector", [["--task_id", "8"], ["--task_id", "9"],
                                      ["--task_cfg_path", "/tmp/tasks/open_drawer/alternate.yaml"],
-                                     ["--task_cfg_path", "REALM_DROID10_TWIN/close_drawer/default.yaml"]])
+                                     ["--task_cfg_path", "REALM_DROID10/close_drawer/default.yaml"]])
 def test_parked_drawer_cli_refuses_before_launch(monkeypatch, parked_drawers, vectorized, selector):
     import sys
     from realm.run.evaluation_cli import run_evaluation_cli

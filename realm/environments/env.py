@@ -14,8 +14,9 @@ import torch
 
 from realm.assets.shipped import engine_plan
 from realm.assets.twin_assets import require_current_twin_assets
-from realm.config.shared import (COLLISION_FORCE_EPS, CONTROL_HZ, FALLBACK_IMAGE_HW, SETTLE_S, WARMUP_RENDERS,
+from realm.config.shared import (COLLISION_FORCE_EPS, FALLBACK_IMAGE_HW, SETTLE_S, WARMUP_RENDERS,
                                  settle_steps)
+from realm.robots.definition import load_definition
 from realm.environments.availability import require_droid_plan_execution
 from realm.environments.env_logic import DroidWaveLogic, contact_columns, own_columns
 from realm.environments.spec import Observation, ScenePlan
@@ -558,10 +559,12 @@ def droid_env(plan: ScenePlan, preset, cameras, device: str = "cuda:0", perf=(),
     require_current_twin_assets(plan, content_hash=content_sha256)   # a stale prepared twin file, by name
     # On PhysX registry stand-ins spawn as their shipped SimReady packages, with the same world geometry.
     plan = engine_plan(plan, preset.physics_family)
+    defn = load_definition(plan.env_specs[0].robot.definition)
+    preset = preset.with_control_hz(defn.control_hz)
     timings = Timings.from_perf(perf) if timings is None else timings
     handles = build_scene(plan, preset, cameras, device, full_res=full_res)
     reader = DroidReader(handles, plan, preset, timings)
     drive = DroidFranka(handles, plan.env_specs[0].robot, plan.num_envs, timings, torch)
-    env = Env(handles, drive, reader, timings, CONTROL_HZ, reader._origins, joint_speed_limits(handles))
+    env = Env(handles, drive, reader, timings, defn.control_hz, reader._origins, joint_speed_limits(handles))
     reader.attach(plan, drive.ee_control)
     return env

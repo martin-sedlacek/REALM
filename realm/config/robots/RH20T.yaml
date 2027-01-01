@@ -1,0 +1,7 @@
+# Robot settings for `--robot RH20T`: joint-position PD control of the RH20T (UR5e + Robotiq 2F-85) arm.
+name: RH20T
+definition: ur5
+control: joint
+actuator_overrides: {}
+wrist_camera: true
+ee_height_offset: 0.0

@@ -1,6 +1,6 @@
 # The REALM 2.x source a twin is built from: the language, cameras, reset pose and the REALM-authored
 # objects (`from_2x` in realm10_twins.yaml) that the REALM twin builder (maintainer tool, not shipped) copies verbatim into
-# realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml. Not a task config: it names no stage and
+# realm/config/tasks/REALM_DROID10/<task>/default.yaml. Not a task config: it names no stage and
 # no scene layout.
 task_type: stack
 instruction: stack the green block on the yellow block

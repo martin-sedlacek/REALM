@@ -41,23 +41,28 @@ class DroidFranka:
         self.timings, self._torch = timings, torch
         self.control = robot_spec.control
         self.ee_control = robot_spec.control != "joint"
+        self.num_arm_joints = self.definition.num_arm_joints
         self.warmup_steps = self.definition.warmup_steps
         self._resolve = ee_resolve_substeps(handles.dt, handles.decimation)   # pure: the substeps an EE mode re-solves at
-        self._controller = DroidController(handles.robot, handles.arm_joint_ids, handles.ee_body_id,
-                                           compensate=not self.ee_control, timings=timings)
+        self._uses_impedance = (self.num_arm_joints == 7 and self.definition.name == "DROID")
+        self._controller = (DroidController(handles.robot, handles.arm_joint_ids, handles.ee_body_id,
+                                            compensate=not self.ee_control, timings=timings)
+                            if self._uses_impedance else None)
         self._arm_target = None
         self._ee_command = None
         self._ee = None
         #: (env ids, held arm joint positions) of the parked envs during a step; None when none is parked.
         self.parked_arm = None
         if self.ee_control:
+            if not self._uses_impedance:
+                raise NotImplementedError(f"{self.definition.name} supports --control joint only (got {robot_spec.control!r})")
             self._ee = EEControl(handles.robot, handles.arm_joint_ids, handles.ee_body_id, robot_spec.control, num_envs,
                                  handles.device, height_offset=robot_spec.ee_height_offset, ee_quat=self.definition.ee_quat)
             self._ee_faults = np.zeros(num_envs, bool)
 
     @property
     def action_dim(self) -> int:
-        return 7 if self.ee_control else 8
+        return 7 if self.ee_control else self.definition.num_arm_joints + 1
 
     def reset(self, q):
         "A new episode held at the joint positions ``q`` (N, J): the arm target, no EE command, no gripper slew."
@@ -90,7 +95,8 @@ class DroidFranka:
             self._ee_command = actions[:, :6]
             arm_targets = self._ee_targets()
         else:
-            arm_targets = torch.as_tensor(actions[:, :7], dtype=torch.float32, device=handles.device)
+            arm_targets = torch.as_tensor(actions[:, :self.definition.num_arm_joints],
+                                          dtype=torch.float32, device=handles.device)
         gripper = torch.tensor([[self.definition.gripper_target(a)] for a in actions[:, -1]],
                                dtype=torch.float32, device=handles.device)
         self.parked_arm = None
@@ -128,7 +134,10 @@ class DroidFranka:
         handles = self.handles
         if self._ee_command is not None and i in self._resolve:
             self._arm_target = self._held(self._ee_targets())
-        self._controller.apply(self._arm_target)
+        if self._controller is not None:
+            self._controller.apply(self._arm_target)
+        else:
+            handles.robot.set_joint_position_target_index(target=self._arm_target, joint_ids=handles.arm_joint_ids)
         if self._gripper_goal is not None:
             self._gripper_cmd = slew_step(self._gripper_goal, self._gripper_cmd, self._gripper_rate)
             set_gripper_target(handles, self._gripper_cmd)
@@ -143,7 +152,8 @@ class DroidFranka:
     def close(self):
         if self._ee is not None:
             self._ee.close()
-        self._controller.close()
+        if self._controller is not None:
+            self._controller.close()
         self._ee = None
         self._controller = None
         self._arm_target = None

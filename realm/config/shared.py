@@ -26,7 +26,7 @@ VERB_PHRASE = {
 
 #: The DROID suite under realm/config/tasks: `--task_id` N selects `<DROID_SUITE>/<SUPPORTED_TASKS[N]>/default.yaml`.
 #: Drawer configs plan offline; environments/availability.py gates their execution.
-DROID_SUITE = "REALM_DROID10_TWIN"
+DROID_SUITE = "REALM_DROID10"
 
 # (perturbation -> task types) the planner refuses with NotImplementedError, each deliberately:
 #   SB-VRB   drawers: no target object, so no placeable receiver on a cabinet (1.x refusal).

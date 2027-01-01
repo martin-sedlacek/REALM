@@ -76,7 +76,7 @@ def _load_yaml(path: Path) -> dict:
 
 
 def resolve_task_cfg_path(task_cfg_path, config_root=None) -> Path:
-    """Absolute path, or a path relative to ``<config_root>/tasks`` (e.g. 'REALM_DROID10_TWIN/<task>/default.yaml')."""
+    """Absolute path, or a path relative to ``<config_root>/tasks`` (e.g. 'REALM_DROID10/<task>/default.yaml')."""
     config_root = Path(config_root or CONFIG_ROOT)
     candidate = Path(task_cfg_path)
     if candidate.is_absolute() and candidate.exists():
@@ -159,14 +159,21 @@ def planner_robot_settings(robot: str = "DROID", config_root=None) -> dict:
     if isinstance(wrist, dict) and "mount_link" in wrist:
         settings["wrist_camera"] = dict(wrist)
     elif wrist is not None and hasattr(wrist, "mount_link"):
-        settings["wrist_camera"] = {
+        wcfg = {
             "mount_link": wrist.mount_link,
             "offset_pos": list(getattr(wrist, "offset_pos", [0, 0, 0])),
             "offset_rot": list(getattr(wrist, "offset_rot", [0, 0, 0, 1])),
         }
+        for key in ("width", "height", "focal_length", "horizontal_aperture", "clipping_range"):
+            val = getattr(wrist, key, None)
+            if val is not None:
+                wcfg[key] = list(val) if key == "clipping_range" else val
+        settings["wrist_camera"] = wcfg
     settings["control"] = robot_settings.control
     settings["ee_height_offset"] = robot_settings.ee_height_offset
     settings["actuator_overrides"] = dict(robot_settings.actuator_overrides)
+    settings["num_arm_joints"] = definition.num_arm_joints
+    settings["reset_joint_pos"] = list(definition.reset_joint_pos)
     settings["source"] = robot_settings.source_path or "resolve_robot"
     return settings
 
@@ -239,8 +246,11 @@ def build_cameras(task_cfg: dict, cameras_cfg: dict, extrinsics: dict, robot: Ro
             position=pos, orientation=rot,
             clipping_range=_clipping_range(ext),
         ))
-    wr = cameras_cfg["wrist"]
+    wr = dict(cameras_cfg["wrist"])
     mount = robot_settings["wrist_camera"]
+    for key in ("width", "height", "focal_length", "horizontal_aperture", "clipping_range"):
+        if key in mount:
+            wr[key] = mount[key]
     cameras.append(CameraSpec(
         name="wrist", **_camera_size(wr, full_res),
         focal_length=float(wr["focal_length"]), horizontal_aperture=float(wr["horizontal_aperture"]),
@@ -256,10 +266,17 @@ def build_robot_spec(stage_cfg: dict, task_cfg: dict, robot_settings: dict,
     """`control` None -> the robot settings file's mode (`realm/config/robots/<name>.yaml`), else joint."""
     r = stage_cfg["robot"]
     control = control or robot_settings.get("control") or "joint"
-    reset = task_cfg.get("reset_joint_pos")
-    reset = list(reset) if reset is not None else [float(v) for v in DEFAULT_RESET_JOINTPOS]
-    if len(reset) != ARM_JOINTS:
-        raise ValueError(f"reset_joint_pos must have {ARM_JOINTS} entries, got {len(reset)}")
+    expected_joints = int(robot_settings.get("num_arm_joints", ARM_JOINTS))
+    default_reset = robot_settings.get("reset_joint_pos") or DEFAULT_RESET_JOINTPOS
+    task_reset = task_cfg.get("reset_joint_pos")
+    if task_reset is not None and len(task_reset) == expected_joints:
+        reset = [float(v) for v in task_reset]
+    elif task_reset is not None and expected_joints == ARM_JOINTS:
+        raise ValueError(f"reset_joint_pos must have {expected_joints} entries, got {len(task_reset)}")
+    else:
+        reset = [float(v) for v in default_reset]
+    if len(reset) != expected_joints:
+        raise ValueError(f"reset_joint_pos must have {expected_joints} entries, got {len(reset)}")
     return RobotSpec(
         definition=robot_settings["definition"],
         position=list(r.get("position", [0.0, 0.0, 0.0])),

@@ -12,6 +12,7 @@ import numpy as np
 
 from realm.common import plan_math as pm
 from realm.config.io import load_yaml
+from realm.config.shared import CONTROL_HZ
 from realm.common.paths import DEFAULT_ASSET_ROOT, REPO_ROOT, Paths
 
 DEFINITIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "definitions")
@@ -110,6 +111,7 @@ class RobotDefinition:
     notes: list = field(default_factory=list)
     source_path: Optional[str] = None
     warmup_steps: int = WARMUP_STEPS
+    control_hz: float = CONTROL_HZ
 
     def warmup_gripper(self, t: int) -> float:
         "The warm-up's gripper command at step ``t``: closed (-1) for the first half, then open (+1)."
@@ -359,6 +361,7 @@ def parse_definition(data: dict, source_path: Optional[str] = None) -> RobotDefi
         notes=[str(n) for n in (data.get("notes") or [])],
         source_path=source_path,
         warmup_steps=int(data.get("warmup_steps", WARMUP_STEPS)),
+        control_hz=float(data.get("control_hz", CONTROL_HZ)),
     )
 
 

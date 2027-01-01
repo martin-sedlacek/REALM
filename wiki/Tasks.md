@@ -1,63 +1,57 @@
-# Task catalogue
+# Tasks and Skills
 
-![The ten DROID tasks under Default (in ID order 0–9)](../images/readme_tasks.jpg)
+**Skills** are designed to evaluate a single general aspect of manipulation, regardless of the scene and object. **Skills** are combined with specific **objects** to form **tasks**. Tasks that evaluate one skill on one object are called **atomic**, while tasks with multiple skills or objects are called **composite**.
 
-A task succeeds (`binary_SR` = 1) when the last stage of its ladder holds; `task_progression` is the fraction
-of stages reached (exact thresholds in [Scoring predicates](Evaluating-Policies.md#scoring-predicates)).
+## Skills
 
-## Stage ladders
+The table below lists all 7 manipulation skills currently evaluated, together with the final goal and the sequential rubric of predicates that must be achieved. A task succeeds (`binary_SR` = 1) when the last stage of its rubric holds, with `task_progression` representing the fraction reached.
 
-| Task type | Ladder |
+| Skill | Goal | Rubric |
+| --- | --- | --- |
+| `put` | Grasp the main object, lift it, carry it to a receiver container (bowl or box), and release it inside | `REACH` → `GRASP` → `LIFT_SLIGHT` → `MOVE_CLOSE` → `PLACE_INTO` |
+| `pick` | Grasp the main object and lift it cleanly off the support surface (≥ 3 cm) | `REACH` → `GRASP` → `LIFT_LARGE` |
+| `rotate` | Grasp the main object, turn it past the target angle, and release it upright/standing | `REACH` → `GRASP` → `ROTATED` |
+| `push` | Reach and press an articulated toggle (wall light switch) until it flips on | `REACH` → `TOUCH` → `TOGGLED_ON` |
+| `stack` | Grasp the main block, carry it over the target block, and release it resting on top | `REACH` → `GRASP` → `LIFT_SLIGHT` → `MOVE_CLOSE` → `PLACE_ONTO` |
+| `open` | Make contact with a closed articulated drawer and pull it open past 95 % of its travel | `REACH` → `TOUCH_AND_MOVE_JOINT` → `OPEN_JOINT_SMALL` → `OPEN_JOINT_LARGE` → `OPEN_JOINT_FULL` |
+| `close` | Make contact with an open articulated drawer and push it closed past 95 % of its travel | `REACH` → `TOUCH_AND_MOVE_JOINT` → `CLOSE_JOINT_SMALL` → `CLOSE_JOINT_LARGE` → `CLOSE_JOINT_FULL` |
+
+
+### Predicates
+
+| Predicate | Success check |
 | --- | --- |
-| `put` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_INTO |
-| `pick` | REACH → GRASP → LIFT_LARGE |
-| `rotate` | REACH → GRASP → ROTATED |
-| `push` | REACH → TOUCH → TOGGLED_ON |
-| `stack` | REACH → GRASP → LIFT_SLIGHT → MOVE_CLOSE → PLACE_ONTO |
-| `open_drawer` | REACH → TOUCH_AND_MOVE_JOINT → OPEN_JOINT_SMALL → OPEN_JOINT_LARGE → OPEN_JOINT_FULL |
-| `close_drawer` | REACH → TOUCH_AND_MOVE_JOINT → CLOSE_JOINT_SMALL → CLOSE_JOINT_LARGE → CLOSE_JOINT_FULL |
+| `REACH` | A finger comes within `0.10 m` of the main object, or touches it (touch-only for drawers and lids) |
+| `TOUCH` / `GRASP` | Both fingers touch the main object; `GRASP` also requires gripper closure `≥ 0.25` |
+| `LIFT_SLIGHT` / `LIFT_LARGE` | Grasped and lifted off the surface (`SLIGHT`: `1 cm` rise / `5 cm` move; `LARGE`: `3 cm` rise / `10 cm` move) |
+| `MOVE_CLOSE` | Carried within `0.125 m` of the target (for `put`: of the target's bounding box) |
+| `PLACE_INTO` / `PLACE_ONTO` | Released inside / on top of the target (held for the task's hold steps) |
+| `ROTATED` | Turned past `1.1 rad` in the table plane, tilted `≤ 20°` from reset, and released |
+| `TOGGLED_ON` | Switch or lamp flipped past its on threshold |
+| `TOUCH_AND_MOVE_JOINT` | Touched while the joint moves the task's way by `> 2.5 %` of its range |
+| `OPEN_JOINT_*` / `CLOSE_JOINT_*` | Drawer opened / closed past `12.5 %` (`SMALL`), `65 %` (`LARGE`), or `95 %` (`FULL`) |
 
-| Stage | Reached when |
-| --- | --- |
-| `REACH` | a finger comes within reach of the main object |
-| `GRASP` | both fingers touch it and the gripper has closed on it |
-| `LIFT_SLIGHT` | lifted a few centimetres |
-| `LIFT_LARGE` | grasped and held off the table (3 cm) |
-| `MOVE_CLOSE` | carried next to the target (for `put`: within 0.125 m of the target's box) |
-| `PLACE_INTO` | released on or inside the target (held for the task's hold steps) |
-| `PLACE_ONTO` | released on top of the target |
-| `ROTATED` | turned past the threshold, left standing and released |
-| `TOUCH` | touched |
-| `TOGGLED_ON` | the switch or lamp is on |
-| `TOUCH_AND_MOVE_JOINT` | touched while the joint moves the task's way by more than 2.5 % of its range |
-| `OPEN_JOINT_*` / `CLOSE_JOINT_*` | drawer opened / closed past the `SMALL` (12.5 %), `LARGE` (65 %), or `FULL` (95 %) threshold |
+## Task sets
 
-## DROID tasks
+### 1. DROID10
 
-The ten REALM10 twin tasks (`realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`), each on its own
-rebuilt 1.x stage (`realm/config/stages/twin_<task>.yaml`); robot `DROID`, 15 Hz control. IDs are the
-`--task_id` values. Refusals come from `UNSUPPORTED_BY_PERTURBATION` (keyed by task type).
+![The ten DROID10 tasks under Default (in ID order 0–9)](../images/readme_tasks.jpg)
 
-| ID | Task | Skill | Default prompt | Support (top z) & target | Distractors *(immutables)* | Refused settings |
-| ---: | --- | --- | --- | --- | --- | --- |
-| 0 | `put_green_block_into_bowl` | `put` | "put the green block in the bowl" | breakfast table (0.797 m): cube → bowl | corkscrew, table_knife, wineglass, water_glass, bottle_of_wine | none |
-| 1 | `put_banana_into_box` | `put` | "put the banana in the box" | coffee table (0.780 m): banana → cardboard box | orange, lemon, toy_dice1, toy_dice2 | none |
-| 2 | `rotate_marker` | `rotate` | "rotate the marker" | kitchen counter (0.899 m): marker laid flat | ticket, bowl, jar_of_puree, teaspoon *(plate)* | none |
-| 3 | `rotate_mug` | `rotate` | "rotate the mug" | office countertop (0.745 m): mug | chocolate_bar, tea_bag, bag_of_cookies | none |
-| 4 | `pick_spoon` | `pick` | "pick up the spoon" | breakfast table (0.799 m): teaspoon | can_of_soda, half_apple, beaker *(plate, tray)* | none |
-| 5 | `pick_water_bottle` | `pick` | "pick up the water bottle" | dining table (0.736 m): bottle in frying pan | lid, orange, bowl *(frying_pan)* | none |
-| 6 | `stack_cubes` | `stack` | "stack the green block on the yellow block" | breakfast table (0.756 m): cube → cube2 | toy_dice2, cube4 *(toy_dice1, cube3)* | none |
-| 7 | `push_switch` | `push` | "push the light switch" | cabinet top (1.200 m): wall rocker switch | none | `SB-NOUN`, `SB-VRB`, `VSB-NOBJ` |
-| 8 | `open_drawer` | `open_drawer` | "open the top drawer" | breakfast table (0.566 m): cabinet, top closed | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
-| 9 | `close_drawer` | `close_drawer` | "close the top drawer" | breakfast table (0.566 m): cabinet, top open | none | `SB-VRB`, `VB-MOBJ`, `VSB-NOBJ` |
+A set of 10 common tasks from the DROID dataset. The scenes in the default setting (including camera poses) are modelled after existing DROID for 8/10 tasks, see table below for details.
 
-- **Drawer notes:** Slow pulls (< 0.03 m/s) on `open_drawer` approach the 500-step horizon, and brushing an open drawer on `close_drawer` can earn `CLOSE_JOINT_SMALL` (never success); see [Known issues](Known-Issues.md).
+| ID | Task | Instruction | Skill | Type | Distractors | DROID episode |
+| ---: | --- | --- | --- | --- | :---: | --- |
+| 0 | `put_green_block_into_bowl` | "put the green block in the bowl" | `put` | atomic | 5 | `ep_001042` |
+| 1 | `put_banana_into_box` | "put the banana in the box" | `put` | atomic | 4 | `ep_024104` |
+| 2 | `rotate_marker` | "rotate the marker" | `rotate` | atomic | 4 | `ep_032740` |
+| 3 | `rotate_mug` | "rotate the mug" | `rotate` | atomic | 3 | `ep_070045` |
+| 4 | `pick_spoon` | "pick up the spoon" | `pick` | atomic | 3 | `ep_000697` |
+| 5 | `pick_water_bottle` | "pick up the water bottle" | `pick` | atomic | 3 | `ep_002603` |
+| 6 | `stack_cubes` | "stack the green block on the yellow block" | `stack` | atomic | 2 | `ep_002212` |
+| 7 | `push_switch` | "push the light switch" | `push` | atomic | 0 | `ep_001505` |
+| 8 | `open_drawer` | "open the top drawer" | `open` | atomic | 0 | *custom* |
+| 9 | `close_drawer` | "close the top drawer" | `close` | atomic | 0 | *custom* |
 
 ## Adding a custom task
 
-1. Copy an existing task YAML under `realm/config/tasks/REALM_DROID10_TWIN/<your_task>/default.yaml` and
-   reference a stage YAML under `realm/config/stages/`.
-2. Set `task_type` to one of the supported ladder types above (or add a ladder in
-   `realm/config/tasks/task_progressions.yaml`).
-3. Run it directly with `--task REALM_DROID10_TWIN/<your_task>/default.yaml` (no code edit needed), or
-   append it to `SUPPORTED_TASKS` in `realm/run/eval.py` to assign a `--task_id`.
+Tasks are defined by YAML files in `realm/config/tasks/` and contain information about the objects, scenes, skills used, and the text instruction. See [Tools — Task and scene authoring](Tools.md#task-and-scene-authoring) for the full workflow description of creating new tasks.

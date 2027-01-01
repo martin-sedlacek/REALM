@@ -153,7 +153,7 @@ def test_a_plan_request_plans_what_the_keyword_call_plans():
 
     from realm.environments.planner import PlanRequest, build_plan
 
-    task = "REALM_DROID10_TWIN/pick_spoon/default.yaml"
+    task = "REALM_DROID10/pick_spoon/default.yaml"
     request = PlanRequest(task, "V-SC", 2, np.random.default_rng(5), run_ids=[4, 5], seed=5)
     by_request = build_plan(request)
     by_keywords = build_plan(task, "V-SC", 2, np.random.default_rng(5), run_ids=[4, 5], seed=5)

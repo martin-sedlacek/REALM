@@ -41,7 +41,7 @@ def test_droid_settings_aliases_resolve_control_and_explicit_override(alias, mod
     from realm.environments.planner import build_plan
 
     def plan(control=None):
-        return build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "Default", 1,
+        return build_plan("REALM_DROID10/pick_spoon/default.yaml", "Default", 1,
                           np.random.default_rng(1234), robot=alias, control=control).env_specs[0].robot
 
     resolved = plan()

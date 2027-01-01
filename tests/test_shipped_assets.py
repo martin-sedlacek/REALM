@@ -49,7 +49,7 @@ def packages(monkeypatch):
 
 
 def _plan(task="rotate_mug", perturbation="VB-POSE", num_envs=3):
-    return build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", perturbation, num_envs, np.random.default_rng(1234),
+    return build_plan(f"REALM_DROID10/{task}/default.yaml", perturbation, num_envs, np.random.default_rng(1234),
                       catalog=FakeCatalog())
 
 
