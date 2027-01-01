@@ -1,0 +1,89 @@
+name: Sync Wiki
+
+# Mirror wiki/*.md from main to the repository's GitHub Wiki (<repo>.wiki.git),
+# rewriting repo-relative links/images and sibling .md links so they resolve on the Wiki tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wiki/**"
+      - ".github/workflows/sync-wiki.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-wiki
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone wiki repository
+        run: |
+          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync wiki/*.md with link rewriting
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          repo = os.environ["REPO"]
+          src_dir = Path("wiki")
+          dst_dir = Path("wiki-repo")
+
+          md_files = sorted(p for p in src_dir.glob("*.md") if p.is_file())
+          md_stems = {p.stem for p in md_files}
+
+          for existing in dst_dir.glob("*.md"):
+              existing.unlink()
+
+          img_re = re.compile(r"!\[([^\]]*)\]\(\.\./([^)\s]+)\)")
+          rel_re = re.compile(r"(?<!!)\[([^\]]*)\]\(\.\./([^)\s]+)\)")
+          sib_re = re.compile(r"\]\(([A-Za-z0-9_.-]+)\.md(#[^)\s]*)?\)")
+
+          def rewrite(text: str) -> str:
+              text = img_re.sub(
+                  lambda m: f"![{m.group(1)}](https://raw.githubusercontent.com/{repo}/main/{m.group(2)})",
+                  text,
+              )
+              text = rel_re.sub(
+                  lambda m: f"[{m.group(1)}](https://github.com/{repo}/blob/main/{m.group(2)})",
+                  text,
+              )
+              def repl_sib(m: re.Match[str]) -> str:
+                  stem = m.group(1)
+                  frag = m.group(2) or ""
+                  return f"]({stem}{frag})" if stem in md_stems else m.group(0)
+              return sib_re.sub(repl_sib, text)
+
+          for src in md_files:
+              (dst_dir / src.name).write_text(
+                  rewrite(src.read_text(encoding="utf-8")),
+                  encoding="utf-8",
+              )
+          PY
+
+      - name: Commit and push wiki changes
+        run: |
+          cd wiki-repo
+          git add -A
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Wiki is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          git commit -m "Sync wiki from main (${SHORT_SHA})"
+          git push origin HEAD
