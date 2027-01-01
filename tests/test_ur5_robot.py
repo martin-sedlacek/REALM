@@ -22,7 +22,13 @@ def test_ur5_definition_and_settings_load_cleanly():
     assert settings.name == "RH20T"
     assert settings.control == "joint"
     assert defn.name == "RH20T"
+    assert defn.control_hz == 10.0
     assert defn.num_arm_joints == 6
+    from realm.sim.presets import resolve_preset
+    rh20t_preset = resolve_preset("physx").with_control_hz(defn.control_hz)
+    assert rh20t_preset.decimation == 12
+    assert rh20t_preset.control_dt == pytest.approx(0.1)
+    assert load_definition("droid").control_hz == 15.0
     assert defn.ee_link == "wrist_3_link"
     assert defn.variants == {"Gripper": "Robotiq_2f_85"}
     assert defn.usd_path == "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"

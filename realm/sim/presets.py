@@ -5,7 +5,7 @@ Host-importable: only the ``build_*`` functions import isaaclab. ``decimation * 
 from __future__ import annotations
 
 import dataclasses
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from realm.config.engine import EngineSettings, settings_or_env
 from realm.config.shared import CONTROL_HZ
@@ -69,6 +69,7 @@ class SimPreset:
     #: Whether a kept scene takes the next V-LIGHT draw in place (light writes, ``realm.sim.relight``) instead of a
     #: fresh build per wave. Measured per physics + renderer pair; see each preset's value in ``PRESETS``.
     light_in_place: bool = False
+    control_hz: float = CONTROL_HZ
 
     def __post_init__(self):
         if self.physics not in PHYSICS_BACKENDS:
@@ -79,11 +80,20 @@ class SimPreset:
             raise ValueError(f"preset {self.name}: render_mode {self.render_mode!r} not in {RENDER_MODES}")
         if self.decimation < 1:
             raise ValueError(f"preset {self.name}: decimation must be >= 1")
-        if abs(self.decimation * self.physics_dt - 1.0 / CONTROL_HZ) > 1e-9:
+        if self.control_hz <= 0:
+            raise ValueError(f"preset {self.name}: control_hz must be > 0, got {self.control_hz}")
+        if abs(self.decimation * self.physics_dt - 1.0 / self.control_hz) > 1e-9:
             raise ValueError(
                 f"preset {self.name}: decimation ({self.decimation}) * physics_dt ({self.physics_dt}) "
-                f"must equal 1/CONTROL_HZ = {1.0 / CONTROL_HZ}")
+                f"must equal 1/control_hz = {1.0 / self.control_hz}")
         validate_combination(self.physics, self.renderer, self.name)
+
+    def with_control_hz(self, control_hz: float) -> SimPreset:
+        "Return a preset with ``decimation`` adjusted for ``control_hz`` (identity when unchanged)."
+        hz = float(control_hz)
+        if abs(hz - self.control_hz) < 1e-9:
+            return self
+        return replace(self, decimation=max(1, round(1.0 / (hz * self.physics_dt))), control_hz=hz)
 
     @property
     def physics_family(self) -> str:

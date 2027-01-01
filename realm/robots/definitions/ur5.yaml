@@ -7,6 +7,7 @@
 # matching DROID's licensing and offline-mirror model with no redistributed binary USD in git.
 
 name: RH20T
+control_hz: 10.0
 usd_path: "${ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur5e/ur5e.usd"
 variants: {Gripper: Robotiq_2f_85}
 variants_by_physics: {}

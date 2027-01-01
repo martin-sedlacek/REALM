@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from realm.config.shared import CONTROL_DT, DRAWER_TASK_TYPES, DROID_SUITE, FALLBACK_IMAGE_HW, PLACEMENT_TASK_TYPES
+from realm.config.shared import DRAWER_TASK_TYPES, DROID_SUITE, FALLBACK_IMAGE_HW, PLACEMENT_TASK_TYPES
 from realm.common.policy_conventions import policy_convention
 from realm.results.metrics import failing_stage, failure_events, motion_fields, result_row
 from realm.run.run_config import CameraSetup  # noqa: F401  (re-exported: droid_env's callers import it from here)
@@ -208,8 +208,9 @@ def droid_row(env, run, i, run_id, model_type, task, perturbation):
         stage=fault or failing_stage(flags, succeeded), sim_fault_reason=reason,
         binary_SR=None if fault else (1.0 if succeeded else 0.0),
         steps=int(run.lengths[i]),
-        **motion_fields(qpos[:, :DROID_ARM_DOF], actions[:, :DROID_ARM_DOF], ee, CONTROL_DT,
-                        track=not env.ee_control),
+        **motion_fields(qpos[:, :getattr(env.definition, "num_arm_joints", DROID_ARM_DOF)],
+                        actions[:, :getattr(env.definition, "num_arm_joints", DROID_ARM_DOF)],
+                        ee, 1.0 / getattr(env, "control_hz", 15.0), track=not env.ee_control),
         collisions_self=int(metrics.collisions[i, 0]), collisions_env=int(metrics.collisions[i, 1]),
         **metrics.contact_force_fields(i),
         object_drops=metrics.object_drops(

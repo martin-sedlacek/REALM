@@ -101,7 +101,8 @@ straight down.
   `gripper_open`/`closed` (`0.0` / `0.7854` rad), `gripper_passive_joints`, `gripper_linkage_limits`, and all
   three gripper actuator groups (`gripper_drive`, `gripper_finger`, `gripper_passive`) — is identical to DROID,
   so embodiment comparisons isolate the 6-DoF cobot arm itself.
-- **Control (`joint` only).** 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
+- **Control (`joint` only, 10 Hz).** Queried at **10 Hz** over **120 Hz** physics (`decimation = 12`, matching
+  RH20T's 10 Hz camera/joint rate). 7-D action: 6 absolute arm joint targets [rad] (`shoulder_pan_joint`,
   `shoulder_lift_joint`, `elbow_joint`, `wrist_1_joint`, `wrist_2_joint`, `wrist_3_joint`) + gripper (`+1` open /
   `−1` closed), driven by PhysX/Newton implicit joint-position PD.
 - **Arm dynamics & validation.** Because RH20T logs measured joints without separate commanded joint targets,

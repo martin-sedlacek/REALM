@@ -15,7 +15,7 @@ from typing import Any, Optional
 import numpy as np
 
 from realm.assets.shipped import engine_plan, object_assets
-from realm.config.shared import CONTROL_DT, SETTLE_S, TERMINAL_STEPS, WARMUP_RENDERS, spawn_drop_m
+from realm.config.shared import SETTLE_S, TERMINAL_STEPS, WARMUP_RENDERS, spawn_drop_m
 from realm.environments.availability import droid_robot, require_droid_task_execution
 from realm.environments.planner import PlanRequest, default_background
 from realm.environments.stream_preflight import plan_stream, waves as wave_partition
@@ -294,7 +294,7 @@ class _DroidRun:
                           for run_id in run_ids]
         count, reads = len(run_ids), DroidReads(env)
         sinks = WaveSinks(
-            EpisodeMetrics(count, CONTROL_DT, terminal_steps=TERMINAL_STEPS, release_is_not_a_drop=True),
+            EpisodeMetrics(count, 1.0 / wave_env.control_hz, terminal_steps=TERMINAL_STEPS, release_is_not_a_drop=True),
             StageProgress(wave_env.stage_names, count), reads,
             RenderSchedule(config.render.n_pre_obs_renders,
                            (config.render.max_render_interval if video_every is None else video_every)
