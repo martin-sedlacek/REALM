@@ -54,7 +54,7 @@ Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.githu
 
 > [!TIP]
 > For installation in offline settings (e.g., some HPC clusters), please see
-> [Offline / HPC nodes](wiki/Installation.md#offline--hpc-nodes-nucleus-mirror).
+> [Offline / HPC nodes](wiki/Installation.md#optional-offline--hpc-node-setup).
 
 ### Installation
 
@@ -65,36 +65,41 @@ Requires a Linux host with an NVIDIA GPU, [Docker](https://docs.docker.com/engin
 ./setup.sh --assets                    # downloads & prepares assets into ./data (override with --data-path <dir>)
 ```
 
-Next, try a short debug run without a policy to verify that the simulation works:
+Install the local tools environment with [uv](https://docs.astral.sh/uv/) (no GPU or container required) and verify the installation first via the offline test suite:
 ```sh
 source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.sh
-./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
-  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
-  --model_type debug --model_name debug --port 0 --experiment_name first
-```
-This runs a single rollout for 20 steps (1.33s) using zero-valued actions. You can check the resulting video and captured metrics from the run inside the `logs/` folder, or use the results viewer tool (see [Tools](#optional-tools) below).
-
-Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evaluating a policy in REALM.
-
-### *(optional)* Tools 
-
-You can also separately install our lightweight host tools environment with [uv](https://docs.astral.sh/uv/). This includes a web-based results viewer, scene editor and a set of offline tests to verify code integrity.
-
-We recommend that you run these first with:
-```sh
 uv sync --locked
 uv run make check
 ```
 
+Next, try a short debug run without a policy to verify that the simulation works (this requires a compatible GPU):
+```sh
+source ~/.bashrc                  
+./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
+  --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
+  --model_type debug --model_name debug --port 0 --experiment_name first
+```
+This runs a single rollout for 20 steps (1.33s) with a dummy policy that holds the robot stationary at its reset pose. You can check the resulting video and captured metrics from the run inside the `logs/` folder, or use the results viewer tool (see [Tools](#optional-tools) below).
+
+For next steps, see [Quickstart](wiki/Quick-Start.md) for a guide to evaluating a policy in REALM.
+
+### *(optional)* Tools
+
+ The local uv environment also includes a web-based results viewer and a task/scene authoring tool (see [Tools](wiki/Tools.md) for more information). To launch the results viewer and view the output of the debug run:
+```sh
+uv run streamlit run tooling/realm_viewer/dashboard.py
+# reads `./logs` by default; override with `REALM_LOGS=/path/to/logs`
+```
+
 ## Tasks
 
-REALM currently only supports the set of 10 atomic tasks from DROID (see below). This pools together slightly modified variations of the original paper's two tasks sets REALM-base (8 pick-and-place tasks) and REALM-articulated (2 drawer tasks). Each tasks supports all viableeprturbations settings yielding 161 distinct settings.  
+REALM currently only supports the set of 10 atomic tasks from DROID (see below). This pools together slightly modified variations of the original paper's two task sets, REALM-base (8 pick-and-place tasks) and REALM-articulated (2 drawer tasks). Each task supports all viable perturbation settings, yielding 161 distinct settings.
 
-Every task is scored with `task progression` based on sequence of stages to be performed in order, such as reach, grasp, lift, place, etc. (see [Task catalogue](wiki/Tasks.md)). The `binary success rate` is awarded when the last stage check is passed, regardless of task progressions.
+Every task is scored with `task progression` based on a sequence of stages to be performed in order, such as reach, grasp, lift, place, etc. (see [Tasks](wiki/Tasks.md)). The `binary success rate` is awarded when the last stage check is passed, regardless of task progression.
 
 ### DROID10
 
-![The ten DROID tasks under Default](images/readme_tasks.jpg)
+![The ten DROID10 tasks under Default](images/readme_tasks.jpg)
 
 
 | ID | Instruction | Skill | Type | Distractors |
@@ -115,7 +120,7 @@ Every task is scored with `task progression` based on sequence of stages to be p
 ![The 16 perturbations, one task each](images/readme_perturbations.jpg)
 
 Each perturbation randomizes one specific aspect of the task. Every random draw is made at plan time from a seeded stream (default seed 1234), so a
-cell's scenes are the same on every host and engine. We categorize perturbations int 3 categories - visual, semantic, and beahvioral. The table below briefly summarizes what changes in each of the in respective order: 
+cell's scenes are the same on every host and engine. We categorize perturbations into 3 categories — visual, semantic, and behavioural. The table below briefly summarizes what changes in each of them, in respective order:
 
 | Family | Settings | What changes |
 |---|---|---|
@@ -123,10 +128,10 @@ cell's scenes are the same on every host and engine. We categorize perturbations
 | Visual | `V-AUG`, `V-VIEW`, `V-SC`, `V-LIGHT`, `V-BG` | Visual aspects: Image blur/sharpen and gain, camera poses, distractor instances, light intensity and colour, the background scene. |
 | Semantic | `S-PROP`, `S-LANG`, `S-MO`, `S-AFF`, `S-INT` | The instruction: object properties, paraphrased verbs, spatial relations, affordances, world knowledge. |
 | Behavioural | `B-HOBJ` | The main object's mass and, if articulated, its joint dynamics. |
-| Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor becomes the main object, a changed skill required on the same manipualted object, a new object pose, changed object shape and proportions, a novel object of a category unseen in the data (e.g., DROID). |
+| Combined | `SB-NOUN`, `SB-VRB`, `VB-POSE`, `VB-MOBJ`, `VSB-NOBJ` | A distractor becomes the main object, a changed skill required on the same manipulated object, a new object pose, changed object shape and proportions, a novel object of a category unseen in the data (e.g., DROID). |
 
 Not every setting applies to every task: `push_switch` refuses `SB-NOUN`, `SB-VRB` and `VSB-NOBJ`, and the drawer
-tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused cells and sampling rules are listed in
+tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbation ranges, refused cells and sampling rules are listed in
 [Perturbations](wiki/Perturbations.md).
 
 ## Robots
@@ -138,7 +143,7 @@ tasks refuse `SB-VRB`, `VB-MOBJ` and `VSB-NOBJ`. Perturbations ranges, refused c
 ![RH20T (UR5e + Robotiq 2F-85) in REALM](images/robots_ur5.jpg)
 
   > [!WARNING]
-  > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform and is not part of the stadnard benchmark.
+  > RH20T has an aligned controller, but no paired real-to-sim verification was done for this platform and it is not part of the standard benchmark.
 
 **[RH20T](https://rh20t.github.io)** (`--robot RH20T`, UR5e fitted with the same
 Robotiq 2F-85 gripper) can be swapped in as an alternative arm. We performed the same sys-id as for DROID to align the robot controller to real-world UR5e trajectories. However, we did not perform any real-to-sim verification for the RH20T arm, so this embodiment is not included in the official benchmarking. 
@@ -152,7 +157,7 @@ See [Robots](wiki/Robots.md) for more details on the available robots and their 
 - [Evaluating policies](wiki/Evaluating-Policies.md)
 - [Tools](wiki/Tools.md)
 - [Robots](wiki/Robots.md)
-- [Task catalogue](wiki/Tasks.md)
+- [Tasks and skills](wiki/Tasks.md)
 - [Perturbations](wiki/Perturbations.md)
 - [Reproducibility](wiki/Reproducibility.md) 
 - [Licensing](wiki/Licensing.md)

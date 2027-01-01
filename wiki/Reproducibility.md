@@ -1,13 +1,7 @@
 # Reproducibility
 
-| Target | Checkout |
-| --- | --- |
-| Published paper tables | `v0.1.1`, OmniGibson 1.1.1-era release |
-| Last OmniGibson 3.9.1 line | `v1.0.0` |
-| Isaac Lab (DROID) | `v1.5.0`, with its assets, seed and execution settings |
-
-These are different measurements: 1.5 changes the physics engine, renderer, objects, stages and robot model.
-Do not pool results across these versions.
+To reproduce the published paper tables, check out `v0.1.1` (the OmniGibson 1.1.1-era release).
+Starting from `v1.5`, REALM uses a different physics engine, renderer, objects, stages, and robot model, so results are not directly comparable and should not be pooled across these versions.
 
 ## Paper results
 
@@ -38,60 +32,15 @@ not the public base model.
 | **S-Avg.** | 0.30 (-0.14 $\downarrow$) | 0.50 (-0.11 $\downarrow$) | 0.19 (-0.00 -) |
 | **B-Avg.** | 0.30 (-0.13 $\downarrow$) | 0.44 (-0.17 $\downarrow$) | 0.13 (-0.06 $\downarrow$) |
 
-## Planning contract
+## Determinism
 
-DROID planning consumes one seeded `numpy.random.Generator` across ordered waves. All scene randomization occurs before
-execution: objects, placement, scale, physics overrides, cameras, lights and language are journaled.
-
-Reproduce plans with the same source, configuration, candidate ordering and arguments.
-Reordering/removing draws or adding catalogue entries changes later choices and requires
-benchmark review; the G0 plan goldens (`tests/test_plan_golden.py`) catch it on the host. Supported wave modes preserve rollout draw order; structural/global
-settings may require serial waves. Journal execution metadata includes wave topology, so journals
-need not be byte-identical across different wave sizes or devices.
-
-Resume keeps the seed, repeat count, wave size and local identity unchanged. The engines regenerate
-planning and skip committed episodes, trimming interrupted journal/artifact tails.
-Interrupted simulator and policy state restart; old runs without manifests require fresh cells.
-
-### Plans do not depend on the host CPU
-
-Plan-building arithmetic goes through `realm/common/plan_math.py` (no BLAS or SIMD ufuncs on a plan value), so a
-seed plans the same bits on every x86-64 host; `tests/test_host_arithmetic.py` guards it.
-
-## Record every experiment
-
-Also retain the exact command, source archive, SIF checksum/build details, external asset
-revisions/hashes, GPU/driver, policy checkpoint, normalization and server settings.
-A local manifest cannot authenticate a remote checkpoint. Cluster `metadata.json` supplements
-episode journals; it does not replace them.
-
-## Validate and compare
-
-```sh
-uv run python -m realm validate --out tmp/verification/validate.json
-```
-
-Host validation compiles 161 DROID plan cells (all 10 twins x 17 settings minus the 9 cells whose perturbation
-the task type does not support). `--assets` additionally checks installed references.
-Compilation does not establish physical success or instruction grounding.
-
-### Wave composition and determinism
-
-- **Fixed wave composition:** Same-seed repeats with the same `--num_envs` are bit-identical on PhysX
-  (pass `--fresh_scenes` if comparing across reused vs fresh waves).
-- **Changing wave composition (`--num_envs`, sharding, or resume cuts):** Contact-poor rollouts remain
-  bit-identical across wave layouts, but contact-rich rollouts can diverge slightly on GPU physics.
-  Compare across different wave sizes statistically with their repeat budget rather than bit-for-bit.
-- **Newton:** `--deterministic` is not supported for DROID (> 60 DoF); same-seed runs stay within
-  `6e-6 rad` on arm joints with no scoring change.
-
-GPU physics/rendering and trained servers can vary across devices, drivers, and runs.
-Report statistical performance with the declared repeat budget; separately inspect policy images,
-videos, and contacts. Numerical trajectory equality cannot establish image equivalence.
-
-## Version boundaries
-
-`VERSION` (1.5.0) is the release source of truth and is recorded in every plan. Intentional changes
-to the measurement (predicates, asset extents, catalogue membership, random draws) need review
-and a VERSION bump; record the source identity of every run.
-
+- **Seeded scene plans:** `--seed` (default `1234`) deterministically generates all scene randomization — objects,
+  poses, scales, physics overrides, cameras, lights, and instructions — before simulation starts. Each `(task, rollout)`
+  derives its own RNG stream, so rollout *k* has the exact same scene regardless of `--num_envs`, host CPU, or physics
+  engine.
+- **Physics & rendering:** On PhysX, same-seed runs with the same `--num_envs` are bit-identical. Changing
+  `--num_envs`, resuming mid-run, using Newton, or switching GPUs/drivers can introduce minor floating-point
+  differences in contact-rich rollouts; compare across those setups statistically over the full repeat budget.
+- **Resuming runs:** Resuming keeps the same seed and scene plans, skipping already-completed episodes.
+- **Reporting:** Record the REALM `VERSION` (logged in every run), `--seed`, `--sim_preset`, `--num_envs`, GPU/driver,
+  and policy checkpoint settings when reporting results.

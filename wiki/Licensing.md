@@ -20,9 +20,9 @@ page lists every component, its licence and the credit it needs.
 | Component | Licence | Shipped by REALM? | Commercial use |
 |---|---|---|---|
 | REALM source code | [MIT](../LICENSE) | yes | yes |
-| REALM's own props, scans, twin rooms and furniture (`custom_assets/`) | CC-BY-4.0 | yes | yes, with attribution |
+| REALM's own props, scans, rooms, and furniture (`custom_assets/`) | CC-BY-4.0 | yes | yes, with attribution |
 | NVIDIA SimReady, Palatial, ForgeCAD objects | CC-BY-4.0 | yes (modified) | yes, with attribution |
-| Poly Haven HDRIs and the twin panoramas | CC0 | yes | yes |
+| Poly Haven HDRIs and the scene panoramas | CC0 | yes | yes |
 | YCB marker (via NVIDIA RoboLab) | MIT (YCB set: CC-BY-4.0) | yes | yes, with attribution |
 | DROID-3D camera extrinsics | CC-BY-4.0 | yes | yes, with attribution |
 | openpi client, Franka Panda description | Apache-2.0 | yes | yes |
@@ -32,11 +32,13 @@ page lists every component, its licence and the credit it needs.
 `custom_assets/realm/assets/MANIFEST.csv` lists every asset file with its source and licence; the NVIDIA rows are
 marked fetch-only. The release contains no non-commercial file.
 
-## Compared with 1.x
+## *(retired)* B1K licensing (`<= v1.1.0`)
 
-The 1.x line (the paper's results) was built on the simulation tooling and object dataset of
-[BEHAVIOR-1K](https://behavior.stanford.edu/), whose terms prohibit, among other things, commercial use; the `v1.0.0`
-tag records them. 1.5.0 uses neither.
+`v0.x` (the paper's results) and `v1.x` up to `v1.1.0` were built on the simulation backend and object dataset of
+[BEHAVIOR-1K](https://behavior.stanford.edu/), whose terms prohibit, among other things, commercial use.
+
+> [!TIP]
+> From `v1.5.0` onwards, B1K is no longer used.
 
 ## Details and attribution
 
@@ -46,18 +48,18 @@ and camera poses keep that notice, which `LICENSE` carries. The MIT License cove
 terms below, and third-party simulator terms apply independently.
 
 REALM's own assets are [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/): the REALM-authored props and scans
-under `custom_assets/` (among them the push switch and the drawer cabinet), the generated twin room proxies and the
-twin furniture geometry.
+under `custom_assets/` (among them the push switch and the drawer cabinet), the generated room proxies, and the
+scene furniture geometry.
 
 Third-party code and assets, with the credit each needs:
 
-- [NVIDIA SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets) (the objects, the catalogue and the
-  tile textures of the twin furniture): CC-BY-4.0. REALM wraps them, rebuilds their colliders, and tints and copies
+- [NVIDIA SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets) (the objects, the asset index, and the
+  tile textures of the scene furniture): CC-BY-4.0. REALM wraps them, rebuilds their colliders, and tints and copies
   textures.
 - [Palatial NV Asset Library](https://huggingface.co/datasets/PalatialSim/palatial-nv-asset-library) (11 objects):
   CC-BY-4.0, modified as above.
 - [ForgeCAD SimReady assets](https://huggingface.co/datasets/ForgeCAD/simready-assets) (the drinking glass): CC-BY-4.0.
-- [Poly Haven](https://polyhaven.com/license) HDRIs and the ten twin panoramas: CC0 (no credit required; resized to
+- [Poly Haven](https://polyhaven.com/license) HDRIs and the ten scene panoramas: CC0 (no credit required; resized to
   4096x2048).
 - The dry-erase marker of `rotate_marker`: from the YCB-Video dataset, Copyright (c) 2017 Yu Xiang, MIT License,
   converted to USD by [NVIDIA RoboLab](https://github.com/NVlabs/RoboLab) (`assets/objects/ycb`). The upstream

@@ -29,15 +29,15 @@ uv run python tooling/realm_viewer/videos_parquet_to_mp4.py /path/to/run_dir
 
 ### Custom tasks
 
-1. Copy an existing task config under `realm/config/tasks/REALM_DROID10_TWIN/<your_task>/default.yaml` and
+1. Copy an existing task config under `realm/config/tasks/` into `realm/config/tasks/custom/<your_task>/default.yaml` and
    point it at a stage YAML under `realm/config/stages/`.
-2. Set `task_type` to one of the supported primitive skills (`put`, `pick`, `rotate`, `push`, `stack`,
-   `open_drawer`, `close_drawer` — see [Task catalogue](Tasks.md)), or add a custom stage ladder in
+2. Set `task_type` to one of the supported atomic skills (`put`, `pick`, `rotate`, `push`, `stack`,
+   `open_drawer`, `close_drawer` — see [Tasks and skills](Tasks.md)), or add a custom stage ladder in
    `realm/config/tasks/task_progressions.yaml`.
-3. Run the new task directly with `--task REALM_DROID10_TWIN/<your_task>/default.yaml` (no code changes
+3. Run the new task directly with `--task custom/<your_task>/default.yaml` (no code changes
    required), or append it to `SUPPORTED_TASKS` in `realm/run/eval.py` to assign a `--task_id`.
 
-### Twin asset preparation
+<!-- ### Twin asset preparation
 
 Twin room panoramas, procedural furniture, and room proxies are defined declaratively in
 `tooling/twins/sources.yaml` and `tooling/twins/recipe.yaml` and built deterministically from public sources:
@@ -46,7 +46,7 @@ Twin room panoramas, procedural furniture, and room proxies are defined declarat
 uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare --asset-root /path/to/assets
 # Verify existing assets without downloading or rebuilding:
 uv run --locked --with usd-core==26.11 python -m tooling.twins.prepare --asset-root /path/to/assets --check-only
-```
+``` -->
 
 ## Validation and verification
 
