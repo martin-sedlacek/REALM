@@ -1,4 +1,4 @@
-# REALM 1.6.0 user guide
+# REALM 1.5.1 user guide
 
 ## Getting started
 - [Installation](Installation.md) 

@@ -3,18 +3,18 @@
 `VERSION` is the release source of truth. Merging a version bump into `main` tags `v<VERSION>` and publishes a
 GitHub release whose notes are that version's section below.
 
-## 1.6.0 (2026-12-31)
+## 1.5.1 (2026-12-31)
 
 - **System-identified UR5e / RH20T embodiment (`--robot RH20T`).** Swap the DROID Franka arm for the
-  [RH20T](https://rh20t.github.io) (`Cfg4`) platform — a 6-DoF Universal Robots UR5e fitted with the same
+  [RH20T](https://rh20t.github.io) platform — a 6-DoF Universal Robots UR5e fitted with the same
   Robotiq 2F-85 gripper and calibrated Intel RealSense D435 wrist camera — on any non-drawer task (`task_id` 0–7).
   Arm dynamics and implicit joint-position PD gains are system-identified against real UR5e + GELLO trajectories
-  (held-out worst-joint error `0.48°`, matching DROID's `0.56°`, and `0.18°` median mean error on RH20T `Cfg4`
+  (held-out worst-joint error `0.48°`, matching DROID's `0.56°`, and `0.18°` median mean error on RH20T
   replays). Note: no paired real-to-sim verification was performed for this embodiment. See
   [Robots](wiki/Robots.md#rh20t).
-- **Updated documentation & galleries.** Added the Robots section in [README.md](README.md#robots), expanded
-  [Robots](wiki/Robots.md) with DROID and RH20T control/camera/sys-id details, and refreshed the `push_switch`
-  gallery tile with an unobstructed switch view.
+- **Updated documentation & galleries.** Added the Robots section in [README.md](README.md#robots), streamlined
+  the wiki pages (including a new [Tools](wiki/Tools.md) guide), and refreshed the `push_switch` and `V-BG`
+  gallery tiles.
 
 ## 1.5.0 (2026-12-28)
 
