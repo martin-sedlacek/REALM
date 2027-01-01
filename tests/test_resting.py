@@ -216,7 +216,7 @@ def test_a_replacement_for_an_object_in_a_container_finds_its_own_level():
 # ------------------------------------------------------------------------------------------------
 def _plan(task, perturbation, seed, catalog, num_envs=8):
     from realm.environments.planner import build_plan
-    return build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", perturbation, num_envs, np.random.default_rng(seed),
+    return build_plan(f"REALM_DROID10/{task}/default.yaml", perturbation, num_envs, np.random.default_rng(seed),
                       catalog=catalog, seed=seed)
 
 

@@ -1,6 +1,6 @@
 # REALM10 SimReady twins: hand-curated choices on top of the builder's generated asset inventory.
 # The REALM twin builder (maintainer tool, not shipped) turns this into realm/config/stages/twin_<task>.yaml and
-# realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml, the furniture USDs and the panorama room proxy.
+# realm/config/tasks/REALM_DROID10/<task>/default.yaml, the furniture USDs and the panorama room proxy.
 #
 # materials: name -> {tile: t_<material> (SimReady tileable PBR; absent -> flat colour), tile_m, rgb (tint
 #   or flat colour), roughness, metallic}. Picked from the 1.x reference frames (REALM 1.x rollout videos).

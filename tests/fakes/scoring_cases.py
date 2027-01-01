@@ -89,7 +89,7 @@ def _target_spec(name, **kw):
 
 
 def bowl_interior():
-    "put_green_block_into_bowl's bowl (REALM_DROID10_TWIN): its measured top map at the twin's size."
+    "put_green_block_into_bowl's bowl (REALM_DROID10): its measured top map at the twin's size."
     from realm.environments.interior import interior_of
 
     return interior_of(_target_spec("bowl", kind="usd", usd_path="assets/objects/kitchenware_bowl_d01/model.usda",

@@ -13,7 +13,7 @@ from realm.environments.stream_preflight import UnsupportedCell
 from realm.environments.perturbations import v_view
 from realm.environments.planner import build_plan as droid_plan
 
-TWINS = Path("realm/config/tasks/REALM_DROID10_TWIN")
+TWINS = Path("realm/config/tasks/REALM_DROID10")
 
 
 def camera(position=(0.0, 0.0, 1.0), size=(320, 240), focal=150.0, **extra):

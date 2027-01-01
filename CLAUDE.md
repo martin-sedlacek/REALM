@@ -70,7 +70,7 @@ after writing valid outputs).
 
 ### Add or modify a task / perturbation
 
-- Task configs live in `realm/config/tasks/REALM_DROID10_TWIN/<task>/default.yaml`, stages in
+- Task configs live in `realm/config/tasks/REALM_DROID10/<task>/default.yaml`, stages in
   `realm/config/stages/twin_<task>.yaml`, and task IDs in `realm/run/eval.py::SUPPORTED_TASKS`
   (keep as a top-level literal list).
 - Perturbations live in `realm/environments/perturbations/` and modify the `ScenePlan` at plan time

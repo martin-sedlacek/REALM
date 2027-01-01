@@ -66,7 +66,7 @@ def test_droid_plans_do_not_depend_on_the_wave_size(kind):
 
 
 def _twin_plan(task, kind, catalog, num_envs=8, seed=1234):
-    return build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", kind, num_envs, np.random.default_rng(seed),
+    return build_plan(f"REALM_DROID10/{task}/default.yaml", kind, num_envs, np.random.default_rng(seed),
                       run_ids=list(range(num_envs)), catalog=catalog, robot="DROID", control="joint", seed=seed)
 
 
@@ -95,7 +95,7 @@ def test_envs_that_draw_different_lights_are_one_env_waves():
     from realm.sim.layout import check_global_lights, global_lights, reusable, scene_light_draw
 
     catalog = Catalog.load()
-    cfg = "REALM_DROID10_TWIN/rotate_mug/default.yaml"
+    cfg = "REALM_DROID10/rotate_mug/default.yaml"
     for background in ("studio", default_background(cfg)):
         assert background == "studio" or background.startswith("hdri:")
         plan = _twin_plan("rotate_mug", "V-LIGHT", catalog)

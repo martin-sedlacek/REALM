@@ -91,6 +91,6 @@ def test_droid_plan_context_gets_the_retired_ladders(monkeypatch):
 
     planner_context = planner.PlanContext
     monkeypatch.setattr(planner, "PlanContext", recording)
-    planner.build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "Default", 2, np.random.default_rng(0),
+    planner.build_plan("REALM_DROID10/pick_spoon/default.yaml", "Default", 2, np.random.default_rng(0),
                        robot="DROID", control="joint")
     assert contexts == [DROID_LADDERS_533764E] and list(contexts[0]) == list(DROID_LADDERS_533764E)

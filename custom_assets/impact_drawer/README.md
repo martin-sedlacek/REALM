@@ -7,7 +7,7 @@ attributes. Facts below were measured with `realm.assets.usd_inspect` (OpenUSD 2
 `realm/config/objects/simready_catalog.yaml` records under `custom.impact_drawer`.
 
 It is used by the `open_drawer` / `close_drawer` REALM10 twins
-(`realm/config/tasks/REALM_DROID10_TWIN/`), which are parked: their execution raises
+(`realm/config/tasks/REALM_DROID10/`), which are parked: their execution raises
 `NotImplementedError` on every preset.
 
 ## Stage
@@ -63,7 +63,7 @@ informational only). The 1.x REALM_DROID10 drawer config placed the cabinet at
 `[0.704416, 0.0616284, 0.0616284, 0.704416]` (catalogue `legacy_orientation_1x`): that correction
 composed with a small +10 deg yaw so the drawer front faces the robot. In 2.x each drawer task YAML
 authors the full orientation (Y->Z correction and the scene's yaw) in its object `orientation`
-(e.g. `REALM_DROID10_TWIN/open_drawer`: `[0.061628, -0.704416, -0.704416, 0.061628]`); VB-POSE's
+(e.g. `REALM_DROID10/open_drawer`: `[0.061628, -0.704416, -0.704416, 0.061628]`); VB-POSE's
 drawer yaw rules operate on that yaw.
 
 ## Position convention

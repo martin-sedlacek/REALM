@@ -45,7 +45,7 @@ def test_boxes_that_overlap_only_at_a_round_objects_corner_are_not_solids_in_con
 
 @pytest.mark.parametrize("task", TWINS)
 def test_no_twin_default_plan_has_a_solid_inside_another(task):
-    spec = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
+    spec = build_plan(f"REALM_DROID10/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
                       seed=0, run_ids=[0]).env_specs[0]
     free = [o for o in spec.objects if o.role != "surface" and not o.fixed_base and o.extent is not None]
     for i, a in enumerate(free):
@@ -59,7 +59,7 @@ def test_no_twin_default_plan_has_a_solid_inside_another(task):
 
 
 def test_the_authored_overlap_moves_the_later_distractor_to_the_nearest_free_spot_without_a_draw():
-    spec = build_plan("REALM_DROID10_TWIN/rotate_mug/default.yaml", "Default", 1, np.random.default_rng(0),
+    spec = build_plan("REALM_DROID10/rotate_mug/default.yaml", "Default", 1, np.random.default_rng(0),
                       seed=0, run_ids=[0]).env_specs[0]
     tea, cookies = spec.object("tea_bag"), spec.object("bag_of_cookies")
     assert tea.position[:2] == [0.65, 0.15]                              # the earlier one stays where authored
@@ -71,7 +71,7 @@ def test_a_swapped_receiver_does_not_keep_a_box_crossing_that_is_solid_for_its_o
     """put_green_block_into_bowl's knife lies across the BOX of the round bowl. SB-VRB swaps the bowl for a
     rectangular tray on some seeds: the crossing it inherits was 2.9 mm of tray inside knife (seeds 11, 17)."""
     for seed in (11, 17):
-        spec = build_plan("REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml", "SB-VRB", 1,
+        spec = build_plan("REALM_DROID10/put_green_block_into_bowl/default.yaml", "SB-VRB", 1,
                           np.random.default_rng(seed), seed=seed, run_ids=[seed], robot="DROID").env_specs[0]
         free = [o for o in spec.objects if o.role != "surface" and not o.fixed_base and o.extent is not None]
         for i, a in enumerate(free):
@@ -110,7 +110,7 @@ def test_no_twin_default_plan_moves_for_droids_own_arm(task):
     from realm.environments.legalize import clear_robot
     from realm.environments.view_setup import droid_robot_boxes
 
-    spec = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
+    spec = build_plan(f"REALM_DROID10/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
                       seed=0, run_ids=[0]).env_specs[0]
     assert not any("inside the robot" in note for note in spec.notes)
     assert clear_robot(spec, droid_robot_boxes(spec.robot)) == []

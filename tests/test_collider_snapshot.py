@@ -43,7 +43,7 @@ def twin_objects() -> list:
 
     out = []
     for task in tasks()[0]:
-        plan = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
+        plan = build_plan(f"REALM_DROID10/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
                           seed=0, run_ids=[0])
         out += [(task, obj) for obj in plan.env_specs[0].objects]
     return out

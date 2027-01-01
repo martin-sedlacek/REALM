@@ -76,7 +76,7 @@ def _load_yaml(path: Path) -> dict:
 
 
 def resolve_task_cfg_path(task_cfg_path, config_root=None) -> Path:
-    """Absolute path, or a path relative to ``<config_root>/tasks`` (e.g. 'REALM_DROID10_TWIN/<task>/default.yaml')."""
+    """Absolute path, or a path relative to ``<config_root>/tasks`` (e.g. 'REALM_DROID10/<task>/default.yaml')."""
     config_root = Path(config_root or CONFIG_ROOT)
     candidate = Path(task_cfg_path)
     if candidate.is_absolute() and candidate.exists():

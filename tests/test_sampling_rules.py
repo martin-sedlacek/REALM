@@ -82,7 +82,7 @@ def test_standing_cutting_boards_are_placed_flat_before_scene_construction():
 @pytest.mark.parametrize("task", list(REVIEWED))
 @pytest.mark.sweep(*cases(task=TYPE_TASKS))
 def test_reviewed_semantic_variants_survive_the_builder_and_change_only_language(task):
-    cfg = load_yaml((ROOT / "realm/config/tasks/REALM_DROID10_TWIN" / task / "default.yaml").read_text())
+    cfg = load_yaml((ROOT / "realm/config/tasks/REALM_DROID10" / task / "default.yaml").read_text())
     assert cfg["cached_semantic_perturbations"] == REVIEWED[task]
     assert "synonyms" not in cfg  # drawer synonym branch used to retain articles and the wrong verb
     assert set(REVIEWED[task]) == {"S-PROP", "S-LANG", "S-MO", "S-AFF", "S-INT"}

@@ -67,7 +67,7 @@ def test_ur5_gripper_properties_match_droid_exactly():
 def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
     for task_id in range(8):
         plan = build_plan(PlanRequest(
-            task_cfg_path=f"REALM_DROID10_TWIN/{SUPPORTED_TASKS[task_id]}/default.yaml",
+            task_cfg_path=f"REALM_DROID10/{SUPPORTED_TASKS[task_id]}/default.yaml",
             perturbation="Default",
             robot="RH20T",
             num_envs=1,
@@ -83,7 +83,7 @@ def test_ur5_plans_non_drawer_tasks_and_parks_drawers():
         require_droid_plan_execution(plan)
 
     drawer_plan = build_plan(PlanRequest(
-        task_cfg_path="REALM_DROID10_TWIN/open_drawer/default.yaml",
+        task_cfg_path="REALM_DROID10/open_drawer/default.yaml",
         perturbation="Default",
         robot="RH20T",
         num_envs=1,

@@ -98,7 +98,7 @@ def _evaluate_kwargs_before_run_config(args, log_dir, preset):
 @pytest.mark.parametrize("extra", [[], ["--perturbation_id", "13", "--multi-view", "--no_record", "--depth",
                                         "--perf", "profile", "--fresh_scenes", "--no-render_on_demand", "--control",
                                         "ee_delta", "--background", "studio",
-                                        "--task_cfg_path", "REALM_DROID10_TWIN/rotate_mug/default.yaml"]])
+                                        "--task_cfg_path", "REALM_DROID10/rotate_mug/default.yaml"]])
 def test_cli_evaluate_kwargs_are_unchanged(vectorized, extra):
     args = build_evaluation_parser(vectorized=vectorized).parse_args(REQUIRED_ARGS + extra)
     resolve_args(args, "cli_vector" if vectorized else "cli")

@@ -16,7 +16,7 @@ from realm.environments.stream_preflight import UnplannableCell, plan_stream, wa
 from realm.common.placement import PlacementError
 
 ROOT = Path(__file__).resolve().parents[1]
-TASK = "REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml"
+TASK = "REALM_DROID10/put_green_block_into_bowl/default.yaml"
 
 
 def _digest(plan):

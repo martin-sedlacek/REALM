@@ -21,7 +21,7 @@ def prop(name, pos, ext, mass, role="distractor"):
 
 
 def base_spec():
-    return build_plan("REALM_DROID10_TWIN/stack_cubes/default.yaml", "Default", 1, np.random.default_rng(0),
+    return build_plan("REALM_DROID10/stack_cubes/default.yaml", "Default", 1, np.random.default_rng(0),
                       seed=0, run_ids=[0]).env_specs[0]
 
 
@@ -52,7 +52,7 @@ def test_ratio_threshold_and_low_or_far_objects_are_not_pairs():
 
 def test_twin_plans_hold_no_pinch_pair_and_draw_nothing():
     for task in TWINS:
-        spec = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
+        spec = build_plan(f"REALM_DROID10/{task}/default.yaml", "Default", 1, np.random.default_rng(0),
                           seed=0, run_ids=[0], robot="DROID").env_specs[0]
         kept = [n for n in spec.notes if "light body" in n and "kept" in n]
         left = {(h.name, l.name) for h, l in pinch_pairs(spec)}
@@ -87,8 +87,8 @@ def test_plan_masses_follow_the_spawn_scale_and_the_mass_rule():
 @pytest.mark.parametrize("seed", [0, 1])
 @pytest.mark.sweep(dict(seed=0))
 def test_the_rule_does_not_consume_the_plan_rng(seed):
-    a = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "V-SC", 2, np.random.default_rng(seed),
+    a = build_plan("REALM_DROID10/pick_spoon/default.yaml", "V-SC", 2, np.random.default_rng(seed),
                    seed=seed, run_ids=[seed, seed + 1], robot="DROID")
-    b = build_plan("REALM_DROID10_TWIN/pick_spoon/default.yaml", "V-SC", 2, np.random.default_rng(seed),
+    b = build_plan("REALM_DROID10/pick_spoon/default.yaml", "V-SC", 2, np.random.default_rng(seed),
                    seed=seed, run_ids=[seed, seed + 1], robot="DROID")
     assert [[o.name for o in s.objects] for s in a.env_specs] == [[o.name for o in s.objects] for s in b.env_specs]

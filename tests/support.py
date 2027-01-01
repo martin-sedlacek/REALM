@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-TWIN_SUITE = "REALM_DROID10_TWIN"
+TWIN_SUITE = "REALM_DROID10"
 TWIN_TASKS = ("put_green_block_into_bowl", "pick_spoon", "pick_water_bottle", "put_banana_into_box",
               "rotate_marker", "rotate_mug", "stack_cubes", "push_switch", "open_drawer", "close_drawer")
 #: The robots and seeds the plan golden covers (tests/golden/plan_hashes.json).

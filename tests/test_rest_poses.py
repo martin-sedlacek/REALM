@@ -179,7 +179,7 @@ def test_the_measured_data_carries_its_provenance_and_agrees_with_the_planner():
 def test_every_free_object_of_a_twin_plan_stands_on_a_stable_rest(task):
     for kind in ("Default", "V-SC", "VB-MOBJ", "VSB-NOBJ"):
         try:
-            plan = build_plan(f"REALM_DROID10_TWIN/{task}/default.yaml", kind, 2, np.random.default_rng(0),
+            plan = build_plan(f"REALM_DROID10/{task}/default.yaml", kind, 2, np.random.default_rng(0),
                               seed=0, run_ids=[0, 1])
         except NotImplementedError:
             continue

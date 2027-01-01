@@ -218,7 +218,7 @@ def serve(work_dir: Path, episodes_dir: Path, popsize: int, preset_name: str = "
     preset = resolve_preset(preset_name, device=device)
     substeps = max(1, round(1.0 / (fps * preset.physics_dt)))
     plan = build_plan(PlanRequest(
-        task_cfg_path="REALM_DROID10_TWIN/put_green_block_into_bowl/default.yaml",
+        task_cfg_path="REALM_DROID10/put_green_block_into_bowl/default.yaml",
         perturbation="Default",
         num_envs=1,
         rng=np.random.default_rng(1234),

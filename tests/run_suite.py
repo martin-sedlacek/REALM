@@ -411,7 +411,7 @@ SUITE = {
 LOCAL = [n for n, s in SUITE.items() if s.get("local")]
 
 SUITE["test_determinism_DROID_drawer"] = _gpu(
-    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10_TWIN/open_drawer/default.yaml"],
+    ["tests/test_determinism.py", "--robot", "DROID", "--task", "REALM_DROID10/open_drawer/default.yaml"],
     "DROID open_drawer (an articulated main): two fresh seeded processes, two waves, full reports / trajectories.",
     timeout=4000, tier="determinism", cells=r"^DETERMINISM .*")
 SUITE["test_determinism_DROID"] = _gpu(

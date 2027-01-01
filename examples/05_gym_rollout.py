@@ -31,7 +31,7 @@ if __name__ == "__main__":
     preset = resolve_preset(args.sim_preset)
     rng = np.random.default_rng(args.seed)
     plan = build_plan(PlanRequest(
-        task=f"REALM_DROID10_TWIN/{SUPPORTED_TASKS[args.task_id]}/default.yaml",
+        task=f"REALM_DROID10/{SUPPORTED_TASKS[args.task_id]}/default.yaml",
         perturbation=SUPPORTED_PERTURBATIONS[args.perturbation_id],
         num_envs=args.num_envs,
         control=args.control,
