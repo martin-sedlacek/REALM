@@ -21,7 +21,7 @@ Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.githu
 
 ## News
 
-- **[2026-12-31]** **v1.6 is out!** Added support for the **RH20T** (UR5e + Robotiq 2F-85) embodiment (`--robot RH20T`) and updated documentation.
+- **[2026-12-31]** **v1.6 is out!** Added support for the **RH20T** embodiment (UR5e + Robotiq 2F-85, enable with `--robot RH20T`) and improved documentation.
 - **[2026-12-26]** **New licensing.** REALM now ships with much more permissive licensing from v 1.5 onwards. All bundled assets are CC-BY-4.0, CC0, MIT, or Apache-2.0 - permitting academic and commercial use with attribution. 
 - **[2026-12-26]** **Newton support (experimental).** REALM now supports Newton (MuJoCo-Warp) as a physics engine. Enable it with `--sim_preset newton`!
 - **[2026-12-26]** **v1.5 is out!** Runs more than **16× faster** than v1.0!
@@ -58,7 +58,7 @@ Robotiq 2F-85 gripper), with drop-in support for the [RH20T](https://rh20t.githu
 
 ### Installation
 
-Requires a Linux host with an NVIDIA GPU, Docker (or Apptainer), and uv (used by `setup.sh --assets` to download and prepare assets on the host). See [Installation](wiki/Installation.md) for full details. If all these requiremnets are present, you can run:
+Requires a Linux host with an NVIDIA GPU, [Docker](https://docs.docker.com/engine/install/) (or [Apptainer](https://apptainer.org/docs/admin/main/installation.html)), and the [uv](https://docs.astral.sh/uv/getting-started/installation/) package manager (used by `setup.sh --assets` to download and prepare assets on the host). See [Installation](wiki/Installation.md) for full details. If all these requirements are present, you can run:
 
 ```sh
 ./setup.sh --docker                    # or: ./setup.sh --apptainer
@@ -69,7 +69,7 @@ source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
 
- Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evluating a policy in REALM.
+Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evaluating a policy in REALM.
 
 ### *(optional)* Tools 
 
