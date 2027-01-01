@@ -63,11 +63,16 @@ Requires a Linux host with an NVIDIA GPU, [Docker](https://docs.docker.com/engin
 ```sh
 ./setup.sh --docker                    # or: ./setup.sh --apptainer
 ./setup.sh --assets                    # downloads & prepares assets into ./data (override with --data-path <dir>)
+```
+
+Next, try a short debug run without a policy to verify taht the simulation works:
+```sh
 source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.sh
 ./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
   --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
   --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
 ```
+This runs a single rollout for 20 steps (1.33s) using zero-valued actions. You can check the resulting video and captured metrics from the run inside the `/logs` folder.
 
 Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evaluating a policy in REALM.
 
