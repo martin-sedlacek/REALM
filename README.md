@@ -70,9 +70,9 @@ Next, try a short debug run without a policy to verify that the simulation works
 source ~/.bashrc                       # loads REALM_DATA_PATH written by setup.sh
 ./scripts/run_docker.sh python -u examples/02_evaluate.py --viz none \
   --task_id 0 --perturbation_id 0 --repeats 1 --max_steps 20 \
-  --model_type debug --model_name debug --port 0 --experiment_name first --log_dir /logs
+  --model_type debug --model_name debug --port 0 --experiment_name first
 ```
-This runs a single rollout for 20 steps (1.33s) using zero-valued actions. You can check the resulting video and captured metrics from the run inside the `/logs` folder, or use the results viewer tool (see [Tools](#optional-tools) below).
+This runs a single rollout for 20 steps (1.33s) using zero-valued actions. You can check the resulting video and captured metrics from the run inside the `logs/` folder, or use the results viewer tool (see [Tools](#optional-tools) below).
 
 Next, see [Quickstart](wiki/Quick-Start.md) for a guide to evaluating a policy in REALM.
 
